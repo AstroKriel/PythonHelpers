@@ -378,8 +378,6 @@ def add_inset_panel(
         top=True,
         bottom=True,
     )
-    if x_label_side is box_positions.Positions.Side.Top:
-        inset_panel.xaxis.tick_top()
     inset_panel.tick_params(
         axis="y",
         labelleft=(y_label_side is box_positions.Positions.Side.Left),
@@ -387,8 +385,6 @@ def add_inset_panel(
         left=True,
         right=True,
     )
-    if y_label_side is box_positions.Positions.Side.Right:
-        inset_panel.yaxis.tick_right()
     return inset_panel
 
 
