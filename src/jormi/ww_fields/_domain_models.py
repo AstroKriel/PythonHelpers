@@ -289,7 +289,8 @@ class PointCloudDomain(Domain):
     Fields
     ---
     - `positions`:
-        Cell or particle centroids; shape (num_cells, num_sdims).
+        Cell or particle centroids; shape (num_sdims, num_cells), components first like
+        every other field array.
 
     - `volumes`:
         Per-cell volume (area in 2D); shape (num_cells,); `None` if not available.
@@ -317,12 +318,12 @@ class PointCloudDomain(Domain):
         )
         if self.positions.ndim != 2:
             raise ValueError(
-                f"`<positions>` must have shape (num_cells, {self.num_sdims});"
+                f"`<positions>` must have shape ({self.num_sdims}, num_cells);"
                 f" got ndim={self.positions.ndim}.",
             )
-        if self.positions.shape[1] != self.num_sdims:
+        if self.positions.shape[0] != self.num_sdims:
             raise ValueError(
-                f"`<positions>` must have shape (num_cells, {self.num_sdims});"
+                f"`<positions>` must have shape ({self.num_sdims}, num_cells);"
                 f" got shape={self.positions.shape}.",
             )
 
@@ -336,9 +337,9 @@ class PointCloudDomain(Domain):
             param_name="<volumes>",
             valid_types=numpy.ndarray,
         )
-        if self.volumes.shape != (self.positions.shape[0], ):
+        if self.volumes.shape != (self.num_cells, ):
             raise ValueError(
-                f"`<volumes>` must have shape ({self.positions.shape[0]},);"
+                f"`<volumes>` must have shape ({self.num_cells},);"
                 f" got shape={self.volumes.shape}.",
             )
 
@@ -346,7 +347,7 @@ class PointCloudDomain(Domain):
     def num_cells(
         self,
     ) -> int:
-        return int(self.positions.shape[0])
+        return int(self.positions.shape[1])
 
     @property
     def expected_sdims_shape(
@@ -368,7 +369,7 @@ class PointCloudDomain(Domain):
         self,
     ) -> scipy_KDTree:
         """Spatial index on `positions`, built once and reused by point-cloud operators."""
-        return scipy_KDTree(self.positions)
+        return scipy_KDTree(self.positions.T)
 
 
 ##
