@@ -5,14 +5,8 @@
 ##
 
 ## local
-from jormi.ww_arrays.uniform_grid.farrays_3d import (
-    decompose_farrays,
-    farray_operators,
-)
-from jormi.ww_fields.uniform_grid.fields_3d import (
-    field_operators,
-    field_models,
-)
+from jormi.ww_arrays.uniform_grid.farrays_3d import decompose_farrays, farray_operators
+from jormi.ww_fields.uniform_grid.fields_3d import field_models, field_operators
 from jormi.ww_validation import validate_types
 
 ##
@@ -77,11 +71,11 @@ def compute_total_magnetic_energy_value(
 
 
 ##
-## === KINETIC ENERGY DISSIPATION FUNCTION
+## === STRAIN RATE DIVERGENCE
 ##
 
 
-def compute_kinetic_dissipation_vfield(
+def compute_strain_rate_divergence_vfield(
     velocity_vfield_3d: field_models.VectorField_3D,
     *,
     grad_order: int = 2,
@@ -107,15 +101,15 @@ def compute_kinetic_dissipation_vfield(
     )
     uniform_grid_domain_3d = velocity_vfield_3d.domain
     sim_time = velocity_vfield_3d.sim_time
-    kinetic_dissipation_varray_3d = farray_operators.compute_varray_kinetic_dissipation(
+    strain_rate_divergence_varray_3d = farray_operators.compute_varray_strain_rate_divergence(
         v_varray_3d=v_varray_3d,
         cell_widths_3d=uniform_grid_domain_3d.cell_widths,
         grad_order=grad_order,
     )
     return field_models.VectorField_3D.from_3d_varray(
-        varray_3d=kinetic_dissipation_varray_3d,
+        varray_3d=strain_rate_divergence_varray_3d,
         uniform_grid_domain_3d=uniform_grid_domain_3d,
-        field_name="kinetic_dissipation",
+        field_name="strain_rate_divergence",
         latex_label=r"\partial_j \mathcal{S}_{ji}",
         sim_time=sim_time,
     )

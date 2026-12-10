@@ -20,17 +20,17 @@ from jormi import ww_lists
 
 class Tests(unittest.TestCase):
 
-    def test_cast_to_string(
+    def test_format_list_as_string(
         self,
     ):
         ## default: no quotes, no conjunction
-        result = ww_lists.as_string(elems=["a", "b", "c"])
+        result = ww_lists.format_list_as_string(elems=["a", "b", "c"])
         self.assertEqual(
             result,
             "a, b, c",
         )
         ## with conjunction
-        result = ww_lists.as_string(
+        result = ww_lists.format_list_as_string(
             elems=["a", "b", "c"],
             conjunction="and",
         )
@@ -39,7 +39,7 @@ class Tests(unittest.TestCase):
             "a, b and c",
         )
         ## with conjunction and quotes
-        result = ww_lists.as_string(
+        result = ww_lists.format_list_as_string(
             elems=["a", "b", "c"],
             wrap_in_quotes=True,
             conjunction="or",
@@ -49,7 +49,7 @@ class Tests(unittest.TestCase):
             "`a`, `b` or `c`",
         )
         ## two elements with conjunction
-        result = ww_lists.as_string(
+        result = ww_lists.format_list_as_string(
             elems=["a", "b"],
             conjunction="or",
         )
@@ -58,25 +58,25 @@ class Tests(unittest.TestCase):
             "a or b",
         )
         ## two elements no conjunction
-        result = ww_lists.as_string(elems=["a", "b"])
+        result = ww_lists.format_list_as_string(elems=["a", "b"])
         self.assertEqual(
             result,
             "a, b",
         )
         ## single element
-        result = ww_lists.as_string(elems=["a"])
+        result = ww_lists.format_list_as_string(elems=["a"])
         self.assertEqual(
             result,
             "a",
         )
         ## empty list
-        result = ww_lists.as_string(elems=[])
+        result = ww_lists.format_list_as_string(elems=[])
         self.assertEqual(
             result,
             "",
         )
         ## no quotes, conjunction
-        result = ww_lists.as_string(
+        result = ww_lists.format_list_as_string(
             elems=["x", "y"],
             wrap_in_quotes=False,
             conjunction="and",
@@ -165,6 +165,16 @@ class Tests(unittest.TestCase):
         self.assertEqual(
             output,
             [1, 2, 3],
+        )
+        ## one list is empty: duplicates still collapse and sorting still applies
+        output = ww_lists.get_union_of_lists(
+            list_a=[],
+            list_b=[3, 1, 3],
+            sort_values=True,
+        )
+        self.assertEqual(
+            output,
+            [1, 3],
         )
 
     def test_get_index_of_closest_value(

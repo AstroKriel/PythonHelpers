@@ -11,7 +11,7 @@ import unittest
 import numpy
 
 ## local
-from jormi.ww_fields import cartesian_axes
+from jormi.ww_fields import _field_models, cartesian_axes
 from jormi.ww_fields.uniform_grid.fields_3d import domain_models, field_models
 from jormi.ww_plots import latex_labels
 
@@ -53,43 +53,43 @@ def _make_vfield_3d() -> field_models.VectorField_3D:
 ##
 
 
-class TestGetLabel(unittest.TestCase):
+class TestGetFieldLatexLabel(unittest.TestCase):
 
     def test_returns_latex_label(
         self,
     ):
-        latex_label = field_models.get_label(_make_sfield_3d())
+        latex_label = _field_models.get_field_latex_label(field=_make_sfield_3d())
         self.assertIsInstance(latex_label, latex_labels.LatexLabel)
 
     def test_content_matches_field_latex_label(
         self,
     ):
         sfield_3d = _make_sfield_3d()
-        latex_label = field_models.get_label(sfield_3d)
+        latex_label = _field_models.get_field_latex_label(field=sfield_3d)
         self.assertEqual(latex_label.content, sfield_3d.latex_label)
 
-    def test_get_label_wraps_content_in_dollars(
+    def test_get_field_latex_label_wraps_content_in_dollars(
         self,
     ):
-        latex_label = field_models.get_label(_make_sfield_3d())
+        latex_label = _field_models.get_field_latex_label(field=_make_sfield_3d())
         self.assertEqual(latex_label.label, r"$\rho$")
 
 
-class TestGetVcompLabel(unittest.TestCase):
+class TestGetVcompLatexLabel(unittest.TestCase):
 
     def test_returns_latex_label(
         self,
     ):
-        latex_label = field_models.get_vcomp_label(
+        latex_label = field_models.get_vcomp_latex_label(
             vfield_3d=_make_vfield_3d(),
             comp_axis=cartesian_axes.CartesianAxis_3D.X0,
         )
         self.assertIsInstance(latex_label, latex_labels.LatexLabel)
 
-    def test_get_label_uses_bracket_subscript_notation(
+    def test_get_vcomp_latex_label_uses_bracket_subscript_notation(
         self,
     ):
-        latex_label = field_models.get_vcomp_label(
+        latex_label = field_models.get_vcomp_latex_label(
             vfield_3d=_make_vfield_3d(),
             comp_axis=cartesian_axes.CartesianAxis_3D.X0,
         )

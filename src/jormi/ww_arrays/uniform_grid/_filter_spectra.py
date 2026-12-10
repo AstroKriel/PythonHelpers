@@ -53,19 +53,14 @@ def compute_bandpass_filtered_farray(
         param_name="<num_ranks>",
         require_positive=True,
     )
-    num_spatial_dims = len(resolution)
-    if farray.ndim != num_ranks + num_spatial_dims:
-        raise ValueError(
-            "compute_bandpass_filtered_farray expects `farray.ndim == num_ranks + len(resolution)`:"
-            f" got farray.ndim={farray.ndim}, num_ranks={num_ranks}, resolution={resolution}.",
-        )
-    if farray.shape[-num_spatial_dims:] != resolution:
-        raise ValueError(
-            "compute_bandpass_filtered_farray expects `farray.shape` to end with"
-            f" `resolution`: got shape={farray.shape}, resolution={resolution}.",
-        )
-    _compute_spectra._ensure_isotropic_resolution(
-        resolution,
+    _compute_spectra.ensure_farray_matches_resolution(
+        farray,
+        resolution=resolution,
+        num_ranks=num_ranks,
+        param_name="compute_bandpass_filtered_farray",
+    )
+    _compute_spectra.ensure_isotropic_resolution(
+        resolution=resolution,
         param_name="compute_bandpass_filtered_farray",
     )
     validate_types.ensure_ordered_pair(
@@ -75,6 +70,7 @@ def compute_bandpass_filtered_farray(
     )
     if k_min < 0.0:
         raise ValueError(f"`k_min` must be non-negative, got {k_min}.")
+    num_spatial_dims = len(resolution)
     spatial_axes = tuple(range(-num_spatial_dims, 0))
     shifted_fft_farray = numpy.fft.fftshift(
         numpy.fft.fftn(
@@ -84,7 +80,7 @@ def compute_bandpass_filtered_farray(
         ),
         axes=spatial_axes,
     )
-    k_magnitude = _compute_spectra._compute_radial_k_magnitude(
+    k_magnitude = _compute_spectra.compute_radial_k_magnitude(
         num_cells_per_dim=resolution,
     )
     k_mask = (k_magnitude >= k_min) & (k_magnitude <= k_max)

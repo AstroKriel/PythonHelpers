@@ -390,6 +390,109 @@ class TestGradientWLS_Parameters(unittest.TestCase):
             )
 
 
+class TestGradientWLS_InputChecks(unittest.TestCase):
+
+    def setUp(
+        self,
+    ) -> None:
+        rng = numpy.random.default_rng(seed=6)
+        self.positions = _generate_scattered_positions(
+            num_points=30,
+            rng=rng,
+        )
+        self.sarray = _evaluate_linear_sarray(
+            positions=self.positions,
+            coeffs=numpy.array([1.0, 0.0, 0.0]),
+            offset=0.0,
+        )
+
+    def test_sarray_with_extra_cells_is_rejected(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError):
+            farray_operators.compute_sarray_grad(
+                numpy.concatenate([self.sarray, self.sarray]),
+                positions=self.positions,
+            )
+
+    def test_varray_with_extra_cells_is_rejected(
+        self,
+    ) -> None:
+        varray = numpy.tile(self.sarray, (3, 2))
+        with self.assertRaises(ValueError):
+            farray_operators.compute_varray_grad(
+                varray,
+                positions=self.positions,
+            )
+
+    def test_varray_with_two_components_is_rejected(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError):
+            farray_operators.compute_varray_grad(
+                self.positions[:2],
+                positions=self.positions,
+            )
+
+    def test_2d_sarray_is_rejected(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError):
+            farray_operators.compute_sarray_grad(
+                self.positions,
+                positions=self.positions,
+            )
+
+    def test_too_few_neighbours_is_rejected(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError):
+            farray_operators.compute_sarray_grad(
+                self.sarray,
+                positions=self.positions,
+                k_neighbors=2,
+            )
+
+    def test_neighbours_at_or_above_num_cells_is_rejected(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError):
+            farray_operators.compute_sarray_grad(
+                self.sarray,
+                positions=self.positions,
+                k_neighbors=30,
+            )
+
+    def test_nonfinite_weight_power_is_rejected(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError):
+            farray_operators.compute_sarray_grad(
+                self.sarray,
+                positions=self.positions,
+                weight_power=numpy.inf,
+            )
+
+    def test_min_distances_with_wrong_shape_is_rejected(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError):
+            farray_operators.compute_sarray_grad(
+                self.sarray,
+                positions=self.positions,
+                min_distances=numpy.ones(29),
+            )
+
+    def test_find_floored_cells_rejects_wrong_min_distances_shape(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError):
+            farray_operators.find_floored_cells(
+                positions=self.positions,
+                min_distances=numpy.ones(29),
+            )
+
+
 ##
 ## === ENTRY POINT
 ##

@@ -26,7 +26,7 @@ BACKWARD = +1
 ##
 
 
-def _ensure_args(
+def _ensure_valid_difference_inputs(
     *,
     sarray_3d: NDArray[Any],
     cell_width: float,
@@ -59,7 +59,7 @@ def _ensure_args(
 ##
 
 
-def get_grad_fn(
+def get_centered_difference_function(
     grad_order: int,
 ):
     """Return the centered finite-difference function for `grad_order` (2, 4, or 6)."""
@@ -69,19 +69,19 @@ def get_grad_fn(
         allow_none=False,
         require_positive=True,
     )
-    if grad_order not in GRAD_FN_LOOKUP:
+    if grad_order not in CENTERED_DIFFERENCE_FUNCTION_LOOKUP:
         raise ValueError(f"gradient order `{grad_order}` is unsupported.")
-    return GRAD_FN_LOOKUP[grad_order]
+    return CENTERED_DIFFERENCE_FUNCTION_LOOKUP[grad_order]
 
 
-def second_order_centered_difference(
+def compute_second_order_centered_difference(
     sarray_3d: NDArray[Any],
     *,
     cell_width: float,
     grad_axis: int,
 ) -> NDArray[Any]:
     """Second-order centered finite difference on a 3D scalar array."""
-    _ensure_args(
+    _ensure_valid_difference_inputs(
         sarray_3d=sarray_3d,
         cell_width=cell_width,
         grad_axis=grad_axis,
@@ -112,14 +112,14 @@ def second_order_centered_difference(
     return out_sarray_3d
 
 
-def fourth_order_centered_difference(
+def compute_fourth_order_centered_difference(
     sarray_3d: NDArray[Any],
     *,
     cell_width: float,
     grad_axis: int,
 ) -> NDArray[Any]:
     """Fourth-order centered finite difference on a 3D scalar array."""
-    _ensure_args(
+    _ensure_valid_difference_inputs(
         sarray_3d=sarray_3d,
         cell_width=cell_width,
         grad_axis=grad_axis,
@@ -164,14 +164,14 @@ def fourth_order_centered_difference(
     return out_sarray_3d
 
 
-def sixth_order_centered_difference(
+def compute_sixth_order_centered_difference(
     sarray_3d: NDArray[Any],
     *,
     cell_width: float,
     grad_axis: int,
 ) -> NDArray[Any]:
     """Sixth-order centered finite difference on a 3D scalar array."""
-    _ensure_args(
+    _ensure_valid_difference_inputs(
         sarray_3d=sarray_3d,
         cell_width=cell_width,
         grad_axis=grad_axis,
@@ -234,10 +234,10 @@ def sixth_order_centered_difference(
 ## === LOOKUP
 ##
 
-GRAD_FN_LOOKUP = {
-    2: second_order_centered_difference,
-    4: fourth_order_centered_difference,
-    6: sixth_order_centered_difference,
+CENTERED_DIFFERENCE_FUNCTION_LOOKUP = {
+    2: compute_second_order_centered_difference,
+    4: compute_fourth_order_centered_difference,
+    6: compute_sixth_order_centered_difference,
 }
 
 ## } MODULE

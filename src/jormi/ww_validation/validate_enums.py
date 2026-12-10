@@ -57,7 +57,8 @@ def _find_unique_match(
     return matched_member
 
 
-def _enum_member_names(
+def _get_enum_member_names(
+    *,
     enum_types: tuple[enum_aliases.EnumType, ...],
 ) -> str:
     member_names = [member.name for enum_type in enum_types for member in enum_type]
@@ -66,7 +67,7 @@ def _enum_member_names(
             member_names,
         ),
     )
-    return ww_lists.as_quoted_string(member_names)
+    return ww_lists.format_list_as_quoted_string(member_names)
 
 
 ##
@@ -74,7 +75,7 @@ def _enum_member_names(
 ##
 
 
-def as_runtime_type(
+def as_enum_type_tuple(
     type_hint: type[Enum] | types.UnionType,
 ) -> tuple[type[Enum], ...]:
     """
@@ -94,7 +95,7 @@ def as_runtime_type(
     raise TypeError(f"unsupported Enum type-hint: {type_hint!r}.")
 
 
-def ensure_sequence_of_enums(
+def ensure_nonempty_sequence_of_enum_types(
     *,
     param: tuple[enum_aliases.EnumType, ...] | list[enum_aliases.EnumType],
     param_name: str = "param",
@@ -126,7 +127,7 @@ def resolve_member(
         param=valid_enums,
         param_name="valid_enums",
     )
-    ensure_sequence_of_enums(
+    ensure_nonempty_sequence_of_enum_types(
         param=valid_enums,
         param_name="valid_enums",
     )
@@ -150,8 +151,24 @@ def resolve_member(
     if matched_member is not None:
         return matched_member
     raise ValueError(
-        f"Invalid Enum member: {member!r}; expected one of: {_enum_member_names(valid_enums)} (to match by member name).",
+        f"Invalid Enum member: {member!r}; expected one of: {_get_enum_member_names(enum_types=valid_enums)} (to match by member name).",
     )
+
+
+def as_valid_member(
+    *,
+    member: enum_aliases.EnumMemberLike,
+    valid_enums: enum_aliases.EnumTypesLike,
+    param_name: str = "<param>",
+) -> Enum:
+    """Resolve `member` against `valid_enums`; a failure names `param_name`."""
+    try:
+        return resolve_member(
+            member=member,
+            valid_enums=valid_enums,
+        )
+    except (TypeError, ValueError) as error:
+        raise type(error)(f"`{param_name}` is invalid.") from error
 
 
 def ensure_valid_member(
@@ -160,13 +177,11 @@ def ensure_valid_member(
     valid_enums: enum_aliases.EnumTypesLike,
     param_name: str = "<param>",
 ) -> None:
-    try:
-        resolve_member(
-            member=member,
-            valid_enums=valid_enums,
-        )
-    except (TypeError, ValueError) as error:
-        raise type(error)(f"`{param_name}` is invalid.") from error
+    as_valid_member(
+        member=member,
+        valid_enums=valid_enums,
+        param_name=param_name,
+    )
 
 
 def ensure_member_in(
@@ -175,6 +190,20 @@ def ensure_member_in(
     valid_members: tuple[Enum, ...] | list[Enum],
     param_name: str = "<param>",
 ) -> None:
+    as_member_in(
+        member=member,
+        valid_members=valid_members,
+        param_name=param_name,
+    )
+
+
+def as_member_in(
+    *,
+    member: enum_aliases.EnumMemberLike,
+    valid_members: tuple[Enum, ...] | list[Enum],
+    param_name: str = "<param>",
+) -> Enum:
+    """Resolve `member` and require it to be one of `valid_members`."""
     valid_members = validate_types.as_tuple(
         param=valid_members,
         param_name="valid_members",
@@ -190,10 +219,11 @@ def ensure_member_in(
         valid_enums=valid_enums,
     )
     if resolved_member not in valid_members:
-        valid_members_string = ww_lists.as_quoted_string([member.name for member in valid_members])
+        valid_members_string = ww_lists.format_list_as_quoted_string([member.name for member in valid_members])
         raise ValueError(
             f"`{param_name}` must be one of: {valid_members_string}; got {resolved_member.name}.",
         )
+    return resolved_member
 
 
 ## } MODULE

@@ -25,13 +25,14 @@ def ensure_array(
     param_name: str = "<array>",
 ) -> None:
     """Ensure `array` is a NumPy ndarray."""
-    validate_types.ensure_ndarray(
+    validate_types.ensure_type(
         param=array,
         param_name=param_name,
+        valid_types=validate_types.RuntimeTypes.Containers.ArrayLike,
     )
 
 
-def ensure_nonempty(
+def ensure_nonempty_array(
     array: NDArray[Any],
     *,
     param_name: str = "<array>",
@@ -45,7 +46,7 @@ def ensure_nonempty(
         raise ValueError(f"`{param_name}` is empty.")
 
 
-def ensure_finite(
+def ensure_finite_array(
     array: NDArray[Any],
     *,
     param_name: str = "<array>",
@@ -143,7 +144,7 @@ def ensure_1d(
 ##
 
 
-def as_1d(
+def as_1d_float64_array(
     array_like: tuple[Any, ...] | list[Any] | NDArray[Any],
     *,
     param_name: str = "<array_like>",
@@ -155,12 +156,12 @@ def as_1d(
         param_name=param_name,
     )
     array = numpy.asarray(array_like, numpy.float64)
-    ensure_nonempty(
+    ensure_nonempty_array(
         array=array,
         param_name=param_name,
     )
     if check_finite:
-        ensure_finite(
+        ensure_finite_array(
             array=array,
             param_name=param_name,
         )

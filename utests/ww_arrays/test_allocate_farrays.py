@@ -21,12 +21,12 @@ _SSHAPE = (_N, _N, _N)
 ##
 
 
-class TestEnsureFarrayMetadata(unittest.TestCase):
+class TestGetOrAllocateFarray(unittest.TestCase):
 
     def test_allocates_when_farray_is_none(
         self,
     ) -> None:
-        out = allocate_farrays.ensure_farray_metadata(
+        out = allocate_farrays.get_or_allocate_farray(
             farray_shape=_SSHAPE,
             farray=None,
         )
@@ -38,7 +38,7 @@ class TestEnsureFarrayMetadata(unittest.TestCase):
     def test_default_dtype_is_float64(
         self,
     ) -> None:
-        out = allocate_farrays.ensure_farray_metadata(
+        out = allocate_farrays.get_or_allocate_farray(
             farray_shape=_SSHAPE,
             farray=None,
         )
@@ -50,7 +50,7 @@ class TestEnsureFarrayMetadata(unittest.TestCase):
     def test_respects_explicit_dtype(
         self,
     ) -> None:
-        out = allocate_farrays.ensure_farray_metadata(
+        out = allocate_farrays.get_or_allocate_farray(
             farray_shape=_SSHAPE,
             farray=None,
             dtype=numpy.float32,
@@ -64,7 +64,7 @@ class TestEnsureFarrayMetadata(unittest.TestCase):
         self,
     ) -> None:
         existing = numpy.zeros(_SSHAPE, dtype=numpy.float64)
-        out = allocate_farrays.ensure_farray_metadata(
+        out = allocate_farrays.get_or_allocate_farray(
             farray_shape=_SSHAPE,
             farray=existing,
         )
@@ -77,7 +77,7 @@ class TestEnsureFarrayMetadata(unittest.TestCase):
         self,
     ) -> None:
         existing = numpy.zeros((_N, _N), dtype=numpy.float64)
-        out = allocate_farrays.ensure_farray_metadata(
+        out = allocate_farrays.get_or_allocate_farray(
             farray_shape=_SSHAPE,
             farray=existing,
         )
@@ -94,7 +94,7 @@ class TestEnsureFarrayMetadata(unittest.TestCase):
         self,
     ) -> None:
         existing = numpy.zeros(_SSHAPE, dtype=numpy.float32)
-        out = allocate_farrays.ensure_farray_metadata(
+        out = allocate_farrays.get_or_allocate_farray(
             farray_shape=_SSHAPE,
             farray=existing,
             dtype=numpy.float64,

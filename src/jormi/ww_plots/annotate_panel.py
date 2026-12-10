@@ -18,7 +18,11 @@ from numpy import typing as numpy_typing
 
 ## local
 from jormi.ww_plots import manage_figure, style_figure
-from jormi.ww_validation import validate_arrays, validate_box_positions, validate_types
+from jormi.ww_validation import (
+    validate_arrays,
+    validate_box_positions,
+    validate_types,
+)
 from jormi.ww_types import box_positions
 
 ##
@@ -348,11 +352,11 @@ def overlay_curve(
         max_value=1.0,
     )
     ## validate curve data
-    x_array = validate_arrays.as_1d(
+    x_array = validate_arrays.as_1d_float64_array(
         array_like=x_values,
         param_name="x_values",
     )
-    y_array = validate_arrays.as_1d(
+    y_array = validate_arrays.as_1d_float64_array(
         array_like=y_values,
         param_name="y_values",
     )

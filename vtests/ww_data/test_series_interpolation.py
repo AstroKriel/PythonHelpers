@@ -120,7 +120,7 @@ class TestSeriesInterpolation:
         )
         failed_orders: list[str] = []
         for order_index, spline_order in enumerate(self.spline_orders_to_test):
-            result = interpolate_series.interpolate_1d(
+            result = interpolate_series.interpolate_data_series(
                 data_series=data_series,
                 x_interp=x_interp_values,
                 spline_order=spline_order,
@@ -148,12 +148,12 @@ class TestSeriesInterpolation:
                 )
         ## always save even on failure
         figure_path = Path(__file__).parent / "series_interpolation.png"
-        manage_figure.save_figure(
+        manage_figure.save_and_close_figure(
             figure=figure,
             figure_path=figure_path,
         )
         assert not failed_orders, (
-            f"Test failed for spline orders: {ww_lists.as_string(elems=failed_orders)}"
+            f"Test failed for spline orders: {ww_lists.format_list_as_string(elems=failed_orders)}"
         )
         manage_log.log_action(
             title="Series interpolation",

@@ -34,16 +34,16 @@ class Sides(Enum):
 ##
 
 
-class TestEnsureSequenceOfEnums(unittest.TestCase):
+class TestEnsureNonemptySequenceOfEnumTypes(unittest.TestCase):
 
     def test_accepts_tuple_and_list(
         self,
     ):
-        validate_enums.ensure_sequence_of_enums(
+        validate_enums.ensure_nonempty_sequence_of_enum_types(
             param=(Corners, ),
             param_name="valid_enums",
         )
-        validate_enums.ensure_sequence_of_enums(
+        validate_enums.ensure_nonempty_sequence_of_enum_types(
             param=[Corners, Sides],
             param_name="valid_enums",
         )
@@ -52,12 +52,12 @@ class TestEnsureSequenceOfEnums(unittest.TestCase):
         self,
     ):
         with self.assertRaises(ValueError):
-            validate_enums.ensure_sequence_of_enums(
+            validate_enums.ensure_nonempty_sequence_of_enum_types(
                 param=(),
                 param_name="valid_enums",
             )
         with self.assertRaises(ValueError):
-            validate_enums.ensure_sequence_of_enums(
+            validate_enums.ensure_nonempty_sequence_of_enum_types(
                 param=[],
                 param_name="valid_enums",
             )
@@ -66,7 +66,7 @@ class TestEnsureSequenceOfEnums(unittest.TestCase):
         self,
     ):
         with self.assertRaises(TypeError):
-            validate_enums.ensure_sequence_of_enums(
+            validate_enums.ensure_nonempty_sequence_of_enum_types(
                 param=Corners, # pyright: ignore[reportArgumentType]
                 param_name="valid_enums",
             )
@@ -75,12 +75,12 @@ class TestEnsureSequenceOfEnums(unittest.TestCase):
         self,
     ):
         with self.assertRaises(TypeError):
-            validate_enums.ensure_sequence_of_enums(
+            validate_enums.ensure_nonempty_sequence_of_enum_types(
                 param=["Corners"], # pyright: ignore[reportArgumentType]
                 param_name="valid_enums",
             )
         with self.assertRaises(TypeError):
-            validate_enums.ensure_sequence_of_enums(
+            validate_enums.ensure_nonempty_sequence_of_enum_types(
                 param=[Corners, "Sides"], # pyright: ignore[reportArgumentType]
                 param_name="valid_enums",
             )
@@ -89,12 +89,12 @@ class TestEnsureSequenceOfEnums(unittest.TestCase):
         self,
     ):
         with self.assertRaises(TypeError):
-            validate_enums.ensure_sequence_of_enums(
+            validate_enums.ensure_nonempty_sequence_of_enum_types(
                 param=[Corners, int], # pyright: ignore[reportArgumentType]
                 param_name="valid_enums",
             )
         with self.assertRaises(TypeError):
-            validate_enums.ensure_sequence_of_enums(
+            validate_enums.ensure_nonempty_sequence_of_enum_types(
                 param=(str,), # pyright: ignore[reportArgumentType]
                 param_name="valid_enums",
             )

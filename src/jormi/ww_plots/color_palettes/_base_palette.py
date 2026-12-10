@@ -7,10 +7,7 @@
 ## stdlib
 import dataclasses
 
-from abc import (
-    ABC,
-    abstractmethod,
-)
+from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
 ## third-party
@@ -30,7 +27,7 @@ from jormi.ww_validation import validate_types
 ##
 
 
-def ensure_palette_range(
+def ensure_palette_range_in_unit_interval(
     palette_range: tuple[float, float],
 ) -> None:
     validate_types.ensure_ordered_pair(
@@ -54,7 +51,7 @@ def ensure_palette_range(
     )
 
 
-def resolve_palette(
+def resolve_palette_cmap(
     palette_name: str,
 ) -> mpl_colors.Colormap:
     validate_types.ensure_nonempty_string(
@@ -72,23 +69,8 @@ def subset_palette(
     palette_range: tuple[float, float],
     palette_label: str,
 ) -> mpl_colors.Colormap:
+    ensure_palette_range_in_unit_interval(palette_range)
     palette_min, palette_max = palette_range
-    validate_types.ensure_in_bounds(
-        param=palette_min,
-        min_value=0.0,
-        max_value=1.0,
-        param_name="palette_range[0]",
-    )
-    validate_types.ensure_in_bounds(
-        param=palette_max,
-        min_value=0.0,
-        max_value=1.0,
-        param_name="palette_range[1]",
-    )
-    validate_types.ensure_ordered_pair(
-        param=palette_range,
-        param_name="palette_range",
-    )
     if (palette_min == 0.0) and (palette_max == 1.0):
         return palette_cmap
     ## look-up table size should have 256 values; match 8-bit color depth (this exceeds perceptual resolution)

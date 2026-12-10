@@ -14,10 +14,7 @@ from numpy.typing import NDArray
 
 ## local
 from jormi.ww_arrays.farray_algebra import decompose_gradients
-from jormi.ww_arrays.uniform_grid.farrays_3d import (
-    farray_operators,
-    farray_types,
-)
+from jormi.ww_arrays.uniform_grid.farrays_3d import farray_operators, farray_types
 from jormi.ww_validation import validate_types
 
 ##
@@ -185,7 +182,7 @@ def compute_tnb_farrays(
     grad_f_r2tarray_3d = farray_operators.compute_varray_grad(
         varray_3d=varray_3d,
         cell_widths_3d=cell_widths_3d,
-        grad_f_r2tarray_3d=None,
+        out_r2tarray_3d=None,
         grad_order=grad_order,
     )
     return decompose_gradients.compute_tnb_farrays(
@@ -218,7 +215,7 @@ def compute_curvature_sarray(
         require_positive=True,
     )
     ## promote low-precision inputs so gradient and curvature algebra run in float64
-    varray_3d = farray_operators._as_float_view(varray_3d)
+    varray_3d = farray_operators.as_float_farray(varray_3d)
     ## |f|^2 = f_i f_i
     f_magn_sq_sarray_3d = farray_operators.compute_sum_of_varray_comps_squared(
         varray_3d=varray_3d,
@@ -231,7 +228,7 @@ def compute_curvature_sarray(
         grad_order=grad_order,
     )
     ## term2_j = f_j * [f_m * term1_m]
-    normal_prefactor_sarray_3d = farray_operators.compute_dot_over_varray_comps(
+    normal_prefactor_sarray_3d = farray_operators.compute_varray_dot_product(
         f_varray_3d=varray_3d,
         g_varray_3d=normal_term1_varray_3d,
     )
@@ -274,14 +271,14 @@ def compute_magnetic_curvature_farrays(
     tangent_uvarray_3d: NDArray[Any],
     normal_uvarray_3d: NDArray[Any],
     cell_widths_3d: tuple[float, float, float],
-    grad_v_r2tarray_3d: NDArray[Any] | None = None,
+    tmp_r2tarray_3d: NDArray[Any] | None = None,
     grad_order: int = 2,
 ) -> decompose_gradients.MagneticCurvatureFArrays:
     """Compute the curvature, stretching, and compression terms of a 3D velocity varray; see `decompose_gradients.compute_magnetic_curvature_farrays`."""
     grad_v_r2tarray_3d = farray_operators.compute_varray_grad(
         varray_3d=v_varray_3d,
         cell_widths_3d=cell_widths_3d,
-        grad_f_r2tarray_3d=grad_v_r2tarray_3d,
+        out_r2tarray_3d=tmp_r2tarray_3d,
         grad_order=grad_order,
     )
     return decompose_gradients.compute_magnetic_curvature_farrays(

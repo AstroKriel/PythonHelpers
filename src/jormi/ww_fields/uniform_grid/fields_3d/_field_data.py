@@ -14,6 +14,7 @@ from numpy.typing import NDArray
 ## local
 from jormi.ww_arrays.farray_algebra import farray_types
 from jormi.ww_fields import _field_data
+from jormi.ww_validation import validate_types
 
 ##
 ## --- 3D SCALAR / VECTOR / RANK-2 TENSOR NDARRAY
@@ -92,10 +93,11 @@ def ensure_3d_sdata(
     param_name: str = "<sdata_3d>",
 ) -> None:
     """Ensure `sdata_3d` is ScalarFieldData_3D with 3D scalar layout."""
-    if not isinstance(sdata_3d, ScalarFieldData_3D):  # pyright: ignore[reportUnnecessaryIsInstance]
-        raise TypeError(  # pyright: ignore[reportUnreachable]
-            f"`{param_name}` must be ScalarFieldData_3D; got type={type(sdata_3d)}.",
-        )
+    validate_types.ensure_type(
+        param=sdata_3d,
+        param_name=param_name,
+        valid_types=ScalarFieldData_3D,
+    )
     _field_data.ensure_fdata_metadata(
         fdata=sdata_3d,
         num_comps=1,
@@ -111,10 +113,11 @@ def ensure_3d_vdata(
     param_name: str = "<vdata_3d>",
 ) -> None:
     """Ensure `vdata_3d` is VectorFieldData_3D with 3 components in 3D."""
-    if not isinstance(vdata_3d, VectorFieldData_3D):  # pyright: ignore[reportUnnecessaryIsInstance]
-        raise TypeError(  # pyright: ignore[reportUnreachable]
-            f"`{param_name}` must be VectorFieldData_3D; got type={type(vdata_3d)}.",
-        )
+    validate_types.ensure_type(
+        param=vdata_3d,
+        param_name=param_name,
+        valid_types=VectorFieldData_3D,
+    )
     _field_data.ensure_fdata_metadata(
         fdata=vdata_3d,
         num_comps=3,
@@ -130,10 +133,11 @@ def ensure_3d_r2tdata(
     param_name: str = "<r2tdata_3d>",
 ) -> None:
     """Ensure `r2tdata_3d` is Rank2TensorData_3D with 3x3 components in 3D."""
-    if not isinstance(r2tdata_3d, Rank2TensorData_3D):  # pyright: ignore[reportUnnecessaryIsInstance]
-        raise TypeError(  # pyright: ignore[reportUnreachable]
-            f"`{param_name}` must be Rank2TensorData_3D; got type={type(r2tdata_3d)}.",
-        )
+    validate_types.ensure_type(
+        param=r2tdata_3d,
+        param_name=param_name,
+        valid_types=Rank2TensorData_3D,
+    )
     _field_data.ensure_fdata_metadata(
         fdata=r2tdata_3d,
         num_comps=9,
@@ -148,7 +152,7 @@ def ensure_3d_r2tdata(
 ##
 
 
-def extract_3d_sarray(
+def extract_3d_sarray_from_sdata(
     sdata_3d: ScalarFieldData_3D,
     *,
     param_name: str = "<sdata_3d>",
@@ -161,7 +165,7 @@ def extract_3d_sarray(
     return sdata_3d.farray
 
 
-def extract_3d_varray(
+def extract_3d_varray_from_vdata(
     vdata_3d: VectorFieldData_3D,
     *,
     param_name: str = "<vdata_3d>",
@@ -174,7 +178,7 @@ def extract_3d_varray(
     return vdata_3d.farray
 
 
-def extract_3d_r2tarray(
+def extract_3d_r2tarray_from_r2tdata(
     r2tdata_3d: Rank2TensorData_3D,
     *,
     param_name: str = "<r2tdata_3d>",

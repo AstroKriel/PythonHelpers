@@ -15,7 +15,6 @@ from numpy.typing import NDArray
 from scipy.optimize import curve_fit as scipy_curve_fit
 
 ## local
-from jormi import ww_lists
 from jormi.ww_arrays import compute_norms
 from jormi.ww_data.series_types import GaussianSeries
 from jormi.ww_io import manage_log
@@ -26,7 +25,7 @@ from jormi.ww_validation import validate_arrays, validate_types
 ##
 
 
-def get_linear_intercept(
+def compute_linear_intercept(
     *,
     slope: float,
     x_ref: float,
@@ -51,7 +50,7 @@ def get_linear_intercept(
     return y_ref - slope * x_ref
 
 
-def get_powerlaw_amplitude(
+def compute_powerlaw_amplitude(
     *,
     exponent: float,
     x_ref: float,
@@ -81,7 +80,7 @@ def get_powerlaw_amplitude(
     return y_ref / x_ref**exponent
 
 
-def get_line_angle(
+def compute_line_angle_deg(
     *,
     slope: float,
     domain_bounds: tuple[float, float, float, float],
@@ -162,7 +161,7 @@ class Model:
         values_vector: list[Any] | NDArray[Any],
         sigmas_vector: list[Any] | NDArray[Any] | None = None,
     ) -> dict[str, FitStatistic]:
-        values_array = validate_arrays.as_1d(
+        values_array = validate_arrays.as_1d_float64_array(
             array_like=values_vector,
             check_finite=True,
         )
@@ -170,7 +169,7 @@ class Model:
             raise ValueError("`values_vector` length does not match `param_names`.")
         sigmas_array = None
         if sigmas_vector is not None:
-            sigmas_array = validate_arrays.as_1d(
+            sigmas_array = validate_arrays.as_1d_float64_array(
                 array_like=sigmas_vector,
                 check_finite=False,
             )
@@ -235,20 +234,15 @@ class FitSummary:
         self,
     ):
         ## validate that all fitted parameters have recorded fit statistics
-        missing_params = set(self.model.param_names) - set(
-            self.fit_stats.keys(),
+        validate_types.ensure_dict_has_keys(
+            self.fit_stats,
+            required_keys=set(self.model.param_names),
+            param_name="fit_stats",
         )
-        if missing_params:
-            missing_string = ww_lists.as_string(
-                elems=sorted(missing_params),
-                wrap_in_quotes=True,
-                conjunction="and",
-            )
-            raise ValueError(f"missing parameter(s): {missing_string}.")
         ## validate the residual summary against the fit size
         validate_arrays.ensure_array(self.residual_array)
         validate_arrays.ensure_1d(self.residual_array)
-        validate_arrays.ensure_finite(self.residual_array)
+        validate_arrays.ensure_finite_array(self.residual_array)
         if self.residual_array.size != self.num_points:
             raise ValueError("`num_points` must equal the length of `residual_array`.")
 
@@ -291,7 +285,7 @@ class FitSummary:
         self,
         x_values: list[Any] | NDArray[Any],
     ) -> NDArray[Any]:
-        x_data_array = validate_arrays.as_1d(
+        x_data_array = validate_arrays.as_1d_float64_array(
             array_like=x_values,
             check_finite=True,
         )
@@ -311,9 +305,11 @@ class LinearFitSummary(FitSummary):
     ):
         super().__post_init__()
         ## validate the linear-model parameter set
-        for required_key in ("slope", "intercept"):
-            if required_key not in self.fit_stats:
-                raise ValueError(f"LinearFitSummary requires `{required_key}` in fit_stats.")
+        validate_types.ensure_dict_has_keys(
+            self.fit_stats,
+            required_keys={"slope", "intercept"},
+            param_name="fit_stats",
+        )
 
     @property
     def slope(
@@ -380,10 +376,10 @@ def _fixed_slope_model_fn_curve_fit(
 ##
 
 
-def fit_linear_model(
+def fit_line(
     gaussian_series: GaussianSeries,
 ) -> LinearFitSummary:
-    """Fit a linear model to a 1D gaussian_series using least squares."""
+    """Fit a line to a 1D `gaussian_series` using least squares."""
     validate_types.ensure_type(
         param=gaussian_series,
         valid_types=GaussianSeries,

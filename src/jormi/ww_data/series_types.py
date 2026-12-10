@@ -42,8 +42,8 @@ class DataSeries:
         self,
     ):
         ## validate each coordinate series independently
-        self._ensure_data_array(array=self.x_values)
-        self._ensure_data_array(array=self.y_values)
+        self._ensure_finite_nonconstant_1d_array(array=self.x_values)
+        self._ensure_finite_nonconstant_1d_array(array=self.y_values)
         ## validate paired x/y sampling
         validate_arrays.ensure_same_shape(
             array_a=self.x_values,
@@ -51,35 +51,26 @@ class DataSeries:
         )
 
     @staticmethod
-    def _ensure_data_array(
+    def _ensure_finite_nonconstant_1d_array(
         *,
         array: NDArray[Any],
-        rel_tol: float = 1e-2,
         abs_tol: float = 1e-9,
     ):
-        validate_arrays.ensure_nonempty(array)
-        validate_arrays.ensure_finite(array)
+        validate_arrays.ensure_nonempty_array(array)
+        validate_arrays.ensure_finite_array(array)
         validate_arrays.ensure_1d(array)
         value_range = numpy.max(array) - numpy.min(array)
-        ref_value = max(
-            1.0,  # clamp: prevents near-zero scale from inflating the ratio
-            numpy.median(
-                numpy.abs(
-                    array,
-                ),
-            ),  # robust estimate of typical data magnitude
-        )
-        if (value_range / ref_value < rel_tol) and (value_range < abs_tol):
+        if value_range < abs_tol:
             raise ValueError("data values are (nearly) identical.")
 
     @staticmethod
-    def _ensure_sigma_array(
+    def _ensure_positive_sigmas_match_shape(
         *,
         sigma_array: NDArray[Any],
         ref_array: NDArray[Any],
     ):
-        validate_arrays.ensure_nonempty(sigma_array)
-        validate_arrays.ensure_finite(sigma_array)
+        validate_arrays.ensure_nonempty_array(sigma_array)
+        validate_arrays.ensure_finite_array(sigma_array)
         validate_arrays.ensure_1d(sigma_array)
         validate_arrays.ensure_same_shape(
             array_a=sigma_array,
@@ -144,12 +135,12 @@ class GaussianSeries(DataSeries):
         super().__post_init__()
         ## validate the optional uncertainty arrays against their data axes
         if self.x_sigmas is not None:
-            self._ensure_sigma_array(
+            self._ensure_positive_sigmas_match_shape(
                 sigma_array=self.x_sigmas,
                 ref_array=self.x_values,
             )
         if self.y_sigmas is not None:
-            self._ensure_sigma_array(
+            self._ensure_positive_sigmas_match_shape(
                 sigma_array=self.y_sigmas,
                 ref_array=self.y_values,
             )
@@ -219,7 +210,7 @@ class DistributionSeries(DataSeries):
             (self.y_p84_values, self.y_values),
         ]:
             if sigma_array is not None:
-                self._ensure_sigma_array(
+                self._ensure_positive_sigmas_match_shape(
                     sigma_array=sigma_array,
                     ref_array=ref_array,
                 )

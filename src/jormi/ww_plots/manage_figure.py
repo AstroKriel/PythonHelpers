@@ -47,7 +47,7 @@ PanelGrid = _layout_figure.PanelGrid
 get_figure = _layout_figure.get_figure
 as_panel_list = _layout_figure.as_panel_list
 compute_colorbar_thickness_fraction = _layout_figure.compute_colorbar_thickness_fraction
-compute_panel_fractional_bounds = _layout_figure.compute_panel_fractional_bounds
+compute_neighbour_panel_fractional_bounds = _layout_figure.compute_neighbour_panel_fractional_bounds
 register_colorbar = _layout_figure.register_colorbar
 register_shared_label = _layout_figure.register_shared_label
 
@@ -59,7 +59,7 @@ register_shared_label = _layout_figure.register_shared_label
 DEFAULT_PANEL_ASPECT_RATIO: float = 1.5
 
 
-def _ensure_figure_sizing(
+def _ensure_single_figure_length_scale(
     *,
     panel_width_cm: float | None,
     figure_layout: style_figure.FigureLayout | None,
@@ -204,9 +204,14 @@ def create_figure(
             )
     ## a 1x1 grid is rejected above, so both being 1 means the arguments were omitted
     is_single_panel = (num_panel_rows == 1) and (num_panel_cols == 1)
-    if (panel_aspect_ratio is not None) and not (panel_aspect_ratio > 0):
-        raise ValueError(f"`panel_aspect_ratio` must be positive, but got {panel_aspect_ratio}.")
-    _ensure_figure_sizing(
+    validate_types.ensure_finite_scalar(
+        param=panel_aspect_ratio,
+        param_name="panel_aspect_ratio",
+        allow_none=True,
+        require_positive=True,
+        allow_zero=False,
+    )
+    _ensure_single_figure_length_scale(
         panel_width_cm=panel_width_cm,
         figure_layout=figure_layout,
     )
@@ -243,7 +248,7 @@ def create_figure(
     )
     ## the gap arguments were folded into the composed layout, so read them back from it
     panel_gaps = figure_layout.panel_gaps
-    ## the shape set above is provisional; `save_figure` measures the labels and resizes it
+    ## the shape set above is provisional; `save_and_close_figure` measures the labels and resizes it
     panel_width_pt = None if (panel_width_cm is None) else style_figure.PT_PER_CM * panel_width_cm
     _layout_figure.RESOLVED_LAYOUTS[figure] = _layout_figure.ResolvedLayout(
         num_panel_rows=num_panel_rows,
@@ -391,7 +396,7 @@ def add_inset_panel(
 ##
 
 
-def save_figure(
+def save_and_close_figure(
     *,
     figure: mpl_figure.Figure,
     figure_path: str | pathlib.Path,
@@ -400,11 +405,11 @@ def save_figure(
     verbose: bool = True,
 ) -> None:
     """
-    Save `figure` to `figure_path`; close it.
+    Save `figure` to `figure_path`; close it even when saving fails.
 
     `pixels_per_cm` is how finely a raster is sampled, in the cm a figure is sized in;
     Matplotlib wants it per inch. It defaults to the value the active style asks for.
-    Accepts `.png` or `.pdf` paths; errors are logged rather than raised.
+    Accepts `.png` or `.pdf` paths; save errors propagate to the caller.
     """
     if figure_params is None:
         figure_params = style_figure.get_figure_params()
@@ -412,8 +417,13 @@ def save_figure(
         pixels_per_cm = figure_params.save_params.pixels_per_cm
     if not str(figure_path).endswith(".png") and not str(figure_path).endswith(".pdf"):
         raise ValueError("figures must end with `.png` or `.pdf`.")
-    if not (pixels_per_cm > 0):
-        raise ValueError(f"`pixels_per_cm` must be positive, but got {pixels_per_cm}.")
+    validate_types.ensure_finite_scalar(
+        param=pixels_per_cm,
+        param_name="pixels_per_cm",
+        allow_none=False,
+        require_positive=True,
+        allow_zero=False,
+    )
     try:
         ## a figure built with `panel_aspect_ratio` is sized here rather than at creation, since
         ## only now does every label it has to hold exist to be measured
@@ -437,20 +447,6 @@ def save_figure(
                 message="Saved figure.",
                 notes={"file": str(figure_path)},
             )
-    except FileNotFoundError as exception:
-        manage_log.log_error(text=f"FileNotFoundError: {exception}")
-    except PermissionError as exception:
-        manage_log.log_error(
-            text=f"PermissionError: You do not have permission to save to: {figure_path}",
-            notes={"details": str(exception)},
-        )
-    except IOError as exception:
-        manage_log.log_error(
-            text=f"IOError: An error occurred while trying to save the figure to: {figure_path}",
-            notes={"details": str(exception)},
-        )
-    except Exception as exception:
-        manage_log.log_error(text=f"Unexpected error while saving the figure to {figure_path}: {exception}")
     finally:
         mpl_plot.close(figure)
 

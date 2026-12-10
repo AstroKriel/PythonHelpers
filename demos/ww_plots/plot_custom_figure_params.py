@@ -82,7 +82,7 @@ def main() -> None:
         figure_params=LIGHT_FIGURE_PARAMS,
     )
     plot_demo_curve(panel=light_panel)
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=light_figure,
         figure_path=LIGHT_FIGURE_PATH,
     )
@@ -94,7 +94,7 @@ def main() -> None:
         figure_params=DARK_FIGURE_PARAMS,
     )
     plot_demo_curve(panel=dark_panel)
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=dark_figure,
         figure_path=DARK_FIGURE_PATH,
     )

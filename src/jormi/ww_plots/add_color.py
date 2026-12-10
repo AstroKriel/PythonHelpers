@@ -12,7 +12,11 @@ import matplotlib.cm as mpl_cm
 import matplotlib.colorbar as mpl_colorbar
 
 ## local
-from jormi.ww_plots import color_palettes, manage_figure, style_figure
+from jormi.ww_plots import (
+    color_palettes,
+    manage_figure,
+    style_figure,
+)
 from jormi.ww_types import box_positions
 from jormi.ww_validation import validate_box_positions, validate_types
 
@@ -51,7 +55,7 @@ ContinuousPaletteConfig = SequentialPaletteConfig | DivergingPaletteConfig
 PaletteConfig = SequentialPaletteConfig | DivergingPaletteConfig | DiscretePaletteConfig
 
 
-def resolve_continuous_palette_config(
+def create_continuous_palette_config(
     *,
     pivot_value: float | None,
     value_range: tuple[float, float],
@@ -83,55 +87,7 @@ def resolve_continuous_palette_config(
     return DivergingPaletteConfig(mid_value=pivot_value, palette_name=diverging_palette_name, palette_range=palette_range)
 
 
-def ensure_sequential_palette_config(
-    config: PaletteConfig,
-    *,
-    param_name: str = "<palette_config>",
-) -> None:
-    """Raise TypeError if config is not a SequentialPaletteConfig."""
-    if not isinstance(config, SequentialPaletteConfig):
-        raise TypeError(
-            f"`{param_name}` must be a SequentialPaletteConfig, got {type(config).__name__}.",
-        )
-
-
-def ensure_diverging_palette_config(
-    config: PaletteConfig,
-    *,
-    param_name: str = "<palette_config>",
-) -> None:
-    """Raise TypeError if config is not a DivergingPaletteConfig."""
-    if not isinstance(config, DivergingPaletteConfig):
-        raise TypeError(
-            f"`{param_name}` must be a DivergingPaletteConfig, got {type(config).__name__}.",
-        )
-
-
-def ensure_continuous_palette_config(
-    config: PaletteConfig,
-    *,
-    param_name: str = "<palette_config>",
-) -> None:
-    """Raise TypeError if config is not a continuous palette config (sequential or diverging)."""
-    if not isinstance(config, (SequentialPaletteConfig, DivergingPaletteConfig)):
-        raise TypeError(
-            f"`{param_name}` must be a continuous palette config (SequentialPaletteConfig or DivergingPaletteConfig), got {type(config).__name__}.",
-        )
-
-
-def ensure_discrete_palette_config(
-    config: PaletteConfig,
-    *,
-    param_name: str = "<palette_config>",
-) -> None:
-    """Raise TypeError if config is not a DiscretePaletteConfig."""
-    if not isinstance(config, DiscretePaletteConfig):
-        raise TypeError(
-            f"`{param_name}` must be a DiscretePaletteConfig, got {type(config).__name__}.",
-        )
-
-
-def _ensure_value_range(
+def _as_required_value_range(
     *,
     config: PaletteConfig,
     value_range: tuple[float, float] | None,
@@ -160,7 +116,7 @@ def make_palette(
             return color_palettes.SequentialPalette.from_name(
                 palette_name=config.palette_name,
                 palette_range=config.palette_range,
-                value_range=_ensure_value_range(
+                value_range=_as_required_value_range(
                     config=config,
                     value_range=value_range,
                 ),
@@ -169,7 +125,7 @@ def make_palette(
             return color_palettes.DivergingPalette.from_name(
                 palette_name=config.palette_name,
                 palette_range=config.palette_range,
-                value_range=_ensure_value_range(
+                value_range=_as_required_value_range(
                     config=config,
                     value_range=value_range,
                 ),
@@ -202,7 +158,7 @@ _SIDE_TO_ORIENTATION: dict[_Side, str] = {
 }
 
 
-def _resolve_colorbar_gap_pt(
+def _get_colorbar_gap_pt(
     *,
     colorbar_side: _Side,
     colorbar_gap_pt: float | None,
@@ -243,7 +199,7 @@ def _compute_colorbar_gap_fraction(
     Matplotlib places panels in.
     """
     is_beside_panel = colorbar_side in (_Side.Left, _Side.Right)
-    resolved_gap_pt = _resolve_colorbar_gap_pt(
+    resolved_gap_pt = _get_colorbar_gap_pt(
         colorbar_side=colorbar_side,
         colorbar_gap_pt=colorbar_gap_pt,
         figure_params=figure_params,
@@ -258,7 +214,7 @@ def _compute_colorbar_gap_fraction(
     return resolved_gap_pt / figure_length_pt
 
 
-def _label_colorbar(
+def _place_colorbar_label_and_ticks(
     *,
     colorbar: mpl_colorbar.Colorbar,
     label: str | None,
@@ -362,7 +318,7 @@ def add_colorbar(
         require_positive=True,
         allow_zero=False,
     )
-    panel_bounds = manage_figure.compute_panel_fractional_bounds(
+    panel_bounds = manage_figure.compute_neighbour_panel_fractional_bounds(
         neighbouring_panels=neighbouring_panels,
         side=colorbar_side,
         gap_fraction=_compute_colorbar_gap_fraction(
@@ -395,7 +351,7 @@ def add_colorbar(
         side=colorbar_side,
         length_fraction=colorbar_length_fraction,
         aspect_ratio=colorbar_aspect_ratio,
-        gap_pt=_resolve_colorbar_gap_pt(
+        gap_pt=_get_colorbar_gap_pt(
             colorbar_side=colorbar_side,
             colorbar_gap_pt=colorbar_gap_pt,
             figure_params=figure_params,
@@ -412,7 +368,7 @@ def add_colorbar(
         cax=colorbar_panel,
         orientation=colorbar_orientation,
     )
-    _label_colorbar(
+    _place_colorbar_label_and_ticks(
         colorbar=colorbar,
         label=label,
         colorbar_side=colorbar_side,
@@ -516,12 +472,12 @@ def add_inset_colorbar(
         corner_gap_y_pt = None
     else:
         corner_gap_x_pt, corner_gap_y_pt = corner_gaps_pt
-    resolved_gap_x_pt = _resolve_colorbar_gap_pt(
+    resolved_gap_x_pt = _get_colorbar_gap_pt(
         colorbar_side=_Side.Left,
         colorbar_gap_pt=corner_gap_x_pt,
         figure_params=figure_params,
     )
-    resolved_gap_y_pt = _resolve_colorbar_gap_pt(
+    resolved_gap_y_pt = _get_colorbar_gap_pt(
         colorbar_side=_Side.Top,
         colorbar_gap_pt=corner_gap_y_pt,
         figure_params=figure_params,
@@ -558,7 +514,7 @@ def add_inset_colorbar(
         cax=colorbar_panel,
         orientation="horizontal",
     )
-    _label_colorbar(
+    _place_colorbar_label_and_ticks(
         colorbar=colorbar,
         label=label,
         colorbar_side=_CORNER_TO_LABEL_SIDE[colorbar_corner],

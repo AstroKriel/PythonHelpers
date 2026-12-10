@@ -71,20 +71,20 @@ class TestEnsureR2tarray(unittest.TestCase):
             farray_types.ensure_r2tarray(numpy.zeros((3, 3)))
 
 
-class TestEnsureUvarrayMagnitude(unittest.TestCase):
+class TestEnsureUnitMagnitudeVarray(unittest.TestCase):
 
     def test_accepts_unit_vectors(
         self,
     ) -> None:
         uvarray = numpy.zeros((3, _NUM_POINTS))
         uvarray[2] = 1.0
-        farray_types.ensure_uvarray_magnitude(uvarray)
+        farray_types.ensure_unit_magnitude_varray(uvarray)
 
     def test_rejects_non_unit_vectors(
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            farray_types.ensure_uvarray_magnitude(numpy.full((3, _NUM_POINTS), 1.0))
+            farray_types.ensure_unit_magnitude_varray(numpy.full((3, _NUM_POINTS), 1.0))
 
     def test_rejects_nonfinite_vectors(
         self,
@@ -93,7 +93,7 @@ class TestEnsureUvarrayMagnitude(unittest.TestCase):
         uvarray[0] = 1.0
         uvarray[0, 3] = numpy.nan
         with self.assertRaises(ValueError):
-            farray_types.ensure_uvarray_magnitude(uvarray)
+            farray_types.ensure_unit_magnitude_varray(uvarray)
 
 
 ##

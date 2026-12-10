@@ -13,10 +13,7 @@ from numpy.typing import NDArray
 ## local
 from jormi.ww_arrays import allocate_farrays
 from jormi.ww_arrays.farray_algebra import tensor_operators, vector_operators
-from jormi.ww_arrays.uniform_grid.farrays_3d import (
-    difference_sarrays,
-    farray_types,
-)
+from jormi.ww_arrays.uniform_grid.farrays_3d import difference_sarrays, farray_types
 from jormi.ww_validation import validate_arrays, validate_types
 
 ##
@@ -24,7 +21,7 @@ from jormi.ww_validation import validate_arrays, validate_types
 ##
 
 
-def _as_float_view(
+def as_float_farray(
     farray: NDArray[Any],
 ) -> NDArray[Any]:
     """Promote from integers/low-precision to float64 for safe reductions."""
@@ -49,7 +46,7 @@ def compute_sarray_rms(
         sarray_3d=sarray_3d,
         param_name="<sarray_3d>",
     )
-    float_sarray_3d = _as_float_view(sarray_3d)
+    float_sarray_3d = as_float_farray(sarray_3d)
     return float(
         numpy.sqrt(
             numpy.mean(
@@ -77,7 +74,7 @@ def compute_sarray_volume_integral(
         allow_none=False,
         require_positive=True,
     )
-    float_sarray_3d = _as_float_view(sarray_3d)
+    float_sarray_3d = as_float_farray(sarray_3d)
     return float(cell_volume * numpy.sum(float_sarray_3d))
 
 
@@ -104,10 +101,10 @@ def compute_sarray_grad(
         allow_none=False,
         require_positive=True,
     )
-    nabla = difference_sarrays.get_grad_fn(grad_order)
+    nabla = difference_sarrays.get_centered_difference_function(grad_order)
     num_cells_x, num_cells_y, num_cells_z = sarray_3d.shape
     dtype = numpy.result_type(sarray_3d.dtype, numpy.float64)
-    grad_f_varray_3d = allocate_farrays.ensure_farray_metadata(
+    grad_f_varray_3d = allocate_farrays.get_or_allocate_farray(
         farray_shape=(3, num_cells_x, num_cells_y, num_cells_z),
         farray=out_varray_3d,
         dtype=dtype,
@@ -145,7 +142,7 @@ def scale_sarray_inplace(
     sarray_3d *= numpy.asarray(scale, dtype=sarray_3d.dtype)
 
 
-def sqrt_sarray_inplace(
+def compute_sarray_sqrt_inplace(
     sarray_3d: NDArray[Any],
 ) -> None:
     """Take the square-root of a 3D scalar array in-place."""
@@ -184,7 +181,7 @@ def compute_sum_of_varray_comps_squared(
     )
 
 
-def compute_dot_over_varray_comps(
+def compute_varray_dot_product(
     *,
     f_varray_3d: NDArray[Any],
     g_varray_3d: NDArray[Any],
@@ -205,7 +202,7 @@ def compute_dot_over_varray_comps(
         varray_3d=g_varray_3d,
         param_name="<g_varray_3d>",
     )
-    return vector_operators.compute_dot_over_varray_comps(
+    return vector_operators.compute_varray_dot_product(
         f_varray=f_varray_3d,
         g_varray=g_varray_3d,
         out_sarray=out_sarray_3d,
@@ -247,14 +244,14 @@ def compute_varray_directional_derivative(
         allow_none=False,
         require_positive=True,
     )
-    nabla = difference_sarrays.get_grad_fn(grad_order)
+    nabla = difference_sarrays.get_centered_difference_function(grad_order)
     domain_shape = along_varray_3d.shape[1:]
     dtype = numpy.result_type(
         target_varray_3d.dtype,
         along_varray_3d.dtype,
         numpy.float64,
     )
-    out_varray_3d = allocate_farrays.ensure_farray_metadata(
+    out_varray_3d = allocate_farrays.get_or_allocate_farray(
         farray_shape=(3, *domain_shape),
         farray=out_varray_3d,
         dtype=dtype,
@@ -277,7 +274,7 @@ def compute_varray_grad(
     varray_3d: NDArray[Any],
     *,
     cell_widths_3d: tuple[float, float, float],
-    grad_f_r2tarray_3d: NDArray[Any] | None = None,
+    out_r2tarray_3d: NDArray[Any] | None = None,
     grad_order: int = 2,
 ) -> NDArray[Any]:
     """
@@ -300,33 +297,33 @@ def compute_varray_grad(
         allow_none=False,
         require_positive=True,
     )
-    nabla = difference_sarrays.get_grad_fn(grad_order)
+    nabla = difference_sarrays.get_centered_difference_function(grad_order)
     num_cells_x, num_cells_y, num_cells_z = varray_3d.shape[1:]
     dtype = numpy.result_type(varray_3d.dtype, numpy.float64)
-    grad_f_r2tarray_3d = allocate_farrays.ensure_farray_metadata(
+    out_r2tarray_3d = allocate_farrays.get_or_allocate_farray(
         farray_shape=(3, 3, num_cells_x, num_cells_y, num_cells_z),
-        farray=grad_f_r2tarray_3d,
+        farray=out_r2tarray_3d,
         dtype=dtype,
     )
     cell_width_x, cell_width_y, cell_width_z = cell_widths_3d
     ## fill d_i f_j tensor: (component-j, gradient-dir-i, x0, x1, x2)
     for comp_j in range(3):
-        grad_f_r2tarray_3d[comp_j, 0, ...] = nabla(
+        out_r2tarray_3d[comp_j, 0, ...] = nabla(
             sarray_3d=varray_3d[comp_j],
             cell_width=cell_width_x,
             grad_axis=0,
         )
-        grad_f_r2tarray_3d[comp_j, 1, ...] = nabla(
+        out_r2tarray_3d[comp_j, 1, ...] = nabla(
             sarray_3d=varray_3d[comp_j],
             cell_width=cell_width_y,
             grad_axis=1,
         )
-        grad_f_r2tarray_3d[comp_j, 2, ...] = nabla(
+        out_r2tarray_3d[comp_j, 2, ...] = nabla(
             sarray_3d=varray_3d[comp_j],
             cell_width=cell_width_z,
             grad_axis=2,
         )
-    return grad_f_r2tarray_3d
+    return out_r2tarray_3d
 
 
 def compute_varray_cross_product(
@@ -380,9 +377,9 @@ def compute_varray_curl(
         allow_none=False,
         require_positive=True,
     )
-    nabla = difference_sarrays.get_grad_fn(grad_order)
+    nabla = difference_sarrays.get_centered_difference_function(grad_order)
     cell_width_x, cell_width_y, cell_width_z = cell_widths_3d
-    curl_varray_3d = allocate_farrays.ensure_farray_metadata(
+    curl_varray_3d = allocate_farrays.get_or_allocate_farray(
         farray_shape=varray_3d.shape,
         dtype=varray_3d.dtype,
         farray=out_varray_3d,
@@ -455,10 +452,10 @@ def compute_varray_divergence(
         allow_none=False,
         require_positive=True,
     )
-    nabla = difference_sarrays.get_grad_fn(grad_order)
+    nabla = difference_sarrays.get_centered_difference_function(grad_order)
     cell_width_x, cell_width_y, cell_width_z = cell_widths_3d
     domain_shape = varray_3d.shape[1:]
-    div_sarray_3d = allocate_farrays.ensure_farray_metadata(
+    div_sarray_3d = allocate_farrays.get_or_allocate_farray(
         farray_shape=domain_shape,
         dtype=varray_3d.dtype,
         farray=out_sarray_3d,
@@ -563,10 +560,10 @@ def compute_r2tarray_divergence(
         allow_none=False,
         require_positive=True,
     )
-    nabla = difference_sarrays.get_grad_fn(grad_order)
+    nabla = difference_sarrays.get_centered_difference_function(grad_order)
     domain_shape = r2tarray_3d.shape[2:]
     dtype = numpy.result_type(r2tarray_3d.dtype, numpy.float64)
-    out_varray_3d = allocate_farrays.ensure_farray_metadata(
+    out_varray_3d = allocate_farrays.get_or_allocate_farray(
         farray_shape=(3, *domain_shape),
         farray=out_varray_3d,
         dtype=dtype,
@@ -647,7 +644,7 @@ def compute_r2tarray_magnitude(
 ##
 
 
-def compute_varray_strain_rate(
+def compute_varray_traceless_strain_rate(
     v_varray_3d: NDArray[Any],
     *,
     cell_widths_3d: tuple[float, float, float],
@@ -668,26 +665,26 @@ def compute_varray_strain_rate(
     grad_v_r2tarray_3d = compute_varray_grad(
         varray_3d=v_varray_3d,
         cell_widths_3d=cell_widths_3d,
-        grad_f_r2tarray_3d=None,
+        out_r2tarray_3d=None,
         grad_order=grad_order,
     )
     return tensor_operators.compute_r2tarray_traceless_symmetric_part(grad_v_r2tarray_3d)
 
 
 ##
-## === KINETIC DISSIPATION
+## === STRAIN RATE DIVERGENCE
 ##
 
 
-def compute_varray_kinetic_dissipation(
+def compute_varray_strain_rate_divergence(
     v_varray_3d: NDArray[Any],
     *,
     cell_widths_3d: tuple[float, float, float],
     grad_order: int = 2,
 ) -> NDArray[Any]:
-    """Compute d_j S_ji for a 3D velocity varray u_j; see `compute_varray_strain_rate`
+    """Compute d_j S_ji for a 3D velocity varray u_j; see `compute_varray_traceless_strain_rate`
     for S_ij."""
-    strain_rate_r2tarray_3d = compute_varray_strain_rate(
+    strain_rate_r2tarray_3d = compute_varray_traceless_strain_rate(
         v_varray_3d,
         cell_widths_3d=cell_widths_3d,
         grad_order=grad_order,

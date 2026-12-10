@@ -20,10 +20,7 @@ import numpy
 ## local
 from jormi.ww_fns import parallel_dispatch
 from jormi.ww_io import manage_io
-from jormi.ww_plots import (
-    annotate_panel,
-    manage_figure,
-)
+from jormi.ww_plots import annotate_panel, manage_figure
 
 ##
 ## === WORKER FUNCTIONS
@@ -115,7 +112,7 @@ def plot_task(
         )
         fig_name = f"plot_with_{(num_samples):04d}_samples.png"
         figure_path = fig_directory / fig_name
-        manage_figure.save_figure(
+        manage_figure.save_and_close_figure(
             figure=figure,
             figure_path=figure_path,
             verbose=False,

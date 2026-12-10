@@ -42,24 +42,6 @@ def _ensure_same_varray_shapes(
         raise ValueError(f"vector arrays must share the same shape: {shape_summary}.")
 
 
-def _ensure_gradient_of_varray(
-    *,
-    varray: NDArray[Any],
-    grad_r2tarray: NDArray[Any],
-    varray_name: str,
-    grad_name: str,
-) -> None:
-    farray_types.ensure_r2tarray(
-        r2tarray=grad_r2tarray,
-        param_name=grad_name,
-    )
-    if varray.shape[1:] != grad_r2tarray.shape[2:]:
-        raise ValueError(
-            f"`{varray_name}` and `{grad_name}` must share a location shape:"
-            f" got {varray_name}={varray.shape}, {grad_name}={grad_r2tarray.shape}.",
-        )
-
-
 def _compute_inverse_where_positive(
     *,
     sarray: NDArray[Any],
@@ -119,7 +101,7 @@ class TNBDecomposedFArrays:
         )
         if self.tangent_uvarray.shape[1:] != self.curvature_sarray.shape:
             raise ValueError(
-                "TNBDecomposedFArrays curvature shape must match the location shape of"
+                "TNBDecomposedFArrays curvature shape must match the axes after the components of the"
                 f" vectors: curvature={self.curvature_sarray.shape},"
                 f" vectors={self.tangent_uvarray.shape[1:]}.",
             )
@@ -139,15 +121,11 @@ def compute_tnb_farrays(
         n_i     = kappa_i / |kappa|
         b_i     = (t x n)_i
     """
-    farray_types.ensure_varray(
+    farray_types.ensure_matching_varray_r2tarray_shapes(
         varray=varray,
-        param_name="<varray>",
-    )
-    _ensure_gradient_of_varray(
-        varray=varray,
-        grad_r2tarray=grad_r2tarray,
+        r2tarray=grad_r2tarray,
         varray_name="<varray>",
-        grad_name="<grad_r2tarray>",
+        r2tarray_name="<grad_r2tarray>",
     )
     ## |f|^2 = f_i f_i
     f_magn_sq_sarray = vector_operators.compute_sum_of_varray_comps_squared(
@@ -275,11 +253,11 @@ def compute_magnetic_curvature_farrays(
             "<normal_uvarray>": normal_uvarray,
         },
     )
-    _ensure_gradient_of_varray(
+    farray_types.ensure_matching_varray_r2tarray_shapes(
         varray=tangent_uvarray,
-        grad_r2tarray=grad_v_r2tarray,
+        r2tarray=grad_v_r2tarray,
         varray_name="<tangent_uvarray>",
-        grad_name="<grad_v_r2tarray>",
+        r2tarray_name="<grad_v_r2tarray>",
     )
     ## curvature = n_i n_j d_i u_j
     curvature_sarray = numpy.einsum(
@@ -316,15 +294,11 @@ def compute_stretching_farray(
 
     Leaner than `compute_magnetic_curvature_farrays`; it needs no normal vector and so no gradient of `b`.
     """
-    farray_types.ensure_varray(
+    farray_types.ensure_matching_varray_r2tarray_shapes(
         varray=b_varray,
-        param_name="<b_varray>",
-    )
-    _ensure_gradient_of_varray(
-        varray=b_varray,
-        grad_r2tarray=grad_v_r2tarray,
+        r2tarray=grad_v_r2tarray,
         varray_name="<b_varray>",
-        grad_name="<grad_v_r2tarray>",
+        r2tarray_name="<grad_v_r2tarray>",
     )
     tangent_uvarray = _compute_tangent_uvarray(varray=b_varray)
     stretching_sarray = numpy.einsum(

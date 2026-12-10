@@ -359,13 +359,13 @@ class TestHelmholtzDecomposition:
             manage_log.log_empty_lines()
         ## always save even on failure, so a fail stays inspectable
         figure_path = Path(__file__).parent / "helmholtz_decomposition.png"
-        manage_figure.save_figure(
+        manage_figure.save_and_close_figure(
             figure=figure,
             figure_path=figure_path,
         )
         assert not failed_vfields, (
             f"Test failed for the following vector field(s): "
-            f"{ww_lists.as_string(elems=failed_vfields)}"
+            f"{ww_lists.format_list_as_string(elems=failed_vfields)}"
         )
         manage_log.log_action(
             title="Helmholtz decomposition",

@@ -13,14 +13,8 @@ from numpy.typing import NDArray
 
 ## local
 from jormi.ww_arrays.farray_algebra import farray_types
-from jormi.ww_fields import (
-    _field_models,
-    cartesian_axes,
-)
-from jormi.ww_fields.uniform_grid.fields_3d import (
-    domain_models,
-    _field_data,
-)
+from jormi.ww_fields import _field_models, cartesian_axes
+from jormi.ww_fields.uniform_grid.fields_3d import _field_data, domain_models
 from jormi.ww_plots import latex_labels
 from jormi.ww_validation import validate_types
 
@@ -83,9 +77,9 @@ class VectorField_3D(_field_models.Field):
             vdata_3d=self.fdata,
             param_name="<vfield_3d.fdata>",
         )
-        self._ensure_axes()
+        self._ensure_default_comp_axes()
 
-    def _ensure_axes(
+    def _ensure_default_comp_axes(
         self,
     ) -> None:
         validate_types.ensure_type(
@@ -97,12 +91,6 @@ class VectorField_3D(_field_models.Field):
             raise ValueError(
                 "`<comp_axes>` must equal cartesian_axes.DEFAULT_3D_AXES_ORDER:"
                 f" got {self.comp_axes!r}.",
-            )
-        if self.fdata.num_comps != len(self.comp_axes):
-            raise ValueError(
-                "VectorField_3D component axes must match number of components:"
-                f" num_comps={self.fdata.num_comps},"
-                f" len(comp_axes)={len(self.comp_axes)}.",
             )
 
     @classmethod
@@ -126,7 +114,7 @@ class VectorField_3D(_field_models.Field):
             fdata_param_name="<varray_3d>",
         )
 
-    def get_vcomp_3d_sarray(
+    def extract_vcomp_3d_sarray(
         self,
         *,
         comp_axis: cartesian_axes.AxisLike_3D,
@@ -159,7 +147,7 @@ class UnitVectorField_3D(VectorField_3D):
             vfield_3d=self,
             param_name="<uvfield_3d>",
         )
-        farray_types.ensure_uvarray_magnitude(
+        farray_types.ensure_unit_magnitude_varray(
             varray=varray_3d,
             tol=self.tol,
             param_name="<uvfield_3d>",
@@ -290,46 +278,6 @@ def ensure_3d_r2tfield(
     )
 
 
-def ensure_3d_uniform_grid_domain_matches_sfield(
-    *,
-    sfield_3d: ScalarField_3D,
-    uniform_grid_domain_3d: domain_models.UniformGridDomain_3D,
-    domain_name: str = "<uniform_grid_domain_3d>",
-    sfield_name: str = "<sfield_3d>",
-) -> None:
-    """Ensure UniformGridDomain matches a 3D ScalarField_3D."""
-    ensure_3d_sfield(
-        sfield_3d=sfield_3d,
-        param_name=sfield_name,
-    )
-    _field_models.ensure_domain_matches_field(
-        domain=uniform_grid_domain_3d,
-        field=sfield_3d,
-        domain_name=domain_name,
-        field_name=sfield_name,
-    )
-
-
-def ensure_3d_uniform_grid_domain_matches_vfield(
-    *,
-    uniform_grid_domain_3d: domain_models.UniformGridDomain_3D,
-    vfield_3d: VectorField_3D,
-    domain_name: str = "<uniform_grid_domain_3d>",
-    vfield_name: str = "<vfield_3d>",
-) -> None:
-    """Ensure UniformGridDomain matches a 3D VectorField_3D."""
-    ensure_3d_vfield(
-        vfield_3d=vfield_3d,
-        param_name=vfield_name,
-    )
-    _field_models.ensure_domain_matches_field(
-        domain=uniform_grid_domain_3d,
-        field=vfield_3d,
-        domain_name=domain_name,
-        field_name=vfield_name,
-    )
-
-
 def ensure_same_3d_field_shape(
     *,
     field_3d_a: _field_models.Field,
@@ -417,7 +365,7 @@ def extract_3d_sarray(
         sfield_3d=sfield_3d,
         param_name=param_name,
     )
-    return _field_data.extract_3d_sarray(
+    return _field_data.extract_3d_sarray_from_sdata(
         sdata_3d=sfield_3d.fdata,
         param_name=f"{param_name}.fdata",
     )
@@ -433,7 +381,7 @@ def extract_3d_varray(
         vfield_3d=vfield_3d,
         param_name=param_name,
     )
-    return _field_data.extract_3d_varray(
+    return _field_data.extract_3d_varray_from_vdata(
         vdata_3d=vfield_3d.fdata,
         param_name=f"{param_name}.fdata",
     )
@@ -449,7 +397,7 @@ def extract_3d_r2tarray(
         r2tfield_3d=r2tfield_3d,
         param_name=param_name,
     )
-    return _field_data.extract_3d_r2tarray(
+    return _field_data.extract_3d_r2tarray_from_r2tdata(
         r2tdata_3d=r2tfield_3d.fdata,
         param_name=f"{param_name}.fdata",
     )
@@ -460,21 +408,7 @@ def extract_3d_r2tarray(
 ##
 
 
-def get_label(
-    field: _field_models.Field,
-    *,
-    param_name: str = "<field>",
-) -> latex_labels.LatexLabel:
-    """Return the label for any field, wrapping `field.latex_label` as a `LatexLabel`."""
-    validate_types.ensure_type(
-        param=field,
-        param_name=param_name,
-        valid_types=_field_models.Field,
-    )
-    return latex_labels.LatexLabel(content=field.latex_label)
-
-
-def get_vcomp_label(
+def get_vcomp_latex_label(
     vfield_3d: VectorField_3D,
     *,
     comp_axis: cartesian_axes.AxisLike_3D,

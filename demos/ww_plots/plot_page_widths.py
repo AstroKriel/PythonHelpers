@@ -314,7 +314,7 @@ def main() -> None:
                 panel=panel,
                 series=series_to_draw[0],
             )
-        manage_figure.save_figure(
+        manage_figure.save_and_close_figure(
             figure=figure,
             figure_path=figures_dir / f"page-width-{label.replace(' ', '-')}.png",
             pixels_per_cm=PIXELS_PER_CM,

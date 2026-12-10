@@ -30,14 +30,14 @@ def ensure_varray(
     *,
     param_name: str = "<varray>",
 ) -> None:
-    """Ensure `varray` has a leading component axis of length 3 followed by at least one location axis."""
+    """Ensure `varray` has shape `(3, *shape)` with at least one axis after the components."""
     validate_arrays.ensure_array(
         array=varray,
         param_name=param_name,
     )
     if (varray.ndim < 2) or (varray.shape[0] != 3):
         raise ValueError(
-            f"`{param_name}` must have shape (3, *location_shape);"
+            f"`{param_name}` must have shape (3, *shape);"
             f" got shape={varray.shape}.",
         )
 
@@ -47,19 +47,43 @@ def ensure_r2tarray(
     *,
     param_name: str = "<r2tarray>",
 ) -> None:
-    """Ensure `r2tarray` has two leading component axes of length 3 followed by at least one location axis."""
+    """Ensure `r2tarray` has shape `(3, 3, *shape)` with at least one axis after the components."""
     validate_arrays.ensure_array(
         array=r2tarray,
         param_name=param_name,
     )
     if (r2tarray.ndim < 3) or (r2tarray.shape[:2] != (3, 3)):
         raise ValueError(
-            f"`{param_name}` must have shape (3, 3, *location_shape);"
+            f"`{param_name}` must have shape (3, 3, *shape);"
             f" got shape={r2tarray.shape}.",
         )
 
 
-def ensure_uvarray_magnitude(
+def ensure_matching_varray_r2tarray_shapes(
+    *,
+    varray: NDArray[Any],
+    r2tarray: NDArray[Any],
+    varray_name: str = "<varray>",
+    r2tarray_name: str = "<r2tarray>",
+) -> None:
+    """Ensure the axes after the component axes of `varray` and `r2tarray` match."""
+    ensure_varray(
+        varray=varray,
+        param_name=varray_name,
+    )
+    ensure_r2tarray(
+        r2tarray=r2tarray,
+        param_name=r2tarray_name,
+    )
+    validate_arrays.ensure_same_shape(
+        array_a=varray[0],
+        array_b=r2tarray[0, 0],
+        param_name_a=f"{varray_name}[0]",
+        param_name_b=f"{r2tarray_name}[0, 0]",
+    )
+
+
+def ensure_unit_magnitude_varray(
     varray: NDArray[Any],
     *,
     tol: float = 1e-6,

@@ -14,23 +14,24 @@ from numpy.typing import NDArray
 ## local
 from jormi import ww_lists
 from jormi.ww_io import manage_log
+from jormi.ww_validation import validate_arrays
 
 ##
 ## === ARRAY VALUE CHECKS
 ##
 
 
-def check_no_zero_values(
+def check_array_has_zero_values(
     array: NDArray[Any],
     *,
     param_name: str = "<array>",
     raise_error: bool = True,
 ) -> bool:
     """
-    Check that `array` contains no zero-valued cells that would cause undefined division.
+    Check whether `array` contains zero-valued cells that would cause undefined division.
 
-    If zeros are found, raises `ValueError` when `raise_error=True` (default),
-    or alert when `raise_error=False`. Returns `True` if zeros were found, `False` otherwise.
+    Returns `True` if zeros were found, `False` otherwise. When zeros are found,
+    raises `ValueError` if `raise_error=True` (default), else logs an alert.
     """
     num_zeros = int(
         numpy.count_nonzero(
@@ -50,7 +51,7 @@ def check_no_zero_values(
     return True
 
 
-def check_no_nonfinite_values(
+def check_array_has_nonfinite_values(
     array: NDArray[Any],
     *,
     param_name: str = "<array>",
@@ -60,11 +61,11 @@ def check_no_nonfinite_values(
     raise_error: bool = True,
 ) -> bool:
     """
-    Check that `array` contains no non-finite values (nan, +inf, -inf).
+    Check whether `array` contains non-finite values (nan, +inf, -inf).
 
     Each type is individually opt-in/out via `check_nan`, `check_posinf`, `check_neginf`.
-    If any enabled type is found, raises `ValueError` when `raise_error=True` (default),
-    or alerts when `raise_error=False`. Returns `True` if non-finite values were found, `False` otherwise.
+    Returns `True` if any enabled type was found, `False` otherwise. When one is found,
+    raises `ValueError` if `raise_error=True` (default), else logs an alert.
     """
     troubled_findings: list[str] = []
     if check_nan:
@@ -100,7 +101,7 @@ def check_no_nonfinite_values(
     if not troubled_findings:
         return False
     msg = (
-        f"{param_name} contains non-finite values ({ww_lists.as_string(elems=troubled_findings)}); "
+        f"{param_name} contains non-finite values ({ww_lists.format_list_as_string(elems=troubled_findings)}); "
         "these will be zeroed automatically. "
         "Inspect your simulation data if this is unexpected."
     )
@@ -115,7 +116,7 @@ def check_no_nonfinite_values(
 ##
 
 
-def make_nonfinites_zero(
+def zero_nonfinite_values_inplace(
     array: NDArray[Any],
     *,
     zero_nan: bool = True,
@@ -127,6 +128,10 @@ def make_nonfinites_zero(
 
     Each type is individually opt-in/out via `zero_nan`, `zero_posinf`, `zero_neginf`.
     """
+    validate_arrays.ensure_array(
+        array=array,
+        param_name="array",
+    )
     if zero_nan:
         array[numpy.isnan(array)] = 0.0
     if zero_posinf:
@@ -135,7 +140,7 @@ def make_nonfinites_zero(
         array[numpy.isneginf(array)] = 0.0
 
 
-def suppress_divide_warnings() -> numpy.errstate:
+def suppress_divide_and_invalid_warnings() -> numpy.errstate:
     """Return a context manager that suppresses NumPy divide-by-zero and invalid-value warnings."""
     return numpy.errstate(
         divide="ignore",
@@ -147,6 +152,10 @@ def compute_safe_log10(
     array: NDArray[Any],
 ) -> NDArray[Any]:
     """Compute log10 of `array`, returning NaN for non-positive values."""
+    validate_arrays.ensure_array(
+        array=array,
+        param_name="array",
+    )
     ## pre-fill with NaN (dtype=float ensures this works even for integer arrays)
     result = numpy.full_like(array, numpy.nan, dtype=float)
     numpy.log10(

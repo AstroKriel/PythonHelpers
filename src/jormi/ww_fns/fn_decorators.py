@@ -27,12 +27,7 @@ def time_fn(
         **kwargs: Any,
     ) -> Any:
         start_time = time.time()
-        try:
-            result = fn(*args, **kwargs)
-        except Exception as error:
-            raise RuntimeError(
-                f"Error occurred in {fn.__name__}() while measuring the elapsed time.",
-            ) from error
+        result = fn(*args, **kwargs)
         elapsed_time = time.time() - start_time
         manage_log.log_note(text=f"{fn.__name__}() took {elapsed_time:.3f}s.")
         return result

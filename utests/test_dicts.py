@@ -200,14 +200,14 @@ class Tests(unittest.TestCase):
             dict_expected,
         )
 
-    def test_are_dicts_different(
+    def test_check_dicts_differ(
         self,
     ):
         ## typical case 1: identical dictionaries
         dict1 = {"a": 1, "b": 2}
         dict2 = {"a": 1, "b": 2}
         self.assertFalse(
-            ww_dicts.are_dicts_different(
+            ww_dicts.check_dicts_differ(
                 dict_a=dict1,
                 dict_b=dict2,
             ),
@@ -216,13 +216,13 @@ class Tests(unittest.TestCase):
         dict3 = {"a": 1, "b": 3}
         dict4 = {"a": 1}
         self.assertTrue(
-            ww_dicts.are_dicts_different(
+            ww_dicts.check_dicts_differ(
                 dict_a=dict1,
                 dict_b=dict3,
             ),
         )
         self.assertTrue(
-            ww_dicts.are_dicts_different(
+            ww_dicts.check_dicts_differ(
                 dict_a=dict1,
                 dict_b=dict4,
             ),
@@ -231,7 +231,7 @@ class Tests(unittest.TestCase):
         dict_empty1 = {}
         dict_empty2 = {}
         self.assertFalse(
-            ww_dicts.are_dicts_different(
+            ww_dicts.check_dicts_differ(
                 dict_a=dict_empty1,
                 dict_b=dict_empty2,
             ),
@@ -240,7 +240,7 @@ class Tests(unittest.TestCase):
         dict_empty_non_empty = {}
         dict_non_empty = {"a": 1}
         self.assertTrue(
-            ww_dicts.are_dicts_different(
+            ww_dicts.check_dicts_differ(
                 dict_a=dict_empty_non_empty,
                 dict_b=dict_non_empty,
             ),
@@ -249,7 +249,7 @@ class Tests(unittest.TestCase):
         dict_with_list1 = {"a": [1, 2], "b": 3}
         dict_with_list2 = {"a": [1, 2], "b": 4}
         self.assertTrue(
-            ww_dicts.are_dicts_different(
+            ww_dicts.check_dicts_differ(
                 dict_a=dict_with_list1,
                 dict_b=dict_with_list2,
             ),
@@ -258,7 +258,7 @@ class Tests(unittest.TestCase):
         dict_with_nested1 = {"a": 1, "b": {"c": 2}}
         dict_with_nested2 = {"a": 1, "b": {"c": 3}}
         self.assertTrue(
-            ww_dicts.are_dicts_different(
+            ww_dicts.check_dicts_differ(
                 dict_a=dict_with_nested1,
                 dict_b=dict_with_nested2,
             ),
@@ -266,7 +266,7 @@ class Tests(unittest.TestCase):
         ## edge case 5: comparing identical nested dictionaries
         dict_with_nested_same = {"a": 1, "b": {"c": 2}}
         self.assertFalse(
-            ww_dicts.are_dicts_different(
+            ww_dicts.check_dicts_differ(
                 dict_a=dict_with_nested1,
                 dict_b=dict_with_nested_same,
             ),

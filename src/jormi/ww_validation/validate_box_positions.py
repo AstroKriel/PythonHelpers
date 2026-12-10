@@ -25,16 +25,16 @@ class RuntimeTypes:
     class Box:
         """Runtime types for box geometry position enums."""
 
-        Center = validate_enums.as_runtime_type(box_positions.Positions.Center)
-        Corner = validate_enums.as_runtime_type(box_positions.Positions.Corner)
-        Edge = validate_enums.as_runtime_type(box_positions.Positions.Edge)
-        Side = validate_enums.as_runtime_type(box_positions.Positions.Side)
+        Center = validate_enums.as_enum_type_tuple(box_positions.Positions.Center)
+        Corner = validate_enums.as_enum_type_tuple(box_positions.Positions.Corner)
+        Edge = validate_enums.as_enum_type_tuple(box_positions.Positions.Edge)
+        Side = validate_enums.as_enum_type_tuple(box_positions.Positions.Side)
 
     class MPL:
         """Runtime types for matplotlib anchor and alignment position enums."""
 
-        AnchorLike = validate_enums.as_runtime_type(type_hint=box_positions._AnchorLike)
-        AlignLike = validate_enums.as_runtime_type(type_hint=box_positions._AlignLike)
+        AnchorLike = validate_enums.as_enum_type_tuple(type_hint=box_positions._AnchorLike)
+        AlignLike = validate_enums.as_enum_type_tuple(type_hint=box_positions._AlignLike)
 
 
 ##
@@ -98,13 +98,10 @@ def as_box_corner(
     corner: box_positions.Positions.PositionLike,
 ) -> box_positions.Positions.Corner:
     """Resolve `corner` to a `Positions.Corner` enum member."""
-    ensure_box_corner(
-        corner=corner,
-        param_name="corner",
-    )
-    resolved_corner = validate_enums.resolve_member(
+    resolved_corner = validate_enums.as_valid_member(
         member=corner,
         valid_enums=RuntimeTypes.Box.Corner,
+        param_name="corner",
     )
     return cast(box_positions.Positions.Corner, resolved_corner)
 
@@ -113,13 +110,10 @@ def as_box_edge(
     edge: box_positions.Positions.PositionLike,
 ) -> box_positions.Positions.Edge:
     """Resolve `edge` to a `Positions.Edge` enum member."""
-    ensure_box_edge(
-        edge=edge,
-        param_name="edge",
-    )
-    resolved_edge = validate_enums.resolve_member(
+    resolved_edge = validate_enums.as_valid_member(
         member=edge,
         valid_enums=RuntimeTypes.Box.Edge,
+        param_name="edge",
     )
     return cast(box_positions.Positions.Edge, resolved_edge)
 
@@ -128,13 +122,10 @@ def as_box_center(
     center: box_positions.Positions.PositionLike,
 ) -> box_positions.Positions.Center:
     """Resolve `center` to a `Positions.Center` enum member."""
-    ensure_box_center(
-        center=center,
-        param_name="center",
-    )
-    resolved_center = validate_enums.resolve_member(
+    resolved_center = validate_enums.as_valid_member(
         member=center,
         valid_enums=RuntimeTypes.Box.Center,
+        param_name="center",
     )
     return cast(box_positions.Positions.Center, resolved_center)
 
@@ -143,13 +134,10 @@ def as_box_side(
     side: box_positions.Positions.PositionLike,
 ) -> box_positions.Positions.Side:
     """Resolve `side` to a `Positions.Side` enum member."""
-    ensure_box_side(
-        side=side,
-        param_name="side",
-    )
-    resolved_side = validate_enums.resolve_member(
+    resolved_side = validate_enums.as_valid_member(
         member=side,
         valid_enums=RuntimeTypes.Box.Side,
+        param_name="side",
     )
     return cast(box_positions.Positions.Side, resolved_side)
 
@@ -157,6 +145,17 @@ def as_box_side(
 ##
 ## === MATPLOTLIB RULES
 ##
+
+_MPL_HA_MEMBERS: tuple[_AlignLike, ...] = (
+    box_positions.Positions.Side.Left,
+    box_positions.Positions.Side.Right,
+    box_positions.Positions.Center.Center,
+)
+_MPL_VA_MEMBERS: tuple[_AlignLike, ...] = (
+    box_positions.Positions.Side.Top,
+    box_positions.Positions.Side.Bottom,
+    box_positions.Positions.Center.Center,
+)
 
 
 def ensure_mpl_anchor(
@@ -180,11 +179,7 @@ def ensure_mpl_ha(
     """Ensure `ha` is valid for mpl-ha."""
     validate_enums.ensure_member_in(
         member=ha,
-        valid_members=(
-            box_positions.Positions.Side.Left,
-            box_positions.Positions.Side.Right,
-            box_positions.Positions.Center.Center,
-        ),
+        valid_members=_MPL_HA_MEMBERS,
         param_name=param_name,
     )
 
@@ -197,11 +192,7 @@ def ensure_mpl_va(
     """Ensure `va` is valid for mpl-va."""
     validate_enums.ensure_member_in(
         member=va,
-        valid_members=(
-            box_positions.Positions.Side.Top,
-            box_positions.Positions.Side.Bottom,
-            box_positions.Positions.Center.Center,
-        ),
+        valid_members=_MPL_VA_MEMBERS,
         param_name=param_name,
     )
 
@@ -210,13 +201,10 @@ def as_mpl_anchor(
     position: box_positions.Positions.PositionLike,
 ) -> _AnchorLike:
     """Resolve `position` to an anchor enum member for mpl-loc placement."""
-    ensure_mpl_anchor(
-        position=position,
-        param_name="position",
-    )
-    resolved_position = validate_enums.resolve_member(
+    resolved_position = validate_enums.as_valid_member(
         member=position,
         valid_enums=RuntimeTypes.MPL.AnchorLike,
+        param_name="position",
     )
     return cast(_AnchorLike, resolved_position)
 
@@ -225,14 +213,10 @@ def as_mpl_ha(
     ha: box_positions.Positions.PositionLike,
 ) -> _AlignLike:
     """Resolve `ha` to an enum member valid for mpl-ha."""
-    ensure_mpl_ha(
-        ha=ha,
-        param_name="ha",
-    )
-    ## the previous check already ensured the correct set
-    resolved_ha = validate_enums.resolve_member(
+    resolved_ha = validate_enums.as_member_in(
         member=ha,
-        valid_enums=RuntimeTypes.MPL.AlignLike,
+        valid_members=_MPL_HA_MEMBERS,
+        param_name="ha",
     )
     return cast(_AlignLike, resolved_ha)
 
@@ -241,14 +225,10 @@ def as_mpl_va(
     va: box_positions.Positions.PositionLike,
 ) -> _AlignLike:
     """Resolve `va` to an enum member valid for mpl-va."""
-    ensure_mpl_va(
-        va=va,
-        param_name="va",
-    )
-    ## the previous check already ensured the correct set
-    resolved_va = validate_enums.resolve_member(
+    resolved_va = validate_enums.as_member_in(
         member=va,
-        valid_enums=RuntimeTypes.MPL.AlignLike,
+        valid_members=_MPL_VA_MEMBERS,
+        param_name="va",
     )
     return cast(_AlignLike, resolved_va)
 

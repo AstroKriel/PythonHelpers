@@ -16,7 +16,7 @@ from numpy.typing import DTypeLike, NDArray
 ##
 
 
-def ensure_farray_metadata(
+def get_or_allocate_farray(
     *,
     farray_shape: tuple[int, ...],
     farray: NDArray[Any] | None = None,

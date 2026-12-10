@@ -5,11 +5,14 @@
 ##
 
 ## stdlib
-from typing import Any, cast, get_args
+from typing import (
+    Any,
+    cast,
+    get_args,
+)
 
 ## third-party
 import numpy
-from numpy.typing import NDArray
 
 ## local
 from jormi.ww_types import type_groupings
@@ -88,7 +91,8 @@ def as_tuple(
     return (param, )
 
 
-def _types_to_tuple(
+def _as_type_tuple(
+    *,
     valid_types: type | tuple[type, ...] | list[type],
 ) -> tuple[type, ...]:
     """Canonicalize a type or sequence of types to a (type, ...) tuple."""
@@ -116,7 +120,7 @@ def ensure_type(
     """Ensure `param` is an instance of the required type(s)."""
     if (param is None) and allow_none:
         return
-    valid_types = _types_to_tuple(valid_types)
+    valid_types = _as_type_tuple(valid_types=valid_types)
     if not isinstance(param, valid_types):
         valid_types_string = ", ".join(valid_type.__name__ for valid_type in valid_types)
         raise TypeError(
@@ -457,7 +461,7 @@ def ensure_sequence(
     if (param is None) and allow_none:
         return
     ## enforce container type
-    valid_seq_types = _types_to_tuple(valid_seq_types)
+    valid_seq_types = _as_type_tuple(valid_types=valid_seq_types)
     if not isinstance(param, valid_seq_types):
         valid_container_string = ", ".join(valid_container.__name__ for valid_container in valid_seq_types)
         raise TypeError(f"`{param_name}` must be one of ({valid_container_string}).")
@@ -469,7 +473,7 @@ def ensure_sequence(
         )
     ## enforce uniform element types
     if valid_elem_types is not None:
-        valid_elem_types = _types_to_tuple(valid_elem_types)
+        valid_elem_types = _as_type_tuple(valid_types=valid_elem_types)
         bad_indices = [
             elem_index for elem_index, elem in enumerate(_param_seq)
             if not isinstance(elem, valid_elem_types)
@@ -907,49 +911,6 @@ def ensure_dict_has_keys(
     if missing_keys := required_keys - param.keys():
         raise ValueError(
             f"`{param_name}` is missing required keys: {sorted(missing_keys)}",
-        )
-
-
-##
-## --- ARRAY LIKE
-##
-
-
-def ensure_ndarray(
-    param: object,
-    *,
-    param_name: str = "<param>",
-    allow_none: bool = False,
-) -> None:
-    """Ensure `param` is a NumPy array."""
-    ensure_type(
-        param=param,
-        allow_none=allow_none,
-        param_name=param_name,
-        valid_types=RuntimeTypes.Containers.ArrayLike,
-    )
-
-
-def ensure_ndarray_ndim(
-    param: object,
-    *,
-    ndim: int,
-    param_name: str = "<param>",
-    allow_none: bool = False,
-) -> None:
-    """Ensure `param` is a NumPy array of fixed ndim."""
-    if param is None:
-        if allow_none:
-            return
-        raise ValueError(f"`{param_name}` must not be None.")
-    ensure_ndarray(
-        param=param,
-        param_name=param_name,
-        allow_none=False,
-    )
-    if cast(NDArray[Any], param).ndim != ndim:
-        raise ValueError(
-            f"`{param_name}` must have ndim={ndim}, got {cast(NDArray[Any], param).ndim}.",
         )
 
 

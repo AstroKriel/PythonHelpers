@@ -16,8 +16,8 @@ import matplotlib.colors as mpl_colors
 ## import directly from the module file (not via the package __init__) to avoid a static import cycle
 from jormi.ww_plots.color_palettes._base_palette import (
     ColorPalette,
-    ensure_palette_range,
-    resolve_palette,
+    ensure_palette_range_in_unit_interval,
+    resolve_palette_cmap,
     subset_palette,
 )
 from jormi.ww_validation import validate_types
@@ -48,7 +48,7 @@ class SequentialPalette(ColorPalette):
             param=self.value_range,
             param_name="value_range",
         )
-        ensure_palette_range(self.palette_range)
+        ensure_palette_range_in_unit_interval(self.palette_range)
 
     @classmethod
     def from_name(
@@ -61,7 +61,7 @@ class SequentialPalette(ColorPalette):
         return cls(
             value_range=value_range,
             palette_range=palette_range,
-            _base_cmap=resolve_palette(palette_name),
+            _base_cmap=resolve_palette_cmap(palette_name),
         )
 
     @classmethod

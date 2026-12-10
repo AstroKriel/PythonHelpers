@@ -208,7 +208,7 @@ class TestGenericFilterKernel(unittest.TestCase):
         ## the filter must not build its own k-grid convention alongside the spectra
         ## tool's; both should be reading from the same cached helper.
         resolution = (8, 8, 8)
-        before = _compute_spectra._compute_radial_k_magnitude.cache_info().hits
+        before = _compute_spectra.compute_radial_k_magnitude.cache_info().hits
         _filter_spectra.compute_bandpass_filtered_farray(
             farray=numpy.zeros(resolution),
             resolution=resolution,
@@ -221,7 +221,7 @@ class TestGenericFilterKernel(unittest.TestCase):
             resolution=resolution,
             num_ranks=0,
         )
-        after = _compute_spectra._compute_radial_k_magnitude.cache_info().hits
+        after = _compute_spectra.compute_radial_k_magnitude.cache_info().hits
         self.assertGreater(after, before)
 
 

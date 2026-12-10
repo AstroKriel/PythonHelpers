@@ -11,10 +11,7 @@ import numpy
 from numpy.typing import NDArray
 
 ## local
-from jormi.ww_validation import (
-    validate_arrays,
-    validate_types,
-)
+from jormi.ww_validation import validate_arrays, validate_types
 
 ##
 ## === FUNCTIONS

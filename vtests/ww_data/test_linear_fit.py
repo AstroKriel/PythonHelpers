@@ -137,12 +137,12 @@ class TestLinearFit:
                 )
         ## always save even on failure
         figure_path = Path(__file__).parent / "linear_fit.png"
-        manage_figure.save_figure(
+        manage_figure.save_and_close_figure(
             figure=figure,
             figure_path=figure_path,
         )
         assert not failed_fits, (
-            f"Test failed for the following fit methods: {ww_lists.as_string(elems=failed_fits)}"
+            f"Test failed for the following fit methods: {ww_lists.format_list_as_string(elems=failed_fits)}"
         )
         manage_log.log_action(
             title="Linear fit",
@@ -170,7 +170,7 @@ class TestLinearFit:
         return [
             FitScenario(
                 label="linear model",
-                fit=fit_series.fit_linear_model(gaussian_series),
+                fit=fit_series.fit_line(gaussian_series),
             ),
             FitScenario(
                 label="fixed slope",

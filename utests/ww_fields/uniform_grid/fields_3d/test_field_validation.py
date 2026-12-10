@@ -11,10 +11,8 @@ import unittest
 import numpy
 
 ## local
-from jormi.ww_fields.uniform_grid.fields_3d import (
-    domain_models,
-    field_models,
-)
+from jormi.ww_fields import _field_models
+from jormi.ww_fields.uniform_grid.fields_3d import domain_models, field_models
 
 ##
 ## === HELPERS
@@ -161,70 +159,60 @@ class TestEnsureFieldTypes(unittest.TestCase):
 
 class TestEnsureDomainMatchesField(unittest.TestCase):
 
-    def test_uniform_grid_domain_matches_sfield_passes(
+    def test_sfield_on_same_domain_passes(
         self,
     ):
         domain = _make_3d_uniform_grid_domain()
         sfield = _make_sfield_3d(domain=domain)
-        field_models.ensure_3d_uniform_grid_domain_matches_sfield(
-            sfield_3d=sfield,
-            uniform_grid_domain_3d=domain,
+        _field_models.ensure_domain_matches_field(
+            field=sfield,
+            domain=domain,
         )
 
-    def test_uniform_grid_domain_matches_sfield_fails_with_different_domain(
+    def test_sfield_on_other_domain_bounds_fails(
         self,
     ):
         domain_a = _make_3d_uniform_grid_domain(domain_bounds=((0.0, 1.0), (0.0, 1.0), (0.0, 1.0)))
         domain_b = _make_3d_uniform_grid_domain(domain_bounds=((0.0, 2.0), (0.0, 2.0), (0.0, 2.0)))
         sfield = _make_sfield_3d(domain=domain_a)
         with self.assertRaises(ValueError):
-            field_models.ensure_3d_uniform_grid_domain_matches_sfield(
-                sfield_3d=sfield,
-                uniform_grid_domain_3d=domain_b,
+            _field_models.ensure_domain_matches_field(
+                field=sfield,
+                domain=domain_b,
             )
 
-    def test_uniform_grid_domain_matches_sfield_rejects_wrong_field_type(
+    def test_vfield_on_same_domain_passes(
         self,
     ):
         domain = _make_3d_uniform_grid_domain()
         vfield = _make_vfield_3d(domain=domain)
-        with self.assertRaises(TypeError):
-            field_models.ensure_3d_uniform_grid_domain_matches_sfield(
-                sfield_3d=vfield,  # pyright: ignore[reportArgumentType]
-                uniform_grid_domain_3d=domain,
-            )
-
-    def test_uniform_grid_domain_matches_vfield_passes(
-        self,
-    ):
-        domain = _make_3d_uniform_grid_domain()
-        vfield = _make_vfield_3d(domain=domain)
-        field_models.ensure_3d_uniform_grid_domain_matches_vfield(
-            vfield_3d=vfield,
-            uniform_grid_domain_3d=domain,
+        _field_models.ensure_domain_matches_field(
+            field=vfield,
+            domain=domain,
         )
 
-    def test_uniform_grid_domain_matches_vfield_fails_with_different_domain(
+    def test_vfield_on_other_domain_bounds_fails(
         self,
     ):
         domain_a = _make_3d_uniform_grid_domain(domain_bounds=((0.0, 1.0), (0.0, 1.0), (0.0, 1.0)))
         domain_b = _make_3d_uniform_grid_domain(domain_bounds=((0.0, 2.0), (0.0, 2.0), (0.0, 2.0)))
         vfield = _make_vfield_3d(domain=domain_a)
         with self.assertRaises(ValueError):
-            field_models.ensure_3d_uniform_grid_domain_matches_vfield(
-                vfield_3d=vfield,
-                uniform_grid_domain_3d=domain_b,
+            _field_models.ensure_domain_matches_field(
+                field=vfield,
+                domain=domain_b,
             )
 
-    def test_uniform_grid_domain_matches_vfield_rejects_wrong_field_type(
+    def test_sfield_on_other_domain_resolution_fails(
         self,
     ):
-        domain = _make_3d_uniform_grid_domain()
-        sfield = _make_sfield_3d(domain=domain)
-        with self.assertRaises(TypeError):
-            field_models.ensure_3d_uniform_grid_domain_matches_vfield(
-                vfield_3d=sfield,  # pyright: ignore[reportArgumentType]
-                uniform_grid_domain_3d=domain,
+        domain_a = _make_3d_uniform_grid_domain(resolution=(4, 4, 4))
+        domain_b = _make_3d_uniform_grid_domain(resolution=(8, 8, 8))
+        sfield = _make_sfield_3d(domain=domain_a)
+        with self.assertRaises(ValueError):
+            _field_models.ensure_domain_matches_field(
+                field=sfield,
+                domain=domain_b,
             )
 
 

@@ -5,10 +5,7 @@
 ##
 
 ## stdlib
-from dataclasses import (
-    dataclass,
-    field,
-)
+from dataclasses import dataclass, field
 from functools import cached_property
 from typing import Any, cast
 
@@ -16,10 +13,7 @@ from typing import Any, cast
 from numpy.typing import NDArray
 
 ## local
-from jormi.ww_fields import (
-    _domain_models,
-    cartesian_axes,
-)
+from jormi.ww_fields import _domain_models, cartesian_axes
 from jormi.ww_validation import validate_types
 
 ##
@@ -178,7 +172,7 @@ class UniformGridDomain_2D_Sliced3D(UniformGridDomain_2D):
         )
 
     @cached_property
-    def sliced_axis_index(
+    def out_of_plane_axis_index(
         self,
     ) -> cartesian_axes.AxisIndex_3D:
         """Integer index (0, 1, 2) of the out-of-plane slice axis."""

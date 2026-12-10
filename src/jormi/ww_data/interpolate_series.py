@@ -20,7 +20,7 @@ from jormi.ww_validation import validate_arrays, validate_types
 ##
 
 
-def interpolate_1d(
+def interpolate_data_series(
     *,
     data_series: DataSeries,
     x_interp: NDArray[Any],
@@ -43,18 +43,10 @@ def interpolate_1d(
     if spline_order not in (1, 2, 3):
         raise ValueError(f"`spline_order` must be 1, 2, or 3; got {spline_order!r}.")
     ## validate x_interp
-    x_interp = numpy.asarray(x_interp, dtype=numpy.float64)
-    validate_arrays.ensure_nonempty(
-        array=x_interp,
+    x_interp = validate_arrays.as_1d_float64_array(
+        x_interp,
         param_name="x_interp",
-    )
-    validate_arrays.ensure_1d(
-        array=x_interp,
-        param_name="x_interp",
-    )
-    validate_arrays.ensure_finite(
-        array=x_interp,
-        param_name="x_interp",
+        check_finite=True,
     )
     ## require monotonically increasing x_values
     if not numpy.all(numpy.diff(data_series.x_values) > 0):

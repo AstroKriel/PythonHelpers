@@ -177,7 +177,7 @@ class TestSliced3D(unittest.TestCase):
             cartesian_axes.CartesianAxis_3D.X1,
         )
         self.assertEqual(
-            uniform_grid_domain_2d.sliced_axis_index,
+            uniform_grid_domain_2d.out_of_plane_axis_index,
             1,
         )
 
@@ -197,7 +197,7 @@ class TestSliced3D(unittest.TestCase):
             cartesian_axes.CartesianAxis_3D.X2,
         )
         self.assertEqual(
-            uniform_grid_domain_from_int.sliced_axis_index,
+            uniform_grid_domain_from_int.out_of_plane_axis_index,
             2,
         )
 
@@ -214,7 +214,7 @@ class TestSliced3D(unittest.TestCase):
             cartesian_axes.CartesianAxis_3D.X0,
         )
         self.assertEqual(
-            uniform_grid_domain_from_enum.sliced_axis_index,
+            uniform_grid_domain_from_enum.out_of_plane_axis_index,
             0,
         )
 

@@ -63,7 +63,7 @@ def merge_dicts(
     return merged_dict
 
 
-def are_dicts_different(
+def check_dicts_differ(
     *,
     dict_a: dict[Any, Any],
     dict_b: dict[Any, Any],

@@ -16,7 +16,7 @@ import numpy
 ## local
 from jormi.ww_dicts import merge_dicts
 from jormi.ww_fns import fn_decorators
-from jormi.ww_io import manage_log
+from jormi.ww_io import manage_io, manage_log
 from jormi.ww_validation import validate_types
 
 ##
@@ -24,32 +24,21 @@ from jormi.ww_validation import validate_types
 ##
 
 
-def _ensure_path_is_valid(
-    file_path: str | Path,
-) -> Path:
-    """Ensure `file_path` is a valid .json path and return it as an absolute Path."""
-    validate_types.ensure_not_none(
-        param=file_path,
-        param_name="file_path",
-    )
-    file_path = Path(file_path).absolute()
-    if file_path.suffix != ".json":
-        raise ValueError(f"file must end with a `.json` extension: {file_path}.")
-    return file_path
-
-
-def read_json_file_into_dict(
+def load_json_file_as_dict(
     file_path: str | Path,
     *,
     verbose: bool = True,
 ) -> dict[str, Any]:
-    """Read a JSON file at `file_path` into a dictionary."""
+    """Load a JSON file at `file_path` as a dictionary."""
     validate_types.ensure_bool(
         param=verbose,
         param_name="verbose",
         allow_none=False,
     )
-    file_path = _ensure_path_is_valid(file_path)
+    file_path = manage_io.as_file_path_with_suffix(
+        file_path=file_path,
+        suffix=".json",
+    )
     if not file_path.is_file():
         raise FileNotFoundError(f"No json-file found: {file_path}")
     if verbose:
@@ -114,7 +103,10 @@ def save_dict_to_json_file(
         param_name="verbose",
         allow_none=False,
     )
-    file_path = _ensure_path_is_valid(file_path)
+    file_path = manage_io.as_file_path_with_suffix(
+        file_path=file_path,
+        suffix=".json",
+    )
     validate_types.ensure_dict(
         param=input_dict,
         param_name="input_dict",
@@ -122,7 +114,7 @@ def save_dict_to_json_file(
     )
     file_exists = file_path.is_file()
     if file_exists and not overwrite:
-        _add_dict_to_json_file(
+        _merge_dict_into_json_file(
             file_path=file_path,
             input_dict=input_dict,
         )
@@ -160,7 +152,10 @@ def _dump_dict_to_json(
     file_path: str | Path,
     input_dict: dict[str, Any],
 ) -> None:
-    file_path = _ensure_path_is_valid(file_path)
+    file_path = manage_io.as_file_path_with_suffix(
+        file_path=file_path,
+        suffix=".json",
+    )
     with open(
             file=file_path,
             mode="w",
@@ -175,13 +170,13 @@ def _dump_dict_to_json(
         )
 
 
-def _add_dict_to_json_file(
+def _merge_dict_into_json_file(
     *,
     file_path: str | Path,
     input_dict: dict[str, Any],
 ) -> None:
     """Merge `input_dict` into an existing JSON file."""
-    old_dict = read_json_file_into_dict(
+    old_dict = load_json_file_as_dict(
         file_path=file_path,
         verbose=False,
     )

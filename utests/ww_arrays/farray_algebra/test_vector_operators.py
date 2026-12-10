@@ -54,7 +54,7 @@ class TestPointCloudLayout(unittest.TestCase):
         f_varray = _random_point_cloud_varray(seed=1)
         g_varray = _random_point_cloud_varray(seed=2)
         numpy.testing.assert_allclose(
-            vector_operators.compute_dot_over_varray_comps(
+            vector_operators.compute_varray_dot_product(
                 f_varray=f_varray,
                 g_varray=g_varray,
             ),
@@ -106,7 +106,7 @@ class TestPointCloudLayout(unittest.TestCase):
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            vector_operators.compute_dot_over_varray_comps(
+            vector_operators.compute_varray_dot_product(
                 f_varray=numpy.zeros((3, _NUM_POINTS)),
                 g_varray=numpy.zeros((3, _NUM_POINTS + 1)),
             )

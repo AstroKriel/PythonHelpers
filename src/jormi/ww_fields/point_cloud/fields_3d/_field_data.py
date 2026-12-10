@@ -13,6 +13,7 @@ from numpy.typing import NDArray
 
 ## local
 from jormi.ww_fields import _field_data
+from jormi.ww_validation import validate_types
 
 ##
 ## === POINT-CLOUD SCALAR / VECTOR NDARRAY
@@ -74,10 +75,11 @@ def ensure_pointcloud_sdata(
     param_name: str = "<sdata_pointcloud>",
 ) -> None:
     """Ensure `sdata_pointcloud` is ScalarFieldData_PointCloud with point-cloud scalar layout."""
-    if not isinstance(sdata_pointcloud, ScalarFieldData_PointCloud):  # pyright: ignore[reportUnnecessaryIsInstance]
-        raise TypeError(  # pyright: ignore[reportUnreachable]
-            f"`{param_name}` must be ScalarFieldData_PointCloud; got type={type(sdata_pointcloud)}.",
-        )
+    validate_types.ensure_type(
+        param=sdata_pointcloud,
+        param_name=param_name,
+        valid_types=ScalarFieldData_PointCloud,
+    )
     _field_data.ensure_fdata_metadata(
         fdata=sdata_pointcloud,
         num_comps=1,
@@ -93,10 +95,11 @@ def ensure_pointcloud_vdata(
     param_name: str = "<vdata_pointcloud>",
 ) -> None:
     """Ensure `vdata_pointcloud` is VectorFieldData_PointCloud with 3 components."""
-    if not isinstance(vdata_pointcloud, VectorFieldData_PointCloud):  # pyright: ignore[reportUnnecessaryIsInstance]
-        raise TypeError(  # pyright: ignore[reportUnreachable]
-            f"`{param_name}` must be VectorFieldData_PointCloud; got type={type(vdata_pointcloud)}.",
-        )
+    validate_types.ensure_type(
+        param=vdata_pointcloud,
+        param_name=param_name,
+        valid_types=VectorFieldData_PointCloud,
+    )
     _field_data.ensure_fdata_metadata(
         fdata=vdata_pointcloud,
         num_comps=3,
@@ -111,7 +114,7 @@ def ensure_pointcloud_vdata(
 ##
 
 
-def extract_pointcloud_sarray(
+def extract_pointcloud_sarray_from_sdata(
     sdata_pointcloud: ScalarFieldData_PointCloud,
     *,
     param_name: str = "<sdata_pointcloud>",
@@ -124,7 +127,7 @@ def extract_pointcloud_sarray(
     return sdata_pointcloud.farray
 
 
-def extract_pointcloud_varray(
+def extract_pointcloud_varray_from_vdata(
     vdata_pointcloud: VectorFieldData_PointCloud,
     *,
     param_name: str = "<vdata_pointcloud>",

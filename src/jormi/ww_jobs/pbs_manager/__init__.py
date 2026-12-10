@@ -1,5 +1,5 @@
-from ._queue_interface import get_job_tag_from_pbs_script as get_job_tag_from_pbs_script
-from ._queue_interface import get_list_of_queued_jobs as get_list_of_queued_jobs
-from ._queue_interface import is_job_already_in_queue as is_job_already_in_queue
+from ._queue_interface import load_job_tag_from_pbs_script as load_job_tag_from_pbs_script
+from ._queue_interface import load_queued_jobs as load_queued_jobs
+from ._queue_interface import check_job_tag_in_queue as check_job_tag_in_queue
 from ._queue_interface import submit_job as submit_job
 from ._create_job_script import create_pbs_job_script as create_pbs_job_script

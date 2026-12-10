@@ -65,7 +65,7 @@ def plot_convergence(
         x_values=numpy.log(typical_spacings),
         y_values=numpy.log(rms_errors),
     )
-    fit = fit_series.fit_linear_model(log_series)
+    fit = fit_series.fit_line(log_series)
     fitted_slope = fit.slope
     fitted_errors = numpy.exp(fit.evaluate_fit(log_series.x_values))
     panel.plot(
@@ -133,7 +133,7 @@ class TestGradientWLSConvergence:
             rms_errors=rms_errors,
         )
         file_path = Path(__file__).parent / "gradient_wls_convergence.png"
-        manage_figure.save_figure(
+        manage_figure.save_and_close_figure(
             figure=figure,
             figure_path=file_path,
         )

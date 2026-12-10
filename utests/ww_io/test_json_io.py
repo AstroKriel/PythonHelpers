@@ -31,12 +31,12 @@ def save_dict_to_json_file(
     json_io.save_dict_to_json_file(*args, **kwargs)
 
 
-def read_json_file_into_dict(
+def load_json_file_as_dict(
     *args: Any,
     **kwargs: Any,
 ) -> Any:
     kwargs["verbose"] = False
-    return json_io.read_json_file_into_dict(*args, **kwargs)
+    return json_io.load_json_file_as_dict(*args, **kwargs)
 
 
 ##
@@ -70,7 +70,7 @@ class Tests(unittest.TestCase):
         self.assertTrue(
             self.test_file_path.exists(),
         )
-        result = read_json_file_into_dict(file_path=self.test_file_path)
+        result = load_json_file_as_dict(file_path=self.test_file_path)
         self.assertEqual(
             result,
             data,
@@ -93,7 +93,7 @@ class Tests(unittest.TestCase):
             file_path=self.test_file_path,
             input_dict=data2,
         )
-        result = read_json_file_into_dict(file_path=self.test_file_path)
+        result = load_json_file_as_dict(file_path=self.test_file_path)
         self.assertEqual(
             result,
             expected,
@@ -114,24 +114,24 @@ class Tests(unittest.TestCase):
             overwrite=True,
             verbose=False,
         )
-        result = read_json_file_into_dict(file_path=self.test_file_path)
+        result = load_json_file_as_dict(file_path=self.test_file_path)
         self.assertEqual(
             result,
             data2,
         )
 
-    def test_read_nonexistent_json_file_raises(
+    def test_load_nonexistent_json_file_raises(
         self,
     ):
         with self.assertRaises(FileNotFoundError):
-            read_json_file_into_dict(file_path="nonexistent.json")
+            load_json_file_as_dict(file_path="nonexistent.json")
 
-    def test_read_invalid_extension_raises(
+    def test_load_invalid_extension_raises(
         self,
     ):
         invalid_file = Path("invalid_file.txt")
         with self.assertRaises(ValueError):
-            read_json_file_into_dict(file_path=invalid_file)
+            load_json_file_as_dict(file_path=invalid_file)
 
     def test_save_invalid_extension_raises(
         self,
@@ -155,7 +155,7 @@ class Tests(unittest.TestCase):
             file_path=self.test_file_path,
             input_dict=data,
         )
-        result = read_json_file_into_dict(file_path=self.test_file_path)
+        result = load_json_file_as_dict(file_path=self.test_file_path)
         expected = {"int": 42, "float": 3.14, "bool": True, "array": [1, 2, 3]}
         self.assertEqual(
             result,
@@ -179,7 +179,7 @@ class Tests(unittest.TestCase):
             dict_a=d1,
             dict_b=d2,
         )
-        result = read_json_file_into_dict(file_path=self.test_file_path)
+        result = load_json_file_as_dict(file_path=self.test_file_path)
         self.assertEqual(
             result,
             expected,
@@ -198,7 +198,7 @@ class Tests(unittest.TestCase):
             file_path=self.test_file_path,
             input_dict=data2,
         )
-        result = read_json_file_into_dict(file_path=self.test_file_path)
+        result = load_json_file_as_dict(file_path=self.test_file_path)
         self.assertEqual(
             result,
             {"a": [2, 3]},
@@ -217,7 +217,7 @@ class Tests(unittest.TestCase):
             file_path=self.test_file_path,
             input_dict=data2,
         )
-        result = read_json_file_into_dict(file_path=self.test_file_path)
+        result = load_json_file_as_dict(file_path=self.test_file_path)
         self.assertEqual(
             result,
             {"a": 42},
@@ -236,7 +236,7 @@ class Tests(unittest.TestCase):
             file_path=self.test_file_path,
             input_dict=data2,
         )
-        result = read_json_file_into_dict(file_path=self.test_file_path)
+        result = load_json_file_as_dict(file_path=self.test_file_path)
         self.assertEqual(
             result,
             {"a": 100},
@@ -255,7 +255,7 @@ class Tests(unittest.TestCase):
             file_path=self.test_file_path,
             input_dict=data2,
         )
-        result = read_json_file_into_dict(file_path=self.test_file_path)
+        result = load_json_file_as_dict(file_path=self.test_file_path)
         self.assertEqual(
             result,
             {"key": None},

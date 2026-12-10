@@ -81,7 +81,7 @@ class FieldData:
             param_name=self.param_name,
             num_dims=self._total_num_dims(),
         )
-        self._ensure_shape_matches_metadata()
+        self._ensure_comps_shape_matches_num_comps()
 
     @property
     def shape(
@@ -130,17 +130,10 @@ class FieldData:
     ) -> int:
         return self.num_ranks + self.num_sdims
 
-    def _ensure_shape_matches_metadata(
+    def _ensure_comps_shape_matches_num_comps(
         self,
     ) -> None:
-        if self.farray.ndim != self._total_num_dims():
-            raise ValueError(
-                f"`{self.param_name}` must have ndim == num_ranks + num_sdims:"
-                f" ({self.num_ranks} + {self.num_sdims} = {self._total_num_dims()}),"
-                f" but got shape={self.farray.shape}.",
-            )
         if self.num_ranks == 0:
-            ## already ensured ndim == num_sdims; nothing more to check
             return
         ## for num_ranks > 0, ensure product of component-axis sizes matches num_comps
         comps_shape = self.comps_shape
@@ -165,10 +158,11 @@ def ensure_fdata(
     param_name: str = "<fdata>",
 ) -> None:
     """Ensure `fdata` is a `FieldData` instance."""
-    if not isinstance(fdata, FieldData):  # pyright: ignore[reportUnnecessaryIsInstance]
-        raise TypeError(  # pyright: ignore[reportUnreachable]
-            f"`{param_name}` must be a `FieldData` instance; got type={type(fdata)}.",
-        )
+    validate_types.ensure_type(
+        param=fdata,
+        param_name=param_name,
+        valid_types=FieldData,
+    )
 
 
 def ensure_fdata_metadata(

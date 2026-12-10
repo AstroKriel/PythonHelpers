@@ -8,10 +8,7 @@
 import multiprocessing
 import os
 
-from collections.abc import (
-    Iterable,
-    Mapping,
-)
+from collections.abc import Iterable, Mapping
 from concurrent.futures import TimeoutError
 from typing import (
     Any,
@@ -20,10 +17,7 @@ from typing import (
 )
 
 ## third-party
-from pebble import (
-    ProcessExpired,
-    ProcessPool,
-)
+from pebble import ProcessExpired, ProcessPool
 from tqdm import tqdm
 
 ##
@@ -31,7 +25,7 @@ from tqdm import tqdm
 ##
 
 
-def _spawn_fresh_processes() -> None:
+def _set_spawn_start_method() -> None:
     try:
         multiprocessing.set_start_method("spawn", force=True)
     except RuntimeError:
@@ -69,7 +63,7 @@ def _normalise_grouped_args(
     return _grouped_args
 
 
-def _enable_plotting(
+def _configure_worker_matplotlib(
     *,
     theme: str,
     use_tex: bool,
@@ -97,7 +91,7 @@ def _invoke_with_plotting(
     theme: str,
     use_tex: bool,
 ) -> Any:
-    _enable_plotting(
+    _configure_worker_matplotlib(
         theme=theme,
         use_tex=use_tex,
     )
@@ -145,7 +139,7 @@ def run_in_parallel(
     - `use_tex`:
         Whether to enable LaTeX rendering; only used when `enable_plotting` is `True`.
     """
-    _spawn_fresh_processes()
+    _set_spawn_start_method()
     grouped_args = _normalise_grouped_args(grouped_args)
     if num_workers is None:
         num_workers = os.cpu_count() or 1

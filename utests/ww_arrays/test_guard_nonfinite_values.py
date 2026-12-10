@@ -18,12 +18,12 @@ from jormi.ww_arrays import guard_nonfinite_values
 ##
 
 
-class TestCheckNoZeroValues(unittest.TestCase):
+class TestCheckArrayHasZeroValues(unittest.TestCase):
 
     def test_clean_array_returns_false(
         self,
     ) -> None:
-        result = guard_nonfinite_values.check_no_zero_values(
+        result = guard_nonfinite_values.check_array_has_zero_values(
             numpy.array([1.0, 2.0, 3.0]),
         )
         self.assertFalse(result)
@@ -32,14 +32,14 @@ class TestCheckNoZeroValues(unittest.TestCase):
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            guard_nonfinite_values.check_no_zero_values(
+            guard_nonfinite_values.check_array_has_zero_values(
                 numpy.array([1.0, 0.0, 3.0]),
             )
 
     def test_raise_error_false_returns_true(
         self,
     ) -> None:
-        result = guard_nonfinite_values.check_no_zero_values(
+        result = guard_nonfinite_values.check_array_has_zero_values(
             numpy.array([1.0, 0.0, 3.0]),
             raise_error=False,
         )
@@ -48,18 +48,18 @@ class TestCheckNoZeroValues(unittest.TestCase):
     def test_raise_error_false_does_not_raise(
         self,
     ) -> None:
-        guard_nonfinite_values.check_no_zero_values(
+        guard_nonfinite_values.check_array_has_zero_values(
             numpy.array([0.0]),
             raise_error=False,
         )
 
 
-class TestCheckNoNonfiniteValues(unittest.TestCase):
+class TestCheckArrayHasNonfiniteValues(unittest.TestCase):
 
     def test_clean_array_returns_false(
         self,
     ) -> None:
-        result = guard_nonfinite_values.check_no_nonfinite_values(
+        result = guard_nonfinite_values.check_array_has_nonfinite_values(
             numpy.array([1.0, 2.0, 3.0]),
         )
         self.assertFalse(result)
@@ -68,7 +68,7 @@ class TestCheckNoNonfiniteValues(unittest.TestCase):
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            guard_nonfinite_values.check_no_nonfinite_values(
+            guard_nonfinite_values.check_array_has_nonfinite_values(
                 numpy.array([1.0, numpy.nan, 3.0]),
             )
 
@@ -76,7 +76,7 @@ class TestCheckNoNonfiniteValues(unittest.TestCase):
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            guard_nonfinite_values.check_no_nonfinite_values(
+            guard_nonfinite_values.check_array_has_nonfinite_values(
                 numpy.array([1.0, numpy.inf, 3.0]),
             )
 
@@ -84,14 +84,14 @@ class TestCheckNoNonfiniteValues(unittest.TestCase):
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            guard_nonfinite_values.check_no_nonfinite_values(
+            guard_nonfinite_values.check_array_has_nonfinite_values(
                 numpy.array([1.0, -numpy.inf, 3.0]),
             )
 
     def test_check_nan_false_ignores_nan(
         self,
     ) -> None:
-        result = guard_nonfinite_values.check_no_nonfinite_values(
+        result = guard_nonfinite_values.check_array_has_nonfinite_values(
             numpy.array([numpy.nan]),
             check_nan=False,
         )
@@ -100,7 +100,7 @@ class TestCheckNoNonfiniteValues(unittest.TestCase):
     def test_check_posinf_false_ignores_posinf(
         self,
     ) -> None:
-        result = guard_nonfinite_values.check_no_nonfinite_values(
+        result = guard_nonfinite_values.check_array_has_nonfinite_values(
             numpy.array([numpy.inf]),
             check_posinf=False,
         )
@@ -109,7 +109,7 @@ class TestCheckNoNonfiniteValues(unittest.TestCase):
     def test_check_neginf_false_ignores_neginf(
         self,
     ) -> None:
-        result = guard_nonfinite_values.check_no_nonfinite_values(
+        result = guard_nonfinite_values.check_array_has_nonfinite_values(
             numpy.array([-numpy.inf]),
             check_neginf=False,
         )
@@ -118,20 +118,20 @@ class TestCheckNoNonfiniteValues(unittest.TestCase):
     def test_raise_error_false_returns_true(
         self,
     ) -> None:
-        result = guard_nonfinite_values.check_no_nonfinite_values(
+        result = guard_nonfinite_values.check_array_has_nonfinite_values(
             numpy.array([numpy.nan]),
             raise_error=False,
         )
         self.assertTrue(result)
 
 
-class TestMakeNonfinitesZero(unittest.TestCase):
+class TestZeroNonfiniteValuesInplace(unittest.TestCase):
 
     def test_nan_replaced_with_zero(
         self,
     ) -> None:
         array = numpy.array([1.0, numpy.nan, 3.0])
-        guard_nonfinite_values.make_nonfinites_zero(array)
+        guard_nonfinite_values.zero_nonfinite_values_inplace(array)
         self.assertEqual(
             array[1],
             0.0,
@@ -141,7 +141,7 @@ class TestMakeNonfinitesZero(unittest.TestCase):
         self,
     ) -> None:
         array = numpy.array([1.0, numpy.inf, 3.0])
-        guard_nonfinite_values.make_nonfinites_zero(array)
+        guard_nonfinite_values.zero_nonfinite_values_inplace(array)
         self.assertEqual(
             array[1],
             0.0,
@@ -151,7 +151,7 @@ class TestMakeNonfinitesZero(unittest.TestCase):
         self,
     ) -> None:
         array = numpy.array([1.0, -numpy.inf, 3.0])
-        guard_nonfinite_values.make_nonfinites_zero(array)
+        guard_nonfinite_values.zero_nonfinite_values_inplace(array)
         self.assertEqual(
             array[1],
             0.0,
@@ -162,7 +162,7 @@ class TestMakeNonfinitesZero(unittest.TestCase):
     ) -> None:
         array = numpy.array([1.0, 2.0, 3.0])
         original = array.copy()
-        guard_nonfinite_values.make_nonfinites_zero(array)
+        guard_nonfinite_values.zero_nonfinite_values_inplace(array)
         numpy.testing.assert_array_equal(
             array,
             original,
@@ -172,7 +172,7 @@ class TestMakeNonfinitesZero(unittest.TestCase):
         self,
     ) -> None:
         array = numpy.array([numpy.nan])
-        guard_nonfinite_values.make_nonfinites_zero(
+        guard_nonfinite_values.zero_nonfinite_values_inplace(
             array,
             zero_nan=False,
         )
@@ -184,7 +184,7 @@ class TestMakeNonfinitesZero(unittest.TestCase):
         self,
     ) -> None:
         array = numpy.array([numpy.inf])
-        guard_nonfinite_values.make_nonfinites_zero(
+        guard_nonfinite_values.zero_nonfinite_values_inplace(
             array,
             zero_posinf=False,
         )
@@ -196,7 +196,7 @@ class TestMakeNonfinitesZero(unittest.TestCase):
         self,
     ) -> None:
         array = numpy.array([-numpy.inf])
-        guard_nonfinite_values.make_nonfinites_zero(
+        guard_nonfinite_values.zero_nonfinite_values_inplace(
             array,
             zero_neginf=False,
         )
@@ -204,13 +204,21 @@ class TestMakeNonfinitesZero(unittest.TestCase):
             numpy.isneginf(array[0]),
         )
 
+    def test_list_is_rejected(
+        self,
+    ) -> None:
+        with self.assertRaises(TypeError):
+            guard_nonfinite_values.zero_nonfinite_values_inplace(
+                [numpy.nan],  # type: ignore[arg-type]
+            )
 
-class TestSuppressDivideWarnings(unittest.TestCase):
+
+class TestSuppressDivideAndInvalidWarnings(unittest.TestCase):
 
     def test_usable_as_context_manager(
         self,
     ) -> None:
-        with guard_nonfinite_values.suppress_divide_warnings():
+        with guard_nonfinite_values.suppress_divide_and_invalid_warnings():
             result = numpy.array([1.0]) / numpy.array([0.0])
         self.assertTrue(
             numpy.isposinf(result[0]),
@@ -219,7 +227,7 @@ class TestSuppressDivideWarnings(unittest.TestCase):
     def test_returns_context_manager(
         self,
     ) -> None:
-        ctx = guard_nonfinite_values.suppress_divide_warnings()
+        ctx = guard_nonfinite_values.suppress_divide_and_invalid_warnings()
         self.assertTrue(
             hasattr(
                 ctx,
@@ -314,6 +322,14 @@ class TestComputeSafeLog10(unittest.TestCase):
             result.shape,
             array.shape,
         )
+
+    def test_list_is_rejected(
+        self,
+    ) -> None:
+        with self.assertRaises(TypeError):
+            guard_nonfinite_values.compute_safe_log10(
+                [10.0],  # type: ignore[arg-type]
+            )
 
 
 ##

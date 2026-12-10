@@ -13,11 +13,8 @@ from numpy.typing import NDArray
 
 ## local
 from jormi.ww_fields import _field_models
-from jormi.ww_fields.uniform_grid.fields_2d import (
-    _field_data,
-    domain_models,
-)
-from jormi.ww_validation import validate_types
+from jormi.ww_fields.uniform_grid.fields_2d import _field_data, domain_models
+from jormi.ww_validation import validate_arrays, validate_types
 
 ##
 ## === 2D FIELD TYPES
@@ -165,6 +162,16 @@ class SlicedVectorFields_2D:
         Components [0, 1] become the in-plane vector; component [2] becomes
         the out-of-plane scalar.
         """
+        validate_arrays.ensure_dims(
+            array=varray_2d,
+            num_dims=3,
+            param_name="<varray_2d>",
+        )
+        if varray_2d.shape[0] != 3:
+            raise ValueError(
+                "`<varray_2d>` must have shape (3, num_x0_cells, num_x1_cells);"
+                f" got shape={varray_2d.shape}.",
+            )
         return cls(
             inplane_vfield_2d=VectorField_2D.from_2d_varray(
                 varray_2d=varray_2d[:2],

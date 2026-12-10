@@ -5,10 +5,7 @@
 ##
 
 ## stdlib
-from abc import (
-    ABC,
-    abstractmethod,
-)
+from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from functools import cached_property
 from typing import Any
@@ -20,7 +17,7 @@ from scipy.spatial import KDTree as scipy_KDTree
 
 ## local
 from jormi.ww_fields import cartesian_axes
-from jormi.ww_validation import validate_types
+from jormi.ww_validation import validate_arrays, validate_types
 
 ##
 ## === ABSTRACT BASE
@@ -56,18 +53,18 @@ class Domain(ABC):
         self,
     ) -> None:
         ## validate the per-axis domain metadata
-        self._ensure_num_sdims()
+        self._ensure_positive_num_sdims()
         self._ensure_periodicity()
-        self._ensure_domain_bounds()
+        self._ensure_ordered_domain_bounds()
 
-    def _axis_label_from_index(
+    def _get_axis_label(
         self,
         *,
         axis_index: int,
     ) -> str:
         return cartesian_axes.get_axis_label(axis_index)
 
-    def _ensure_num_sdims(
+    def _ensure_positive_num_sdims(
         self,
     ) -> None:
         validate_types.ensure_finite_int(
@@ -89,7 +86,7 @@ class Domain(ABC):
             valid_elem_types=validate_types.RuntimeTypes.Booleans.BooleanLike,
         )
 
-    def _ensure_domain_bounds(
+    def _ensure_ordered_domain_bounds(
         self,
     ) -> None:
         validate_types.ensure_sequence(
@@ -101,7 +98,7 @@ class Domain(ABC):
         )
         for axis_index in range(self.num_sdims):
             bounds = self.domain_bounds[axis_index]
-            axis_label = self._axis_label_from_index(
+            axis_label = self._get_axis_label(
                 axis_index=axis_index,
             )
             axis_param_name = f"<domain_bounds[{axis_label}]>"
@@ -177,9 +174,9 @@ class UniformGridDomain(Domain):
         self,
     ) -> None:
         super().__post_init__()
-        self._ensure_resolution()
+        self._ensure_positive_resolution()
 
-    def _ensure_resolution(
+    def _ensure_positive_resolution(
         self,
     ) -> None:
         validate_types.ensure_sequence(
@@ -190,7 +187,7 @@ class UniformGridDomain(Domain):
             valid_elem_types=validate_types.RuntimeTypes.Numerics.IntLike,
         )
         for axis_index, num_cells in enumerate(self.resolution):
-            axis_label = self._axis_label_from_index(
+            axis_label = self._get_axis_label(
                 axis_index=axis_index,
             )
             if num_cells <= 0:
@@ -250,7 +247,7 @@ class UniformGridDomain(Domain):
         self,
     ) -> tuple[NDArray[Any], ...]:
 
-        def _get_cell_centers(
+        def _compute_axis_cell_centers(
             *,
             axis_min: float,
             cell_width: float,
@@ -264,7 +261,7 @@ class UniformGridDomain(Domain):
                 self.cell_widths,
                 self.resolution,
         ):
-            cell_centers = _get_cell_centers(
+            cell_centers = _compute_axis_cell_centers(
                 axis_min=axis_min,
                 cell_width=cell_width,
                 num_cells=num_cells,
@@ -305,43 +302,33 @@ class PointCloudDomain(Domain):
         self,
     ) -> None:
         super().__post_init__()
-        self._ensure_positions()
-        self._ensure_volumes()
+        self._ensure_positions_shape()
+        self._ensure_volumes_shape()
 
-    def _ensure_positions(
+    def _ensure_positions_shape(
         self,
     ) -> None:
-        validate_types.ensure_type(
-            param=self.positions,
+        validate_arrays.ensure_dims(
+            array=self.positions,
+            num_dims=2,
             param_name="<positions>",
-            valid_types=numpy.ndarray,
         )
-        if self.positions.ndim != 2:
-            raise ValueError(
-                f"`<positions>` must have shape ({self.num_sdims}, num_cells);"
-                f" got ndim={self.positions.ndim}.",
-            )
         if self.positions.shape[0] != self.num_sdims:
             raise ValueError(
                 f"`<positions>` must have shape ({self.num_sdims}, num_cells);"
                 f" got shape={self.positions.shape}.",
             )
 
-    def _ensure_volumes(
+    def _ensure_volumes_shape(
         self,
     ) -> None:
         if self.volumes is None:
             return
-        validate_types.ensure_type(
-            param=self.volumes,
+        validate_arrays.ensure_shape(
+            array=self.volumes,
+            expected_shape=(self.num_cells, ),
             param_name="<volumes>",
-            valid_types=numpy.ndarray,
         )
-        if self.volumes.shape != (self.num_cells, ):
-            raise ValueError(
-                f"`<volumes>` must have shape ({self.num_cells},);"
-                f" got shape={self.volumes.shape}.",
-            )
 
     @property
     def num_cells(
@@ -389,13 +376,13 @@ def ensure_domain(
     )
 
 
-def ensure_domain_metadata(
+def ensure_domain_num_sdims(
     domain: Domain,
     *,
     num_sdims: int | None = None,
     param_name: str = "<domain>",
 ) -> None:
-    """Check metadata for a `Domain`."""
+    """Ensure `domain` is a `Domain` and, if `num_sdims` is given, has that many spatial dimensions."""
     ensure_domain(
         domain=domain,
         param_name=param_name,

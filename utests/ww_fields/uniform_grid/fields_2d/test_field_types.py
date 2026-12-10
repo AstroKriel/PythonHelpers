@@ -13,10 +13,7 @@ import numpy
 
 ## local
 from jormi.ww_fields import cartesian_axes
-from jormi.ww_fields.uniform_grid.fields_2d import (
-    domain_models,
-    field_models,
-)
+from jormi.ww_fields.uniform_grid.fields_2d import domain_models, field_models
 
 ##
 ## === HELPERS
@@ -670,6 +667,31 @@ class TestExtract2dVarray(unittest.TestCase):
     ):
         with self.assertRaises((TypeError, ValueError)):
             field_models.extract_2d_varray(vfield_2d="not_a_field")  # pyright: ignore[reportArgumentType]
+
+
+class TestSlicedVectorFields2D_Construction(unittest.TestCase):
+
+    def test_valid_construction_via_from_2d_varray(
+        self,
+    ):
+        sliced_vfields = field_models.SlicedVectorFields_2D.from_2d_varray(
+            varray_2d=numpy.ones((3, 4, 4)),
+            uniform_grid_domain_2d=_make_2d_uniform_grid_domain(),
+            field_name="b",
+            latex_label=r"\vec{b}",
+        )
+        self.assertEqual(sliced_vfields.outofplane_sfield_2d.fdata.farray.shape, (4, 4))
+
+    def test_two_component_varray_raises(
+        self,
+    ):
+        with self.assertRaises(ValueError):
+            field_models.SlicedVectorFields_2D.from_2d_varray(
+                varray_2d=numpy.ones((2, 4, 4)),
+                uniform_grid_domain_2d=_make_2d_uniform_grid_domain(),
+                field_name="b",
+                latex_label=r"\vec{b}",
+            )
 
 
 ##

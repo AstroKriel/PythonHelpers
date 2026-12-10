@@ -67,14 +67,20 @@ class TestComputeRms(unittest.TestCase):
             1.0,
         )
 
+    def test_empty_array_is_rejected(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError):
+            compute_norms.compute_rms(numpy.array([]))
 
-class TestComputePNorm(unittest.TestCase):
+
+class TestComputePNormOfDifference(unittest.TestCase):
 
     def test_l2_norm(
         self,
     ):
         ## Euclidean distance
-        array_output = compute_norms.compute_p_norm(
+        array_output = compute_norms.compute_p_norm_of_difference(
             array_a=[1, 2, 3],
             array_b=[4, 5, 6],
             p_norm=2,
@@ -85,7 +91,7 @@ class TestComputePNorm(unittest.TestCase):
             expected_output,
             places=5,
         )
-        array_output = compute_norms.compute_p_norm(
+        array_output = compute_norms.compute_p_norm_of_difference(
             array_a=[1, 2, 3],
             array_b=[1, 2, 3],
             p_norm=2,
@@ -96,7 +102,7 @@ class TestComputePNorm(unittest.TestCase):
             expected_output,
         )
         with self.assertRaises(ValueError):
-            compute_norms.compute_p_norm(
+            compute_norms.compute_p_norm_of_difference(
                 array_a=[],
                 array_b=[1, 2, 3],
                 p_norm=2,
@@ -106,7 +112,7 @@ class TestComputePNorm(unittest.TestCase):
         self,
     ):
         ## Manhattan distance
-        array_output = compute_norms.compute_p_norm(
+        array_output = compute_norms.compute_p_norm_of_difference(
             array_a=[1, 2, 3],
             array_b=[4, 5, 6],
             p_norm=1,
@@ -116,7 +122,7 @@ class TestComputePNorm(unittest.TestCase):
             array_output,
             expected_output,
         )
-        array_output = compute_norms.compute_p_norm(
+        array_output = compute_norms.compute_p_norm_of_difference(
             array_a=[1, 2, 3],
             array_b=[1, 2, 3],
             p_norm=1,
@@ -130,7 +136,7 @@ class TestComputePNorm(unittest.TestCase):
     def test_l0_norm(
         self,
     ):
-        array_output = compute_norms.compute_p_norm(
+        array_output = compute_norms.compute_p_norm_of_difference(
             array_a=[1, 0, 3],
             array_b=[1, 3, 3],
             p_norm=0,
@@ -140,7 +146,7 @@ class TestComputePNorm(unittest.TestCase):
             array_output,
             expected_output,
         )
-        array_output = compute_norms.compute_p_norm(
+        array_output = compute_norms.compute_p_norm_of_difference(
             array_a=[1, 2, 3],
             array_b=[1, 2, 3],
             p_norm=0,
@@ -154,7 +160,7 @@ class TestComputePNorm(unittest.TestCase):
     def test_infinity_norm(
         self,
     ):
-        array_output = compute_norms.compute_p_norm(
+        array_output = compute_norms.compute_p_norm_of_difference(
             array_a=[1, 2, 3],
             array_b=[4, 5, 6],
             p_norm=numpy.inf,
@@ -164,7 +170,7 @@ class TestComputePNorm(unittest.TestCase):
             array_output,
             expected_output,
         )
-        array_output = compute_norms.compute_p_norm(
+        array_output = compute_norms.compute_p_norm_of_difference(
             array_a=[1, 2, 3],
             array_b=[1, 2, 3],
             p_norm=numpy.inf,
@@ -178,7 +184,7 @@ class TestComputePNorm(unittest.TestCase):
     def test_normalisation(
         self,
     ):
-        array_output = compute_norms.compute_p_norm(
+        array_output = compute_norms.compute_p_norm_of_difference(
             array_a=[1, 2, 3],
             array_b=[4, 5, 6],
             p_norm=1,
@@ -190,7 +196,7 @@ class TestComputePNorm(unittest.TestCase):
             expected_output,
             places=5,
         )
-        array_output = compute_norms.compute_p_norm(
+        array_output = compute_norms.compute_p_norm_of_difference(
             array_a=[1, 2, 3],
             array_b=[4, 5, 6],
             p_norm=2,
@@ -207,13 +213,13 @@ class TestComputePNorm(unittest.TestCase):
         self,
     ):
         with self.assertRaises(ValueError):
-            compute_norms.compute_p_norm(
+            compute_norms.compute_p_norm_of_difference(
                 array_a=[1, 2, 3],
                 array_b=[4, 5, 6],
                 p_norm=-1,
             )
         with self.assertRaises(TypeError):
-            compute_norms.compute_p_norm(
+            compute_norms.compute_p_norm_of_difference(
                 array_a=[1, 2, 3],
                 array_b=[4, 5, 6],
                 p_norm="invalid",  # pyright: ignore[reportArgumentType]
@@ -223,7 +229,7 @@ class TestComputePNorm(unittest.TestCase):
         self,
     ):
         for norm_order in [0, 1, 2, numpy.inf]:
-            array_output = compute_norms.compute_p_norm(
+            array_output = compute_norms.compute_p_norm_of_difference(
                 array_a=[1, 2, 3],
                 array_b=[1, 2, 3],
                 p_norm=norm_order,
@@ -239,7 +245,7 @@ class TestComputePNorm(unittest.TestCase):
     ):
         for norm_order in [0, 1, 2, numpy.inf]:
             with self.assertRaises(ValueError):
-                compute_norms.compute_p_norm(
+                compute_norms.compute_p_norm_of_difference(
                     array_a=[],
                     array_b=[1, 2, 3],
                     p_norm=norm_order,
@@ -249,7 +255,7 @@ class TestComputePNorm(unittest.TestCase):
         self,
     ):
         with self.assertRaises(ValueError):
-            compute_norms.compute_p_norm(
+            compute_norms.compute_p_norm_of_difference(
                 array_a=[1, 2, 3],
                 array_b=[1, 2],
                 p_norm=2,

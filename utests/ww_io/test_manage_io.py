@@ -17,13 +17,13 @@ from jormi.ww_io import manage_io
 ##
 
 
-class TestFilterDirectory_Validation(unittest.TestCase):
+class TestGetMatchingDirectoryEntries_Validation(unittest.TestCase):
 
     def test_nonexistent_directory_raises(
         self,
     ) -> None:
         with self.assertRaises(NotADirectoryError):
-            manage_io.filter_directory(
+            manage_io.get_matching_directory_entries(
                 directory=Path(
                     "/nonexistent/path/that/does/not/exist",
                 ),
@@ -34,14 +34,14 @@ class TestFilterDirectory_Validation(unittest.TestCase):
     ) -> None:
         with TemporaryDirectory() as tmp:
             with self.assertRaises(ValueError):
-                manage_io.filter_directory(
+                manage_io.get_matching_directory_entries(
                     directory=Path(tmp),
                     include_files=False,
                     include_folders=False,
                 )
 
 
-class TestFilterDirectory_IncludeExclude(unittest.TestCase):
+class TestGetMatchingDirectoryEntries_IncludeExclude(unittest.TestCase):
 
     def setUp(
         self,
@@ -62,7 +62,7 @@ class TestFilterDirectory_IncludeExclude(unittest.TestCase):
     def test_no_filter_returns_all(
         self,
     ) -> None:
-        results = manage_io.filter_directory(directory=self.tmp_dir)
+        results = manage_io.get_matching_directory_entries(directory=self.tmp_dir)
         self.assertEqual(
             len(results),
             4,
@@ -71,7 +71,7 @@ class TestFilterDirectory_IncludeExclude(unittest.TestCase):
     def test_include_files_false_excludes_files(
         self,
     ) -> None:
-        results = manage_io.filter_directory(
+        results = manage_io.get_matching_directory_entries(
             directory=self.tmp_dir,
             include_files=False,
         )
@@ -86,7 +86,7 @@ class TestFilterDirectory_IncludeExclude(unittest.TestCase):
     def test_include_folders_false_excludes_folders(
         self,
     ) -> None:
-        results = manage_io.filter_directory(
+        results = manage_io.get_matching_directory_entries(
             directory=self.tmp_dir,
             include_folders=False,
         )
@@ -101,7 +101,7 @@ class TestFilterDirectory_IncludeExclude(unittest.TestCase):
     def test_req_include_words_single_string(
         self,
     ) -> None:
-        results = manage_io.filter_directory(
+        results = manage_io.get_matching_directory_entries(
             directory=self.tmp_dir,
             req_include_words="Mach2",
         )
@@ -116,7 +116,7 @@ class TestFilterDirectory_IncludeExclude(unittest.TestCase):
     def test_req_include_words_list(
         self,
     ) -> None:
-        results = manage_io.filter_directory(
+        results = manage_io.get_matching_directory_entries(
             directory=self.tmp_dir,
             req_include_words=["Mach2", "Re1500"],
         )
@@ -132,7 +132,7 @@ class TestFilterDirectory_IncludeExclude(unittest.TestCase):
     def test_req_exclude_words(
         self,
     ) -> None:
-        results = manage_io.filter_directory(
+        results = manage_io.get_matching_directory_entries(
             directory=self.tmp_dir,
             req_exclude_words="Re500",
             include_files=False,
@@ -148,14 +148,14 @@ class TestFilterDirectory_IncludeExclude(unittest.TestCase):
     def test_results_are_sorted(
         self,
     ) -> None:
-        results = manage_io.filter_directory(directory=self.tmp_dir)
+        results = manage_io.get_matching_directory_entries(directory=self.tmp_dir)
         self.assertEqual(
             results,
             sorted(results),
         )
 
 
-class TestFilterDirectory_PrefixSuffix(unittest.TestCase):
+class TestGetMatchingDirectoryEntries_PrefixSuffix(unittest.TestCase):
 
     def setUp(
         self,
@@ -176,7 +176,7 @@ class TestFilterDirectory_PrefixSuffix(unittest.TestCase):
     def test_prefix_filter(
         self,
     ) -> None:
-        results = manage_io.filter_directory(
+        results = manage_io.get_matching_directory_entries(
             directory=self.tmp_dir,
             prefix="Turb_hdf5_plt_cnt_",
         )
@@ -191,7 +191,7 @@ class TestFilterDirectory_PrefixSuffix(unittest.TestCase):
     def test_suffix_filter(
         self,
     ) -> None:
-        results = manage_io.filter_directory(
+        results = manage_io.get_matching_directory_entries(
             directory=self.tmp_dir,
             suffix=".npz",
         )
@@ -207,7 +207,7 @@ class TestFilterDirectory_PrefixSuffix(unittest.TestCase):
     def test_num_parts_filter(
         self,
     ) -> None:
-        results = manage_io.filter_directory(
+        results = manage_io.get_matching_directory_entries(
             directory=self.tmp_dir,
             prefix="Turb_hdf5_plt_cnt_",
             num_parts=5,
@@ -220,7 +220,7 @@ class TestFilterDirectory_PrefixSuffix(unittest.TestCase):
     def test_num_parts_excludes_mismatches(
         self,
     ) -> None:
-        results = manage_io.filter_directory(
+        results = manage_io.get_matching_directory_entries(
             directory=self.tmp_dir,
             num_parts=1,
         )
@@ -236,7 +236,7 @@ class TestFilterDirectory_PrefixSuffix(unittest.TestCase):
     def test_custom_delimiter(
         self,
     ) -> None:
-        results = manage_io.filter_directory(
+        results = manage_io.get_matching_directory_entries(
             directory=self.tmp_dir,
             suffix=".npz",
             delimiter=".",

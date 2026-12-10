@@ -4,10 +4,37 @@
 ## === DEPENDENCIES
 ##
 
+## stdlib
+from typing import Any
+
 ## third-party
 import numpy
-from typing import Any
 from numpy.typing import NDArray
+
+## local
+from jormi.ww_validation import validate_types
+
+##
+## === HELPER FUNCTIONS
+##
+
+
+def _ensure_positive_3d_resolution(
+    resolution: tuple[int, int, int],
+) -> None:
+    validate_types.ensure_tuple_of_ints(
+        param=resolution,
+        param_name="resolution",
+        seq_length=3,
+    )
+    for axis_index, num_cells in enumerate(resolution):
+        validate_types.ensure_finite_int(
+            param=num_cells,
+            param_name=f"resolution[{axis_index}]",
+            require_positive=True,
+            allow_zero=False,
+        )
+
 
 ##
 ## === GAUSSIAN RANDOM SARRAYS
@@ -20,6 +47,12 @@ def generate_gaussian_random_3d_sarray(
     correlation_length: float,
 ) -> NDArray[Any]:
     """Generate a 3D random scalar array with a Gaussian correlation length."""
+    _ensure_positive_3d_resolution(resolution)
+    validate_types.ensure_finite_scalar(
+        param=correlation_length,
+        param_name="correlation_length",
+        require_positive=True,
+    )
     num_cells_x, num_cells_y, num_cells_z = resolution
     white_noise_sarray_3d = numpy.random.normal(
         loc=0.0,
@@ -68,6 +101,16 @@ def generate_powerlaw_random_3d_sarray(
     If `alpha_para` is provided, the amplitude is anisotropic:
         |k_perp|^{-alpha_perp} |k_parallel|^{-alpha_para}
     """
+    _ensure_positive_3d_resolution(resolution)
+    validate_types.ensure_finite_scalar(
+        param=alpha_perp,
+        param_name="alpha_perp",
+    )
+    validate_types.ensure_finite_scalar(
+        param=alpha_para,
+        param_name="alpha_para",
+        allow_none=True,
+    )
     num_cells_x, num_cells_y, num_cells_z = resolution
     k_modes_x = numpy.fft.fftfreq(num_cells_x) * num_cells_x
     k_modes_y = numpy.fft.fftfreq(num_cells_y) * num_cells_y

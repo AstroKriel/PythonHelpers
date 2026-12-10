@@ -8,7 +8,7 @@
 from pathlib import Path
 
 ## local
-from jormi.ww_io import manage_log
+from jormi.ww_io import manage_io, manage_log
 from jormi.ww_validation import validate_types
 
 ##
@@ -16,7 +16,7 @@ from jormi.ww_validation import validate_types
 ##
 
 
-def _ensure_inputs(
+def _ensure_valid_slurm_job_script_args(
     *,
     directory: str | Path,
     file_name: str,
@@ -130,16 +130,6 @@ def _ensure_inputs(
         param=verbose,
         param_name="verbose",
     )
-
-
-def _ensure_path_is_valid(
-    *,
-    file_path: Path,
-) -> Path:
-    file_path = Path(file_path).absolute()
-    if file_path.suffix != ".sh":
-        raise ValueError(f"`file_path` must end with a `.sh` extension: {file_path}.")
-    return file_path
 
 
 def _build_slurm_script(
@@ -272,7 +262,7 @@ def create_slurm_job_script(
     - `partition_name`, `num_cpus`, `memory_gb`, `wall_time_hours`:
         Generic SLURM resource settings used when `job_headers` are not supplied.
     """
-    _ensure_inputs(
+    _ensure_valid_slurm_job_script_args(
         directory=directory,
         file_name=file_name,
         job_headers=job_headers,
@@ -297,7 +287,10 @@ def create_slurm_job_script(
         email_events.append("END")
     email_events_string = ",".join(email_events)
     file_path = Path(directory) / file_name
-    file_path = _ensure_path_is_valid(file_path=file_path)
+    file_path = manage_io.as_file_path_with_suffix(
+        file_path=file_path,
+        suffix=".sh",
+    )
     file_lines = _build_slurm_script(
         job_headers=job_headers,
         tag_name=tag_name,

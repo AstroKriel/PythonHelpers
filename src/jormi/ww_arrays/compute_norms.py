@@ -23,6 +23,10 @@ def compute_rms(
     array: NDArray[Any],
 ) -> float:
     """Compute the root-mean-square of a NumPy array."""
+    validate_arrays.ensure_nonempty_array(
+        array=array,
+        param_name="array",
+    )
     return float(
         numpy.sqrt(
             numpy.mean(
@@ -34,7 +38,7 @@ def compute_rms(
     )
 
 
-def compute_p_norm(
+def compute_p_norm_of_difference(
     *,
     array_a: NDArray[Any] | list[float],
     array_b: NDArray[Any] | list[float],
@@ -43,19 +47,15 @@ def compute_p_norm(
 ) -> float:
     """Compute the p-norm between two arrays and optionally normalise by num_points^(1/p_norm)."""
     ## validate input arrays and scalar options
-    array_a = validate_arrays.as_1d(
+    array_a = validate_arrays.as_1d_float64_array(
         array_like=array_a,
         param_name="array_a",
         check_finite=True,
     )
-    array_b = validate_arrays.as_1d(
+    array_b = validate_arrays.as_1d_float64_array(
         array_like=array_b,
         param_name="array_b",
         check_finite=True,
-    )
-    validate_arrays.ensure_nonempty(
-        array=array_a,
-        param_name="array_a",
     )
     validate_arrays.ensure_same_shape(
         array_a=array_a,

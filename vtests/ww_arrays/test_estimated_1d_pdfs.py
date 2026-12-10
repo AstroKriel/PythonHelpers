@@ -18,7 +18,11 @@ from matplotlib import ticker as mpl_ticker
 from jormi import ww_lists
 from jormi.ww_arrays import estimate_distributions
 from jormi.ww_io import manage_log
-from jormi.ww_plots import annotate_panel, manage_figure, style_figure
+from jormi.ww_plots import (
+    annotate_panel,
+    manage_figure,
+    style_figure,
+)
 from jormi.ww_types import box_positions
 
 ##
@@ -92,12 +96,12 @@ class TestEstimated1DPDFs:
         panel_grid[-1, 0].set_xlabel(r"$x$")
         ## always save even on failure
         figure_path = Path(__file__).parent / "estimated_1d_pdfs.png"
-        manage_figure.save_figure(
+        manage_figure.save_and_close_figure(
             figure=figure,
             figure_path=figure_path,
         )
         assert not failed_pdfs, (
-            f"Test failed for the following distributions: {ww_lists.as_string(elems=failed_pdfs)}"
+            f"Test failed for the following distributions: {ww_lists.format_list_as_string(elems=failed_pdfs)}"
         )
         manage_log.log_action(
             title="Estimate 1D PDFs",

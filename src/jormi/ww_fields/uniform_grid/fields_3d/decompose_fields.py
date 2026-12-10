@@ -9,10 +9,7 @@ from dataclasses import dataclass
 
 ## local
 from jormi.ww_arrays.uniform_grid.farrays_3d import decompose_farrays as decompose_farrays
-from jormi.ww_fields.uniform_grid.fields_3d import (
-    domain_models,
-    field_models,
-)
+from jormi.ww_fields.uniform_grid.fields_3d import domain_models, field_models
 from jormi.ww_validation import validate_types
 
 ##

@@ -138,7 +138,7 @@ class TestEstimated2DJPDF:
         )
         ## always save even on failure
         figure_path = Path(__file__).parent / "estimated_2d_jpdf.png"
-        manage_figure.save_figure(
+        manage_figure.save_and_close_figure(
             figure=figure,
             figure_path=figure_path,
         )

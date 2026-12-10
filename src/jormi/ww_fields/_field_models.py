@@ -17,10 +17,8 @@ from typing import (
 from numpy.typing import NDArray
 
 ## local
-from jormi.ww_fields import (
-    _field_data,
-    _domain_models,
-)
+from jormi.ww_fields import _domain_models, _field_data
+from jormi.ww_plots import latex_labels
 from jormi.ww_validation import validate_arrays, validate_types
 
 ##
@@ -48,10 +46,10 @@ class Field:
     ) -> None:
         ## validate the wrapped data and its domain alignment
         self._ensure_fdata()
-        self._ensure_domain()
+        self._ensure_domain_matches_fdata_shape()
         ## validate descriptive field metadata
-        self._ensure_field_name()
-        self._ensure_latex_label()
+        self._ensure_snake_case_field_name()
+        self._ensure_undelimited_latex_label()
         self._ensure_sim_time()
 
     def _ensure_fdata(
@@ -62,7 +60,7 @@ class Field:
             param_name="<field.fdata>",
         )
 
-    def _ensure_domain(
+    def _ensure_domain_matches_fdata_shape(
         self,
     ) -> None:
         _domain_models.ensure_domain(
@@ -76,7 +74,7 @@ class Field:
                 f" expected_sdims_shape={self.domain.expected_sdims_shape}.",
             )
 
-    def _ensure_field_name(
+    def _ensure_snake_case_field_name(
         self,
     ) -> None:
         validate_types.ensure_nonempty_string(
@@ -89,7 +87,7 @@ class Field:
                 f" starting with a letter), got: {self.field_name!r}",
             )
 
-    def _ensure_latex_label(
+    def _ensure_undelimited_latex_label(
         self,
     ) -> None:
         validate_types.ensure_nonempty_string(
@@ -202,11 +200,6 @@ def ensure_domain_matches_field(
         raise ValueError(
             f"{field_name}.domain does not match {domain_name}.",
         )
-    if field.fdata.sdims_shape != domain.expected_sdims_shape:
-        raise ValueError(
-            f"{field_name}.fdata.sdims_shape={field.fdata.sdims_shape}"
-            f" does not match {domain_name}.expected_sdims_shape={domain.expected_sdims_shape}.",
-        )
 
 
 def ensure_same_field_shape(
@@ -236,6 +229,24 @@ def ensure_same_field_shape(
         param_name_a=f"{field_name_a}.fdata.farray",
         param_name_b=f"{field_name_b}.fdata.farray",
     )
+
+
+##
+## === RENDERING FIELD LABEL
+##
+
+
+def get_field_latex_label(
+    field: Field,
+    *,
+    param_name: str = "<field>",
+) -> latex_labels.LatexLabel:
+    """Return `field.latex_label` wrapped as a `LatexLabel`."""
+    _ensure_field(
+        field=field,
+        param_name=param_name,
+    )
+    return latex_labels.LatexLabel(content=field.latex_label)
 
 
 ## } MODULE

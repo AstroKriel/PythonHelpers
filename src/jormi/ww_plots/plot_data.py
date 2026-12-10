@@ -96,7 +96,7 @@ def _as_axis_extent(
     )
 
 
-def _get_value_range(
+def _compute_colorbar_value_range(
     *,
     array_2d: numpy_typing.NDArray[typing.Any],
     colorbar_range: tuple[float, float] | None,
@@ -142,10 +142,10 @@ def _get_value_range(
         pad_value = 1e-12 if (min_value == 0.0) else 1e-12 * abs(min_value)
         min_value -= pad_value
         max_value += pad_value
-    ## return with a slightly clipped range
+    ## widen each bound by 1% of its magnitude, so the extremes stay inside the range for either sign
     return (
-        0.99 * min_value,
-        1.01 * max_value,
+        min_value - 0.01 * abs(min_value),
+        max_value + 0.01 * abs(max_value),
     )
 
 
@@ -195,7 +195,7 @@ def plot_2d_array(
             )
         palette = add_color.make_palette(config=palette_config)
     else:
-        min_value, max_value = _get_value_range(
+        min_value, max_value = _compute_colorbar_value_range(
             array_2d=array_view,
             colorbar_range=colorbar_range,
         )

@@ -9,10 +9,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
-from typing import (
-    Any,
-    Literal,
-)
+from typing import Any, Literal
 
 ## third-party
 from rich import box as rich_box
@@ -130,7 +127,7 @@ class MessageType(Enum):
         _Colours.WHITE.value,
     )
 
-    def requires_outcome(
+    def check_requires_outcome(
         self,
     ) -> bool:
         return self is MessageType.ACTION
@@ -210,7 +207,7 @@ class Message:
     ) -> _MessageStyle:
         ## validate and return the appropriate style payload
         ## note, it only makes sense to have an outcome associated with actions
-        if self.message_type.requires_outcome():
+        if self.message_type.check_requires_outcome():
             if self.action_outcome is None:
                 raise ValueError(
                     "MessageType.ACTION requires 'action_outcome' to be set.",

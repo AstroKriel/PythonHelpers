@@ -15,32 +15,6 @@ from numpy.typing import NDArray
 from jormi.ww_arrays.farray_algebra import farray_types
 
 ##
-## === INTERNAL HELPERS
-##
-
-
-def _ensure_shared_locations(
-    *,
-    varray: NDArray[Any],
-    r2tarray: NDArray[Any],
-) -> None:
-    farray_types.ensure_varray(
-        varray=varray,
-        param_name="<varray>",
-    )
-    farray_types.ensure_r2tarray(
-        r2tarray=r2tarray,
-        param_name="<r2tarray>",
-    )
-    if varray.shape[1:] != r2tarray.shape[2:]:
-        raise ValueError(
-            "`<varray>` and `<r2tarray>` must share a location shape:"
-            f" got varray.shape={varray.shape},"
-            f" r2tarray.shape={r2tarray.shape}.",
-        )
-
-
-##
 ## === RANK-2 TENSOR ARRAY OPERATORS
 ##
 
@@ -48,7 +22,7 @@ def _ensure_shared_locations(
 def compute_r2tarray_trace(
     r2tarray: NDArray[Any],
 ) -> NDArray[Any]:
-    """Compute `T_ii` at each location; `r2tarray` has shape `(3, 3, *location_shape)`."""
+    """Compute `T_ii` at each location; `r2tarray` has shape `(3, 3, *shape)`."""
     farray_types.ensure_r2tarray(
         r2tarray=r2tarray,
         param_name="<r2tarray>",
@@ -114,9 +88,9 @@ def compute_varray_r2tarray_double_dot(
     """
     Compute `v_i v_j T_ij` at each location; the same vector contracts both tensor indices.
 
-    `varray` has shape `(3, *location_shape)`; `r2tarray` has shape `(3, 3, *location_shape)`.
+    `varray` has shape `(3, *shape)`; `r2tarray` has shape `(3, 3, *shape)`.
     """
-    _ensure_shared_locations(
+    farray_types.ensure_matching_varray_r2tarray_shapes(
         varray=varray,
         r2tarray=r2tarray,
     )
@@ -135,7 +109,7 @@ def compute_r2tarray_varray_contraction(
     varray: NDArray[Any],
 ) -> NDArray[Any]:
     """Compute `T_ji v_i` at each location; for a gradient `grad[j, i] = d_i f_j` this is the directional derivative `v_i d_i f_j`."""
-    _ensure_shared_locations(
+    farray_types.ensure_matching_varray_r2tarray_shapes(
         varray=varray,
         r2tarray=r2tarray,
     )

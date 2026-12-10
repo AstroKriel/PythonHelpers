@@ -14,10 +14,7 @@ import numpy
 
 ## local
 from jormi.ww_fields import cartesian_axes
-from jormi.ww_fields.uniform_grid.fields_3d import (
-    domain_models,
-    field_models,
-)
+from jormi.ww_fields.uniform_grid.fields_3d import domain_models, field_models
 
 ##
 ## === HELPERS
@@ -559,7 +556,7 @@ class TestRankTwoTensorField3D_Properties(unittest.TestCase):
         )
 
 
-class TestVectorField3D_GetVcomp(unittest.TestCase):
+class TestVectorField3D_ExtractVcomp(unittest.TestCase):
 
     def setUp(
         self,
@@ -574,10 +571,10 @@ class TestVectorField3D_GetVcomp(unittest.TestCase):
             latex_label=r"\vec{q}",
         )
 
-    def test_get_vcomp_x0_shape(
+    def test_extract_vcomp_x0_shape(
         self,
     ):
-        sarray = self._vfield.get_vcomp_3d_sarray(
+        sarray = self._vfield.extract_vcomp_3d_sarray(
             comp_axis=cartesian_axes.CartesianAxis_3D.X0,
         )
         self.assertEqual(
@@ -585,10 +582,10 @@ class TestVectorField3D_GetVcomp(unittest.TestCase):
             self._resolution,
         )
 
-    def test_get_vcomp_x1_shape(
+    def test_extract_vcomp_x1_shape(
         self,
     ):
-        sarray = self._vfield.get_vcomp_3d_sarray(
+        sarray = self._vfield.extract_vcomp_3d_sarray(
             comp_axis=cartesian_axes.CartesianAxis_3D.X1,
         )
         self.assertEqual(
@@ -596,10 +593,10 @@ class TestVectorField3D_GetVcomp(unittest.TestCase):
             self._resolution,
         )
 
-    def test_get_vcomp_x2_shape(
+    def test_extract_vcomp_x2_shape(
         self,
     ):
-        sarray = self._vfield.get_vcomp_3d_sarray(
+        sarray = self._vfield.extract_vcomp_3d_sarray(
             comp_axis=cartesian_axes.CartesianAxis_3D.X2,
         )
         self.assertEqual(
@@ -607,10 +604,10 @@ class TestVectorField3D_GetVcomp(unittest.TestCase):
             self._resolution,
         )
 
-    def test_get_vcomp_x0_values(
+    def test_extract_vcomp_x0_values(
         self,
     ):
-        sarray = self._vfield.get_vcomp_3d_sarray(
+        sarray = self._vfield.extract_vcomp_3d_sarray(
             comp_axis=cartesian_axes.CartesianAxis_3D.X0,
         )
         self.assertTrue(
@@ -620,10 +617,10 @@ class TestVectorField3D_GetVcomp(unittest.TestCase):
             ),
         )
 
-    def test_get_vcomp_x1_values(
+    def test_extract_vcomp_x1_values(
         self,
     ):
-        sarray = self._vfield.get_vcomp_3d_sarray(
+        sarray = self._vfield.extract_vcomp_3d_sarray(
             comp_axis=cartesian_axes.CartesianAxis_3D.X1,
         )
         self.assertTrue(
@@ -633,10 +630,10 @@ class TestVectorField3D_GetVcomp(unittest.TestCase):
             ),
         )
 
-    def test_get_vcomp_x2_values(
+    def test_extract_vcomp_x2_values(
         self,
     ):
-        sarray = self._vfield.get_vcomp_3d_sarray(
+        sarray = self._vfield.extract_vcomp_3d_sarray(
             comp_axis=cartesian_axes.CartesianAxis_3D.X2,
         )
         self.assertTrue(
@@ -646,10 +643,10 @@ class TestVectorField3D_GetVcomp(unittest.TestCase):
             ),
         )
 
-    def test_get_vcomp_by_integer_axis(
+    def test_extract_vcomp_by_integer_axis(
         self,
     ):
-        sarray = self._vfield.get_vcomp_3d_sarray(comp_axis=0)
+        sarray = self._vfield.extract_vcomp_3d_sarray(comp_axis=0)
         self.assertTrue(
             numpy.array_equal(
                 sarray,
@@ -657,10 +654,10 @@ class TestVectorField3D_GetVcomp(unittest.TestCase):
             ),
         )
 
-    def test_get_vcomp_by_string_axis(
+    def test_extract_vcomp_by_string_axis(
         self,
     ):
-        sarray = self._vfield.get_vcomp_3d_sarray(comp_axis="x1")
+        sarray = self._vfield.extract_vcomp_3d_sarray(comp_axis="x1")
         self.assertTrue(
             numpy.array_equal(
                 sarray,

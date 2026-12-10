@@ -14,10 +14,7 @@ from numpy.typing import NDArray
 
 ## local
 from jormi.ww_arrays.farray_algebra import decompose_gradients
-from jormi.ww_arrays.uniform_grid.farrays_3d import (
-    decompose_farrays,
-    farray_operators,
-)
+from jormi.ww_arrays.uniform_grid.farrays_3d import decompose_farrays, farray_operators
 
 _NUM_POINTS = 40
 _SSHAPE = (_NUM_POINTS,)

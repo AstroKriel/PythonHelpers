@@ -10,10 +10,27 @@ from pathlib import Path
 
 ## local
 from jormi.ww_io import manage_log
+from jormi.ww_validation import validate_types
 
 ##
 ## === FUNCTIONS
 ##
+
+
+def as_file_path_with_suffix(
+    *,
+    file_path: str | Path,
+    suffix: str,
+) -> Path:
+    """Return `file_path` as an absolute Path; raise `ValueError` unless it ends with `suffix`."""
+    validate_types.ensure_not_none(
+        param=file_path,
+        param_name="file_path",
+    )
+    file_path = Path(file_path).absolute()
+    if file_path.suffix != suffix:
+        raise ValueError(f"`file_path` must end with a `{suffix}` extension: {file_path}.")
+    return file_path
 
 
 def create_directory(
@@ -41,7 +58,7 @@ def create_directory(
         )
 
 
-def _resolve_file_paths(
+def _as_transfer_file_paths(
     *,
     directory_from: str | Path,
     directory_to: str | Path,
@@ -103,7 +120,7 @@ def copy_file(
     - `dry_run`:
         Log what would happen without copying or creating directories.
     """
-    file_path_from, file_path_to = _resolve_file_paths(
+    file_path_from, file_path_to = _as_transfer_file_paths(
         directory_from=directory_from,
         directory_to=directory_to,
         file_name=file_name,
@@ -156,7 +173,7 @@ def move_file(
     - `dry_run`:
         Log what would happen without moving or creating directories.
     """
-    file_path_from, file_path_to = _resolve_file_paths(
+    file_path_from, file_path_to = _as_transfer_file_paths(
         directory_from=directory_from,
         directory_to=directory_to,
         file_name=file_name,
@@ -212,7 +229,7 @@ def delete_file(
         )
 
 
-def filter_directory(
+def get_matching_directory_entries(
     directory: str | Path,
     *,
     req_include_words: str | list[str] | None = None,

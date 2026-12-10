@@ -69,12 +69,12 @@ def get_bar_bounds_in_panel(
 ##
 
 
-class TestResolveContinuousConfig(unittest.TestCase):
+class TestCreateContinuousPaletteConfig(unittest.TestCase):
 
     def test_no_pivot_value_gives_sequential_config(
         self,
     ):
-        config = add_color.resolve_continuous_palette_config(
+        config = add_color.create_continuous_palette_config(
             pivot_value=None,
             value_range=(0.0, 1.0),
         )
@@ -83,7 +83,7 @@ class TestResolveContinuousConfig(unittest.TestCase):
     def test_pivot_value_gives_diverging_config_centred_there(
         self,
     ):
-        config = add_color.resolve_continuous_palette_config(
+        config = add_color.create_continuous_palette_config(
             pivot_value=1.0,
             value_range=(0.0, 2.0),
         )
@@ -95,7 +95,7 @@ class TestResolveContinuousConfig(unittest.TestCase):
         self,
     ):
         ## `0.0` is falsy but must not be treated the same as `None`
-        config = add_color.resolve_continuous_palette_config(
+        config = add_color.create_continuous_palette_config(
             pivot_value=0.0,
             value_range=(-1.0, 1.0),
         )
@@ -108,7 +108,7 @@ class TestResolveContinuousConfig(unittest.TestCase):
     ):
         ## a signed quantity can still have an instance that comes out one-sided; a diverging
         ## palette cannot render a range that misses its own pivot
-        config = add_color.resolve_continuous_palette_config(
+        config = add_color.create_continuous_palette_config(
             pivot_value=0.0,
             value_range=(-6.4e-4, -2.96e-9),
         )
@@ -119,7 +119,7 @@ class TestResolveContinuousConfig(unittest.TestCase):
     ):
         ## a uniform initial condition (eg. density = 1.0 everywhere) gives a zero-width
         ## range; nothing can straddle it, so this must fall back rather than raise
-        config = add_color.resolve_continuous_palette_config(
+        config = add_color.create_continuous_palette_config(
             pivot_value=0.0,
             value_range=(1.0, 1.0),
         )
@@ -128,7 +128,7 @@ class TestResolveContinuousConfig(unittest.TestCase):
     def test_custom_palette_names_are_used(
         self,
     ):
-        config = add_color.resolve_continuous_palette_config(
+        config = add_color.create_continuous_palette_config(
             pivot_value=None,
             value_range=(0.0, 1.0),
             sequential_palette_name="custom-sequential",
@@ -197,7 +197,7 @@ class TestAddInsetColorbar(unittest.TestCase):
         )
         figure = manage_figure.get_figure(panels=[panel])
         with tempfile.TemporaryDirectory() as temp_dir:
-            manage_figure.save_figure(
+            manage_figure.save_and_close_figure(
                 figure=figure,
                 figure_path=pathlib.Path(temp_dir) / "inset-colorbar.png",
                 verbose=False,

@@ -18,7 +18,11 @@ from jormi.ww_arrays import compute_norms
 from jormi.ww_arrays.uniform_grid.farrays_3d import difference_sarrays
 from jormi.ww_data import fit_series
 from jormi.ww_io import manage_log
-from jormi.ww_plots import annotate_panel, manage_figure, style_figure
+from jormi.ww_plots import (
+    annotate_panel,
+    manage_figure,
+    style_figure,
+)
 from jormi.ww_types import box_positions
 
 ##
@@ -103,19 +107,19 @@ class TestFiniteDifferenceConvergence:
         ## scenario config: the finite-difference methods to test and their expected scalings
         self.grad_methods: list[FiniteDifferenceMethod] = [
             FiniteDifferenceMethod(
-                dydx_fn=difference_sarrays.second_order_centered_difference,
+                dydx_fn=difference_sarrays.compute_second_order_centered_difference,
                 expected_scaling=-2,
                 label="2nd order",
                 color="red",
             ),
             FiniteDifferenceMethod(
-                dydx_fn=difference_sarrays.fourth_order_centered_difference,
+                dydx_fn=difference_sarrays.compute_fourth_order_centered_difference,
                 expected_scaling=-4,
                 label="4th order",
                 color="forestgreen",
             ),
             FiniteDifferenceMethod(
-                dydx_fn=difference_sarrays.sixth_order_centered_difference,
+                dydx_fn=difference_sarrays.compute_sixth_order_centered_difference,
                 expected_scaling=-6,
                 label="6th order",
                 color="royalblue",
@@ -138,13 +142,13 @@ class TestFiniteDifferenceConvergence:
         self._annotate_figure(panel_grid)
         file_name = "finite_difference_convergence.png"
         file_path = Path(__file__).parent / file_name
-        manage_figure.save_figure(
+        manage_figure.save_and_close_figure(
             figure=figure,
             figure_path=file_path,
         )
         assert len(
             failed_methods,
-        ) == 0, f"Convergence test failed for the following method(s): {ww_lists.as_string(elems=failed_methods)}"
+        ) == 0, f"Convergence test failed for the following method(s): {ww_lists.format_list_as_string(elems=failed_methods)}"
         manage_log.log_action(
             title="Finite difference convergence",
             outcome=manage_log.ActionOutcome.SUCCESS,
@@ -262,7 +266,7 @@ class TestFiniteDifferenceConvergence:
         inverse_dx_values = numpy.array(
             self.num_points_to_test,
         ) / (self.domain_bounds[1] - self.domain_bounds[0])
-        amplitude = fit_series.get_powerlaw_amplitude(
+        amplitude = fit_series.compute_powerlaw_amplitude(
             exponent=float(expected_scaling),
             x_ref=float(inverse_dx_values[0]),
             y_ref=rms_errors[0],

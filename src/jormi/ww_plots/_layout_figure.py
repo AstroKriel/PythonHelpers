@@ -58,9 +58,13 @@ class BoxShape:
                 "width_cm",
                 "height_cm",
         ):
-            param_value = getattr(self, param_name)
-            if not (param_value > 0):
-                raise ValueError(f"`{param_name}` must be positive, but got {param_value}.")
+            validate_types.ensure_finite_scalar(
+                param=getattr(self, param_name),
+                param_name=param_name,
+                allow_none=False,
+                require_positive=True,
+                allow_zero=False,
+            )
 
     @property
     def as_mpl_shape(
@@ -123,9 +127,13 @@ class FigureMargins:
                 "bottom_pt",
                 "top_pt",
         ):
-            param_value = getattr(self, param_name)
-            if param_value < 0:
-                raise ValueError(f"`{param_name}` must not be negative, but got {param_value}.")
+            validate_types.ensure_finite_scalar(
+                param=getattr(self, param_name),
+                param_name=param_name,
+                allow_none=False,
+                require_positive=True,
+                allow_zero=True,
+            )
 
 
 ## zero margin lets every panel start as large as possible, so its ticks come from a fixed size
@@ -357,12 +365,15 @@ def get_figure(
     panels: list[Panel],
     param_name: str = "panels",
 ) -> mpl_figure.Figure:
-    """The root figure `panels` belong to, raising if it is empty or unattached to one."""
+    """The root figure `panels` belong to; raises if `panels` is empty or not all on one figure."""
     if not panels:
         raise ValueError(f"`{param_name}` must name at least one panel.")
     figure = panels[0].get_figure(root=True)
     if figure is None:
         raise ValueError(f"`{param_name}` do not belong to a figure.")
+    for panel in panels[1:]:
+        if panel.get_figure(root=True) is not figure:
+            raise ValueError(f"`{param_name}` do not all belong to one figure.")
     return figure
 
 
@@ -595,7 +606,7 @@ def _freeze_panel_tick_locations(
             axis.set_major_locator(mpl_ticker.FixedLocator(list(axis.get_majorticklocs())))
 
 
-def _measure_colorbar_overflow(
+def _measure_rendered_colorbar_overflow(
     *,
     resolved_layout: ResolvedLayout,
     renderer: mpl_backend_bases.RendererBase,
@@ -651,7 +662,6 @@ def _measure_panel_content_overflow(
     when the panels are resized. The box of a colorbar is taken off first, since that
     part is proportional to the panel and is solved for rather than measured.
     """
-    _freeze_panel_tick_locations(figure=figure)
     renderer = _get_renderer(figure=figure)
     pt_per_pixel = style_figure.PT_PER_INCH / figure.dpi
     panels = [
@@ -684,7 +694,7 @@ def _measure_panel_content_overflow(
         bottom_pt=max(0.0, pt_per_pixel * (panel_pixel_bounding_box.y0 - content_pixel_bounding_box.y0)),
         top_pt=max(0.0, pt_per_pixel * (content_pixel_bounding_box.y1 - panel_pixel_bounding_box.y1)),
     )
-    colorbar_overflow = _measure_colorbar_overflow(
+    colorbar_overflow = _measure_rendered_colorbar_overflow(
         resolved_layout=resolved_layout,
         renderer=renderer,
         pt_per_pixel=pt_per_pixel,
@@ -709,13 +719,13 @@ class _ColorbarOverflowTerms:
     `panel_coefficient * panel_width_pt + constant_pt`.
 
     Split this way because `panel_width_pt` is not always known yet when this is computed;
-    it is what one caller solves for. Once it is known, `resolve` gives the plain value.
+    it is what one caller solves for. Once it is known, `evaluate_at_panel_width` gives the plain value.
     """
 
     panel_coefficient: float
     constant_pt: float
 
-    def resolve(
+    def evaluate_at_panel_width(
         self,
         *,
         panel_width_pt: float,
@@ -734,7 +744,7 @@ class _ColorbarOverflowTerms:
         )
 
 
-def _compute_colorbar_overflow(
+def _compute_colorbar_overflow_terms(
     *,
     resolved_layout: ResolvedLayout,
     side: _Side,
@@ -873,7 +883,7 @@ class PanelBounds:
     y_width_fraction: float
 
 
-def compute_panel_fractional_bounds(
+def compute_neighbour_panel_fractional_bounds(
     *,
     neighbouring_panels: PanelLike,
     side: _Side = box_positions.Positions.Side.Right,
@@ -977,11 +987,11 @@ def _solve_widths(
     is what the figure currently measures, and stays fixed unless the panel width is pinned
     instead, in which case the figure grows around it.
     """
-    colorbar_overflow_left = _compute_colorbar_overflow(
+    colorbar_overflow_left = _compute_colorbar_overflow_terms(
         resolved_layout=resolved_layout,
         side=_Side.Left,
     )
-    colorbar_overflow_right = _compute_colorbar_overflow(
+    colorbar_overflow_right = _compute_colorbar_overflow_terms(
         resolved_layout=resolved_layout,
         side=_Side.Right,
     )
@@ -1030,11 +1040,11 @@ def _solve_figure_height(
     already solved for.
     """
     panel_height_pt = panel_width_pt / resolved_layout.panel_aspect_ratio
-    colorbar_overflow_bottom = _compute_colorbar_overflow(
+    colorbar_overflow_bottom = _compute_colorbar_overflow_terms(
         resolved_layout=resolved_layout,
         side=_Side.Bottom,
     )
-    colorbar_overflow_top = _compute_colorbar_overflow(
+    colorbar_overflow_top = _compute_colorbar_overflow_terms(
         resolved_layout=resolved_layout,
         side=_Side.Top,
     )
@@ -1045,7 +1055,7 @@ def _solve_figure_height(
     panel_rows_height_pt = panel_height_pt * resolved_layout.num_panel_rows
     ## a bar above or below is as long as the panels are wide, so its thickness scales with
     ## the panel width that was just solved for, not with the panel height it eats into
-    colorbar_overflow_vertical_pt = colorbar_overflow_vertical.resolve(panel_width_pt=panel_width_pt)
+    colorbar_overflow_vertical_pt = colorbar_overflow_vertical.evaluate_at_panel_width(panel_width_pt=panel_width_pt)
     return (
         padding.bottom_pt + padding.top_pt + side_overflow.bottom_pt + side_overflow.top_pt + row_gaps_pt +
         panel_rows_height_pt + colorbar_overflow_vertical_pt
@@ -1060,26 +1070,26 @@ def _compute_figure_margins(
     panel_width_pt: float,
 ) -> FigureMargins:
     """Margins that hold the labels, the padding, and any colorbar sitting outside the panels."""
-    colorbar_overflow_left = _compute_colorbar_overflow(
+    colorbar_overflow_left = _compute_colorbar_overflow_terms(
         resolved_layout=resolved_layout,
         side=_Side.Left,
     )
-    colorbar_overflow_right = _compute_colorbar_overflow(
+    colorbar_overflow_right = _compute_colorbar_overflow_terms(
         resolved_layout=resolved_layout,
         side=_Side.Right,
     )
-    colorbar_overflow_bottom = _compute_colorbar_overflow(
+    colorbar_overflow_bottom = _compute_colorbar_overflow_terms(
         resolved_layout=resolved_layout,
         side=_Side.Bottom,
     )
-    colorbar_overflow_top = _compute_colorbar_overflow(
+    colorbar_overflow_top = _compute_colorbar_overflow_terms(
         resolved_layout=resolved_layout,
         side=_Side.Top,
     )
-    colorbar_overflow_left_pt = colorbar_overflow_left.resolve(panel_width_pt=panel_width_pt)
-    colorbar_overflow_right_pt = colorbar_overflow_right.resolve(panel_width_pt=panel_width_pt)
-    colorbar_overflow_bottom_pt = colorbar_overflow_bottom.resolve(panel_width_pt=panel_width_pt)
-    colorbar_overflow_top_pt = colorbar_overflow_top.resolve(panel_width_pt=panel_width_pt)
+    colorbar_overflow_left_pt = colorbar_overflow_left.evaluate_at_panel_width(panel_width_pt=panel_width_pt)
+    colorbar_overflow_right_pt = colorbar_overflow_right.evaluate_at_panel_width(panel_width_pt=panel_width_pt)
+    colorbar_overflow_bottom_pt = colorbar_overflow_bottom.evaluate_at_panel_width(panel_width_pt=panel_width_pt)
+    colorbar_overflow_top_pt = colorbar_overflow_top.evaluate_at_panel_width(panel_width_pt=panel_width_pt)
     return FigureMargins(
         left_pt=padding.left_pt + side_overflow.left_pt + colorbar_overflow_left_pt,
         right_pt=padding.right_pt + side_overflow.right_pt + colorbar_overflow_right_pt,
@@ -1098,7 +1108,7 @@ def _reposition_colorbars(
     for colorbar_placement in resolved_layout.colorbars:
         is_horizontal = colorbar_placement.side in (_Side.Left, _Side.Right)
         figure_length_pt = figure_width_pt if is_horizontal else figure_height_pt
-        panel_bounds = compute_panel_fractional_bounds(
+        panel_bounds = compute_neighbour_panel_fractional_bounds(
             neighbouring_panels=colorbar_placement.neighbouring_panels.panels,
             side=colorbar_placement.side,
             gap_fraction=colorbar_placement.gap_pt / figure_length_pt,
@@ -1133,6 +1143,7 @@ def fit_figure_to_content(
     if resolved_layout is None:
         return
     padding = resolved_layout.figure_padding
+    _freeze_panel_tick_locations(figure=figure)
     panel_overflow = _measure_panel_content_overflow(
         figure=figure,
         resolved_layout=resolved_layout,

@@ -199,7 +199,7 @@ def main() -> None:
         panel_row=panel_row,
         label=r"$\omega_z$",
     )
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=figure,
         figure_path=Path(__file__).parent / "2d-fields.png",
         pixels_per_cm=PIXELS_PER_CM,

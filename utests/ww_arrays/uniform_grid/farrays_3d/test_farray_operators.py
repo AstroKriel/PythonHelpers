@@ -714,7 +714,7 @@ class TestDotProduct(unittest.TestCase):
     def test_dot_of_orthogonal_unit_vectors_is_zero(
         self,
     ) -> None:
-        result = farray_operators.compute_dot_over_varray_comps(
+        result = farray_operators.compute_varray_dot_product(
             f_varray_3d=_const_varray(
                 x0=1.0,
                 x1=0.0,
@@ -742,7 +742,7 @@ class TestDotProduct(unittest.TestCase):
             x1=0.0,
             x2=0.0,
         )
-        result = farray_operators.compute_dot_over_varray_comps(
+        result = farray_operators.compute_varray_dot_product(
             f_varray_3d=varray,
             g_varray_3d=varray,
         )
@@ -757,7 +757,7 @@ class TestDotProduct(unittest.TestCase):
     def test_dot_product_of_known_vectors(
         self,
     ) -> None:
-        result = farray_operators.compute_dot_over_varray_comps(
+        result = farray_operators.compute_varray_dot_product(
             f_varray_3d=_const_varray(
                 x0=1.0,
                 x1=2.0,
@@ -790,11 +790,11 @@ class TestDotProduct(unittest.TestCase):
             x1=5.0,
             x2=6.0,
         )
-        result_ab = farray_operators.compute_dot_over_varray_comps(
+        result_ab = farray_operators.compute_varray_dot_product(
             f_varray_3d=varray_a,
             g_varray_3d=varray_b,
         )
-        result_ba = farray_operators.compute_dot_over_varray_comps(
+        result_ba = farray_operators.compute_varray_dot_product(
             f_varray_3d=varray_b,
             g_varray_3d=varray_a,
         )
@@ -818,7 +818,7 @@ class TestSumOfVarrayCompsSquared(unittest.TestCase):
             x2=3.0,
         )
         sum_sq = farray_operators.compute_sum_of_varray_comps_squared(varray_3d=varray)
-        dot = farray_operators.compute_dot_over_varray_comps(
+        dot = farray_operators.compute_varray_dot_product(
             f_varray_3d=varray,
             g_varray_3d=varray,
         )
@@ -1023,12 +1023,12 @@ class TestR2TarrayMagnitude(unittest.TestCase):
         numpy.testing.assert_allclose(result, 0.0, atol=_ATOL_ROUNDOFF)
 
 
-class TestStrainRate(unittest.TestCase):
+class TestTracelessStrainRate(unittest.TestCase):
 
     def test_constant_field_is_zero(
         self,
     ) -> None:
-        result = farray_operators.compute_varray_strain_rate(
+        result = farray_operators.compute_varray_traceless_strain_rate(
             _const_varray(
                 x0=1.0,
                 x1=2.0,
@@ -1047,7 +1047,7 @@ class TestStrainRate(unittest.TestCase):
     def test_output_shape(
         self,
     ) -> None:
-        result = farray_operators.compute_varray_strain_rate(
+        result = farray_operators.compute_varray_traceless_strain_rate(
             _const_varray(),
             cell_widths_3d=_CELL_WIDTHS,
         )
@@ -1065,7 +1065,7 @@ class TestStrainRate(unittest.TestCase):
         ## actually exercise the difference between the two.
         rng = numpy.random.default_rng(0)
         varray = rng.standard_normal(_VSHAPE)
-        result = farray_operators.compute_varray_strain_rate(
+        result = farray_operators.compute_varray_traceless_strain_rate(
             varray,
             cell_widths_3d=_CELL_WIDTHS,
         )
@@ -1080,7 +1080,7 @@ class TestStrainRate(unittest.TestCase):
     ) -> None:
         rng = numpy.random.default_rng(1)
         varray = rng.standard_normal(_VSHAPE)
-        result = farray_operators.compute_varray_strain_rate(
+        result = farray_operators.compute_varray_traceless_strain_rate(
             varray,
             cell_widths_3d=_CELL_WIDTHS,
         )
@@ -1101,7 +1101,7 @@ class TestStrainRate(unittest.TestCase):
         x1 = _cell_centers(n)
         varray = numpy.zeros((3, 2, n, 2))
         varray[0] = numpy.sin(2.0 * numpy.pi * x1)[None, :, None]
-        result = farray_operators.compute_varray_strain_rate(
+        result = farray_operators.compute_varray_traceless_strain_rate(
             varray,
             cell_widths_3d=(0.5, 1.0 / n, 0.5),
         )
@@ -1119,18 +1119,18 @@ class TestStrainRate(unittest.TestCase):
                     err_msg=f"unexpected nonzero S[{row_index},{col_index}]",
                 )
 
-    def test_kinetic_dissipation_matches_divergence_of_strain_rate(
+    def test_strain_rate_divergence_matches_divergence_of_strain_rate(
         self,
     ) -> None:
-        ## regression guard for the refactor: kinetic dissipation must equal the
+        ## regression guard for the refactor: the strain-rate divergence must equal the
         ## divergence of the exact strain-rate tensor this module exposes directly
         rng = numpy.random.default_rng(2)
         varray = rng.standard_normal(_VSHAPE)
-        dissipation = farray_operators.compute_varray_kinetic_dissipation(
+        strain_rate_divergence = farray_operators.compute_varray_strain_rate_divergence(
             varray,
             cell_widths_3d=_CELL_WIDTHS,
         )
-        strain_rate = farray_operators.compute_varray_strain_rate(
+        strain_rate = farray_operators.compute_varray_traceless_strain_rate(
             varray,
             cell_widths_3d=_CELL_WIDTHS,
         )
@@ -1138,7 +1138,7 @@ class TestStrainRate(unittest.TestCase):
             r2tarray_3d=strain_rate,
             cell_widths_3d=_CELL_WIDTHS,
         )
-        numpy.testing.assert_allclose(dissipation, expected, atol=_ATOL_ROUNDOFF)
+        numpy.testing.assert_allclose(strain_rate_divergence, expected, atol=_ATOL_ROUNDOFF)
 
 
 ##

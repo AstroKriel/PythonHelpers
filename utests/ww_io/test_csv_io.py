@@ -27,12 +27,12 @@ def save_dict_to_csv_file_wrapper(
     csv_io.save_dict_to_csv_file(*args, **kwargs)
 
 
-def read_csv_file_into_dict_wrapper(
+def load_csv_file_as_dict_wrapper(
     *args: Any,
     **kwargs: Any,
 ) -> Any:
     kwargs["verbose"] = False
-    return csv_io.read_csv_file_into_dict(*args, **kwargs)
+    return csv_io.load_csv_file_as_dict(*args, **kwargs)
 
 
 ##
@@ -66,7 +66,7 @@ class Tests(unittest.TestCase):
         self.assertTrue(
             self.test_file_path.exists(),
         )
-        result = read_csv_file_into_dict_wrapper(file_path=self.test_file_path)
+        result = load_csv_file_as_dict_wrapper(file_path=self.test_file_path)
         self.assertEqual(
             result,
             data,
@@ -87,7 +87,7 @@ class Tests(unittest.TestCase):
             overwrite=False,
         )
         expected = {"a": [1, 2, 3, 4], "b": [0.1, 0.2, 0.3, 0.4]}
-        result = read_csv_file_into_dict_wrapper(file_path=self.test_file_path)
+        result = load_csv_file_as_dict_wrapper(file_path=self.test_file_path)
         self.assertEqual(
             result,
             expected,
@@ -107,7 +107,7 @@ class Tests(unittest.TestCase):
             input_dict=data_2,
             overwrite=True,
         )
-        result = read_csv_file_into_dict_wrapper(file_path=self.test_file_path)
+        result = load_csv_file_as_dict_wrapper(file_path=self.test_file_path)
         self.assertEqual(
             result,
             data_2,
@@ -127,7 +127,7 @@ class Tests(unittest.TestCase):
             input_dict=data_2,
             overwrite=False,
         )
-        result = read_csv_file_into_dict_wrapper(file_path=self.test_file_path)
+        result = load_csv_file_as_dict_wrapper(file_path=self.test_file_path)
         expected = {"a": [1, 2, 3, 4], "b": [0.1, 0.2, 0.3, 0.4], "c": [10, 20, 30, 40]}
         self.assertEqual(
             result,
@@ -194,7 +194,7 @@ class Tests(unittest.TestCase):
             input_dict=data_3,
             overwrite=False,
         )
-        result = read_csv_file_into_dict_wrapper(file_path=self.test_file_path)
+        result = load_csv_file_as_dict_wrapper(file_path=self.test_file_path)
         expected = {"x": [1, 2, 3, 4], "y": [10, 20, 30, 40]}
         self.assertEqual(
             result,
@@ -247,11 +247,11 @@ class Tests(unittest.TestCase):
                 input_dict=data,
             )
 
-    def test_read_nonexistent_file_should_fail(
+    def test_load_nonexistent_file_should_fail(
         self,
     ):
         with self.assertRaises(FileNotFoundError):
-            read_csv_file_into_dict_wrapper(
+            load_csv_file_as_dict_wrapper(
                 file_path=Path(
                     "nonexistent.csv",
                 ),

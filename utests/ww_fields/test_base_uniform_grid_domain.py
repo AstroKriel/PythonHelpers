@@ -11,10 +11,7 @@ import unittest
 import numpy
 
 ## local
-from jormi.ww_fields import (
-    _domain_models,
-    cartesian_axes,
-)
+from jormi.ww_fields import _domain_models, cartesian_axes
 
 ##
 ## === TEST SUITES
@@ -397,7 +394,7 @@ class TestEnsureHelpers(unittest.TestCase):
         with self.assertRaises(TypeError):
             _domain_models.ensure_domain(domain=None)  # pyright: ignore[reportArgumentType]
 
-    def test_ensure_domain_metadata_num_sdims(
+    def test_ensure_domain_num_sdims(
         self,
     ):
         uniform_grid_domain = _domain_models.UniformGridDomain(
@@ -406,12 +403,12 @@ class TestEnsureHelpers(unittest.TestCase):
             resolution=(4, 4),
             domain_bounds=((0.0, 1.0), (0.0, 1.0)),
         )
-        _domain_models.ensure_domain_metadata(
+        _domain_models.ensure_domain_num_sdims(
             domain=uniform_grid_domain,
             num_sdims=2,
         )
         with self.assertRaises(ValueError):
-            _domain_models.ensure_domain_metadata(
+            _domain_models.ensure_domain_num_sdims(
                 domain=uniform_grid_domain,
                 num_sdims=3,
             )

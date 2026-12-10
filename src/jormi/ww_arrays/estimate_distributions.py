@@ -29,7 +29,7 @@ def _create_bins_spanning_full_value_range(
 ) -> NDArray[Any]:
     """Create uniformly spaced bin centers spanning the full value range."""
     ## validate and canonicalise input values and bin configuration
-    values = validate_arrays.as_1d(
+    values = validate_arrays.as_1d_float64_array(
         array_like=values,
         param_name="values",
         check_finite=True,
@@ -57,7 +57,7 @@ def _get_bin_edges_from_centers(
     bin_centers: NDArray[Any],
 ) -> NDArray[Any]:
     ## validate centers and ordering
-    bin_centers = validate_arrays.as_1d(
+    bin_centers = validate_arrays.as_1d_float64_array(
         array_like=bin_centers,
         param_name="bin_centers",
         check_finite=True,
@@ -84,15 +84,13 @@ def _get_bin_edges_from_centers(
 ##
 
 
-def _ensure_correct_pdf_integral(
+def _ensure_integral_is_one(
     *,
-    bin_centers: NDArray[Any],
-    densities: NDArray[Any],
-    param_name: str = "<EstimatedPDF>",
-    relative_tol: float = 1e-6,
-    absolute_tol: float = 1e-12,
+    integral: float,
+    param_name: str,
+    relative_tol: float,
+    absolute_tol: float,
 ) -> None:
-    ## validate tolerance parameters
     validate_types.ensure_finite_float(
         param=relative_tol,
         param_name="relative_tol",
@@ -107,16 +105,6 @@ def _ensure_correct_pdf_integral(
         require_positive=True,
         allow_zero=True,
     )
-    ## compute approximate integral
-    bin_edges = _get_bin_edges_from_centers(bin_centers)
-    bin_widths = numpy.diff(bin_edges)
-    integral = float(
-        numpy.sum(
-            densities * bin_widths,
-            dtype=numpy.float64,
-        ),
-    )
-    ## validate normalisation of the 1D PDF
     validate_types.ensure_finite_float(
         param=integral,
         param_name="integral",
@@ -133,7 +121,31 @@ def _ensure_correct_pdf_integral(
         raise ValueError(f"{param_name} is not normalised: integral={integral}.")
 
 
-def _ensure_correct_jpdf_integral(
+def _ensure_pdf_integrates_to_one(
+    *,
+    bin_centers: NDArray[Any],
+    densities: NDArray[Any],
+    param_name: str = "<EstimatedPDF>",
+    relative_tol: float = 1e-6,
+    absolute_tol: float = 1e-12,
+) -> None:
+    bin_edges = _get_bin_edges_from_centers(bin_centers)
+    bin_widths = numpy.diff(bin_edges)
+    integral = float(
+        numpy.sum(
+            densities * bin_widths,
+            dtype=numpy.float64,
+        ),
+    )
+    _ensure_integral_is_one(
+        integral=integral,
+        param_name=param_name,
+        relative_tol=relative_tol,
+        absolute_tol=absolute_tol,
+    )
+
+
+def _ensure_jpdf_integrates_to_one(
     *,
     row_centers: NDArray[Any],
     col_centers: NDArray[Any],
@@ -142,22 +154,6 @@ def _ensure_correct_jpdf_integral(
     relative_tol: float = 1e-6,
     absolute_tol: float = 1e-12,
 ) -> None:
-    ## validate tolerance parameters
-    validate_types.ensure_finite_float(
-        param=relative_tol,
-        param_name="relative_tol",
-        allow_none=False,
-        require_positive=True,
-        allow_zero=True,
-    )
-    validate_types.ensure_finite_float(
-        param=absolute_tol,
-        param_name="absolute_tol",
-        allow_none=False,
-        require_positive=True,
-        allow_zero=True,
-    )
-    ## compute approximate integral over 2D bins
     row_edges = _get_bin_edges_from_centers(row_centers)
     col_edges = _get_bin_edges_from_centers(col_centers)
     bin_widths_rows = numpy.diff(row_edges)
@@ -169,21 +165,12 @@ def _ensure_correct_jpdf_integral(
             dtype=numpy.float64,
         ),
     )
-    ## validate normalisation of the 2D JPDF
-    validate_types.ensure_finite_float(
-        param=integral,
-        param_name="integral",
-        allow_none=False,
-        require_positive=True,
-        allow_zero=False,
+    _ensure_integral_is_one(
+        integral=integral,
+        param_name=param_name,
+        relative_tol=relative_tol,
+        absolute_tol=absolute_tol,
     )
-    if not numpy.isclose(
-            integral,
-            1.0,
-            rtol=relative_tol,
-            atol=absolute_tol,
-    ):
-        raise ValueError(f"{param_name} is not normalised: integral={integral}.")
 
 
 ##
@@ -217,7 +204,7 @@ class EstimatedPDF:
             array=self.bin_centers,
             param_name="bin_centers",
         )
-        validate_arrays.ensure_finite(
+        validate_arrays.ensure_finite_array(
             array=self.bin_centers,
             param_name="bin_centers",
         )
@@ -225,7 +212,7 @@ class EstimatedPDF:
             array=self.densities,
             param_name="densities",
         )
-        validate_arrays.ensure_finite(
+        validate_arrays.ensure_finite_array(
             array=self.densities,
             param_name="densities",
         )
@@ -236,7 +223,7 @@ class EstimatedPDF:
             param_name_b="densities",
         )
         ## validate that the PDF is correctly normalised
-        _ensure_correct_pdf_integral(
+        _ensure_pdf_integrates_to_one(
             bin_centers=self.bin_centers,
             densities=self.densities,
             param_name="EstimatedPDF",
@@ -282,13 +269,13 @@ def estimate_pdf(
 ) -> EstimatedPDF:
     """Compute a 1D probability density function (PDF) for the provided `values`."""
     ## validate inputs
-    values = validate_arrays.as_1d(
+    values = validate_arrays.as_1d_float64_array(
         array_like=values,
         param_name="values",
         check_finite=False,
     )
     if weights is not None:
-        weights = validate_arrays.as_1d(
+        weights = validate_arrays.as_1d_float64_array(
             array_like=weights,
             param_name="weights",
             check_finite=False,
@@ -302,7 +289,7 @@ def estimate_pdf(
         mask = numpy.isfinite(values) & numpy.isfinite(weights)
         values = values[mask]
         weights = weights[mask]
-        validate_arrays.ensure_nonempty(
+        validate_arrays.ensure_nonempty_array(
             array=values,
             param_name="values[finite]",
         )
@@ -311,7 +298,7 @@ def estimate_pdf(
     else:
         mask = numpy.isfinite(values)
         values = values[mask]
-        validate_arrays.ensure_nonempty(
+        validate_arrays.ensure_nonempty_array(
             array=values,
             param_name="values[finite]",
         )
@@ -373,7 +360,7 @@ def estimate_pdf(
             num_bins=num_bins,
         ).astype(numpy.float64)
     else:
-        bin_centers = validate_arrays.as_1d(
+        bin_centers = validate_arrays.as_1d_float64_array(
             array_like=bin_centers,
             param_name="bin_centers",
             check_finite=True,
@@ -449,7 +436,7 @@ class EstimatedJPDF:
             array=self.row_centers,
             param_name="row_centers",
         )
-        validate_arrays.ensure_finite(
+        validate_arrays.ensure_finite_array(
             array=self.row_centers,
             param_name="row_centers",
         )
@@ -458,7 +445,7 @@ class EstimatedJPDF:
             array=self.col_centers,
             param_name="col_centers",
         )
-        validate_arrays.ensure_finite(
+        validate_arrays.ensure_finite_array(
             array=self.col_centers,
             param_name="col_centers",
         )
@@ -468,7 +455,7 @@ class EstimatedJPDF:
             param_name="densities",
             num_dims=2,
         )
-        validate_arrays.ensure_finite(
+        validate_arrays.ensure_finite_array(
             array=self.densities,
             param_name="densities",
         )
@@ -480,7 +467,7 @@ class EstimatedJPDF:
             expected_shape=(num_rows, num_cols),
         )
         ## validate that the JPDF is correctly normalised
-        _ensure_correct_jpdf_integral(
+        _ensure_jpdf_integrates_to_one(
             row_centers=self.row_centers,
             col_centers=self.col_centers,
             densities=self.densities,
@@ -537,12 +524,12 @@ def estimate_jpdf(
 ) -> EstimatedJPDF:
     """Compute the 2D joint probability density function (JPDF)."""
     ## validate inputs
-    data_x = validate_arrays.as_1d(
+    data_x = validate_arrays.as_1d_float64_array(
         array_like=data_x,
         param_name="data_x",
         check_finite=True,
     )
-    data_y = validate_arrays.as_1d(
+    data_y = validate_arrays.as_1d_float64_array(
         array_like=data_y,
         param_name="data_y",
         check_finite=True,
@@ -554,7 +541,7 @@ def estimate_jpdf(
         param_name_b="data_y",
     )
     if data_weights is not None:
-        data_weights = validate_arrays.as_1d(
+        data_weights = validate_arrays.as_1d_float64_array(
             array_like=data_weights,
             param_name="data_weights",
             check_finite=True,
@@ -584,7 +571,7 @@ def estimate_jpdf(
             num_bins=num_bins,
         ).astype(numpy.float64)
     else:
-        col_centers = validate_arrays.as_1d(
+        col_centers = validate_arrays.as_1d_float64_array(
             array_like=col_centers,
             param_name="col_centers",
             check_finite=True,
@@ -595,7 +582,7 @@ def estimate_jpdf(
             num_bins=num_bins,
         ).astype(numpy.float64)
     else:
-        row_centers = validate_arrays.as_1d(
+        row_centers = validate_arrays.as_1d_float64_array(
             array_like=row_centers,
             param_name="row_centers",
             check_finite=True,

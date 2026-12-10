@@ -5,10 +5,7 @@
 ##
 
 ## stdlib
-from dataclasses import (
-    dataclass,
-    field,
-)
+from dataclasses import dataclass, field
 from functools import cached_property
 from typing import Any, cast
 

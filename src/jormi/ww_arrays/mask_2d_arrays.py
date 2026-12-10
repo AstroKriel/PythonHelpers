@@ -5,14 +5,22 @@
 ##
 
 ## stdlib
-from typing import Any, TypeAlias, cast
+from typing import (
+    Any,
+    TypeAlias,
+    cast,
+)
 
 ## third-party
 import numpy
 from numpy.typing import NDArray
 
 ## local
-from jormi.ww_validation import validate_arrays, validate_box_positions, validate_types
+from jormi.ww_validation import (
+    validate_arrays,
+    validate_box_positions,
+    validate_types,
+)
 from jormi.ww_types import box_positions
 
 ##

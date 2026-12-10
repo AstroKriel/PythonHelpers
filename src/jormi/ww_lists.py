@@ -5,7 +5,11 @@
 ##
 
 ## stdlib
-from typing import Any, Literal, cast
+from typing import (
+    Any,
+    Literal,
+    cast,
+)
 
 ## third-party
 import numpy
@@ -143,7 +147,7 @@ def get_index_of_first_crossing(
         )
     valid_directions = ["rising", "falling", None]
     if direction not in valid_directions:
-        valid_string = as_quoted_string(valid_directions)
+        valid_string = format_list_as_quoted_string(valid_directions)
         raise ValueError(
             f"`direction` must be one of {valid_string}, got {direction!r}.",
         )
@@ -167,7 +171,7 @@ def get_index_of_first_crossing(
     return None
 
 
-def as_string(
+def format_list_as_string(
     *,
     elems: list[Any],
     wrap_in_quotes: bool = False,
@@ -201,11 +205,11 @@ def as_string(
     return ", ".join(elems[:-1]) + f" {conjunction} {elems[-1]}"
 
 
-def as_quoted_string(
+def format_list_as_quoted_string(
     elems: list[Any],
 ) -> str:
     """Return a comma-separated string of elements wrapped in backticks."""
-    return as_string(
+    return format_list_as_string(
         elems=elems,
         wrap_in_quotes=True,
         conjunction="",
@@ -235,7 +239,7 @@ def get_preview_string(
         param_name="wrap_in_quotes",
         allow_none=False,
     )
-    elems_preview = as_string(
+    elems_preview = format_list_as_string(
         elems=elems[:preview_length],
         wrap_in_quotes=wrap_in_quotes,
         conjunction="",
@@ -297,8 +301,6 @@ def get_union_of_lists(
         param_name="sort_values",
         allow_none=False,
     )
-    if (len(list_a) == 0) or (len(list_b) == 0):
-        return list(list_a) + list(list_b)
     set_union = set(list_a) | set(list_b)
     if sort_values:
         return sorted(set_union)

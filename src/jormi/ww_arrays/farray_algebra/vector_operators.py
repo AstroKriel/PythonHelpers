@@ -30,7 +30,7 @@ def compute_sum_of_varray_comps_squared(
     """
     Compute `v_i v_i` at each location.
 
-    `varray` has shape `(3, *location_shape)`; the result has shape `location_shape`.
+    `varray` has shape `(3, *shape)`; the result has shape `shape`.
     """
     farray_types.ensure_varray(
         varray=varray,
@@ -38,12 +38,12 @@ def compute_sum_of_varray_comps_squared(
     )
     location_shape = varray.shape[1:]
     dtype = numpy.result_type(varray.dtype, numpy.float64)
-    out_sarray = allocate_farrays.ensure_farray_metadata(
+    out_sarray = allocate_farrays.get_or_allocate_farray(
         farray_shape=location_shape,
         farray=out_sarray,
         dtype=dtype,
     )
-    tmp_sarray = allocate_farrays.ensure_farray_metadata(
+    tmp_sarray = allocate_farrays.get_or_allocate_farray(
         farray_shape=location_shape,
         farray=tmp_sarray,
         dtype=dtype,
@@ -81,7 +81,7 @@ def compute_sum_of_varray_comps_squared(
     return out_sarray
 
 
-def compute_dot_over_varray_comps(
+def compute_varray_dot_product(
     *,
     f_varray: NDArray[Any],
     g_varray: NDArray[Any],
@@ -91,7 +91,7 @@ def compute_dot_over_varray_comps(
     """
     Compute `f_i g_i` at each location.
 
-    `f_varray` and `g_varray` have shape `(3, *location_shape)`; the result has shape `location_shape`.
+    `f_varray` and `g_varray` have shape `(3, *shape)`; the result has shape `shape`.
     """
     farray_types.ensure_varray(
         varray=f_varray,
@@ -109,12 +109,12 @@ def compute_dot_over_varray_comps(
     )
     location_shape = f_varray.shape[1:]
     dtype = numpy.result_type(f_varray.dtype, g_varray.dtype)
-    out_sarray = allocate_farrays.ensure_farray_metadata(
+    out_sarray = allocate_farrays.get_or_allocate_farray(
         farray_shape=location_shape,
         farray=out_sarray,
         dtype=dtype,
     )
-    tmp_sarray = allocate_farrays.ensure_farray_metadata(
+    tmp_sarray = allocate_farrays.get_or_allocate_farray(
         farray_shape=location_shape,
         farray=tmp_sarray,
         dtype=dtype,
@@ -159,7 +159,7 @@ def compute_varray_cross_product(
     out_varray: NDArray[Any] | None = None,
     tmp_sarray: NDArray[Any] | None = None,
 ) -> NDArray[Any]:
-    """Compute `epsilon_ijk f_j g_k` at each location; all vector arrays have shape `(3, *location_shape)`."""
+    """Compute `epsilon_ijk f_j g_k` at each location; all vector arrays have shape `(3, *shape)`."""
     farray_types.ensure_varray(
         varray=f_varray,
         param_name="<f_varray>",
@@ -176,12 +176,12 @@ def compute_varray_cross_product(
     )
     location_shape = f_varray.shape[1:]
     dtype = numpy.result_type(f_varray.dtype, g_varray.dtype)
-    cross_varray = allocate_farrays.ensure_farray_metadata(
+    cross_varray = allocate_farrays.get_or_allocate_farray(
         farray_shape=f_varray.shape,
         dtype=dtype,
         farray=out_varray,
     )
-    tmp_sarray = allocate_farrays.ensure_farray_metadata(
+    tmp_sarray = allocate_farrays.get_or_allocate_farray(
         farray_shape=location_shape,
         dtype=dtype,
         farray=tmp_sarray,
@@ -246,7 +246,7 @@ def compute_varray_magnitude(
     """
     Compute `|v| = sqrt(v_i v_i)` at each location.
 
-    `varray` has shape `(3, *location_shape)`; the result has shape `location_shape`.
+    `varray` has shape `(3, *shape)`; the result has shape `shape`.
     """
     v_magn_sarray = compute_sum_of_varray_comps_squared(
         varray=varray,
@@ -273,18 +273,18 @@ def compute_varray_normalized(
     )
     dtype = numpy.result_type(varray.dtype, numpy.float64)
     v_magn_sarray = compute_varray_magnitude(varray)
-    out_varray = allocate_farrays.ensure_farray_metadata(
+    out_varray = allocate_farrays.get_or_allocate_farray(
         farray_shape=varray.shape,
         farray=out_varray,
         dtype=dtype,
     )
-    with guard_nonfinite_values.suppress_divide_warnings():
+    with guard_nonfinite_values.suppress_divide_and_invalid_warnings():
         numpy.divide(
             varray,
             v_magn_sarray[numpy.newaxis, ...],
             out=out_varray,
         )
-    guard_nonfinite_values.make_nonfinites_zero(out_varray)
+    guard_nonfinite_values.zero_nonfinite_values_inplace(out_varray)
     return out_varray
 
 

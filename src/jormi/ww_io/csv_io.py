@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 ## local
-from jormi.ww_io import manage_log
+from jormi.ww_io import manage_io, manage_log
 from jormi.ww_validation import validate_types
 
 ##
@@ -18,20 +18,8 @@ from jormi.ww_validation import validate_types
 ##
 
 
-def _ensure_path_is_valid(
-    file_path: str | Path,
-) -> Path:
-    validate_types.ensure_not_none(
-        param=file_path,
-        param_name="file_path",
-    )
-    file_path = Path(file_path).absolute()
-    if file_path.suffix != ".csv":
-        raise ValueError(f"file must end with a `.csv` extension: {file_path}.")
-    return file_path
-
-
-def _ensure_input_dict(
+def _ensure_dict_has_string_keys(
+    *,
     input_dict: dict[str, Any],
 ) -> None:
     validate_types.ensure_dict(
@@ -51,14 +39,14 @@ def _ensure_input_dict(
     )
 
 
-def read_csv_file_into_dict(
+def load_csv_file_as_dict(
     file_path: str | Path,
     *,
     delimiter: str = ",",
     verbose: bool = True,
 ) -> dict[str, list[float]]:
     """
-    Read a CSV file at `file_path` into a dictionary mapping column names to float lists.
+    Load a CSV file at `file_path` as a dictionary mapping column names to float lists.
 
     Raises `ValueError` if any cell is missing or non-numeric.
     """
@@ -72,7 +60,10 @@ def read_csv_file_into_dict(
         param_name="delimiter",
         allow_none=False,
     )
-    file_path = _ensure_path_is_valid(file_path)
+    file_path = manage_io.as_file_path_with_suffix(
+        file_path=file_path,
+        suffix=".csv",
+    )
     if not file_path.is_file():
         raise FileNotFoundError(f"No csv-file found: {file_path}")
     if verbose:
@@ -134,8 +125,11 @@ def save_dict_to_csv_file(
         param_name="verbose",
         allow_none=False,
     )
-    file_path = _ensure_path_is_valid(file_path)
-    _ensure_input_dict(input_dict)
+    file_path = manage_io.as_file_path_with_suffix(
+        file_path=file_path,
+        suffix=".csv",
+    )
+    _ensure_dict_has_string_keys(input_dict=input_dict)
     file_exists = file_path.is_file()
     if file_exists:
         if overwrite:
@@ -154,7 +148,7 @@ def save_dict_to_csv_file(
                     },
                 )
         else:
-            _update_csv(
+            _append_dict_to_csv_file(
                 file_path=file_path,
                 input_dict=input_dict,
             )
@@ -213,12 +207,12 @@ def _write_csv(
         )
 
 
-def _update_csv(
+def _append_dict_to_csv_file(
     *,
     file_path: Path,
     input_dict: dict[str, Any],
 ) -> None:
-    existing_dataset = read_csv_file_into_dict(
+    existing_dataset = load_csv_file_as_dict(
         file_path=file_path,
         verbose=False,
     )

@@ -135,7 +135,7 @@ def compute_vfield_dot_product(
         vfield_3d=g_vfield_3d,
         param_name="<g_vfield_3d>",
     )
-    adotb_sarray_3d = farray_operators.compute_dot_over_varray_comps(
+    adotb_sarray_3d = farray_operators.compute_varray_dot_product(
         f_varray_3d=f_varray_3d,
         g_varray_3d=g_varray_3d,
     )
@@ -283,7 +283,7 @@ def compute_vfield_gradient(
     grad_f_r2tarray_3d = farray_operators.compute_varray_grad(
         varray_3d=varray_3d,
         cell_widths_3d=uniform_grid_domain_3d.cell_widths,
-        grad_f_r2tarray_3d=out_r2tarray_3d,
+        out_r2tarray_3d=out_r2tarray_3d,
         grad_order=grad_order,
     )
     return field_models.RankTwoTensorField_3D.from_3d_r2tarray(

@@ -54,7 +54,7 @@ class IsotropicPowerSpectrum:
 ##
 
 
-def _ensure_isotropic_resolution(
+def ensure_isotropic_resolution(
     resolution: tuple[int, ...],
     *,
     param_name: str,
@@ -67,8 +67,29 @@ def _ensure_isotropic_resolution(
         )
 
 
+def ensure_farray_matches_resolution(
+    farray: NDArray[Any],
+    *,
+    resolution: tuple[int, ...],
+    num_ranks: int,
+    param_name: str,
+) -> None:
+    """Ensure `farray` has `num_ranks` leading axes followed by trailing axes of shape `resolution`."""
+    num_spatial_dims = len(resolution)
+    if farray.ndim != num_ranks + num_spatial_dims:
+        raise ValueError(
+            f"{param_name} expects `farray.ndim == num_ranks + len(resolution)`:"
+            f" got farray.ndim={farray.ndim}, num_ranks={num_ranks}, resolution={resolution}.",
+        )
+    if farray.shape[-num_spatial_dims:] != resolution:
+        raise ValueError(
+            f"{param_name} expects `farray.shape` to end with"
+            f" `resolution`: got shape={farray.shape}, resolution={resolution}.",
+        )
+
+
 @functools.lru_cache(maxsize=10)
-def _compute_radial_k_magnitude(
+def compute_radial_k_magnitude(
     num_cells_per_dim: tuple[int, ...],
 ) -> NDArray[Any]:
     """
@@ -82,9 +103,9 @@ def _compute_radial_k_magnitude(
         param=num_cells_per_dim,
         param_name="<num_cells_per_dim>",
     )
-    _ensure_isotropic_resolution(
-        num_cells_per_dim,
-        param_name="_compute_radial_k_magnitude",
+    ensure_isotropic_resolution(
+        resolution=num_cells_per_dim,
+        param_name="compute_radial_k_magnitude",
     )
     num_spatial_dims = len(num_cells_per_dim)
     k_center = numpy.array(
@@ -101,24 +122,19 @@ def _integrate_over_shells(
     resolution: tuple[int, ...],
 ) -> IsotropicPowerSpectrum:
     """Integrate an N-dimensional power spectrum over radial shells in index-space."""
-    validate_arrays.ensure_dims(
+    validate_arrays.ensure_shape(
         array=power_spectrum,
+        expected_shape=resolution,
         param_name="<power_spectrum>",
-        num_dims=len(resolution),
     )
-    if power_spectrum.shape != resolution:
-        raise ValueError(
-            "_integrate_over_shells expects `power_spectrum.shape` to match"
-            f" `resolution`: got shape={power_spectrum.shape}, resolution={resolution}.",
-        )
-    _ensure_isotropic_resolution(
-        resolution,
+    ensure_isotropic_resolution(
+        resolution=resolution,
         param_name="_integrate_over_shells",
     )
     num_modes = resolution[0] // 2
     k_bin_edges_1d = numpy.linspace(0.5, num_modes, num_modes + 1)
     k_bin_centers_1d = numpy.ceil((k_bin_edges_1d[:-1] + k_bin_edges_1d[1:]) / 2.0)
-    k_magnitude = _compute_radial_k_magnitude(num_cells_per_dim=resolution)
+    k_magnitude = compute_radial_k_magnitude(num_cells_per_dim=resolution)
     k_bin_mapping = numpy.digitize(
         x=k_magnitude,
         bins=k_bin_edges_1d,
@@ -169,21 +185,17 @@ def compute_power_spectrum_farray(
         param_name="<num_ranks>",
         require_positive=True,
     )
-    num_spatial_dims = len(resolution)
-    if farray.ndim != num_ranks + num_spatial_dims:
-        raise ValueError(
-            "compute_power_spectrum_farray expects `farray.ndim == num_ranks + len(resolution)`:"
-            f" got farray.ndim={farray.ndim}, num_ranks={num_ranks}, resolution={resolution}.",
-        )
-    if farray.shape[-num_spatial_dims:] != resolution:
-        raise ValueError(
-            "compute_power_spectrum_farray expects `farray.shape` to end with"
-            f" `resolution`: got shape={farray.shape}, resolution={resolution}.",
-        )
-    _ensure_isotropic_resolution(
-        resolution,
+    ensure_farray_matches_resolution(
+        farray,
+        resolution=resolution,
+        num_ranks=num_ranks,
         param_name="compute_power_spectrum_farray",
     )
+    ensure_isotropic_resolution(
+        resolution=resolution,
+        param_name="compute_power_spectrum_farray",
+    )
+    num_spatial_dims = len(resolution)
     spatial_axes = tuple(range(-num_spatial_dims, 0))
     shifted_fft_farray = numpy.fft.fftshift(
         numpy.fft.fftn(

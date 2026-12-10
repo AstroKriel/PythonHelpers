@@ -104,7 +104,7 @@ def draw_frame(
     panel.set_aspect("equal")
     panel.set_xlabel(r"$x$")
     panel.set_ylabel(r"$y$")
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=figure,
         figure_path=frames_dir / f"frame_{frame_index:04d}.png",
         pixels_per_cm=PIXELS_PER_CM,
@@ -122,7 +122,7 @@ def clear_stale_frames(
     The frames are collected by glob, so one left over from a longer run would be picked
     up as if it belonged to this one.
     """
-    stale_frame_paths = manage_io.filter_directory(
+    stale_frame_paths = manage_io.get_matching_directory_entries(
         directory=frames_dir,
         prefix="frame",
         suffix=".png",

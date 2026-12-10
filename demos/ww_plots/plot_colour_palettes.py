@@ -168,7 +168,7 @@ def main() -> None:
                 label=rf"{kind}: \texttt{{{route}}}",
                 colorbar_side=col_sides[col_index],
             )
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=figure,
         figure_path=Path(__file__).parent / "colour-palettes.png",
         pixels_per_cm=PIXELS_PER_CM,
