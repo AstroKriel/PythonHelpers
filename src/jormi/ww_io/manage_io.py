@@ -8,8 +8,10 @@
 import shutil
 from pathlib import Path
 
+## personal
+from huginn import manage_log
+
 ## local
-from jormi.ww_io import manage_log
 from jormi.ww_validation import validate_types
 
 ##
@@ -43,18 +45,16 @@ def create_directory(
     if not directory.is_dir():
         directory.mkdir(parents=True)
         if verbose:
-            manage_log.log_action(
-                title="Initialise directory",
-                outcome=manage_log.ActionOutcome.SUCCESS,
-                message="Created directory.",
-                notes={"directory": str(directory)},
+            manage_log.log_outcome(
+                "Created directory.",
+                status=manage_log.OutcomeStatus.SUCCESS,
+                items={"directory": str(directory)},
             )
     elif verbose:
-        manage_log.log_action(
-            title="Initialise directory",
-            outcome=manage_log.ActionOutcome.SKIPPED,
-            message="Directory already exists.",
-            notes={"directory": str(directory)},
+        manage_log.log_outcome(
+            "Directory already exists.",
+            status=manage_log.OutcomeStatus.SKIPPED,
+            items={"directory": str(directory)},
         )
 
 
@@ -86,17 +86,20 @@ def _log_file_action(
     directory_to: str | Path | None = None,
     is_dry_run: bool,
 ) -> None:
-    notes: dict[str, str] = {
+    items: dict[str, str] = {
         "file": file_name,
         "source": str(directory_from),
     }
     if directory_to is not None:
-        notes["target"] = str(directory_to)
-    manage_log.log_action(
-        title=action,
-        outcome=(manage_log.ActionOutcome.SKIPPED if is_dry_run else manage_log.ActionOutcome.SUCCESS),
-        message="",
-        notes=notes,
+        items["target"] = str(directory_to)
+    if is_dry_run:
+        outcome_status = manage_log.OutcomeStatus.SKIPPED
+    else:
+        outcome_status = manage_log.OutcomeStatus.SUCCESS
+    manage_log.log_outcome(
+        action,
+        status=outcome_status,
+        items=items,
     )
 
 
@@ -128,11 +131,10 @@ def copy_file(
     )
     if dry_run:
         if not Path(directory_to).is_dir():
-            manage_log.log_action(
-                title="Create directory",
-                outcome=manage_log.ActionOutcome.SKIPPED,
-                message="Dry-run: would create directory.",
-                notes={"directory": str(directory_to)},
+            manage_log.log_outcome(
+                "Dry-run: would create directory.",
+                status=manage_log.OutcomeStatus.SKIPPED,
+                items={"directory": str(directory_to)},
             )
     else:
         create_directory(
@@ -181,11 +183,10 @@ def move_file(
     )
     if dry_run:
         if not Path(directory_to).is_dir():
-            manage_log.log_action(
-                title="Create directory",
-                outcome=manage_log.ActionOutcome.SKIPPED,
-                message="Dry-run: would create directory.",
-                notes={"directory": str(directory_to)},
+            manage_log.log_outcome(
+                "Dry-run: would create directory.",
+                status=manage_log.OutcomeStatus.SKIPPED,
+                items={"directory": str(directory_to)},
             )
     else:
         create_directory(

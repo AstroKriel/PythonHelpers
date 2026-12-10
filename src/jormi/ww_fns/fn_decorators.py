@@ -9,8 +9,8 @@ import time
 import warnings
 from typing import Any, Callable
 
-## local
-from jormi.ww_io import manage_log
+## personal
+from huginn import manage_log
 
 ##
 ## === FUNCTION DECORATORS
@@ -29,7 +29,7 @@ def time_fn(
         start_time = time.time()
         result = fn(*args, **kwargs)
         elapsed_time = time.time() - start_time
-        manage_log.log_note(text=f"{fn.__name__}() took {elapsed_time:.3f}s.")
+        manage_log.log_note(f"{fn.__name__}() took {elapsed_time:.3f}s.")
         return result
 
     return wrapper

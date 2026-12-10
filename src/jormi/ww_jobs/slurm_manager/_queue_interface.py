@@ -7,8 +7,11 @@
 ## stdlib
 from pathlib import Path
 
+## personal
+from huginn import manage_log
+
 ## local
-from jormi.ww_io import manage_log, manage_shell
+from jormi.ww_io import manage_shell
 
 ##
 ## === FUNCTIONS
@@ -28,11 +31,11 @@ def submit_job(
             file_name=file_name,
     ):
         manage_log.log_outcome(
-            text=f"Job is already running: {file_name}",
-            outcome=manage_log.ActionOutcome.SKIPPED,
+            f"Job is already running: {file_name}",
+            status=manage_log.OutcomeStatus.SKIPPED,
         )
         return False
-    manage_log.log_task(text=f"Submitting job: {file_name}")
+    manage_log.log_task(f"Submitting job: {file_name}")
     try:
         manage_shell.execute_shell_command(
             command=f"sbatch {file_name}",
@@ -40,7 +43,10 @@ def submit_job(
         )
         return True
     except RuntimeError as error:
-        manage_log.log_error(text=f"Failed to submit job `{file_name}`: {error}")
+        manage_log.log_outcome(
+            f"Failed to submit job `{file_name}`: {error}",
+            status=manage_log.OutcomeStatus.FAILURE,
+        )
         return False
 
 
@@ -52,11 +58,17 @@ def check_job_tag_in_queue(
     """Check if a job with the same name is already in the SLURM queue."""
     file_path = Path(directory) / file_name
     if not file_path.is_file():
-        manage_log.log_alert(text=f"`{file_name}` job file does not exist in: {directory}")
+        manage_log.log_outcome(
+            f"`{file_name}` job file does not exist in: {directory}",
+            status=manage_log.OutcomeStatus.WARNING,
+        )
         return False
     job_tag = load_job_tag_from_slurm_script(file_path=file_path)
     if not job_tag:
-        manage_log.log_alert(text=f"`#SBATCH --job-name` not found in job file: {file_name}")
+        manage_log.log_outcome(
+            f"`#SBATCH --job-name` not found in job file: {file_name}",
+            status=manage_log.OutcomeStatus.WARNING,
+        )
         return False
     queued_jobs = load_queued_jobs()
     if not queued_jobs:
@@ -99,7 +111,10 @@ def load_queued_jobs() -> list[tuple[str, str]] | None:
                 jobs.append((parts[0], parts[1]))
         return jobs
     except RuntimeError as error:
-        manage_log.log_error(text=f"Error retrieving job info from the queue: {error}")
+        manage_log.log_outcome(
+            f"Error retrieving job info from the queue: {error}",
+            status=manage_log.OutcomeStatus.FAILURE,
+        )
         return None
 
 

@@ -169,6 +169,14 @@ wheels = [
 ]
 
 [[package]]
+name = "huginn"
+version = "0.1.0"
+source = { git = "https://github.com/AstroKriel/TerminalInterface.git?rev=99799c1402f301cd3f731c87c7d193fd6d369357#99799c1402f301cd3f731c87c7d193fd6d369357" }
+dependencies = [
+    { name = "rich" },
+]
+
+[[package]]
 name = "iniconfig"
 version = "2.3.0"
 source = { registry = "https://pypi.org/simple" }
@@ -184,12 +192,12 @@ source = { editable = "." }
 dependencies = [
     { name = "cmasher" },
     { name = "h5py" },
+    { name = "huginn" },
     { name = "matplotlib" },
     { name = "memory-profiler" },
     { name = "numpy" },
     { name = "pebble" },
     { name = "psutil" },
-    { name = "rich" },
     { name = "scipy" },
     { name = "tqdm" },
 ]
@@ -204,12 +212,12 @@ dev = [
 requires-dist = [
     { name = "cmasher", specifier = ">=1.9.2" },
     { name = "h5py", specifier = ">=3.13.0" },
+    { name = "huginn", git = "https://github.com/AstroKriel/TerminalInterface.git?rev=99799c1402f301cd3f731c87c7d193fd6d369357" },
     { name = "matplotlib", specifier = ">=3.10.6" },
     { name = "memory-profiler", specifier = ">=0.61.0" },
     { name = "numpy", specifier = ">=2.2.4" },
     { name = "pebble", specifier = ">=5.1.1" },
     { name = "psutil", specifier = ">=7.0.0" },
-    { name = "rich", specifier = ">=14.1.0" },
     { name = "scipy", specifier = ">=1.15.2" },
     { name = "tqdm", specifier = ">=4.67.1" },
 ]

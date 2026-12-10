@@ -11,11 +11,13 @@ from typing import Any
 ## third-party
 import numpy
 
+## personal
+from huginn import manage_log
+
 ## local
 from jormi import ww_lists
 from jormi.ww_data import interpolate_series
 from jormi.ww_data import series_types
-from jormi.ww_io import manage_log
 from jormi.ww_plots import manage_figure, style_figure
 
 ##
@@ -137,14 +139,14 @@ class TestSeriesInterpolation:
             max_error_tol = self.max_error_tols[spline_order]
             if max_abs_error > max_error_tol:
                 manage_log.log_outcome(
-                    text=f"order={spline_order}: max error {max_abs_error:.2e} > tol {max_error_tol:.2e}",
-                    outcome=manage_log.ActionOutcome.FAILURE,
+                    f"order={spline_order}: max error {max_abs_error:.2e} > tol {max_error_tol:.2e}",
+                    status=manage_log.OutcomeStatus.FAILURE,
                 )
                 failed_orders.append(str(spline_order))
             else:
                 manage_log.log_outcome(
-                    text=f"order={spline_order}: max error {max_abs_error:.2e}",
-                    outcome=manage_log.ActionOutcome.SUCCESS,
+                    f"order={spline_order}: max error {max_abs_error:.2e}",
+                    status=manage_log.OutcomeStatus.SUCCESS,
                 )
         ## always save even on failure
         figure_path = Path(__file__).parent / "series_interpolation.png"
@@ -155,10 +157,9 @@ class TestSeriesInterpolation:
         assert not failed_orders, (
             f"Test failed for spline orders: {ww_lists.format_list_as_string(elems=failed_orders)}"
         )
-        manage_log.log_action(
-            title="Series interpolation",
-            outcome=manage_log.ActionOutcome.SUCCESS,
-            message="All checks passed.",
+        manage_log.log_outcome(
+            "Series interpolation: all checks passed.",
+            status=manage_log.OutcomeStatus.SUCCESS,
         )
 
     def _generate_data_series(
@@ -177,7 +178,6 @@ class TestSeriesInterpolation:
 ##
 
 if __name__ == "__main__":
-    manage_log.set_block_width_mode(manage_log.BlockWidthMode.PRACTICAL)
     style_figure.set_figure_params()
     test = TestSeriesInterpolation()
     test.run()

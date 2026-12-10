@@ -13,10 +13,13 @@ from typing import Any
 ## third-party
 import numpy
 
+## personal
+from huginn import manage_log
+
 ## local
 from jormi.ww_dicts import merge_dicts
 from jormi.ww_fns import fn_decorators
-from jormi.ww_io import manage_io, manage_log
+from jormi.ww_io import manage_io
 from jormi.ww_validation import validate_types
 
 ##
@@ -42,7 +45,7 @@ def load_json_file_as_dict(
     if not file_path.is_file():
         raise FileNotFoundError(f"No json-file found: {file_path}")
     if verbose:
-        manage_log.log_task(text=f"Reading json-file: {file_path}")
+        manage_log.log_task(f"Reading json-file: {file_path}")
     with open(
             file=file_path,
             mode="r",
@@ -119,11 +122,10 @@ def save_dict_to_json_file(
             input_dict=input_dict,
         )
         if verbose:
-            manage_log.log_action(
-                title="Save JSON file",
-                outcome=manage_log.ActionOutcome.SUCCESS,
-                message="Updated json-file (merged dictionaries).",
-                notes={
+            manage_log.log_outcome(
+                "Updated json-file (merged dictionaries).",
+                status=manage_log.OutcomeStatus.SUCCESS,
+                items={
                     "file": str(file_path),
                     "mode": "merge",
                 },
@@ -134,13 +136,16 @@ def save_dict_to_json_file(
             input_dict=input_dict,
         )
         if verbose:
-            mode = "overwrite" if file_exists and overwrite else "create"
-            message = ("Overwrote existing json-file." if mode == "overwrite" else "Saved new json-file.")
-            manage_log.log_action(
-                title="Save JSON file",
-                outcome=manage_log.ActionOutcome.SUCCESS,
-                message=message,
-                notes={
+            if (file_exists and overwrite):
+                mode = "overwrite"
+                msg_text = "Overwrote existing json-file."
+            else:
+                mode = "create"
+                msg_text = "Saved new json-file."
+            manage_log.log_outcome(
+                msg_text,
+                status=manage_log.OutcomeStatus.SUCCESS,
+                items={
                     "file": str(file_path),
                     "mode": mode,
                 },

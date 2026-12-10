@@ -9,8 +9,11 @@ import csv
 from pathlib import Path
 from typing import Any
 
+## personal
+from huginn import manage_log
+
 ## local
-from jormi.ww_io import manage_io, manage_log
+from jormi.ww_io import manage_io
 from jormi.ww_validation import validate_types
 
 ##
@@ -67,7 +70,7 @@ def load_csv_file_as_dict(
     if not file_path.is_file():
         raise FileNotFoundError(f"No csv-file found: {file_path}")
     if verbose:
-        manage_log.log_task(text=f"Reading csv-file: {file_path}")
+        manage_log.log_task(f"Reading csv-file: {file_path}")
     with open(
             file=file_path,
             mode="r",
@@ -138,11 +141,10 @@ def save_dict_to_csv_file(
                 input_dict=input_dict,
             )
             if verbose:
-                manage_log.log_action(
-                    title="Save CSV file",
-                    outcome=manage_log.ActionOutcome.SUCCESS,
-                    message="Overwrote csv-file.",
-                    notes={
+                manage_log.log_outcome(
+                    "Overwrote csv-file.",
+                    status=manage_log.OutcomeStatus.SUCCESS,
+                    items={
                         "file": str(file_path),
                         "mode": "overwrite",
                     },
@@ -153,11 +155,10 @@ def save_dict_to_csv_file(
                 input_dict=input_dict,
             )
             if verbose:
-                manage_log.log_action(
-                    title="Save CSV file",
-                    outcome=manage_log.ActionOutcome.SUCCESS,
-                    message="Extended csv-file.",
-                    notes={
+                manage_log.log_outcome(
+                    "Extended csv-file.",
+                    status=manage_log.OutcomeStatus.SUCCESS,
+                    items={
                         "file": str(file_path),
                         "mode": "extend",
                     },
@@ -168,11 +169,10 @@ def save_dict_to_csv_file(
             input_dict=input_dict,
         )
         if verbose:
-            manage_log.log_action(
-                title="Save CSV file",
-                outcome=manage_log.ActionOutcome.SUCCESS,
-                message="Saved csv-file.",
-                notes={
+            manage_log.log_outcome(
+                "Saved csv-file.",
+                status=manage_log.OutcomeStatus.SUCCESS,
+                items={
                     "file": str(file_path),
                     "mode": "create",
                 },

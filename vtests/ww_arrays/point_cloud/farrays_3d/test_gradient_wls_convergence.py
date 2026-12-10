@@ -11,11 +11,13 @@ from typing import Any
 ## third-party
 import numpy
 
+## personal
+from huginn import manage_log
+
 ## local
 from jormi.ww_arrays.point_cloud.farrays_3d import farray_operators
 from jormi.ww_data import fit_series
 from jormi.ww_data.series_types import GaussianSeries
-from jormi.ww_io import manage_log
 from jormi.ww_plots import manage_figure, style_figure
 from jormi.ww_types import box_positions
 
@@ -143,11 +145,10 @@ class TestGradientWLSConvergence:
             f"WLS gradient reconstruction did not converge as point density increased;"
             f" fitted order={fitted_slope.value:.2f} +/- {fitted_slope.sigma:.2f}."
         )
-        manage_log.log_action(
-            title="Gradient WLS convergence",
-            outcome=manage_log.ActionOutcome.SUCCESS,
-            message="All checks passed.",
-            notes={"fitted order": f"{fitted_slope.value:.2f} +/- {fitted_slope.sigma:.2f}"},
+        manage_log.log_outcome(
+            "Gradient WLS convergence: all checks passed.",
+            status=manage_log.OutcomeStatus.SUCCESS,
+            items={"fitted order": f"{fitted_slope.value:.2f} +/- {fitted_slope.sigma:.2f}"},
         )
 
     def _measure_convergence(
@@ -202,7 +203,6 @@ class TestGradientWLSConvergence:
 ##
 
 if __name__ == "__main__":
-    manage_log.set_block_width_mode(manage_log.BlockWidthMode.PRACTICAL)
     style_figure.set_figure_params()
     test = TestGradientWLSConvergence()
     test.run()

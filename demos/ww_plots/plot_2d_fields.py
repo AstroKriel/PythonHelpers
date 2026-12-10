@@ -15,7 +15,6 @@ from matplotlib.colorbar import Colorbar as mpl_Colorbar
 from numpy.typing import NDArray
 
 ## local
-from jormi.ww_io import manage_log
 from jormi.ww_plots import (
     add_color,
     annotate_panel,
@@ -128,7 +127,6 @@ def add_shared_colorbar(
 
 
 def main() -> None:
-    manage_log.set_block_width_mode(mode=manage_log.BlockWidthMode.PRACTICAL)
     velocity_x, velocity_y, vorticity = generate_vortex()
     ## the top margin holds the shared colorbar, its tick labels and its label; the gaps
     ## given here also place the colorbar, since it neighbours the panels

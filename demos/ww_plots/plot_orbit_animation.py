@@ -13,8 +13,11 @@ import numpy
 
 from numpy.typing import NDArray
 
+## personal
+from huginn import manage_log
+
 ## local
-from jormi.ww_io import manage_io, manage_log
+from jormi.ww_io import manage_io
 from jormi.ww_plots import (
     annotate_panel,
     manage_figure,
@@ -142,7 +145,6 @@ def clear_stale_frames(
 
 
 def main() -> None:
-    manage_log.set_block_width_mode(mode=manage_log.BlockWidthMode.PRACTICAL)
     style_figure.set_figure_params()
     demo_dir = Path(__file__).parent
     frames_dir = demo_dir / "frames"
@@ -158,11 +160,10 @@ def main() -> None:
             path_x_values=path_x_values,
             path_y_values=path_y_values,
         )
-    manage_log.log_action(
-        title="Draw frames",
-        outcome=manage_log.ActionOutcome.SUCCESS,
-        message="Drew one period of the orbit.",
-        notes={
+    manage_log.log_outcome(
+        "Drew one period of the orbit.",
+        status=manage_log.OutcomeStatus.SUCCESS,
+        items={
             "frames": f"{NUM_FRAMES}",
             "period": f"{NUM_FRAMES / FRAMES_PER_SECOND:.2f} s at {FRAMES_PER_SECOND} fps",
         },

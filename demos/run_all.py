@@ -11,8 +11,8 @@ import time
 
 from pathlib import Path
 
-## local
-from jormi.ww_io import manage_log
+## personal
+from huginn import manage_log
 
 ##
 ## === MAIN PROGRAM
@@ -26,13 +26,11 @@ def main():
         script_path for script_path in demos_root.rglob("*.py") if script_path.name != Path(__file__).name
     )
     if not demo_scripts:
-        manage_log.log_alert(text="No demo scripts found.")
+        manage_log.log_outcome(
+            "No demo scripts found.",
+            status=manage_log.OutcomeStatus.SKIPPED,
+        )
         sys.exit(0)
-    manage_log.log_section(
-        title="Demo Suite",
-        show_time=True,
-    )
-    manage_log.log_empty_lines()
     ## run each script as a subprocess and collect results
     results: list[tuple[str, bool, float]] = []
     for script_path in demo_scripts:
@@ -42,8 +40,8 @@ def main():
             ),
         )
         manage_log.log_task(
-            text=demo_label,
-            show_time=False,
+            f"Running {demo_label}",
+            prepend_empty_line=True,
         )
         start_time = time.perf_counter()
         demo = subprocess.run(
@@ -55,32 +53,37 @@ def main():
         demo_passed = demo.returncode == 0
         results.append((demo_label, demo_passed, elapsed_time))
         if demo_passed:
-            manage_log.log_action(
-                title=demo_label,
-                outcome=manage_log.ActionOutcome.SUCCESS,
-                notes={"elapsed": f"{elapsed_time:.2f}s"},
+            manage_log.log_outcome(
+                f"{demo_label} passed",
+                status=manage_log.OutcomeStatus.SUCCESS,
+                items={"elapsed": f"{elapsed_time:.2f}s"},
             )
         else:
             demo_output = (demo.stdout + demo.stderr).strip()
-            manage_log.log_action(
-                title=demo_label,
-                outcome=manage_log.ActionOutcome.FAILURE,
-                notes={
+            if demo_output == "":
+                demo_output = "(no demo output)"
+            manage_log.log_outcome(
+                f"{demo_label} failed",
+                status=manage_log.OutcomeStatus.FAILURE,
+                items={
                     "elapsed": f"{elapsed_time:.2f}s",
-                    "demo_output": demo_output[:500] if demo_output else "(no demo_output)",
+                    "demo_output": demo_output[:500],
                 },
             )
     ## print summary and exit with non-zero code if any script failed
     num_demos_passed = sum(1 for (_, _demo_passed, _) in results if _demo_passed)
     total_demos = len(results)
     total_elapsed_time = sum(_elapsed_time for (_, _, _elapsed_time) in results)
-    manage_log.log_summary(
-        title="Demo Results",
-        notes={
-            _demo_label: f"{'pass' if _demo_passed else 'FAIL'} ({_elapsed_time:.2f}s)"
-            for (_demo_label, _demo_passed, _elapsed_time) in results
-        },
-        message=f"{num_demos_passed}/{total_demos} scripts passed in {total_elapsed_time:.2f}s.",
+    result_by_demo: dict[str, str] = {}
+    for (demo_label, demo_passed, elapsed_time) in results:
+        if demo_passed:
+            result_by_demo[demo_label] = f"pass ({elapsed_time:.2f}s)"
+        else:
+            result_by_demo[demo_label] = f"FAIL ({elapsed_time:.2f}s)"
+    manage_log.log_note(
+        f"{num_demos_passed}/{total_demos} scripts passed in {total_elapsed_time:.2f}s.",
+        items=result_by_demo,
+        prepend_empty_line=True,
     )
     if num_demos_passed < total_demos:
         sys.exit(1)

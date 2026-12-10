@@ -14,10 +14,12 @@ import numpy
 from numpy.typing import NDArray
 from scipy.optimize import curve_fit as scipy_curve_fit
 
+## personal
+from huginn import manage_log
+
 ## local
 from jormi.ww_arrays import compute_norms
 from jormi.ww_data.series_types import GaussianSeries
-from jormi.ww_io import manage_log
 from jormi.ww_validation import validate_arrays, validate_types
 
 ##
@@ -393,11 +395,9 @@ def fit_line(
         model_fn=_linear_model_fn_curve_fit,
     )
     if gaussian_series.x_sigmas is not None:
-        manage_log.log_hint(
-            text=(
-                "Note: SciPy `curve_fit` does not account for `x_sigmas` (it is ignored); "
-                "only `y_sigmas` is supported in the standard least-squares formalism."
-            ),
+        manage_log.log_note(
+            "SciPy `curve_fit` does not account for `x_sigmas` (it is ignored); "
+            "only `y_sigmas` is supported in the standard least-squares formalism.",
         )
     try:
         fitted_vector, covariance_matrix = scipy_curve_fit(
@@ -455,11 +455,9 @@ def fit_line_with_fixed_slope(
     weight_array = gaussian_series.y_weights()
     uses_absolute_sigma = gaussian_series.y_sigmas is not None
     if gaussian_series.x_sigmas is not None:
-        manage_log.log_hint(
-            text=(
-                "Note: `x_sigmas` is not used in the fixed-slope estimator; "
-                "only `y_sigmas` contributes to weighting."
-            ),
+        manage_log.log_note(
+            "`x_sigmas` is not used in the fixed-slope estimator; "
+            "only `y_sigmas` contributes to weighting.",
         )
     ## weighted intercept
     x_values = gaussian_series.x_values

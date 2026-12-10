@@ -23,12 +23,11 @@ import numpy
 from matplotlib import figure as mpl_figure
 from matplotlib import pyplot as mpl_plot
 
+## personal
+from huginn import manage_log
+
 ## local
-from jormi.ww_io import (
-    manage_io,
-    manage_log,
-    manage_shell,
-)
+from jormi.ww_io import manage_io, manage_shell
 from jormi.ww_plots import _layout_figure, style_figure
 from jormi.ww_validation import validate_box_positions, validate_types
 from jormi.ww_types import box_positions
@@ -441,11 +440,10 @@ def save_and_close_figure(
                 edgecolor=figure.get_edgecolor(),
             )
         if verbose:
-            manage_log.log_action(
-                title="Save figure",
-                outcome=manage_log.ActionOutcome.SUCCESS,
-                message="Saved figure.",
-                notes={"file": str(figure_path)},
+            manage_log.log_outcome(
+                "Saved figure.",
+                status=manage_log.OutcomeStatus.SUCCESS,
+                items={"file": str(figure_path)},
             )
     finally:
         mpl_plot.close(figure)
@@ -491,11 +489,10 @@ def animate_frames_to_video(
         working_directory=frames_dir,
         timeout_seconds=timeout_seconds,
     )
-    manage_log.log_action(
-        title="Save animation",
-        outcome=manage_log.ActionOutcome.SUCCESS,
-        message="Saved video.",
-        notes={"file": str(video_path)},
+    manage_log.log_outcome(
+        "Saved video.",
+        status=manage_log.OutcomeStatus.SUCCESS,
+        items={"file": str(video_path)},
     )
 
 

@@ -17,7 +17,6 @@ import numpy
 from numpy.typing import NDArray
 
 ## local
-from jormi.ww_io import manage_log
 from jormi.ww_plots import (
     annotate_panel,
     manage_figure,
@@ -276,7 +275,6 @@ def add_residual_inset(
 
 
 def main() -> None:
-    manage_log.set_block_width_mode(mode=manage_log.BlockWidthMode.PRACTICAL)
     style_figure.set_figure_params()
     all_series = generate_all_series()
     figures_dir = Path(__file__).parent

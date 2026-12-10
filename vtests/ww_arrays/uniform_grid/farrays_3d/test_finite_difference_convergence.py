@@ -12,12 +12,14 @@ from typing import Any, Callable
 ## third-party
 import numpy
 
+## personal
+from huginn import manage_log
+
 ## local
 from jormi import ww_lists
 from jormi.ww_arrays import compute_norms
 from jormi.ww_arrays.uniform_grid.farrays_3d import difference_sarrays
 from jormi.ww_data import fit_series
-from jormi.ww_io import manage_log
 from jormi.ww_plots import (
     annotate_panel,
     manage_figure,
@@ -149,10 +151,9 @@ class TestFiniteDifferenceConvergence:
         assert len(
             failed_methods,
         ) == 0, f"Convergence test failed for the following method(s): {ww_lists.format_list_as_string(elems=failed_methods)}"
-        manage_log.log_action(
-            title="Finite difference convergence",
-            outcome=manage_log.ActionOutcome.SUCCESS,
-            message="All checks passed.",
+        manage_log.log_outcome(
+            "Finite difference convergence: all checks passed.",
+            status=manage_log.OutcomeStatus.SUCCESS,
         )
 
     def _plot_exact_soln(
@@ -246,11 +247,13 @@ class TestFiniteDifferenceConvergence:
             )
             if not has_converged:
                 failed_methods.append(label)
+            if has_converged:
+                outcome_status = manage_log.OutcomeStatus.SUCCESS
+            else:
+                outcome_status = manage_log.OutcomeStatus.FAILURE
             manage_log.log_outcome(
-                text=f"{label} (expected scaling O(h^{expected_scaling}))",
-                outcome=(
-                    manage_log.ActionOutcome.SUCCESS if has_converged else manage_log.ActionOutcome.FAILURE
-                ),
+                f"{label} (expected scaling O(h^{expected_scaling}))",
+                status=outcome_status,
             )
         return failed_methods
 
@@ -346,7 +349,6 @@ class TestFiniteDifferenceConvergence:
 ##
 
 if __name__ == "__main__":
-    manage_log.set_block_width_mode(manage_log.BlockWidthMode.PRACTICAL)
     style_figure.set_figure_params()
     test = TestFiniteDifferenceConvergence()
     test.run()

@@ -11,9 +11,11 @@ from typing import Any
 ## third-party
 import numpy
 
+## personal
+from huginn import manage_log
+
 ## local
 from jormi.ww_arrays import estimate_distributions
-from jormi.ww_io import manage_log
 from jormi.ww_plots import manage_figure, style_figure
 
 ##
@@ -145,11 +147,10 @@ class TestEstimated2DJPDF:
         assert abs(pdf_integral - 1.0) < self.integral_error_tol, (
             f"JPDF with {self.num_bins} x {self.num_bins} bins sums to {pdf_integral:.6f}"
         )
-        manage_log.log_action(
-            title="Estimate 2D JPDF",
-            outcome=manage_log.ActionOutcome.SUCCESS,
-            message="All checks passed.",
-            notes={"integral": f"{pdf_integral:.6f}"},
+        manage_log.log_outcome(
+            "Estimate 2D JPDF: all checks passed.",
+            status=manage_log.OutcomeStatus.SUCCESS,
+            items={"integral": f"{pdf_integral:.6f}"},
         )
 
 
@@ -158,7 +159,6 @@ class TestEstimated2DJPDF:
 ##
 
 if __name__ == "__main__":
-    manage_log.set_block_width_mode(manage_log.BlockWidthMode.PRACTICAL)
     style_figure.set_figure_params()
     test = TestEstimated2DJPDF()
     test.run()

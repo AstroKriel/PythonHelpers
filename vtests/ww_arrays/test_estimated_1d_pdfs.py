@@ -14,10 +14,12 @@ import numpy
 
 from matplotlib import ticker as mpl_ticker
 
+## personal
+from huginn import manage_log
+
 ## local
 from jormi import ww_lists
 from jormi.ww_arrays import estimate_distributions
-from jormi.ww_io import manage_log
 from jormi.ww_plots import (
     annotate_panel,
     manage_figure,
@@ -80,14 +82,14 @@ class TestEstimated1DPDFs:
             )
             if failed_bins:
                 manage_log.log_outcome(
-                    text=f"{pdf_scenario.label} integral out of tolerance for bins: {failed_bins}",
-                    outcome=manage_log.ActionOutcome.FAILURE,
+                    f"{pdf_scenario.label} integral out of tolerance for bins: {failed_bins}",
+                    status=manage_log.OutcomeStatus.FAILURE,
                 )
                 failed_pdfs.append(pdf_scenario.label)
             else:
                 manage_log.log_outcome(
-                    text=f"{pdf_scenario.label}",
-                    outcome=manage_log.ActionOutcome.SUCCESS,
+                    f"{pdf_scenario.label}",
+                    status=manage_log.OutcomeStatus.SUCCESS,
                 )
         panel_grid[-1, 0].legend(
             loc="upper right",
@@ -103,10 +105,9 @@ class TestEstimated1DPDFs:
         assert not failed_pdfs, (
             f"Test failed for the following distributions: {ww_lists.format_list_as_string(elems=failed_pdfs)}"
         )
-        manage_log.log_action(
-            title="Estimate 1D PDFs",
-            outcome=manage_log.ActionOutcome.SUCCESS,
-            message="All checks passed.",
+        manage_log.log_outcome(
+            "Estimate 1D PDFs: all checks passed.",
+            status=manage_log.OutcomeStatus.SUCCESS,
         )
 
     def _generate_pdf_samples(
@@ -207,7 +208,6 @@ class TestEstimated1DPDFs:
 ##
 
 if __name__ == "__main__":
-    manage_log.set_block_width_mode(manage_log.BlockWidthMode.PRACTICAL)
     style_figure.set_figure_params()
     test = TestEstimated1DPDFs()
     test.run()

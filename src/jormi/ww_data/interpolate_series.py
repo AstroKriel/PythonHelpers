@@ -10,9 +10,11 @@ from typing import Any
 from numpy.typing import NDArray
 from scipy.interpolate import make_interp_spline as scipy_make_interp_spline
 
+## personal
+from huginn import manage_log
+
 ## local
 from jormi.ww_data.series_types import DataSeries
-from jormi.ww_io import manage_log
 from jormi.ww_validation import validate_arrays, validate_types
 
 ##
@@ -64,8 +66,8 @@ def interpolate_data_series(
             f"All `x_interp` points are outside the data domain [{x_min_data}, {x_max_data}].",
         )
     if num_out_of_bounds > 0:
-        hint_text = f"Dropping {num_out_of_bounds} `x_interp` point(s) outside the data domain [{x_min_data}, {x_max_data}]."
-        manage_log.log_hint(text=hint_text)
+        msg_text = f"Dropping {num_out_of_bounds} `x_interp` point(s) outside the data domain [{x_min_data}, {x_max_data}]."
+        manage_log.log_note(msg_text)
     ## interpolate
     interpolator = scipy_make_interp_spline(
         data_series.x_values,

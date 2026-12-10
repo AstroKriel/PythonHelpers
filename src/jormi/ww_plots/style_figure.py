@@ -18,8 +18,10 @@ import matplotlib
 
 from matplotlib import typing as mpl_typing
 
+## personal
+from huginn import manage_log
+
 ## local
-from jormi.ww_io import manage_log
 from jormi.ww_types import box_positions
 from jormi.ww_validation import validate_box_positions, validate_types
 
@@ -579,12 +581,11 @@ class SaveParams:
             allow_zero=True,
         )
         if self.crop_to_ink:
-            manage_log.log_warning(
-                text=(
-                    "`crop_to_ink` makes the saved file the size of its ink, not the size the"
-                    " figure was asked for, so its text will no longer sit at the pt size the"
-                    " page expects. Widen the margins instead of cropping."
-                ),
+            manage_log.log_outcome(
+                "`crop_to_ink` makes the saved file the size of its ink, not the size the"
+                " figure was asked for, so its text will no longer sit at the pt size the"
+                " page expects. Widen the margins instead of cropping.",
+                status=manage_log.OutcomeStatus.WARNING,
             )
 
     def as_rc_params(

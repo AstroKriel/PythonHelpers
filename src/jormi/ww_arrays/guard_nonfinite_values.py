@@ -11,9 +11,11 @@ from typing import Any
 import numpy
 from numpy.typing import NDArray
 
+## personal
+from huginn import manage_log
+
 ## local
 from jormi import ww_lists
-from jormi.ww_io import manage_log
 from jormi.ww_validation import validate_arrays
 
 ##
@@ -31,7 +33,7 @@ def check_array_has_zero_values(
     Check whether `array` contains zero-valued cells that would cause undefined division.
 
     Returns `True` if zeros were found, `False` otherwise. When zeros are found,
-    raises `ValueError` if `raise_error=True` (default), else logs an alert.
+    raises `ValueError` if `raise_error=True` (default), else logs a warning.
     """
     num_zeros = int(
         numpy.count_nonzero(
@@ -47,7 +49,10 @@ def check_array_has_zero_values(
     )
     if raise_error:
         raise ValueError(msg)
-    manage_log.log_alert(text=msg)
+    manage_log.log_outcome(
+        msg,
+        status=manage_log.OutcomeStatus.WARNING,
+    )
     return True
 
 
@@ -65,7 +70,7 @@ def check_array_has_nonfinite_values(
 
     Each type is individually opt-in/out via `check_nan`, `check_posinf`, `check_neginf`.
     Returns `True` if any enabled type was found, `False` otherwise. When one is found,
-    raises `ValueError` if `raise_error=True` (default), else logs an alert.
+    raises `ValueError` if `raise_error=True` (default), else logs a warning.
     """
     troubled_findings: list[str] = []
     if check_nan:
@@ -107,7 +112,10 @@ def check_array_has_nonfinite_values(
     )
     if raise_error:
         raise ValueError(msg)
-    manage_log.log_alert(text=msg)
+    manage_log.log_outcome(
+        msg,
+        status=manage_log.OutcomeStatus.WARNING,
+    )
     return True
 
 

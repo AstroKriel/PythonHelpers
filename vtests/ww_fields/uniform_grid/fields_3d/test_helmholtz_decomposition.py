@@ -12,6 +12,9 @@ from typing import Any
 ## third-party
 import numpy
 
+## personal
+from huginn import manage_log
+
 ## local
 from jormi import ww_lists
 from jormi.ww_fields.uniform_grid.fields_3d import (
@@ -20,7 +23,6 @@ from jormi.ww_fields.uniform_grid.fields_3d import (
     field_models,
     field_operators,
 )
-from jormi.ww_io import manage_log
 from jormi.ww_plots import (
     add_color,
     annotate_panel,
@@ -333,7 +335,10 @@ class TestHelmholtzDecomposition:
         for vfield_index, vfield_entry in enumerate(input_vfields):
             vfield_name = vfield_entry.label
             vfield_3d = vfield_entry.vfield_3d
-            manage_log.log_task(text=f"Input: {vfield_name} field")
+            manage_log.log_task(
+                f"Input: {vfield_name} field",
+                prepend_empty_line=True,
+            )
             decomposed_vfields, failed_checks = self._decompose_and_check(
                 vfield_3d=vfield_3d,
                 uniform_grid_domain_3d=uniform_grid_domain_3d,
@@ -347,16 +352,15 @@ class TestHelmholtzDecomposition:
             if failed_checks:
                 for check_msg in failed_checks:
                     manage_log.log_outcome(
-                        text=check_msg,
-                        outcome=manage_log.ActionOutcome.FAILURE,
+                        check_msg,
+                        status=manage_log.OutcomeStatus.FAILURE,
                     )
                 failed_vfields.append(vfield_name)
             else:
                 manage_log.log_outcome(
-                    text=vfield_name,
-                    outcome=manage_log.ActionOutcome.SUCCESS,
+                    vfield_name,
+                    status=manage_log.OutcomeStatus.SUCCESS,
                 )
-            manage_log.log_empty_lines()
         ## always save even on failure, so a fail stays inspectable
         figure_path = Path(__file__).parent / "helmholtz_decomposition.png"
         manage_figure.save_and_close_figure(
@@ -367,10 +371,9 @@ class TestHelmholtzDecomposition:
             f"Test failed for the following vector field(s): "
             f"{ww_lists.format_list_as_string(elems=failed_vfields)}"
         )
-        manage_log.log_action(
-            title="Helmholtz decomposition",
-            outcome=manage_log.ActionOutcome.SUCCESS,
-            message="All checks passed.",
+        manage_log.log_outcome(
+            "Helmholtz decomposition: all checks passed.",
+            status=manage_log.OutcomeStatus.SUCCESS,
         )
 
     def _build_domain(
@@ -489,7 +492,7 @@ class TestHelmholtzDecomposition:
         failed_checks: list[str] = []
         for check_label, check_sfield_error_3d in check_items:
             error_median, error_std = _sfield_abs_median_std(check_sfield_error_3d)
-            manage_log.log_note(text=f"{check_label} median = {error_median:.2e} +/- {error_std:.2e}")
+            manage_log.log_note(f"{check_label} median = {error_median:.2e} +/- {error_std:.2e}")
             error_threshold = self.check_thresholds[check_label]
             if error_median >= error_threshold:
                 failed_checks.append(
@@ -535,7 +538,6 @@ class TestHelmholtzDecomposition:
 ##
 
 if __name__ == "__main__":
-    manage_log.set_block_width_mode(manage_log.BlockWidthMode.PRACTICAL)
     style_figure.set_figure_params()
     test = TestHelmholtzDecomposition()
     test.run()

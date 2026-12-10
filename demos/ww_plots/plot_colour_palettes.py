@@ -14,7 +14,6 @@ import numpy
 from numpy.typing import NDArray
 
 ## local
-from jormi.ww_io import manage_log
 from jormi.ww_plots import (
     add_color,
     annotate_panel,
@@ -141,7 +140,6 @@ def draw_palette(
 
 
 def main() -> None:
-    manage_log.set_block_width_mode(mode=manage_log.BlockWidthMode.PRACTICAL)
     style_figure.set_figure_params()
     array_2d = generate_gradient()
     palettes = build_palettes()

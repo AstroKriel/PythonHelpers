@@ -11,7 +11,6 @@ from pathlib import Path
 import numpy
 
 ## local
-from jormi.ww_io import manage_log
 from jormi.ww_plots import manage_figure, style_figure
 
 ##
@@ -75,8 +74,6 @@ def plot_demo_curve(
 
 
 def main() -> None:
-    manage_log.set_block_width_mode(mode=manage_log.BlockWidthMode.PRACTICAL)
-
     light_figure, light_panel = manage_figure.create_figure(
         panel_aspect_ratio=LIGHT_PANEL_ASPECT_RATIO,
         figure_params=LIGHT_FIGURE_PARAMS,

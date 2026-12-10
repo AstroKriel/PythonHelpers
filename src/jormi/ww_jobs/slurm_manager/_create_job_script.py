@@ -7,8 +7,11 @@
 ## stdlib
 from pathlib import Path
 
+## personal
+from huginn import manage_log
+
 ## local
-from jormi.ww_io import manage_io, manage_log
+from jormi.ww_io import manage_io
 from jormi.ww_validation import validate_types
 
 ##
@@ -307,11 +310,10 @@ def create_slurm_job_script(
     )
     file_path.write_text("\n".join(file_lines) + "\n")
     if verbose:
-        manage_log.log_action(
-            title="Create SLURM job",
-            outcome=manage_log.ActionOutcome.SUCCESS,
-            message="Wrote job script.",
-            notes={
+        manage_log.log_outcome(
+            "Wrote SLURM job script.",
+            status=manage_log.OutcomeStatus.SUCCESS,
+            items={
                 "file": str(file_path),
                 "tag_name": tag_name,
             },

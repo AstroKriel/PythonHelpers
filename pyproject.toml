@@ -14,15 +14,19 @@ requires-python = ">=3.11"
 dependencies = [
   "cmasher>=1.9.2",
   "h5py>=3.13.0",
+  "huginn",
   "matplotlib>=3.10.6",
   "memory-profiler>=0.61.0",
   "numpy>=2.2.4",
   "pebble>=5.1.1",
   "psutil>=7.0.0",
-  "rich>=14.1.0",
   "scipy>=1.15.2",
   "tqdm>=4.67.1",
 ]
+
+## huginn is pinned to a commit until its first tagged release
+[tool.uv.sources]
+huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "99799c1402f301cd3f731c87c7d193fd6d369357" }
 
 ##
 ## === BUILD SYSTEM
