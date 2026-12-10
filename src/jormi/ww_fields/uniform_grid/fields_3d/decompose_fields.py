@@ -8,7 +8,7 @@
 from dataclasses import dataclass
 
 ## local
-from jormi.ww_arrays.uniform_grid.farrays_3d import decompose_farrays as _decompose_farrays
+from jormi.ww_arrays.uniform_grid.farrays_3d import decompose_farrays as decompose_farrays
 from jormi.ww_fields.uniform_grid.fields_3d import (
     domain_models,
     field_models,
@@ -75,7 +75,7 @@ def compute_helmholtz_decomposed_fields(
         param_name="<vfield_3d>",
     )
     sim_time = vfield_3d.sim_time
-    helmholtz_farrays_3d = _decompose_farrays.compute_helmholtz_decomposed_farrays(
+    helmholtz_farrays_3d = decompose_farrays.compute_helmholtz_decomposed_farrays(
         varray_3d=varray_3d,
         resolution=uniform_grid_domain_3d.resolution,
         cell_widths_3d=uniform_grid_domain_3d.cell_widths,
@@ -183,7 +183,7 @@ def compute_tnb_decomposed_fields(
         param_name="<vfield_3d>",
     )
     sim_time = vfield_3d.sim_time
-    tnb_farrays = _decompose_farrays.compute_tnb_farrays(
+    tnb_farrays = decompose_farrays.compute_tnb_farrays(
         varray_3d=varray_3d,
         cell_widths_3d=uniform_grid_domain_3d.cell_widths,
         grad_order=grad_order,
@@ -334,7 +334,7 @@ def compute_magnetic_curvature_decomposed_fields(
     )
     uniform_grid_domain_3d = velocity_vfield_3d.domain
     sim_time = velocity_vfield_3d.sim_time
-    magnetic_curvature_farrays = _decompose_farrays.compute_magnetic_curvature_farrays(
+    magnetic_curvature_farrays = decompose_farrays.compute_magnetic_curvature_farrays(
         v_varray_3d=v_varray_3d,
         tangent_uvarray_3d=tangent_uvarray_3d,
         normal_uvarray_3d=normal_uvarray_3d,
@@ -437,7 +437,7 @@ def compute_lorentz_force_decomposed_fields(
         param_name="<magnetic_vfield_3d>",
     )
     sim_time = magnetic_vfield_3d.sim_time
-    lorentz_force_farrays = _decompose_farrays.compute_lorentz_force_farrays(
+    lorentz_force_farrays = decompose_farrays.compute_lorentz_force_farrays(
         b_varray_3d=b_varray_3d,
         cell_widths_3d=uniform_grid_domain_3d.cell_widths,
         grad_order=grad_order,

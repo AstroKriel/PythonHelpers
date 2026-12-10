@@ -12,9 +12,9 @@ from typing import Any
 import numpy
 
 ## local
-from jormi.ww_arrays.uniform_grid.farrays_2d import compute_spectra as _array_compute_spectra
+from jormi.ww_arrays.uniform_grid.farrays_2d import compute_spectra as compute_farray_spectra
 from jormi.ww_fields.uniform_grid.fields_2d import (
-    compute_spectra,
+    compute_spectra as compute_field_spectra,
     domain_models,
     field_models,
 )
@@ -73,8 +73,8 @@ class TestFieldMatchesArrayLevelKernel(unittest.TestCase):
         rng = numpy.random.default_rng(0)
         sarray_2d = rng.standard_normal(resolution_2d)
         sfield = _make_sfield(sarray_2d)
-        field_level_spectrum = compute_spectra.compute_isotropic_power_spectrum_field(sfield)
-        array_level_spectrum = _array_compute_spectra.compute_isotropic_power_spectrum_sarray(
+        field_level_spectrum = compute_field_spectra.compute_isotropic_power_spectrum_field(sfield)
+        array_level_spectrum = compute_farray_spectra.compute_isotropic_power_spectrum_sarray(
             sarray_2d=sarray_2d,
             resolution_2d=resolution_2d,
         )
@@ -91,8 +91,8 @@ class TestFieldMatchesArrayLevelKernel(unittest.TestCase):
         rng = numpy.random.default_rng(1)
         varray_2d = rng.standard_normal((2, *resolution_2d))
         vfield = _make_vfield(varray_2d)
-        field_level_spectrum = compute_spectra.compute_isotropic_power_spectrum_field(vfield)
-        array_level_spectrum = _array_compute_spectra.compute_isotropic_power_spectrum_varray(
+        field_level_spectrum = compute_field_spectra.compute_isotropic_power_spectrum_field(vfield)
+        array_level_spectrum = compute_farray_spectra.compute_isotropic_power_spectrum_varray(
             varray_2d=varray_2d,
             resolution_2d=resolution_2d,
         )
@@ -110,25 +110,25 @@ class TestFieldTypeValidation(unittest.TestCase):
         self,
     ) -> None:
         sfield = _make_sfield(numpy.ones((8, 8)))
-        compute_spectra.compute_isotropic_power_spectrum_field(sfield)
+        compute_field_spectra.compute_isotropic_power_spectrum_field(sfield)
 
     def test_accepts_vfield(
         self,
     ) -> None:
         vfield = _make_vfield(numpy.ones((2, 8, 8)))
-        compute_spectra.compute_isotropic_power_spectrum_field(vfield)
+        compute_field_spectra.compute_isotropic_power_spectrum_field(vfield)
 
     def test_rejects_bare_array(
         self,
     ) -> None:
         with self.assertRaises(TypeError):
-            compute_spectra.compute_isotropic_power_spectrum_field(numpy.ones((8, 8)))  # pyright: ignore[reportArgumentType]
+            compute_field_spectra.compute_isotropic_power_spectrum_field(numpy.ones((8, 8)))  # pyright: ignore[reportArgumentType]
 
     def test_rejects_none(
         self,
     ) -> None:
         with self.assertRaises(TypeError):
-            compute_spectra.compute_isotropic_power_spectrum_field(None)  # pyright: ignore[reportArgumentType]
+            compute_field_spectra.compute_isotropic_power_spectrum_field(None)  # pyright: ignore[reportArgumentType]
 
 
 ##

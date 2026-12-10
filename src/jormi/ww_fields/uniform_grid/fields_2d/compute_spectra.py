@@ -6,7 +6,7 @@
 
 ## local
 from jormi.ww_arrays.uniform_grid.farrays_2d.compute_spectra import IsotropicPowerSpectrum as IsotropicPowerSpectrum
-from jormi.ww_arrays.uniform_grid.farrays_2d import compute_spectra as _compute_spectra
+from jormi.ww_arrays.uniform_grid.farrays_2d import compute_spectra
 from jormi.ww_fields.uniform_grid.fields_2d import field_models
 from jormi.ww_validation import validate_types
 
@@ -39,7 +39,7 @@ def compute_isotropic_power_spectrum_field(
         farray_2d = field_models.extract_2d_sarray(sfield_2d=field_2d)
     else:
         farray_2d = field_models.extract_2d_varray(vfield_2d=field_2d)
-    return _compute_spectra.compute_isotropic_power_spectrum_farray(
+    return compute_spectra.compute_isotropic_power_spectrum_farray(
         farray_2d=farray_2d,
         resolution_2d=field_2d.domain.resolution,
         num_ranks=field_2d.fdata.num_ranks,

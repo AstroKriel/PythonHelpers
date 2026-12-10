@@ -12,9 +12,9 @@ from typing import Any
 import numpy
 
 ## local
-from jormi.ww_arrays.uniform_grid.farrays_3d import compute_spectra as _array_compute_spectra
+from jormi.ww_arrays.uniform_grid.farrays_3d import compute_spectra as compute_farray_spectra
 from jormi.ww_fields.uniform_grid.fields_3d import (
-    compute_spectra,
+    compute_spectra as compute_field_spectra,
     domain_models,
     field_models,
     field_operators,
@@ -115,7 +115,7 @@ class TestKBinCenters(unittest.TestCase):
             sfield = _make_sfield(
                 numpy.ones((num_cells, num_cells, num_cells)),
             )
-            spectrum = compute_spectra.compute_isotropic_power_spectrum_field(sfield)
+            spectrum = compute_field_spectra.compute_isotropic_power_spectrum_field(sfield)
             expected_centers = numpy.arange(1, num_cells // 2 + 1, dtype=float)
             numpy.testing.assert_array_equal(
                 spectrum.k_bin_centers_1d,
@@ -130,7 +130,7 @@ class TestKBinCenters(unittest.TestCase):
             sfield = _make_sfield(
                 numpy.ones((num_cells, num_cells, num_cells)),
             )
-            spectrum = compute_spectra.compute_isotropic_power_spectrum_field(sfield)
+            spectrum = compute_field_spectra.compute_isotropic_power_spectrum_field(sfield)
             self.assertEqual(
                 spectrum.k_bin_centers_1d.shape,
                 spectrum.power_spectrum_1d.shape,
@@ -147,7 +147,7 @@ class TestDCExclusion(unittest.TestCase):
         for num_cells in (8, 16):
             sarray_3d = numpy.full((num_cells, num_cells, num_cells), fill_value=3.14)
             sfield = _make_sfield(sarray_3d)
-            spectrum = compute_spectra.compute_isotropic_power_spectrum_field(sfield)
+            spectrum = compute_field_spectra.compute_isotropic_power_spectrum_field(sfield)
             numpy.testing.assert_allclose(
                 spectrum.power_spectrum_1d,
                 numpy.zeros(num_cells // 2),
@@ -177,7 +177,7 @@ class TestPureModeBinPlacement(unittest.TestCase):
             num_cells=num_cells,
         )
         sfield = _make_sfield(sarray_3d)
-        spectrum = compute_spectra.compute_isotropic_power_spectrum_field(sfield)
+        spectrum = compute_field_spectra.compute_isotropic_power_spectrum_field(sfield)
         peak_index = int(
             numpy.argmax(
                 spectrum.power_spectrum_1d,
@@ -238,7 +238,7 @@ class TestVectorDCExclusion(unittest.TestCase):
         for num_cells in (8, 16):
             varray_3d = numpy.full((3, num_cells, num_cells, num_cells), fill_value=3.14)
             vfield = _make_vfield(varray_3d)
-            spectrum = compute_spectra.compute_isotropic_power_spectrum_field(vfield)
+            spectrum = compute_field_spectra.compute_isotropic_power_spectrum_field(vfield)
             numpy.testing.assert_allclose(
                 spectrum.power_spectrum_1d,
                 numpy.zeros(num_cells // 2),
@@ -263,7 +263,7 @@ class TestVectorPureModeBinPlacement(unittest.TestCase):
             comp_index=comp_index,
         )
         vfield = _make_vfield(varray_3d)
-        spectrum = compute_spectra.compute_isotropic_power_spectrum_field(vfield)
+        spectrum = compute_field_spectra.compute_isotropic_power_spectrum_field(vfield)
         peak_index = int(
             numpy.argmax(
                 spectrum.power_spectrum_1d,
@@ -319,8 +319,8 @@ class TestRankTwoTensorFieldSpectrum(unittest.TestCase):
             field_name="grad_v",
             latex_label="grad_v",
         )
-        field_level_spectrum = compute_spectra.compute_isotropic_power_spectrum_field(grad_field)
-        array_level_spectrum = _array_compute_spectra.compute_isotropic_power_spectrum_farray(
+        field_level_spectrum = compute_field_spectra.compute_isotropic_power_spectrum_field(grad_field)
+        array_level_spectrum = compute_farray_spectra.compute_isotropic_power_spectrum_farray(
             farray_3d=grad_field.fdata.farray,
             resolution_3d=resolution_3d,
             num_ranks=grad_field.fdata.num_ranks,
@@ -339,31 +339,31 @@ class TestFieldTypeValidation(unittest.TestCase):
         self,
     ) -> None:
         sfield = _make_sfield(numpy.ones((8, 8, 8)))
-        compute_spectra.compute_isotropic_power_spectrum_field(sfield)
+        compute_field_spectra.compute_isotropic_power_spectrum_field(sfield)
 
     def test_accepts_vfield(
         self,
     ) -> None:
         vfield = _make_vfield(numpy.ones((3, 8, 8, 8)))
-        compute_spectra.compute_isotropic_power_spectrum_field(vfield)
+        compute_field_spectra.compute_isotropic_power_spectrum_field(vfield)
 
     def test_accepts_r2tfield(
         self,
     ) -> None:
         r2tfield = _make_r2tfield(numpy.ones((3, 3, 8, 8, 8)))
-        compute_spectra.compute_isotropic_power_spectrum_field(r2tfield)
+        compute_field_spectra.compute_isotropic_power_spectrum_field(r2tfield)
 
     def test_rejects_bare_array(
         self,
     ) -> None:
         with self.assertRaises(TypeError):
-            compute_spectra.compute_isotropic_power_spectrum_field(numpy.ones((8, 8, 8)))  # pyright: ignore[reportArgumentType]
+            compute_field_spectra.compute_isotropic_power_spectrum_field(numpy.ones((8, 8, 8)))  # pyright: ignore[reportArgumentType]
 
     def test_rejects_none(
         self,
     ) -> None:
         with self.assertRaises(TypeError):
-            compute_spectra.compute_isotropic_power_spectrum_field(None)  # pyright: ignore[reportArgumentType]
+            compute_field_spectra.compute_isotropic_power_spectrum_field(None)  # pyright: ignore[reportArgumentType]
 
 
 ##

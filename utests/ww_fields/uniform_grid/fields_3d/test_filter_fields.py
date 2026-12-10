@@ -12,7 +12,7 @@ from typing import Any
 import numpy
 
 ## local
-from jormi.ww_arrays.uniform_grid.farrays_3d import filter_farrays as _array_filter_farrays
+from jormi.ww_arrays.uniform_grid.farrays_3d import filter_farrays
 from jormi.ww_fields.uniform_grid.fields_3d import (
     domain_models,
     field_models,
@@ -90,7 +90,7 @@ class TestFieldMatchesArrayLevelKernel(unittest.TestCase):
             k_min=1.0,
             k_max=2.0,
         )
-        filtered_array = _array_filter_farrays.compute_bandpass_filtered_sarray(
+        filtered_array = filter_farrays.compute_bandpass_filtered_sarray(
             sarray_3d=sarray_3d,
             resolution_3d=resolution_3d,
             k_min=1.0,
@@ -114,7 +114,7 @@ class TestFieldMatchesArrayLevelKernel(unittest.TestCase):
             k_min=1.0,
             k_max=2.0,
         )
-        filtered_array = _array_filter_farrays.compute_bandpass_filtered_varray(
+        filtered_array = filter_farrays.compute_bandpass_filtered_varray(
             varray_3d=varray_3d,
             resolution_3d=resolution_3d,
             k_min=1.0,
@@ -138,7 +138,7 @@ class TestFieldMatchesArrayLevelKernel(unittest.TestCase):
             k_min=1.0,
             k_max=2.0,
         )
-        filtered_array = _array_filter_farrays.compute_bandpass_filtered_r2tarray(
+        filtered_array = filter_farrays.compute_bandpass_filtered_r2tarray(
             r2tarray_3d=r2tarray_3d,
             resolution_3d=resolution_3d,
             k_min=1.0,

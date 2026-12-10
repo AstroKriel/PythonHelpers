@@ -8,7 +8,7 @@
 import dataclasses
 
 ## local
-from jormi.ww_arrays.uniform_grid.farrays_3d import filter_farrays as _filter_farrays
+from jormi.ww_arrays.uniform_grid.farrays_3d import filter_farrays as filter_farrays
 from jormi.ww_fields.uniform_grid.fields_3d import field_models
 from jormi.ww_validation import validate_types
 
@@ -50,7 +50,7 @@ def compute_bandpass_filtered_field(
         param_name="<field_3d>",
         valid_types=_SUPPORTED_3D_FIELD_TYPES,
     )
-    filtered_farray_3d = _filter_farrays.compute_bandpass_filtered_farray(
+    filtered_farray_3d = filter_farrays.compute_bandpass_filtered_farray(
         farray_3d=field_3d.fdata.farray,
         resolution_3d=field_3d.domain.resolution,
         num_ranks=field_3d.fdata.num_ranks,
