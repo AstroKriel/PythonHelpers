@@ -63,7 +63,6 @@ def _ensure_figure_sizing(
     *,
     panel_width_cm: float | None,
     figure_layout: style_figure.FigureLayout | None,
-    panel_aspect_ratio: float | None,
 ) -> None:
     """Check that only one parameter sets the length scale."""
     if panel_width_cm is None:
@@ -210,7 +209,6 @@ def create_figure(
     _ensure_figure_sizing(
         panel_width_cm=panel_width_cm,
         figure_layout=figure_layout,
-        panel_aspect_ratio=panel_aspect_ratio,
     )
     ## everything the figure is built from, gathered into one object and made active, so
     ## that whatever is drawn onto the figure afterwards is styled and spaced to match it
