@@ -5,7 +5,7 @@
 ##
 
 ## stdlib
-from typing import Any, Literal, overload
+from typing import Any
 
 ## third-party
 import numpy
@@ -19,128 +19,129 @@ from scipy.spatial import KDTree as scipy_KDTree
 _DISTANCE_EPS: float = 1e-30
 
 ##
-## === GRADIENT OPERATORS
+## === HELPER FUNCTIONS
 ##
 
 
-@overload
-def compute_gradient_wls(
+def _ensure_pointcloud_positions(
     positions: NDArray[Any],
-    values: NDArray[Any],
+) -> None:
+    if (positions.ndim != 2) or (positions.shape[0] != 3):
+        raise ValueError(
+            f"`positions` must have shape (3, num_cells); got shape={positions.shape}.",
+        )
+
+
+def _solve_wls_gradients(
     *,
-    k_neighbors: int = 20,
-    weight_power: float = 2,
-    min_distances: NDArray[Any] | None = None,
-    return_floor_mask: Literal[False] = False,
-) -> NDArray[numpy.float64]: ...
-
-
-@overload
-def compute_gradient_wls(
     positions: NDArray[Any],
-    values: NDArray[Any],
-    *,
-    k_neighbors: int = 20,
-    weight_power: float = 2,
-    min_distances: NDArray[Any] | None = None,
-    return_floor_mask: Literal[True],
-) -> tuple[NDArray[numpy.float64], NDArray[numpy.bool_]]: ...
-
-
-def compute_gradient_wls(
-    positions: NDArray[Any],
-    values: NDArray[Any],
-    *,
-    k_neighbors: int = 20,
-    weight_power: float = 2,
-    min_distances: NDArray[Any] | None = None,
-    return_floor_mask: bool = False,
-) -> NDArray[numpy.float64] | tuple[NDArray[numpy.float64], NDArray[numpy.bool_]]:
+    farray_by_comp: NDArray[Any],
+    k_neighbors: int,
+    weight_power: float,
+    min_distances: NDArray[Any] | None,
+) -> NDArray[numpy.float64]:
     """
-    Compute the gradient of a scalar or vector field on an unstructured point cloud.
+    Fit a local linear model to each component over the `k_neighbors` nearest neighbours.
 
-    Uses weighted least-squares (WLS) with inverse-distance weights. Each cell's
-    gradient is estimated from the `k_neighbors` nearest neighbours by fitting a
-    linear model to the displaced values. Works for any particle or cell data,
-    including Voronoi mesh outputs from Arepo or SPH particle data.
-
-    Two (near-)coincident points make the `1/d^weight_power` weighting blow up: a
-    modest value difference over a near-zero separation is read as an enormous
-    gradient. `min_distances` guards against this by refusing to trust a neighbour
-    separation below each cell's own resolvable scale.
-
-    Parameters
-    ---
-    - `positions`:
-        Cell or particle centroids; shape (N, 3).
-
-    - `values`:
-        Field values; shape (N,) for a scalar or (N, M) for an M-component vector.
-
-    - `k_neighbors`:
-        Number of nearest neighbours (excluding self) used in the WLS fit.
-
-    - `weight_power`:
-        Exponent for inverse-distance weighting: `w = 1 / d^weight_power`.
-
-    - `min_distances`:
-        Per-cell floor on neighbour distance used for weighting; shape (N,). A
-        neighbour closer than `min_distances[n]` is weighted as if it were exactly
-        that far away. `None` (default) applies no floor, matching prior behaviour
-        exactly. A natural choice is each cell's own size, e.g. `volumes ** (1 / 3)`
-        for a `PointCloudDomain`: a gradient can't be resolved below a cell's own scale.
-
-    - `return_floor_mask`:
-        If `True`, also return a boolean mask of shape (N,) marking cells whose
-        nearest neighbour was closer than `min_distances` and therefore floored, so
-        callers can audit how often the guard actually engages.
-
-    Returns
-    ---
-    - `gradient`:
-        Shape (N, 3) for a scalar input or (N, M, 3) for a vector input.
-        `gradient[n, d]` is `d_d f` at cell n; `gradient[n, m, d]` is `d_d f_m`.
-
-    - `floor_mask` (only if `return_floor_mask` is `True`):
-        Shape (N,); `True` where the nearest neighbour distance was floored.
+    `farray_by_comp` has shape (num_comps, num_cells). Returns shape (num_comps, 3, num_cells)
+    where `result[comp_j, grad_i, cell] = d_i f_j`.
     """
-    positions_64 = numpy.asarray(positions, dtype=numpy.float64)
-    values_64 = numpy.asarray(values, dtype=numpy.float64)
-    is_scalar = values_64.ndim == 1
-    if is_scalar:
-        values_64 = values_64[:, numpy.newaxis]
-    n_cells, n_components = values_64.shape
-    tree = scipy_KDTree(positions_64)
-    neighbor_distances, neighbor_indices = tree.query(positions_64, k=k_neighbors + 1)
+    _ensure_pointcloud_positions(positions)
+    positions_by_cell = numpy.asarray(positions, dtype=numpy.float64).T
+    values_by_cell = numpy.asarray(farray_by_comp, dtype=numpy.float64).T
+    tree = scipy_KDTree(positions_by_cell)
+    neighbor_distances, neighbor_indices = tree.query(positions_by_cell, k=k_neighbors + 1)
     ## drop the first column (self, distance = 0) and keep only k_neighbors neighbours
     neighbor_distances = neighbor_distances[:, 1:]
     neighbor_indices = neighbor_indices[:, 1:]
     if min_distances is not None:
         min_distances_64 = numpy.asarray(min_distances, dtype=numpy.float64)
-        floor_mask = neighbor_distances[:, 0] < min_distances_64
         neighbor_distances = numpy.maximum(neighbor_distances, min_distances_64[:, numpy.newaxis])
-    else:
-        floor_mask = numpy.zeros(n_cells, dtype=numpy.bool_)
-    ## displacements from each cell to its neighbours; shape (N, k, 3)
-    displacements = positions_64[neighbor_indices] - positions_64[:, numpy.newaxis, :]
-    ## inverse-distance weights; shape (N, k)
-    weights = 1.0 / numpy.maximum(neighbor_distances, _DISTANCE_EPS) ** weight_power
-    ## normal equations matrix M_ij = sum_k w_k dx_ki dx_kj; shape (N, 3, 3)
+    ## displacements from each cell to its neighbours; shape (num_cells, k, 3)
+    displacements = positions_by_cell[neighbor_indices] - positions_by_cell[:, numpy.newaxis, :]
+    ## inverse-distance weights; shape (num_cells, k)
+    weights = 1.0 / numpy.maximum(neighbor_distances, _DISTANCE_EPS)**weight_power
+    ## normal equations matrix M_ij = sum_k w_k dx_ki dx_kj; shape (num_cells, 3, 3)
     normal_matrix = numpy.einsum("nk,nki,nkj->nij", weights, displacements, displacements)
-    ## right-hand side; value differences weighted by w; shape (N, k, M)
-    value_differences = values_64[neighbor_indices] - values_64[:, numpy.newaxis, :]
-    ## rhs shape (N, 3, M): sum_k w_k dx_ki (f_k - f_0)
+    ## value differences to each neighbour; shape (num_cells, k, num_comps)
+    value_differences = values_by_cell[neighbor_indices] - values_by_cell[:, numpy.newaxis, :]
+    ## right-hand side sum_k w_k dx_ki (f_k - f_0); shape (num_cells, 3, num_comps)
     rhs = numpy.einsum("nk,nki,nkm->nim", weights, displacements, value_differences)
-    ## batch linear solve: M g = rhs; result shape (N, 3, M)
-    gradient_components = numpy.linalg.solve(normal_matrix, rhs)
-    if is_scalar:
-        gradient = gradient_components[:, :, 0]
-    else:
-        ## reorder from (N, 3, M) to (N, M, 3)
-        gradient = gradient_components.transpose(0, 2, 1)
-    if return_floor_mask:
-        return gradient, floor_mask
-    return gradient
+    gradient_by_cell = numpy.linalg.solve(normal_matrix, rhs)
+    return numpy.ascontiguousarray(gradient_by_cell.transpose(2, 1, 0))
+
+
+##
+## === GRADIENT OPERATORS
+##
+
+
+def compute_sarray_grad(
+    sarray_pointcloud: NDArray[Any],
+    *,
+    positions: NDArray[Any],
+    k_neighbors: int = 20,
+    weight_power: float = 2,
+    min_distances: NDArray[Any] | None = None,
+) -> NDArray[numpy.float64]:
+    """
+    Gradient of a point-cloud scalar array by weighted least squares (WLS).
+
+    Each cell fits a linear model to its `k_neighbors` nearest neighbours, weighted by
+    `1 / d^weight_power`. `positions` has shape (3, num_cells) and `sarray_pointcloud` has
+    shape (num_cells,). Returns shape (3, num_cells) with `grad[i] = d_i f`.
+
+    `min_distances` (shape (num_cells,)) floors each neighbour distance used in the weights.
+    It guards against near-coincident cells, where a modest value difference over a
+    near-zero separation would read as an enormous gradient. A natural choice is a fraction
+    of each cell size, e.g. `volumes ** (1 / 3)` of a `PointCloudDomain`.
+    """
+    gradient_by_comp = _solve_wls_gradients(
+        positions=positions,
+        farray_by_comp=numpy.asarray(sarray_pointcloud)[numpy.newaxis, :],
+        k_neighbors=k_neighbors,
+        weight_power=weight_power,
+        min_distances=min_distances,
+    )
+    return gradient_by_comp[0]
+
+
+def compute_varray_grad(
+    varray_pointcloud: NDArray[Any],
+    *,
+    positions: NDArray[Any],
+    k_neighbors: int = 20,
+    weight_power: float = 2,
+    min_distances: NDArray[Any] | None = None,
+) -> NDArray[numpy.float64]:
+    """
+    Gradient of a point-cloud vector array by weighted least squares (WLS).
+
+    `varray_pointcloud` has shape (3, num_cells). Returns shape (3, 3, num_cells) with
+    `grad[comp_j, grad_i] = d_i v_j`, matching the uniform-grid `compute_varray_grad`.
+    The fit and `min_distances` are as in `compute_sarray_grad`.
+    """
+    return _solve_wls_gradients(
+        positions=positions,
+        farray_by_comp=varray_pointcloud,
+        k_neighbors=k_neighbors,
+        weight_power=weight_power,
+        min_distances=min_distances,
+    )
+
+
+def find_floored_cells(
+    *,
+    positions: NDArray[Any],
+    min_distances: NDArray[Any],
+) -> NDArray[numpy.bool_]:
+    """Mask of cells whose nearest neighbour sits closer than `min_distances`, so the WLS floor engages."""
+    _ensure_pointcloud_positions(positions)
+    positions_by_cell = numpy.asarray(positions, dtype=numpy.float64).T
+    tree = scipy_KDTree(positions_by_cell)
+    neighbor_distances, _ = tree.query(positions_by_cell, k=2)
+    nearest_distances = neighbor_distances[:, 1]
+    return nearest_distances < numpy.asarray(min_distances, dtype=numpy.float64)
 
 
 ## } MODULE

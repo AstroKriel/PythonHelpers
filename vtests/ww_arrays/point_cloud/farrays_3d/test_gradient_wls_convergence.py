@@ -164,11 +164,12 @@ class TestGradientWLSConvergence:
                 size=(num_points, 3),
             )
             values = evaluate_curved_sarray(positions)
-            gradient = farray_operators.compute_gradient_wls(
-                positions,
+            ## the helpers here work cells first; the operator takes and returns components first
+            gradient = farray_operators.compute_sarray_grad(
                 values,
+                positions=positions.T,
                 k_neighbors=self.k_neighbors,
-            )
+            ).T
             ## score only points well inside the domain, so every scored point has a
             ## full, unbiased neighbour stencil rather than a one-sided one at the boundary
             scored_mask = numpy.all(

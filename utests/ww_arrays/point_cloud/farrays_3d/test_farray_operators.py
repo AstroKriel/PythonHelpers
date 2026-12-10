@@ -28,7 +28,7 @@ def _generate_scattered_positions(
     return rng.uniform(
         0.0,
         domain_size,
-        size=(num_points, 3),
+        size=(3, num_points),
     )
 
 
@@ -42,21 +42,21 @@ def _generate_clustered_positions(
     Two length scales in one point cloud: a tight cluster plus a sparse halo.
 
     Mirrors the orders-of-magnitude cell-size contrast between the dense Arepo
-    disc and the diffuse CGM that motivated `compute_gradient_wls` in the first place.
+    disc and the diffuse CGM that motivated the WLS gradient in the first place.
     """
     dense_positions = rng.uniform(
         0.0,
         0.01,
-        size=(num_points_dense, 3),
+        size=(3, num_points_dense),
     )
     sparse_positions = rng.uniform(
         -5.0,
         5.0,
-        size=(num_points_sparse, 3),
+        size=(3, num_points_sparse),
     )
     return numpy.concatenate(
         [dense_positions, sparse_positions],
-        axis=0,
+        axis=1,
     )
 
 
@@ -67,7 +67,7 @@ def _evaluate_linear_sarray(
     offset: float,
 ) -> NDArray[numpy.float64]:
     """f(x) = coeffs . x + offset; exact gradient is `coeffs` everywhere."""
-    return positions @ coeffs + offset
+    return coeffs @ positions + offset
 
 
 def _evaluate_linear_varray(
@@ -76,8 +76,8 @@ def _evaluate_linear_varray(
     coeff_matrix: NDArray[numpy.float64],
     offset: NDArray[numpy.float64],
 ) -> NDArray[numpy.float64]:
-    """f_m(x) = coeff_matrix[m] . x + offset[m]; exact gradient is `coeff_matrix` everywhere."""
-    return positions @ coeff_matrix.T + offset
+    """v_j(x) = coeff_matrix[j] . x + offset[j]; exact `d_i v_j` is `coeff_matrix[j, i]` everywhere."""
+    return coeff_matrix @ positions + offset[:, numpy.newaxis]
 
 
 ##
@@ -85,7 +85,7 @@ def _evaluate_linear_varray(
 ##
 
 
-class TestGradientWLS_LinearScalarField(unittest.TestCase):
+class TestComputeSarrayGrad_LinearField(unittest.TestCase):
     """
     WLS fits a local linear model, so it is exact for a genuinely linear field,
     regardless of point layout. This isolates implementation bugs (sign errors,
@@ -106,18 +106,18 @@ class TestGradientWLS_LinearScalarField(unittest.TestCase):
             coeffs=coeffs,
             offset=7.0,
         )
-        gradient = farray_operators.compute_gradient_wls(
-            positions,
+        gradient = farray_operators.compute_sarray_grad(
             values,
+            positions=positions,
             k_neighbors=20,
         )
         self.assertEqual(
             gradient.shape,
-            (200, 3),
+            (3, 200),
         )
         expected = numpy.tile(
-            coeffs,
-            (200, 1),
+            coeffs[:, numpy.newaxis],
+            (1, 200),
         )
         numpy.testing.assert_allclose(
             gradient,
@@ -141,14 +141,14 @@ class TestGradientWLS_LinearScalarField(unittest.TestCase):
             coeffs=coeffs,
             offset=0.0,
         )
-        gradient = farray_operators.compute_gradient_wls(
-            positions,
+        gradient = farray_operators.compute_sarray_grad(
             values,
+            positions=positions,
             k_neighbors=20,
         )
         expected = numpy.tile(
-            coeffs,
-            (positions.shape[0], 1),
+            coeffs[:, numpy.newaxis],
+            (1, positions.shape[1]),
         )
         numpy.testing.assert_allclose(
             gradient,
@@ -157,7 +157,7 @@ class TestGradientWLS_LinearScalarField(unittest.TestCase):
         )
 
 
-class TestGradientWLS_LinearVectorField(unittest.TestCase):
+class TestComputeVarrayGrad_LinearField(unittest.TestCase):
 
     def test_recovers_constant_jacobian_on_scattered_points(
         self,
@@ -182,18 +182,18 @@ class TestGradientWLS_LinearVectorField(unittest.TestCase):
             coeff_matrix=coeff_matrix,
             offset=offset,
         )
-        gradient = farray_operators.compute_gradient_wls(
-            positions,
+        gradient = farray_operators.compute_varray_grad(
             values,
+            positions=positions,
             k_neighbors=20,
         )
         self.assertEqual(
             gradient.shape,
-            (200, 3, 3),
+            (3, 3, 200),
         )
         expected = numpy.tile(
-            coeff_matrix,
-            (200, 1, 1),
+            coeff_matrix[:, :, numpy.newaxis],
+            (1, 1, 200),
         )
         numpy.testing.assert_allclose(
             gradient,
@@ -227,11 +227,11 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
         )
         ## a near-duplicate of point 5 with a value inconsistent with the smooth field,
         ## mimicking two distinct Arepo cells that happen to sit at the same position
-        duplicate_position = positions[5] + 1e-10
+        duplicate_position = positions[:, 5] + 1e-10
         duplicate_value = values[5] + 500.0
         positions_with_duplicate = numpy.concatenate(
-            [positions, duplicate_position[numpy.newaxis, :]],
-            axis=0,
+            [positions, duplicate_position[:, numpy.newaxis]],
+            axis=1,
         )
         values_with_duplicate = numpy.concatenate(
             [values, [duplicate_value]],
@@ -242,13 +242,13 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
         self,
     ):
         positions, values, _coeffs = self._generate_field_with_coincident_pair()
-        gradient = farray_operators.compute_gradient_wls(
-            positions,
+        gradient = farray_operators.compute_sarray_grad(
             values,
+            positions=positions,
             k_neighbors=20,
         )
         self.assertGreater(
-            numpy.linalg.norm(gradient[5]),
+            numpy.linalg.norm(gradient[:, 5]),
             1e6,
         )
 
@@ -257,44 +257,41 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
     ):
         """The floor should let cell 5, whose own data is clean, recover its true gradient."""
         positions, values, coeffs = self._generate_field_with_coincident_pair()
-        min_distances = numpy.full(positions.shape[0], 0.01)
-        gradient = farray_operators.compute_gradient_wls(
-            positions,
+        min_distances = numpy.full(positions.shape[1], 0.01)
+        gradient = farray_operators.compute_sarray_grad(
             values,
+            positions=positions,
             k_neighbors=20,
             min_distances=min_distances,
         )
         numpy.testing.assert_allclose(
-            gradient[5],
+            gradient[:, 5],
             coeffs,
             atol=1e-2,
         )
         ## the duplicate's own gradient is not required to recover `coeffs` (its own value
         ## really is anomalous relative to its neighbours), but must stay bounded, not explode
         self.assertLess(
-            numpy.linalg.norm(gradient[-1]),
+            numpy.linalg.norm(gradient[:, -1]),
             1e4,
         )
 
-    def test_floor_mask_flags_only_the_coincident_pair(
+    def test_floored_cells_are_only_the_coincident_pair(
         self,
     ):
-        positions, values, _coeffs = self._generate_field_with_coincident_pair()
-        min_distances = numpy.full(positions.shape[0], 0.01)
-        _gradient, floor_mask = farray_operators.compute_gradient_wls(
-            positions,
-            values,
-            k_neighbors=20,
+        positions, _values, _coeffs = self._generate_field_with_coincident_pair()
+        min_distances = numpy.full(positions.shape[1], 0.01)
+        floor_mask = farray_operators.find_floored_cells(
+            positions=positions,
             min_distances=min_distances,
-            return_floor_mask=True,
         )
         self.assertEqual(
             floor_mask.shape,
-            (positions.shape[0],),
+            (positions.shape[1],),
         )
         numpy.testing.assert_array_equal(
             numpy.where(floor_mask)[0],
-            numpy.array([5, positions.shape[0] - 1]),
+            numpy.array([5, positions.shape[1] - 1]),
         )
 
     def test_none_min_distances_matches_no_floor_argument(
@@ -302,14 +299,14 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
     ):
         """Passing `min_distances=None` explicitly must be identical to omitting it."""
         positions, values, _coeffs = self._generate_field_with_coincident_pair()
-        gradient_omitted = farray_operators.compute_gradient_wls(
-            positions,
+        gradient_omitted = farray_operators.compute_sarray_grad(
             values,
+            positions=positions,
             k_neighbors=20,
         )
-        gradient_explicit_none = farray_operators.compute_gradient_wls(
-            positions,
+        gradient_explicit_none = farray_operators.compute_sarray_grad(
             values,
+            positions=positions,
             k_neighbors=20,
             min_distances=None,
         )
@@ -334,13 +331,13 @@ class TestGradientWLS_Parameters(unittest.TestCase):
             coeffs=numpy.array([1.0, 0.0, 0.0]),
             offset=0.0,
         )
-        gradient = farray_operators.compute_gradient_wls(
-            positions,
+        gradient = farray_operators.compute_sarray_grad(
             values,
+            positions=positions,
         )
         self.assertEqual(
             gradient.shape,
-            (50, 3),
+            (3, 50),
         )
 
     def test_smaller_k_neighbors_still_exact_for_linear_field(
@@ -357,20 +354,40 @@ class TestGradientWLS_Parameters(unittest.TestCase):
             coeffs=coeffs,
             offset=0.0,
         )
-        gradient = farray_operators.compute_gradient_wls(
-            positions,
+        gradient = farray_operators.compute_sarray_grad(
             values,
+            positions=positions,
             k_neighbors=4,
         )
         expected = numpy.tile(
-            coeffs,
-            (50, 1),
+            coeffs[:, numpy.newaxis],
+            (1, 50),
         )
         numpy.testing.assert_allclose(
             gradient,
             expected,
             atol=1e-6,
         )
+
+    def test_positions_with_cells_first_are_rejected(
+        self,
+    ):
+        """Positions must be components first; a (num_cells, 3) array is the old layout."""
+        rng = numpy.random.default_rng(seed=5)
+        positions = _generate_scattered_positions(
+            num_points=50,
+            rng=rng,
+        )
+        values = _evaluate_linear_sarray(
+            positions=positions,
+            coeffs=numpy.array([1.0, 0.0, 0.0]),
+            offset=0.0,
+        )
+        with self.assertRaises(ValueError):
+            farray_operators.compute_sarray_grad(
+                values,
+                positions=positions.T,
+            )
 
 
 ##
