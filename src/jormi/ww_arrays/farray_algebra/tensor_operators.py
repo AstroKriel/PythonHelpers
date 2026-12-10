@@ -48,7 +48,7 @@ def _ensure_shared_locations(
 def compute_r2tarray_trace(
     r2tarray: NDArray[Any],
 ) -> NDArray[Any]:
-    """Compute T_ii at each location; r2tarray has shape (3, 3, *location_shape)."""
+    """Compute `T_ii` at each location; `r2tarray` has shape `(3, 3, *location_shape)`."""
     farray_types.ensure_r2tarray(
         r2tarray=r2tarray,
         param_name="<r2tarray>",
@@ -63,7 +63,7 @@ def compute_r2tarray_trace(
 def compute_r2tarray_symmetric_part(
     r2tarray: NDArray[Any],
 ) -> NDArray[Any]:
-    """Compute (T_ij + T_ji) / 2 at each location."""
+    """Compute `(T_ij + T_ji) / 2` at each location."""
     farray_types.ensure_r2tarray(
         r2tarray=r2tarray,
         param_name="<r2tarray>",
@@ -74,7 +74,7 @@ def compute_r2tarray_symmetric_part(
 def compute_r2tarray_antisymmetric_part(
     r2tarray: NDArray[Any],
 ) -> NDArray[Any]:
-    """Compute (T_ij - T_ji) / 2 at each location."""
+    """Compute `(T_ij - T_ji) / 2` at each location."""
     farray_types.ensure_r2tarray(
         r2tarray=r2tarray,
         param_name="<r2tarray>",
@@ -85,11 +85,7 @@ def compute_r2tarray_antisymmetric_part(
 def compute_r2tarray_traceless_symmetric_part(
     r2tarray: NDArray[Any],
 ) -> NDArray[Any]:
-    """
-    Compute (T_ij + T_ji) / 2 - (1/3) delta_ij T_kk at each location.
-
-    Applied to a velocity gradient grad[j, i] = d_i u_j this is the traceless strain-rate tensor S_ij.
-    """
+    """Compute `(T_ij + T_ji) / 2 - (1/3) delta_ij T_kk` at each location; for a velocity gradient `grad[j, i] = d_i u_j` this is the traceless strain rate `S_ij`."""
     farray_types.ensure_r2tarray(
         r2tarray=r2tarray,
         param_name="<r2tarray>",
@@ -116,10 +112,9 @@ def compute_varray_r2tarray_double_dot(
     r2tarray: NDArray[Any],
 ) -> NDArray[Any]:
     """
-    Compute v_i v_j T_ij at each location: the double contraction of a rank-2 tensor
-    against the same vector on both indices.
+    Compute `v_i v_j T_ij` at each location; the same vector contracts both tensor indices.
 
-    varray has shape (3, *location_shape); r2tarray has shape (3, 3, *location_shape).
+    `varray` has shape `(3, *location_shape)`; `r2tarray` has shape `(3, 3, *location_shape)`.
     """
     _ensure_shared_locations(
         varray=varray,
@@ -139,11 +134,7 @@ def compute_r2tarray_varray_contraction(
     r2tarray: NDArray[Any],
     varray: NDArray[Any],
 ) -> NDArray[Any]:
-    """
-    Compute T_ji v_i at each location: the contraction of the second tensor index with a vector.
-
-    Applied to a gradient grad[j, i] = d_i f_j this is the directional derivative v_i d_i f_j.
-    """
+    """Compute `T_ji v_i` at each location; for a gradient `grad[j, i] = d_i f_j` this is the directional derivative `v_i d_i f_j`."""
     _ensure_shared_locations(
         varray=varray,
         r2tarray=r2tarray,
@@ -159,7 +150,7 @@ def compute_r2tarray_varray_contraction(
 def compute_r2tarray_magnitude(
     r2tarray: NDArray[Any],
 ) -> NDArray[Any]:
-    """Compute the Frobenius norm |T| = sqrt(T_ij T_ij) at each location."""
+    """Compute the Frobenius norm `|T| = sqrt(T_ij T_ij)` at each location."""
     farray_types.ensure_r2tarray(
         r2tarray=r2tarray,
         param_name="<r2tarray>",

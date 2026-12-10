@@ -11,11 +11,8 @@ import numpy
 from numpy.typing import NDArray
 
 ## local
-from jormi.ww_arrays.farray_algebra import farray_types as algebra_farray_types
-from jormi.ww_arrays.farray_algebra import (
-    tensor_operators,
-    vector_operators,
-)
+from jormi.ww_arrays import allocate_farrays
+from jormi.ww_arrays.farray_algebra import tensor_operators, vector_operators
 from jormi.ww_arrays.uniform_grid.farrays_3d import (
     difference_sarrays,
     farray_types,
@@ -110,7 +107,7 @@ def compute_sarray_grad(
     nabla = difference_sarrays.get_grad_fn(grad_order)
     num_cells_x, num_cells_y, num_cells_z = sarray_3d.shape
     dtype = numpy.result_type(sarray_3d.dtype, numpy.float64)
-    grad_f_varray_3d = algebra_farray_types.ensure_farray_metadata(
+    grad_f_varray_3d = allocate_farrays.ensure_farray_metadata(
         farray_shape=(3, num_cells_x, num_cells_y, num_cells_z),
         farray=out_varray_3d,
         dtype=dtype,
@@ -257,7 +254,7 @@ def compute_varray_directional_derivative(
         along_varray_3d.dtype,
         numpy.float64,
     )
-    out_varray_3d = algebra_farray_types.ensure_farray_metadata(
+    out_varray_3d = allocate_farrays.ensure_farray_metadata(
         farray_shape=(3, *domain_shape),
         farray=out_varray_3d,
         dtype=dtype,
@@ -306,7 +303,7 @@ def compute_varray_grad(
     nabla = difference_sarrays.get_grad_fn(grad_order)
     num_cells_x, num_cells_y, num_cells_z = varray_3d.shape[1:]
     dtype = numpy.result_type(varray_3d.dtype, numpy.float64)
-    grad_f_r2tarray_3d = algebra_farray_types.ensure_farray_metadata(
+    grad_f_r2tarray_3d = allocate_farrays.ensure_farray_metadata(
         farray_shape=(3, 3, num_cells_x, num_cells_y, num_cells_z),
         farray=grad_f_r2tarray_3d,
         dtype=dtype,
@@ -385,7 +382,7 @@ def compute_varray_curl(
     )
     nabla = difference_sarrays.get_grad_fn(grad_order)
     cell_width_x, cell_width_y, cell_width_z = cell_widths_3d
-    curl_varray_3d = algebra_farray_types.ensure_farray_metadata(
+    curl_varray_3d = allocate_farrays.ensure_farray_metadata(
         farray_shape=varray_3d.shape,
         dtype=varray_3d.dtype,
         farray=out_varray_3d,
@@ -461,7 +458,7 @@ def compute_varray_divergence(
     nabla = difference_sarrays.get_grad_fn(grad_order)
     cell_width_x, cell_width_y, cell_width_z = cell_widths_3d
     domain_shape = varray_3d.shape[1:]
-    div_sarray_3d = algebra_farray_types.ensure_farray_metadata(
+    div_sarray_3d = allocate_farrays.ensure_farray_metadata(
         farray_shape=domain_shape,
         dtype=varray_3d.dtype,
         farray=out_sarray_3d,
@@ -569,7 +566,7 @@ def compute_r2tarray_divergence(
     nabla = difference_sarrays.get_grad_fn(grad_order)
     domain_shape = r2tarray_3d.shape[2:]
     dtype = numpy.result_type(r2tarray_3d.dtype, numpy.float64)
-    out_varray_3d = algebra_farray_types.ensure_farray_metadata(
+    out_varray_3d = allocate_farrays.ensure_farray_metadata(
         farray_shape=(3, *domain_shape),
         farray=out_varray_3d,
         dtype=dtype,

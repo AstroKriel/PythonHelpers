@@ -9,7 +9,7 @@ from typing import Any, TypeAlias
 
 ## third-party
 import numpy
-from numpy.typing import DTypeLike, NDArray
+from numpy.typing import NDArray
 
 ## local
 from jormi.ww_validation import validate_arrays
@@ -19,33 +19,6 @@ from jormi.ww_validation import validate_arrays
 ##
 
 FieldArray: TypeAlias = NDArray[Any]
-
-##
-## === BUFFER ALLOCATION
-##
-
-
-def ensure_farray_metadata(
-    *,
-    farray_shape: tuple[int, ...],
-    farray: NDArray[Any] | None = None,
-    dtype: DTypeLike | None = None,
-) -> NDArray[Any]:
-    """
-    Return a farray with the requested shape/dtype, reusing the provided farray
-    if compatible, otherwise allocate a new farray.
-    """
-    if dtype is None:
-        if farray is not None:
-            dtype = farray.dtype
-        else:
-            dtype = numpy.float64
-    else:
-        dtype = numpy.dtype(dtype)
-    if (farray is None) or (farray.shape != farray_shape) or (farray.dtype != dtype):
-        return numpy.empty(farray_shape, dtype=dtype)
-    return farray
-
 
 ##
 ## === SHAPE VALIDATION
@@ -93,9 +66,9 @@ def ensure_uvarray_magnitude(
     param_name: str = "<varray>",
 ) -> None:
     """
-    Validate that every vector in a (3, *location_shape) array has unit magnitude.
+    Ensure every vector in `varray` has unit magnitude.
 
-    Raises ValueError if any element is non-finite, or if any magnitude deviates from 1.0 by more than `tol`.
+    Raises `ValueError` if any magnitude is non-finite or deviates from 1 by more than `tol`.
     """
     ensure_varray(
         varray=varray,

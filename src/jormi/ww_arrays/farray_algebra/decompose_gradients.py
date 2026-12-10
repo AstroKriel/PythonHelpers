@@ -61,6 +61,7 @@ def _ensure_gradient_of_varray(
 
 
 def _compute_inverse_where_positive(
+    *,
     sarray: NDArray[Any],
 ) -> NDArray[Any]:
     inverse_sarray = numpy.zeros_like(sarray)
@@ -74,6 +75,7 @@ def _compute_inverse_where_positive(
 
 
 def _compute_tangent_uvarray(
+    *,
     varray: NDArray[Any],
 ) -> NDArray[Any]:
     v_magn_sarray = vector_operators.compute_varray_magnitude(varray)
@@ -129,9 +131,9 @@ def compute_tnb_farrays(
     grad_r2tarray: NDArray[Any],
 ) -> TNBDecomposedFArrays:
     """
-    Compute t_i, n_i, b_i and curvature sqrt(kappa_i kappa_i) of a varray f from its gradient.
+    Compute `t_i`, `n_i`, `b_i` and the curvature `sqrt(kappa_i kappa_i)` of a varray `f` from its gradient.
 
-    grad_r2tarray holds grad[j, i] = d_i f_j. Index notation:
+    `grad_r2tarray` holds `grad[j, i] = d_i f_j`. Index notation:
         t_i     = f_i / |f|
         kappa_j = f_i d_i f_j / |f|^2 - f_i f_j f_m d_i f_m / |f|^4
         n_i     = kappa_i / |kappa|
@@ -180,7 +182,7 @@ def compute_tnb_farrays(
         optimize=True,
     )
     ## curvature vector kappa_j and magnitude |kappa|
-    inv_magn_sq_sarray = _compute_inverse_where_positive(f_magn_sq_sarray)
+    inv_magn_sq_sarray = _compute_inverse_where_positive(sarray=f_magn_sq_sarray)
     del f_magn_sq_sarray
     inv_magn4_sarray = inv_magn_sq_sarray**2
     kappa_varray = normal_term1_varray * inv_magn_sq_sarray - normal_term2_varray * inv_magn4_sarray
@@ -262,7 +264,7 @@ def compute_magnetic_curvature_farrays(
     """
     Compute the curvature, stretching, and compression terms contributing to the magnetic amplitude and curvature coupling.
 
-    grad_v_r2tarray holds grad[j, i] = d_i u_j. Index notation:
+    `grad_v_r2tarray` holds `grad[j, i] = d_i u_j`. Index notation:
         curvature   = n_i n_j d_i u_j
         stretching  = t_i t_j d_i u_j
         compression = d_i u_i
@@ -310,10 +312,9 @@ def compute_stretching_farray(
     grad_v_r2tarray: NDArray[Any],
 ) -> NDArray[Any]:
     """
-    Compute the dynamo stretching term t_i t_j d_i u_j, with t_i = b_i / |b|.
+    Compute the dynamo stretching term `t_i t_j d_i u_j` with `t_i = b_i / |b|`.
 
-    Leaner than compute_magnetic_curvature_farrays: it needs no normal vector, so no
-    gradient of b.
+    Leaner than `compute_magnetic_curvature_farrays`; it needs no normal vector and so no gradient of `b`.
     """
     farray_types.ensure_varray(
         varray=b_varray,
@@ -325,7 +326,7 @@ def compute_stretching_farray(
         varray_name="<b_varray>",
         grad_name="<grad_v_r2tarray>",
     )
-    tangent_uvarray = _compute_tangent_uvarray(b_varray)
+    tangent_uvarray = _compute_tangent_uvarray(varray=b_varray)
     stretching_sarray = numpy.einsum(
         "i...,j...,ji...->...",
         tangent_uvarray,
@@ -368,7 +369,7 @@ def compute_lorentz_force_farrays(
     grad_b_magn_sq_varray: NDArray[Any],
 ) -> LorentzForceFArrays:
     """
-    Lorentz force decomposition from the TNB basis of b and d_i (b_k b_k). Index notation:
+    Compute the Lorentz force decomposition from the TNB basis of `b` and `d_i (b_k b_k)`. Index notation:
 
         tension_i     = (b_k b_k) kappa_i
         grad_p_perp_i = d_i (b_k b_k / 2) - t_i t_j d_j (b_k b_k / 2)

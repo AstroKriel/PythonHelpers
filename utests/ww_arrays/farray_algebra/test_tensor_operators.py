@@ -23,15 +23,21 @@ _NUM_POINTS = 50
 
 
 def _random_point_cloud_r2tarray(
+    *,
     seed: int,
 ) -> NDArray[Any]:
-    return numpy.random.default_rng(seed).standard_normal((3, 3, _NUM_POINTS))
+    random_generator = numpy.random.default_rng(seed)
+    r2tarray = random_generator.standard_normal((3, 3, _NUM_POINTS))
+    return r2tarray
 
 
 def _random_point_cloud_varray(
+    *,
     seed: int,
 ) -> NDArray[Any]:
-    return numpy.random.default_rng(seed).standard_normal((3, _NUM_POINTS))
+    random_generator = numpy.random.default_rng(seed)
+    varray = random_generator.standard_normal((3, _NUM_POINTS))
+    return varray
 
 
 ##
@@ -147,5 +153,12 @@ class TestTensorContractions(unittest.TestCase):
                 varray=numpy.zeros((3, _NUM_POINTS + 1)),
             )
 
+
+##
+## === ENTRY POINT
+##
+
+if __name__ == "__main__":
+    unittest.main()
 
 ## } U-TEST

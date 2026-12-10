@@ -30,9 +30,9 @@ _CELL_WIDTHS = (0.1, 0.2, 0.3)
 
 
 def _circular_point_cloud() -> tuple[NDArray[Any], NDArray[Any], NDArray[Any]]:
-    """Return b = (-y, x, 0) at random points, its exact gradient grad[j, i] = d_i b_j, and the cylindrical radius."""
-    rng = numpy.random.default_rng(11)
-    positions = rng.uniform(0.5, 2.0, size=(3, _NUM_POINTS))
+    """Return `b = (-y, x, 0)` at random points, its exact gradient `grad[j, i] = d_i b_j` and the cylindrical radius."""
+    random_generator = numpy.random.default_rng(11)
+    positions = random_generator.uniform(0.5, 2.0, size=(3, _NUM_POINTS))
     b_varray = numpy.stack([
         -positions[1],
         positions[0],
@@ -46,6 +46,7 @@ def _circular_point_cloud() -> tuple[NDArray[Any], NDArray[Any], NDArray[Any]]:
 
 
 def _flatten_grid_varray(
+    *,
     varray_3d: NDArray[Any],
 ) -> NDArray[Any]:
     return varray_3d.reshape(3, -1)
@@ -136,7 +137,8 @@ class TestCircularFieldOnPointCloud(unittest.TestCase):
             b_varray[0] / radius_sarray,
             numpy.zeros(_NUM_POINTS),
         ])
-        numpy.testing.assert_allclose(tnb_farrays.curvature_sarray, 1.0 / radius_sarray, rtol=1e-12)
+        expected_curvature_sarray = 1.0 / radius_sarray
+        numpy.testing.assert_allclose(tnb_farrays.curvature_sarray, expected_curvature_sarray, rtol=1e-12)
         numpy.testing.assert_allclose(tnb_farrays.normal_uvarray, inward_uvarray, atol=1e-12)
         numpy.testing.assert_allclose(tnb_farrays.binormal_uvarray[2], 1.0, rtol=1e-12)
 
@@ -173,11 +175,17 @@ class TestMatchesUniformGrid(unittest.TestCase):
     def test_flattened_grid_inputs_reproduce_grid_outputs(
         self,
     ) -> None:
-        rng = numpy.random.default_rng(5)
-        v_varray_3d = rng.standard_normal((3, 6, 5, 4))
-        b_varray_3d = rng.standard_normal((3, 6, 5, 4))
-        grad_b_r2tarray_3d = farray_operators.compute_varray_grad(b_varray_3d, cell_widths_3d=_CELL_WIDTHS)
-        grad_v_r2tarray_3d = farray_operators.compute_varray_grad(v_varray_3d, cell_widths_3d=_CELL_WIDTHS)
+        random_generator = numpy.random.default_rng(5)
+        v_varray_3d = random_generator.standard_normal((3, 6, 5, 4))
+        b_varray_3d = random_generator.standard_normal((3, 6, 5, 4))
+        grad_b_r2tarray_3d = farray_operators.compute_varray_grad(
+            varray_3d=b_varray_3d,
+            cell_widths_3d=_CELL_WIDTHS,
+        )
+        grad_v_r2tarray_3d = farray_operators.compute_varray_grad(
+            varray_3d=v_varray_3d,
+            cell_widths_3d=_CELL_WIDTHS,
+        )
         grid_tnb_farrays = decompose_farrays.compute_tnb_farrays(
             varray_3d=b_varray_3d,
             cell_widths_3d=_CELL_WIDTHS,
@@ -187,17 +195,21 @@ class TestMatchesUniformGrid(unittest.TestCase):
             b_varray_3d=b_varray_3d,
             cell_widths_3d=_CELL_WIDTHS,
         )
+        b_varray = _flatten_grid_varray(varray_3d=b_varray_3d)
+        grad_b_r2tarray = grad_b_r2tarray_3d.reshape(3, 3, -1)
+        grad_v_r2tarray = grad_v_r2tarray_3d.reshape(3, 3, -1)
         cloud_tnb_farrays = decompose_gradients.compute_tnb_farrays(
-            varray=_flatten_grid_varray(b_varray_3d),
-            grad_r2tarray=grad_b_r2tarray_3d.reshape(3, 3, -1),
+            varray=b_varray,
+            grad_r2tarray=grad_b_r2tarray,
         )
         cloud_stretching_sarray = decompose_gradients.compute_stretching_farray(
-            b_varray=_flatten_grid_varray(b_varray_3d),
-            grad_v_r2tarray=grad_v_r2tarray_3d.reshape(3, 3, -1),
+            b_varray=b_varray,
+            grad_v_r2tarray=grad_v_r2tarray,
         )
+        grid_normal_uvarray = _flatten_grid_varray(varray_3d=grid_tnb_farrays.normal_uvarray)
         numpy.testing.assert_array_equal(
             cloud_tnb_farrays.normal_uvarray,
-            _flatten_grid_varray(grid_tnb_farrays.normal_uvarray),
+            grid_normal_uvarray,
         )
         numpy.testing.assert_array_equal(
             cloud_tnb_farrays.curvature_sarray,
@@ -208,5 +220,12 @@ class TestMatchesUniformGrid(unittest.TestCase):
             grid_stretching_sarray_3d.reshape(-1),
         )
 
+
+##
+## === ENTRY POINT
+##
+
+if __name__ == "__main__":
+    unittest.main()
 
 ## } U-TEST

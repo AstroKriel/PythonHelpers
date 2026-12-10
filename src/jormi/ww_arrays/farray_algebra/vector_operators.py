@@ -12,7 +12,7 @@ import numpy
 from numpy.typing import NDArray
 
 ## local
-from jormi.ww_arrays import guard_nonfinite_values
+from jormi.ww_arrays import allocate_farrays, guard_nonfinite_values
 from jormi.ww_arrays.farray_algebra import farray_types
 from jormi.ww_validation import validate_arrays
 
@@ -28,9 +28,9 @@ def compute_sum_of_varray_comps_squared(
     tmp_sarray: NDArray[Any] | None = None,
 ) -> NDArray[Any]:
     """
-    Compute v_i v_i at each location.
+    Compute `v_i v_i` at each location.
 
-    varray has shape (3, *location_shape); returns an array with shape location_shape.
+    `varray` has shape `(3, *location_shape)`; the result has shape `location_shape`.
     """
     farray_types.ensure_varray(
         varray=varray,
@@ -38,12 +38,12 @@ def compute_sum_of_varray_comps_squared(
     )
     location_shape = varray.shape[1:]
     dtype = numpy.result_type(varray.dtype, numpy.float64)
-    out_sarray = farray_types.ensure_farray_metadata(
+    out_sarray = allocate_farrays.ensure_farray_metadata(
         farray_shape=location_shape,
         farray=out_sarray,
         dtype=dtype,
     )
-    tmp_sarray = farray_types.ensure_farray_metadata(
+    tmp_sarray = allocate_farrays.ensure_farray_metadata(
         farray_shape=location_shape,
         farray=tmp_sarray,
         dtype=dtype,
@@ -89,9 +89,9 @@ def compute_dot_over_varray_comps(
     tmp_sarray: NDArray[Any] | None = None,
 ) -> NDArray[Any]:
     """
-    Compute f_i g_i at each location.
+    Compute `f_i g_i` at each location.
 
-    Each input has shape (3, *location_shape); returns an array with shape location_shape.
+    `f_varray` and `g_varray` have shape `(3, *location_shape)`; the result has shape `location_shape`.
     """
     farray_types.ensure_varray(
         varray=f_varray,
@@ -109,12 +109,12 @@ def compute_dot_over_varray_comps(
     )
     location_shape = f_varray.shape[1:]
     dtype = numpy.result_type(f_varray.dtype, g_varray.dtype)
-    out_sarray = farray_types.ensure_farray_metadata(
+    out_sarray = allocate_farrays.ensure_farray_metadata(
         farray_shape=location_shape,
         farray=out_sarray,
         dtype=dtype,
     )
-    tmp_sarray = farray_types.ensure_farray_metadata(
+    tmp_sarray = allocate_farrays.ensure_farray_metadata(
         farray_shape=location_shape,
         farray=tmp_sarray,
         dtype=dtype,
@@ -159,11 +159,7 @@ def compute_varray_cross_product(
     out_varray: NDArray[Any] | None = None,
     tmp_sarray: NDArray[Any] | None = None,
 ) -> NDArray[Any]:
-    """
-    Compute epsilon_ijk f_j g_k at each location.
-
-    All vector arrays have shape (3, *location_shape).
-    """
+    """Compute `epsilon_ijk f_j g_k` at each location; all vector arrays have shape `(3, *location_shape)`."""
     farray_types.ensure_varray(
         varray=f_varray,
         param_name="<f_varray>",
@@ -180,12 +176,12 @@ def compute_varray_cross_product(
     )
     location_shape = f_varray.shape[1:]
     dtype = numpy.result_type(f_varray.dtype, g_varray.dtype)
-    cross_varray = farray_types.ensure_farray_metadata(
+    cross_varray = allocate_farrays.ensure_farray_metadata(
         farray_shape=f_varray.shape,
         dtype=dtype,
         farray=out_varray,
     )
-    tmp_sarray = farray_types.ensure_farray_metadata(
+    tmp_sarray = allocate_farrays.ensure_farray_metadata(
         farray_shape=location_shape,
         dtype=dtype,
         farray=tmp_sarray,
@@ -248,9 +244,9 @@ def compute_varray_magnitude(
     tmp_sarray: NDArray[Any] | None = None,
 ) -> NDArray[Any]:
     """
-    Compute |v| = sqrt(v_i v_i) at each location.
+    Compute `|v| = sqrt(v_i v_i)` at each location.
 
-    varray has shape (3, *location_shape); returns an array with shape location_shape.
+    `varray` has shape `(3, *location_shape)`; the result has shape `location_shape`.
     """
     v_magn_sarray = compute_sum_of_varray_comps_squared(
         varray=varray,
@@ -267,10 +263,9 @@ def compute_varray_normalized(
     out_varray: NDArray[Any] | None = None,
 ) -> NDArray[Any]:
     """
-    Compute the unit vector v / |v| at each location.
+    Compute the unit vector `v / |v|` at each location.
 
-    A location where |v| == 0 has no well-defined direction; rather than leaving nan/inf
-    there, this zeroes it.
+    A location where `|v| == 0` has no well-defined direction; it is zeroed rather than left as nan or inf.
     """
     farray_types.ensure_varray(
         varray=varray,
@@ -278,7 +273,7 @@ def compute_varray_normalized(
     )
     dtype = numpy.result_type(varray.dtype, numpy.float64)
     v_magn_sarray = compute_varray_magnitude(varray)
-    out_varray = farray_types.ensure_farray_metadata(
+    out_varray = allocate_farrays.ensure_farray_metadata(
         farray_shape=varray.shape,
         farray=out_varray,
         dtype=dtype,
