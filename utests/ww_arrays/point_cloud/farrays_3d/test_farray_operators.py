@@ -12,7 +12,7 @@ import numpy
 from numpy.typing import NDArray
 
 ## local
-from jormi.ww_arrays.farrays_3d_unstructured import gradient_operators
+from jormi.ww_arrays.point_cloud.farrays_3d import farray_operators
 
 ##
 ## === HELPERS
@@ -106,7 +106,7 @@ class TestGradientWLS_LinearScalarField(unittest.TestCase):
             coeffs=coeffs,
             offset=7.0,
         )
-        gradient = gradient_operators.compute_gradient_wls(
+        gradient = farray_operators.compute_gradient_wls(
             positions,
             values,
             k_neighbors=20,
@@ -141,7 +141,7 @@ class TestGradientWLS_LinearScalarField(unittest.TestCase):
             coeffs=coeffs,
             offset=0.0,
         )
-        gradient = gradient_operators.compute_gradient_wls(
+        gradient = farray_operators.compute_gradient_wls(
             positions,
             values,
             k_neighbors=20,
@@ -182,7 +182,7 @@ class TestGradientWLS_LinearVectorField(unittest.TestCase):
             coeff_matrix=coeff_matrix,
             offset=offset,
         )
-        gradient = gradient_operators.compute_gradient_wls(
+        gradient = farray_operators.compute_gradient_wls(
             positions,
             values,
             k_neighbors=20,
@@ -242,7 +242,7 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
         self,
     ):
         positions, values, _coeffs = self._generate_field_with_coincident_pair()
-        gradient = gradient_operators.compute_gradient_wls(
+        gradient = farray_operators.compute_gradient_wls(
             positions,
             values,
             k_neighbors=20,
@@ -258,7 +258,7 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
         """The floor should let cell 5, whose own data is clean, recover its true gradient."""
         positions, values, coeffs = self._generate_field_with_coincident_pair()
         min_distances = numpy.full(positions.shape[0], 0.01)
-        gradient = gradient_operators.compute_gradient_wls(
+        gradient = farray_operators.compute_gradient_wls(
             positions,
             values,
             k_neighbors=20,
@@ -281,7 +281,7 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
     ):
         positions, values, _coeffs = self._generate_field_with_coincident_pair()
         min_distances = numpy.full(positions.shape[0], 0.01)
-        _gradient, floor_mask = gradient_operators.compute_gradient_wls(
+        _gradient, floor_mask = farray_operators.compute_gradient_wls(
             positions,
             values,
             k_neighbors=20,
@@ -302,12 +302,12 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
     ):
         """Passing `min_distances=None` explicitly must be identical to omitting it."""
         positions, values, _coeffs = self._generate_field_with_coincident_pair()
-        gradient_omitted = gradient_operators.compute_gradient_wls(
+        gradient_omitted = farray_operators.compute_gradient_wls(
             positions,
             values,
             k_neighbors=20,
         )
-        gradient_explicit_none = gradient_operators.compute_gradient_wls(
+        gradient_explicit_none = farray_operators.compute_gradient_wls(
             positions,
             values,
             k_neighbors=20,
@@ -334,7 +334,7 @@ class TestGradientWLS_Parameters(unittest.TestCase):
             coeffs=numpy.array([1.0, 0.0, 0.0]),
             offset=0.0,
         )
-        gradient = gradient_operators.compute_gradient_wls(
+        gradient = farray_operators.compute_gradient_wls(
             positions,
             values,
         )
@@ -357,7 +357,7 @@ class TestGradientWLS_Parameters(unittest.TestCase):
             coeffs=coeffs,
             offset=0.0,
         )
-        gradient = gradient_operators.compute_gradient_wls(
+        gradient = farray_operators.compute_gradient_wls(
             positions,
             values,
             k_neighbors=4,

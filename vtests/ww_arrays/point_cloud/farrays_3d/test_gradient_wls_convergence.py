@@ -12,7 +12,7 @@ from typing import Any
 import numpy
 
 ## local
-from jormi.ww_arrays.farrays_3d_unstructured import gradient_operators
+from jormi.ww_arrays.point_cloud.farrays_3d import farray_operators
 from jormi.ww_data import fit_series
 from jormi.ww_data.series_types import GaussianSeries
 from jormi.ww_io import manage_log
@@ -164,7 +164,7 @@ class TestGradientWLSConvergence:
                 size=(num_points, 3),
             )
             values = evaluate_curved_sarray(positions)
-            gradient = gradient_operators.compute_gradient_wls(
+            gradient = farray_operators.compute_gradient_wls(
                 positions,
                 values,
                 k_neighbors=self.k_neighbors,

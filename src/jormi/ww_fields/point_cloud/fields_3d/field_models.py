@@ -16,7 +16,7 @@ from jormi.ww_fields import (
     _domain_models,
     _field_models,
 )
-from jormi.ww_fields.fields_unstructured import _field_data
+from jormi.ww_fields.point_cloud.fields_3d import _field_data
 from jormi.ww_validation import validate_types
 
 ##

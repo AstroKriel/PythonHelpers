@@ -33,8 +33,8 @@ class Field:
     """
     Generic field: `FieldData` + `Domain` + identity + (optional) simulation time.
 
-    Specialised field types in 2D/3D/unstructured libraries build on this and
-    add additional constraints on the underlying `FieldData` and metadata.
+    Specialised field types in the uniform-grid and point-cloud packages build on
+    this and add additional constraints on the underlying `FieldData` and metadata.
     """
 
     fdata: _field_data.FieldData
