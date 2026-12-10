@@ -12,7 +12,7 @@ from typing import Any
 from numpy.typing import NDArray
 
 ## local
-from jormi.ww_arrays.uniform_grid.farrays_3d import farray_types
+from jormi.ww_arrays.farray_algebra import farray_types
 from jormi.ww_fields import _field_data
 from jormi.ww_validation import validate_arrays
 

@@ -11,9 +11,8 @@ from typing import Any, Self
 ## third-party
 from numpy.typing import NDArray
 
-from jormi.ww_arrays.uniform_grid.farrays_3d import farray_types
-
 ## local
+from jormi.ww_arrays.farray_algebra import farray_types
 from jormi.ww_fields import (
     _field_models,
     cartesian_axes,
@@ -161,7 +160,7 @@ class UnitVectorField_3D(VectorField_3D):
             param_name="<uvfield_3d>",
         )
         farray_types.ensure_uvarray_magnitude(
-            varray_3d=varray_3d,
+            varray=varray_3d,
             tol=self.tol,
             param_name="<uvfield_3d>",
         )

@@ -11,7 +11,11 @@ import numpy
 from numpy.typing import NDArray
 
 ## local
-from jormi.ww_arrays import guard_nonfinite_values
+from jormi.ww_arrays.farray_algebra import farray_types as algebra_farray_types
+from jormi.ww_arrays.farray_algebra import (
+    tensor_operators,
+    vector_operators,
+)
 from jormi.ww_arrays.uniform_grid.farrays_3d import (
     difference_sarrays,
     farray_types,
@@ -106,7 +110,7 @@ def compute_sarray_grad(
     nabla = difference_sarrays.get_grad_fn(grad_order)
     num_cells_x, num_cells_y, num_cells_z = sarray_3d.shape
     dtype = numpy.result_type(sarray_3d.dtype, numpy.float64)
-    grad_f_varray_3d = farray_types.ensure_farray_metadata(
+    grad_f_varray_3d = algebra_farray_types.ensure_farray_metadata(
         farray_shape=(3, num_cells_x, num_cells_y, num_cells_z),
         farray=out_varray_3d,
         dtype=dtype,
@@ -176,49 +180,11 @@ def compute_sum_of_varray_comps_squared(
         varray_3d=varray_3d,
         param_name="<varray_3d>",
     )
-    domain_shape = varray_3d.shape[1:]
-    dtype = numpy.result_type(varray_3d.dtype, numpy.float64)
-    out_sarray_3d = farray_types.ensure_farray_metadata(
-        farray_shape=domain_shape,
-        farray=out_sarray_3d,
-        dtype=dtype,
+    return vector_operators.compute_sum_of_varray_comps_squared(
+        varray=varray_3d,
+        out_sarray=out_sarray_3d,
+        tmp_sarray=tmp_sarray_3d,
     )
-    tmp_sarray_3d = farray_types.ensure_farray_metadata(
-        farray_shape=domain_shape,
-        farray=tmp_sarray_3d,
-        dtype=dtype,
-    )
-    ## out = v_x^2
-    numpy.multiply(
-        varray_3d[0],
-        varray_3d[0],
-        out=out_sarray_3d,
-    )
-    ## tmp = v_y^2
-    numpy.multiply(
-        varray_3d[1],
-        varray_3d[1],
-        out=tmp_sarray_3d,
-    )
-    ## out = v_x^2 + v_y^2
-    numpy.add(
-        out_sarray_3d,
-        tmp_sarray_3d,
-        out=out_sarray_3d,
-    )
-    ## tmp = v_z^2
-    numpy.multiply(
-        varray_3d[2],
-        varray_3d[2],
-        out=tmp_sarray_3d,
-    )
-    ## out = v_x^2 + v_y^2 + v_z^2
-    numpy.add(
-        out_sarray_3d,
-        tmp_sarray_3d,
-        out=out_sarray_3d,
-    )
-    return out_sarray_3d
 
 
 def compute_dot_over_varray_comps(
@@ -242,55 +208,12 @@ def compute_dot_over_varray_comps(
         varray_3d=g_varray_3d,
         param_name="<g_varray_3d>",
     )
-    validate_arrays.ensure_same_shape(
-        array_a=f_varray_3d,
-        array_b=g_varray_3d,
-        param_name_a="<f_varray_3d>",
-        param_name_b="<g_varray_3d>",
+    return vector_operators.compute_dot_over_varray_comps(
+        f_varray=f_varray_3d,
+        g_varray=g_varray_3d,
+        out_sarray=out_sarray_3d,
+        tmp_sarray=tmp_sarray_3d,
     )
-    domain_shape = f_varray_3d.shape[1:]
-    dtype = numpy.result_type(f_varray_3d.dtype, g_varray_3d.dtype)
-    out_sarray_3d = farray_types.ensure_farray_metadata(
-        farray_shape=domain_shape,
-        farray=out_sarray_3d,
-        dtype=dtype,
-    )
-    tmp_sarray_3d = farray_types.ensure_farray_metadata(
-        farray_shape=domain_shape,
-        farray=tmp_sarray_3d,
-        dtype=dtype,
-    )
-    ## out = a_x b_x
-    numpy.multiply(
-        f_varray_3d[0],
-        g_varray_3d[0],
-        out=out_sarray_3d,
-    )
-    ## tmp = a_y b_y
-    numpy.multiply(
-        f_varray_3d[1],
-        g_varray_3d[1],
-        out=tmp_sarray_3d,
-    )
-    ## out += a_y b_y
-    numpy.add(
-        out_sarray_3d,
-        tmp_sarray_3d,
-        out=out_sarray_3d,
-    )
-    ## tmp = a_z b_z
-    numpy.multiply(
-        f_varray_3d[2],
-        g_varray_3d[2],
-        out=tmp_sarray_3d,
-    )
-    ## out += a_z b_z
-    numpy.add(
-        out_sarray_3d,
-        tmp_sarray_3d,
-        out=out_sarray_3d,
-    )
-    return out_sarray_3d
 
 
 def compute_varray_directional_derivative(
@@ -334,7 +257,7 @@ def compute_varray_directional_derivative(
         along_varray_3d.dtype,
         numpy.float64,
     )
-    out_varray_3d = farray_types.ensure_farray_metadata(
+    out_varray_3d = algebra_farray_types.ensure_farray_metadata(
         farray_shape=(3, *domain_shape),
         farray=out_varray_3d,
         dtype=dtype,
@@ -383,7 +306,7 @@ def compute_varray_grad(
     nabla = difference_sarrays.get_grad_fn(grad_order)
     num_cells_x, num_cells_y, num_cells_z = varray_3d.shape[1:]
     dtype = numpy.result_type(varray_3d.dtype, numpy.float64)
-    grad_f_r2tarray_3d = farray_types.ensure_farray_metadata(
+    grad_f_r2tarray_3d = algebra_farray_types.ensure_farray_metadata(
         farray_shape=(3, 3, num_cells_x, num_cells_y, num_cells_z),
         farray=grad_f_r2tarray_3d,
         dtype=dtype,
@@ -429,73 +352,12 @@ def compute_varray_cross_product(
         varray_3d=g_varray_3d,
         param_name="<g_varray_3d>",
     )
-    validate_arrays.ensure_same_shape(
-        array_a=f_varray_3d,
-        array_b=g_varray_3d,
-        param_name_a="<f_varray_3d>",
-        param_name_b="<g_varray_3d>",
+    return vector_operators.compute_varray_cross_product(
+        f_varray=f_varray_3d,
+        g_varray=g_varray_3d,
+        out_varray=out_varray_3d,
+        tmp_sarray=tmp_sarray_3d,
     )
-    domain_shape = f_varray_3d.shape[1:]
-    dtype = numpy.result_type(f_varray_3d.dtype, g_varray_3d.dtype)
-    axb_varray_3d = farray_types.ensure_farray_metadata(
-        farray_shape=f_varray_3d.shape,
-        dtype=dtype,
-        farray=out_varray_3d,
-    )
-    tmp_sarray_3d = farray_types.ensure_farray_metadata(
-        farray_shape=domain_shape,
-        dtype=dtype,
-        farray=tmp_sarray_3d,
-    )
-    ## cross_x = a_y * b_z - a_z * b_y
-    numpy.multiply(
-        f_varray_3d[1],
-        g_varray_3d[2],
-        out=axb_varray_3d[0],
-    )
-    numpy.multiply(
-        f_varray_3d[2],
-        g_varray_3d[1],
-        out=tmp_sarray_3d,
-    )
-    numpy.subtract(
-        axb_varray_3d[0],
-        tmp_sarray_3d,
-        out=axb_varray_3d[0],
-    )
-    ## cross_y = -a_x * b_z + a_z * b_x
-    numpy.multiply(
-        f_varray_3d[2],
-        g_varray_3d[0],
-        out=axb_varray_3d[1],
-    )
-    numpy.multiply(
-        f_varray_3d[0],
-        g_varray_3d[2],
-        out=tmp_sarray_3d,
-    )
-    numpy.subtract(
-        axb_varray_3d[1],
-        tmp_sarray_3d,
-        out=axb_varray_3d[1],
-    )
-    ## cross_z = a_x * b_y - a_y * b_x
-    numpy.multiply(
-        f_varray_3d[0],
-        g_varray_3d[1],
-        out=axb_varray_3d[2],
-    )
-    numpy.multiply(
-        f_varray_3d[1],
-        g_varray_3d[0],
-        out=tmp_sarray_3d,
-    )
-    numpy.subtract(
-        axb_varray_3d[2],
-        tmp_sarray_3d,
-        out=axb_varray_3d[2],
-    )
-    return axb_varray_3d
 
 
 def compute_varray_curl(
@@ -523,7 +385,7 @@ def compute_varray_curl(
     )
     nabla = difference_sarrays.get_grad_fn(grad_order)
     cell_width_x, cell_width_y, cell_width_z = cell_widths_3d
-    curl_varray_3d = farray_types.ensure_farray_metadata(
+    curl_varray_3d = algebra_farray_types.ensure_farray_metadata(
         farray_shape=varray_3d.shape,
         dtype=varray_3d.dtype,
         farray=out_varray_3d,
@@ -599,7 +461,7 @@ def compute_varray_divergence(
     nabla = difference_sarrays.get_grad_fn(grad_order)
     cell_width_x, cell_width_y, cell_width_z = cell_widths_3d
     domain_shape = varray_3d.shape[1:]
-    div_sarray_3d = farray_types.ensure_farray_metadata(
+    div_sarray_3d = algebra_farray_types.ensure_farray_metadata(
         farray_shape=domain_shape,
         dtype=varray_3d.dtype,
         farray=out_sarray_3d,
@@ -646,13 +508,11 @@ def compute_varray_magnitude(
         varray_3d=varray_3d,
         param_name="<varray_3d>",
     )
-    v_magn_sq_sarray_3d = compute_sum_of_varray_comps_squared(
-        varray_3d=varray_3d,
-        out_sarray_3d=out_sarray_3d,
-        tmp_sarray_3d=tmp_sarray_3d,
+    return vector_operators.compute_varray_magnitude(
+        varray=varray_3d,
+        out_sarray=out_sarray_3d,
+        tmp_sarray=tmp_sarray_3d,
     )
-    sqrt_sarray_inplace(v_magn_sq_sarray_3d)
-    return v_magn_sq_sarray_3d
 
 
 def compute_varray_normalized(
@@ -670,21 +530,10 @@ def compute_varray_normalized(
         varray_3d=varray_3d,
         param_name="<varray_3d>",
     )
-    dtype = numpy.result_type(varray_3d.dtype, numpy.float64)
-    v_magn_sarray_3d = compute_varray_magnitude(varray_3d)
-    out_varray_3d = farray_types.ensure_farray_metadata(
-        farray_shape=varray_3d.shape,
-        farray=out_varray_3d,
-        dtype=dtype,
+    return vector_operators.compute_varray_normalized(
+        varray=varray_3d,
+        out_varray=out_varray_3d,
     )
-    with guard_nonfinite_values.suppress_divide_warnings():
-        numpy.divide(
-            varray_3d,
-            v_magn_sarray_3d[numpy.newaxis, ...],
-            out=out_varray_3d,
-        )
-    guard_nonfinite_values.make_nonfinites_zero(out_varray_3d)
-    return out_varray_3d
 
 
 ##
@@ -720,7 +569,7 @@ def compute_r2tarray_divergence(
     nabla = difference_sarrays.get_grad_fn(grad_order)
     domain_shape = r2tarray_3d.shape[2:]
     dtype = numpy.result_type(r2tarray_3d.dtype, numpy.float64)
-    out_varray_3d = farray_types.ensure_farray_metadata(
+    out_varray_3d = algebra_farray_types.ensure_farray_metadata(
         farray_shape=(3, *domain_shape),
         farray=out_varray_3d,
         dtype=dtype,
@@ -774,18 +623,9 @@ def compute_varray_r2tarray_double_dot(
         r2tarray_3d=r2tarray_3d,
         param_name="<r2tarray_3d>",
     )
-    if varray_3d.shape[1:] != r2tarray_3d.shape[2:]:
-        raise ValueError(
-            "compute_varray_r2tarray_double_dot expects <varray_3d> and <r2tarray_3d> to"
-            f" share a spatial domain: got varray_3d.shape={varray_3d.shape},"
-            f" r2tarray_3d.shape={r2tarray_3d.shape}.",
-        )
-    return numpy.einsum(
-        "ixyz,jxyz,ijxyz->xyz",
-        varray_3d,
-        varray_3d,
-        r2tarray_3d,
-        optimize=True,
+    return tensor_operators.compute_varray_r2tarray_double_dot(
+        varray=varray_3d,
+        r2tarray=r2tarray_3d,
     )
 
 
@@ -802,14 +642,7 @@ def compute_r2tarray_magnitude(
         r2tarray_3d=r2tarray_3d,
         param_name="<r2tarray_3d>",
     )
-    magnitude_sq_sarray_3d = numpy.einsum(
-        "ijxyz,ijxyz->xyz",
-        r2tarray_3d,
-        r2tarray_3d,
-        optimize=True,
-    )
-    sqrt_sarray_inplace(magnitude_sq_sarray_3d)
-    return magnitude_sq_sarray_3d
+    return tensor_operators.compute_r2tarray_magnitude(r2tarray_3d)
 
 
 ##
@@ -835,36 +668,13 @@ def compute_varray_strain_rate(
         varray_3d=v_varray_3d,
         param_name="<v_varray_3d>",
     )
-    dtype = numpy.result_type(v_varray_3d.dtype, numpy.float64)
     grad_v_r2tarray_3d = compute_varray_grad(
         varray_3d=v_varray_3d,
         cell_widths_3d=cell_widths_3d,
         grad_f_r2tarray_3d=None,
         grad_order=grad_order,
     )
-    div_v_sarray_3d = numpy.trace(
-        grad_v_r2tarray_3d,
-        axis1=0,
-        axis2=1,
-    )
-    symmetric_grad_v_r2tarray_3d = 0.5 * (
-        grad_v_r2tarray_3d + numpy.transpose(
-            grad_v_r2tarray_3d,
-            axes=(1, 0, 2, 3, 4),
-        )
-    )
-    del grad_v_r2tarray_3d
-    identity_matrix = numpy.eye(3, dtype=dtype)
-    bulk_r2tarray_3d = numpy.einsum(
-        "ij,xyz->jixyz",
-        identity_matrix,
-        div_v_sarray_3d,
-        optimize=True,
-    )
-    del div_v_sarray_3d
-    strain_rate_r2tarray_3d = symmetric_grad_v_r2tarray_3d - (1.0 / 3.0) * bulk_r2tarray_3d
-    del symmetric_grad_v_r2tarray_3d, bulk_r2tarray_3d
-    return strain_rate_r2tarray_3d
+    return tensor_operators.compute_r2tarray_traceless_symmetric_part(grad_v_r2tarray_3d)
 
 
 ##

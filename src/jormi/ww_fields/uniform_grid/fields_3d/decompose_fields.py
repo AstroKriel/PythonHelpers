@@ -183,34 +183,34 @@ def compute_tnb_decomposed_fields(
         param_name="<vfield_3d>",
     )
     sim_time = vfield_3d.sim_time
-    tnb_farrays_3d = _decompose_farrays.compute_tnb_farrays(
+    tnb_farrays = _decompose_farrays.compute_tnb_farrays(
         varray_3d=varray_3d,
         cell_widths_3d=uniform_domain_3d.cell_widths,
         grad_order=grad_order,
     )
     tangent_vfield_3d = field_models.VectorField_3D.from_3d_varray(
-        varray_3d=tnb_farrays_3d.tangent_uvarray_3d,
+        varray_3d=tnb_farrays.tangent_uvarray,
         uniform_domain_3d=uniform_domain_3d,
         field_name="tangent",
         latex_label=r"\vec{t}",
         sim_time=sim_time,
     )
     normal_vfield_3d = field_models.VectorField_3D.from_3d_varray(
-        varray_3d=tnb_farrays_3d.normal_uvarray_3d,
+        varray_3d=tnb_farrays.normal_uvarray,
         uniform_domain_3d=uniform_domain_3d,
         field_name="normal",
         latex_label=r"\vec{n}",
         sim_time=sim_time,
     )
     binormal_vfield_3d = field_models.VectorField_3D.from_3d_varray(
-        varray_3d=tnb_farrays_3d.binormal_uvarray_3d,
+        varray_3d=tnb_farrays.binormal_uvarray,
         uniform_domain_3d=uniform_domain_3d,
         field_name="binormal",
         latex_label=r"\hat{b}",
         sim_time=sim_time,
     )
     curvature_sfield_3d = field_models.ScalarField_3D.from_3d_sarray(
-        sarray_3d=tnb_farrays_3d.curvature_sarray_3d,
+        sarray_3d=tnb_farrays.curvature_sarray,
         uniform_domain_3d=uniform_domain_3d,
         field_name="curvature_magnitude",
         latex_label=r"|\vec{\kappa}|",
@@ -334,7 +334,7 @@ def compute_magnetic_curvature_decomposed_fields(
     )
     uniform_domain_3d = velocity_vfield_3d.uniform_domain
     sim_time = velocity_vfield_3d.sim_time
-    magnetic_curvature_farrays_3d = _decompose_farrays.compute_magnetic_curvature_farrays(
+    magnetic_curvature_farrays = _decompose_farrays.compute_magnetic_curvature_farrays(
         v_varray_3d=v_varray_3d,
         tangent_uvarray_3d=tangent_uvarray_3d,
         normal_uvarray_3d=normal_uvarray_3d,
@@ -342,21 +342,21 @@ def compute_magnetic_curvature_decomposed_fields(
         grad_order=grad_order,
     )
     curvature_sfield_3d = field_models.ScalarField_3D.from_3d_sarray(
-        sarray_3d=magnetic_curvature_farrays_3d.curvature_sarray_3d,
+        sarray_3d=magnetic_curvature_farrays.curvature_sarray,
         uniform_domain_3d=uniform_domain_3d,
         field_name="magnetic_curvature",
         latex_label=r"n_i n_j \partial_i v_j",
         sim_time=sim_time,
     )
     stretching_sfield_3d = field_models.ScalarField_3D.from_3d_sarray(
-        sarray_3d=magnetic_curvature_farrays_3d.stretching_sarray_3d,
+        sarray_3d=magnetic_curvature_farrays.stretching_sarray,
         uniform_domain_3d=uniform_domain_3d,
         field_name="magnetic_stretching",
         latex_label=r"t_i t_j \partial_i v_j",
         sim_time=sim_time,
     )
     compression_sfield_3d = field_models.ScalarField_3D.from_3d_sarray(
-        sarray_3d=magnetic_curvature_farrays_3d.compression_sarray_3d,
+        sarray_3d=magnetic_curvature_farrays.compression_sarray,
         uniform_domain_3d=uniform_domain_3d,
         field_name="magnetic_compression",
         latex_label=r"\partial_i v_i",
@@ -437,27 +437,27 @@ def compute_lorentz_force_decomposed_fields(
         param_name="<magnetic_vfield_3d>",
     )
     sim_time = magnetic_vfield_3d.sim_time
-    lorentz_force_farrays_3d = _decompose_farrays.compute_lorentz_force_farrays(
+    lorentz_force_farrays = _decompose_farrays.compute_lorentz_force_farrays(
         b_varray_3d=b_varray_3d,
         cell_widths_3d=uniform_domain_3d.cell_widths,
         grad_order=grad_order,
     )
     lorentz_vfield_3d = field_models.VectorField_3D.from_3d_varray(
-        varray_3d=lorentz_force_farrays_3d.lorentz_varray_3d,
+        varray_3d=lorentz_force_farrays.lorentz_varray,
         uniform_domain_3d=uniform_domain_3d,
         field_name="lorentz_force",
         latex_label=r"(\nabla\times\vec{b})\times\vec{b}",
         sim_time=sim_time,
     )
     tension_vfield_3d = field_models.VectorField_3D.from_3d_varray(
-        varray_3d=lorentz_force_farrays_3d.tension_varray_3d,
+        varray_3d=lorentz_force_farrays.tension_varray,
         uniform_domain_3d=uniform_domain_3d,
         field_name="magnetic_tension",
         latex_label=r"b^2 \vec{\kappa}",
         sim_time=sim_time,
     )
     grad_p_perp_vfield_3d = field_models.VectorField_3D.from_3d_varray(
-        varray_3d=lorentz_force_farrays_3d.grad_p_perp_varray_3d,
+        varray_3d=lorentz_force_farrays.grad_p_perp_varray,
         uniform_domain_3d=uniform_domain_3d,
         field_name="magnetic_pressure_gradient",
         latex_label=r"[\partial_i (b_k b_k / 2)]_\perp",
