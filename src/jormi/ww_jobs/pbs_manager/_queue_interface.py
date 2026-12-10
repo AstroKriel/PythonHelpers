@@ -5,13 +5,11 @@
 ##
 
 ## stdlib
+import subprocess
 from pathlib import Path
 
 ## personal
-from huginn import manage_log
-
-## local
-from jormi.ww_io import manage_shell
+from huginn import manage_log, manage_shell
 
 ##
 ## === FUNCTIONS
@@ -36,12 +34,13 @@ def submit_job(
         return False
     manage_log.log_task(f"Submitting job: {file_name}")
     try:
-        manage_shell.execute_shell_command(
-            command=f"qsub {file_name}",
+        manage_shell.run_cmd_and_show_output(
+            cmd_parts=["qsub", file_name],
             working_directory=directory,
+            timeout_seconds=60,
         )
         return True
-    except RuntimeError as error:
+    except (subprocess.SubprocessError, FileNotFoundError) as error:
         manage_log.log_outcome(
             f"Failed to submit job `{file_name}`: {error}",
             status=manage_log.OutcomeStatus.FAILURE,
@@ -94,17 +93,16 @@ def load_job_tag_from_pbs_script(
 def load_queued_jobs() -> list[tuple[str, str]] | None:
     """Collects all job (id, name) pairs currently in the queue."""
     try:
-        result = manage_shell.execute_shell_command(
-            command="qstat -f",
+        queue_text = manage_shell.query_cmd_and_capture_output(
+            cmd_parts=["qstat", "-f"],
             timeout_seconds=60,
-            capture_output=True,
         )
-        if not result.stdout:
+        if not queue_text:
             return []
         jobs: list[tuple[str, str]] = []
         job_id: str | None = None
         job_tag: str | None = None
-        for line in result.stdout.splitlines():
+        for line in queue_text.splitlines():
             stripped = line.strip()
             if stripped.startswith("Job Id:"):
                 if job_id and job_tag:
@@ -116,7 +114,7 @@ def load_queued_jobs() -> list[tuple[str, str]] | None:
         if job_id and job_tag:
             jobs.append((job_id, job_tag))
         return jobs if jobs else []
-    except RuntimeError as error:
+    except (subprocess.SubprocessError, FileNotFoundError) as error:
         manage_log.log_outcome(
             f"Error retrieving job info from the queue: {error}",
             status=manage_log.OutcomeStatus.FAILURE,

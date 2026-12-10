@@ -24,10 +24,10 @@ from matplotlib import figure as mpl_figure
 from matplotlib import pyplot as mpl_plot
 
 ## personal
-from huginn import manage_log
+from huginn import manage_log, manage_shell
 
 ## local
-from jormi.ww_io import manage_io, manage_shell
+from jormi.ww_io import manage_io
 from jormi.ww_plots import _layout_figure, style_figure
 from jormi.ww_validation import validate_box_positions, validate_types
 from jormi.ww_types import box_positions
@@ -469,23 +469,23 @@ def animate_frames_to_video(
         directory=video_path.parent,
         verbose=False,
     )
-    args = " ".join(
-        [
-            "-hide_banner",  # less stdout
-            "-loglevel error",  # only errors
-            "-y",  # overwrite output
-            f"-framerate {frames_per_second}",  # input rate (put before -i)
-            "-pattern_type glob",  # enable glob input (put before -i)
-            f'-i "{pattern}"',  # input pattern (e.g., frame_*.png)
-            '-vf "scale=trunc(iw/2)*2:trunc(ih/2)*2"',  # enforce even dims
-            "-c:v mpeg4 -q:v 3",  # codec + quality
-            "-pix_fmt yuv420p",  # broad compatibility
-            f"-r {frames_per_second}",  # output rate
-        ],
-    )
-    cmd = f'ffmpeg {args} "{video_path}"'
-    manage_shell.execute_shell_command(
-        command=cmd,
+    cmd_parts: list[manage_shell.CmdPart] = [
+        "ffmpeg",
+        "-hide_banner",  # less stdout
+        ("-loglevel", "error"),  # only errors
+        "-y",  # overwrite output
+        ("-framerate", str(frames_per_second)),  # input rate (put before -i)
+        ("-pattern_type", "glob"),  # enable glob input (put before -i)
+        ("-i", pattern),  # input pattern (e.g., frame_*.png)
+        ("-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2"),  # enforce even dims
+        ("-c:v", "mpeg4"),  # codec
+        ("-q:v", "3"),  # quality
+        ("-pix_fmt", "yuv420p"),  # broad compatibility
+        ("-r", str(frames_per_second)),  # output rate
+        str(video_path),
+    ]
+    manage_shell.run_cmd_and_show_output(
+        cmd_parts=cmd_parts,
         working_directory=frames_dir,
         timeout_seconds=timeout_seconds,
     )
