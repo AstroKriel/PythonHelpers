@@ -16,7 +16,7 @@ from scipy.optimize import curve_fit as scipy_curve_fit
 
 ## local
 from jormi import ww_lists
-from jormi.ww_arrays import compute_array_stats
+from jormi.ww_arrays import compute_norms
 from jormi.ww_data.series_types import GaussianSeries
 from jormi.ww_io import manage_log
 from jormi.ww_validation import validate_arrays, validate_types
@@ -268,7 +268,7 @@ class FitSummary:
     def rms_error(
         self,
     ) -> float:
-        return compute_array_stats.compute_rms(self.residual_array)
+        return compute_norms.compute_rms(self.residual_array)
 
     def get_param_values(
         self,

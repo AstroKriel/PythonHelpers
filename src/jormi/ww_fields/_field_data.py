@@ -8,7 +8,7 @@
 from dataclasses import dataclass
 
 ## local
-from jormi.ww_arrays.farrays_3d import farray_types
+from jormi.ww_arrays.farray_algebra import farray_types
 from jormi.ww_validation import validate_arrays, validate_types
 
 ##

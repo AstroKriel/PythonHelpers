@@ -12,7 +12,7 @@ from typing import Any
 import numpy
 
 ## local
-from jormi.ww_arrays import compute_array_stats
+from jormi.ww_arrays import estimate_distributions
 from jormi.ww_io import manage_log
 from jormi.ww_plots import manage_figure, style_figure
 
@@ -112,7 +112,7 @@ class TestEstimated2DJPDF:
                 figure_width=style_figure.FigureWidth(width_fraction=0.6),
             ),
         )
-        result = compute_array_stats.estimate_jpdf(
+        result = estimate_distributions.estimate_jpdf(
             data_x=x_samples,
             data_y=y_samples,
             num_bins=self.num_bins,

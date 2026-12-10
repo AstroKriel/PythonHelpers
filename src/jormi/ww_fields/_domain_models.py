@@ -34,7 +34,7 @@ class Domain(ABC):
 
     Concrete domains describe cells differently (a fixed per-axis grid vs. an
     unstructured point cloud), so `resolution`, `cell_widths`, and similar
-    grid-specific concepts live on `UniformDomain`, not here.
+    grid-specific concepts live on `UniformGridDomain`, not here.
 
     Fields
     ---
@@ -161,7 +161,7 @@ class Domain(ABC):
 
 
 @dataclass(frozen=True)
-class UniformDomain(Domain):
+class UniformGridDomain(Domain):
     """
     A uniform Cartesian domain: a fixed number of equal-sized cells per axis.
 
@@ -284,12 +284,13 @@ class PointCloudDomain(Domain):
     An unstructured domain: cells or particles at arbitrary positions, e.g. a Voronoi
     mesh (Arepo) or SPH particles. Cell size is not fixed, so there is no `resolution`
     or `cell_widths`; `positions` is the data that cannot be derived from smaller
-    parameters, the same role `resolution` plays for `UniformDomain`.
+    parameters, the same role `resolution` plays for `UniformGridDomain`.
 
     Fields
     ---
     - `positions`:
-        Cell or particle centroids; shape (num_cells, num_sdims).
+        Cell or particle centroids; shape (num_sdims, num_cells), components first like
+        every other field array.
 
     - `volumes`:
         Per-cell volume (area in 2D); shape (num_cells,); `None` if not available.
@@ -317,12 +318,12 @@ class PointCloudDomain(Domain):
         )
         if self.positions.ndim != 2:
             raise ValueError(
-                f"`<positions>` must have shape (num_cells, {self.num_sdims});"
+                f"`<positions>` must have shape ({self.num_sdims}, num_cells);"
                 f" got ndim={self.positions.ndim}.",
             )
-        if self.positions.shape[1] != self.num_sdims:
+        if self.positions.shape[0] != self.num_sdims:
             raise ValueError(
-                f"`<positions>` must have shape (num_cells, {self.num_sdims});"
+                f"`<positions>` must have shape ({self.num_sdims}, num_cells);"
                 f" got shape={self.positions.shape}.",
             )
 
@@ -336,9 +337,9 @@ class PointCloudDomain(Domain):
             param_name="<volumes>",
             valid_types=numpy.ndarray,
         )
-        if self.volumes.shape != (self.positions.shape[0], ):
+        if self.volumes.shape != (self.num_cells, ):
             raise ValueError(
-                f"`<volumes>` must have shape ({self.positions.shape[0]},);"
+                f"`<volumes>` must have shape ({self.num_cells},);"
                 f" got shape={self.volumes.shape}.",
             )
 
@@ -346,7 +347,7 @@ class PointCloudDomain(Domain):
     def num_cells(
         self,
     ) -> int:
-        return int(self.positions.shape[0])
+        return int(self.positions.shape[1])
 
     @property
     def expected_sdims_shape(
@@ -368,7 +369,7 @@ class PointCloudDomain(Domain):
         self,
     ) -> scipy_KDTree:
         """Spatial index on `positions`, built once and reused by point-cloud operators."""
-        return scipy_KDTree(self.positions)
+        return scipy_KDTree(self.positions.T)
 
 
 ##
@@ -376,33 +377,33 @@ class PointCloudDomain(Domain):
 ##
 
 
-def ensure_uniform_domain(
-    uniform_domain: Domain,
+def ensure_domain(
+    domain: Domain,
     *,
-    param_name: str = "<uniform_domain>",
+    param_name: str = "<domain>",
 ) -> None:
     validate_types.ensure_type(
-        param=uniform_domain,
+        param=domain,
         param_name=param_name,
         valid_types=Domain,
     )
 
 
-def ensure_uniform_domain_metadata(
-    uniform_domain: Domain,
+def ensure_domain_metadata(
+    domain: Domain,
     *,
     num_sdims: int | None = None,
-    param_name: str = "<uniform_domain>",
+    param_name: str = "<domain>",
 ) -> None:
     """Check metadata for a `Domain`."""
-    ensure_uniform_domain(
-        uniform_domain=uniform_domain,
+    ensure_domain(
+        domain=domain,
         param_name=param_name,
     )
-    if (num_sdims is not None) and (uniform_domain.num_sdims != num_sdims):
+    if (num_sdims is not None) and (domain.num_sdims != num_sdims):
         raise ValueError(
             f"`{param_name}` must have num_sdims={num_sdims},"
-            f" but got num_sdims={uniform_domain.num_sdims}.",
+            f" but got num_sdims={domain.num_sdims}.",
         )
 
 
