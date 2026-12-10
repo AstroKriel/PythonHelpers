@@ -50,10 +50,10 @@ def _solve_wls_gradients(
     positions_by_cell = numpy.asarray(positions, dtype=numpy.float64).T
     values_by_cell = numpy.asarray(farray_by_comp, dtype=numpy.float64).T
     tree = scipy_KDTree(positions_by_cell)
-    neighbor_distances, neighbor_indices = tree.query(positions_by_cell, k=k_neighbors + 1)
+    query_distances, query_indices = tree.query(positions_by_cell, k=k_neighbors + 1)
     ## drop the first column (self, distance = 0) and keep only k_neighbors neighbours
-    neighbor_distances = neighbor_distances[:, 1:]
-    neighbor_indices = neighbor_indices[:, 1:]
+    neighbor_distances = numpy.asarray(query_distances, dtype=numpy.float64)[:, 1:]
+    neighbor_indices = numpy.asarray(query_indices, dtype=numpy.intp)[:, 1:]
     if min_distances is not None:
         min_distances_64 = numpy.asarray(min_distances, dtype=numpy.float64)
         neighbor_distances = numpy.maximum(neighbor_distances, min_distances_64[:, numpy.newaxis])

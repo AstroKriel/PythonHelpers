@@ -9,6 +9,7 @@ import unittest
 
 ## third-party
 import numpy
+from numpy.typing import NDArray
 
 ## local
 from jormi.ww_arrays.uniform_grid import _compute_spectra, _filter_spectra
@@ -19,10 +20,10 @@ _RESOLUTIONS = ((8, 8, 8), (8, 8), (8,))
 
 def _naive_bandpass_filter(
     *,
-    sarray: numpy.ndarray,
+    sarray: NDArray[numpy.float64],
     k_min: float,
     k_max: float,
-) -> numpy.ndarray:
+) -> NDArray[numpy.float64]:
     """Reference implementation: unshifted fftfreq*shape convention, no shared helpers."""
     freq_axes = [numpy.fft.fftfreq(num_cells) * num_cells for num_cells in sarray.shape]
     k_grids = numpy.meshgrid(*freq_axes, indexing="ij")

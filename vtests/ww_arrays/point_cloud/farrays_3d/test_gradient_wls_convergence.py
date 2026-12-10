@@ -87,7 +87,7 @@ def plot_convergence(
     panel.set_yscale("log")
     panel.set_xlabel(r"$1/\tilde{\Delta x} \sim (N_{\rm points} / V)^{1/3}$")
     panel.set_ylabel(r"$e \equiv {\rm RMS}\,|\nabla f - \nabla f^*|$")
-    panel.legend(loc=box_positions.MPLPositions.Anchor.Corner.TopRight)
+    panel.legend(loc=box_positions.MPLPositions.Anchor.Corner.TopRight.value)
     return fitted_slope
 
 
