@@ -56,10 +56,10 @@ class DecomposedVFields:
 
 
 def generate_div_vfield(
-    uniform_domain_3d: domain_models.UniformDomain_3D,
+    uniform_grid_domain_3d: domain_models.UniformGridDomain_3D,
 ) -> field_models.VectorField_3D:
     """Generate a curl-free (irrotational) vector field."""
-    x0_centers, x1_centers, x2_centers = uniform_domain_3d.cell_centers
+    x0_centers, x1_centers, x2_centers = uniform_grid_domain_3d.cell_centers
     grid_x0, grid_x1, grid_x2 = numpy.meshgrid(
         x0_centers,
         x1_centers,
@@ -69,18 +69,18 @@ def generate_div_vfield(
     varray = numpy.stack([-2 * grid_x0, -2 * grid_x1, -2 * grid_x2])
     return field_models.VectorField_3D.from_3d_varray(
         varray_3d=varray,
-        uniform_domain_3d=uniform_domain_3d,
+        uniform_grid_domain_3d=uniform_grid_domain_3d,
         field_name="purely_div",
         latex_label=r"\vec{q}_\mathrm{div}",
     )
 
 
 def generate_sol_vfield(
-    uniform_domain_3d: domain_models.UniformDomain_3D,
+    uniform_grid_domain_3d: domain_models.UniformGridDomain_3D,
 ) -> field_models.VectorField_3D:
     """Generate a solenoidal (divergence-free) vector field: a periodic vortex."""
-    x0_centers, x1_centers, x2_centers = uniform_domain_3d.cell_centers
-    domain_length = uniform_domain_3d.domain_lengths[0]
+    x0_centers, x1_centers, x2_centers = uniform_grid_domain_3d.cell_centers
+    domain_length = uniform_grid_domain_3d.domain_lengths[0]
     wavenumber = 2 * numpy.pi / domain_length
     grid_x0, grid_x1, grid_x2 = numpy.meshgrid(
         x0_centers,
@@ -94,7 +94,7 @@ def generate_sol_vfield(
     varray = numpy.stack([vcomp_x0, vcomp_x1, vcomp_x2])
     return field_models.VectorField_3D.from_3d_varray(
         varray_3d=varray,
-        uniform_domain_3d=uniform_domain_3d,
+        uniform_grid_domain_3d=uniform_grid_domain_3d,
         field_name="purely_sol",
         latex_label=r"\vec{q}_\mathrm{sol}",
     )
@@ -102,7 +102,7 @@ def generate_sol_vfield(
 
 def generate_uniform_vfield(
     bulk_vector: tuple[float, float, float],
-    uniform_domain_3d: domain_models.UniformDomain_3D,
+    uniform_grid_domain_3d: domain_models.UniformGridDomain_3D,
 ) -> field_models.VectorField_3D:
     """Generate a uniform (bulk-only) vector field with constant components."""
     validate_types.ensure_sequence(
@@ -113,7 +113,7 @@ def generate_uniform_vfield(
         valid_seq_types=validate_types.RuntimeTypes.Sequences.SequenceLike,
         valid_elem_types=validate_types.RuntimeTypes.Numerics.FloatLike,
     )
-    resolution = uniform_domain_3d.resolution
+    resolution = uniform_grid_domain_3d.resolution
     varray = numpy.stack(
         [
             numpy.full(resolution, float(bulk_vector[0])),
@@ -123,14 +123,14 @@ def generate_uniform_vfield(
     )
     return field_models.VectorField_3D.from_3d_varray(
         varray_3d=varray,
-        uniform_domain_3d=uniform_domain_3d,
+        uniform_grid_domain_3d=uniform_grid_domain_3d,
         field_name="purely_bulk",
         latex_label=r"\vec{q}_\mathrm{bulk}",
     )
 
 
 def generate_mixed_vfield(
-    uniform_domain_3d: domain_models.UniformDomain_3D,
+    uniform_grid_domain_3d: domain_models.UniformGridDomain_3D,
     bulk_vector: tuple[float, float, float] | None = None,
 ) -> field_models.VectorField_3D:
     """Generate a mixed field: div + sol (+ optional uniform bulk)."""
@@ -144,19 +144,19 @@ def generate_mixed_vfield(
     )
     varray_div = field_models.extract_3d_varray(
         generate_div_vfield(
-            uniform_domain_3d,
+            uniform_grid_domain_3d,
         ),
     )
     varray_sol = field_models.extract_3d_varray(
         generate_sol_vfield(
-            uniform_domain_3d,
+            uniform_grid_domain_3d,
         ),
     )
     if bulk_vector is not None:
         varray_bulk = field_models.extract_3d_varray(
             vfield_3d=generate_uniform_vfield(
                 bulk_vector=bulk_vector,
-                uniform_domain_3d=uniform_domain_3d,
+                uniform_grid_domain_3d=uniform_grid_domain_3d,
             ),
         )
         varray = varray_div + varray_sol + varray_bulk
@@ -164,7 +164,7 @@ def generate_mixed_vfield(
         varray = varray_div + varray_sol
     return field_models.VectorField_3D.from_3d_varray(
         varray_3d=varray,
-        uniform_domain_3d=uniform_domain_3d,
+        uniform_grid_domain_3d=uniform_grid_domain_3d,
         field_name="mixed",
         latex_label=r"\vec{q}",
     )
@@ -312,8 +312,8 @@ class TestHelmholtzDecomposition:
     def run(
         self,
     ) -> None:
-        uniform_domain_3d = self._build_domain()
-        input_vfields = self._build_input_vfields(uniform_domain_3d)
+        uniform_grid_domain_3d = self._build_domain()
+        input_vfields = self._build_input_vfields(uniform_grid_domain_3d)
         ## smaller text and thinner lines than the page default, so both stay legible
         ## against panels this small
         figure_params = style_figure.FigureParams(
@@ -336,7 +336,7 @@ class TestHelmholtzDecomposition:
             manage_log.log_task(text=f"Input: {vfield_name} field")
             decomposed_vfields, failed_checks = self._decompose_and_check(
                 vfield_3d=vfield_3d,
-                uniform_domain_3d=uniform_domain_3d,
+                uniform_grid_domain_3d=uniform_grid_domain_3d,
             )
             self._plot_vfield_column(
                 panel_grid=panel_grid,
@@ -375,9 +375,9 @@ class TestHelmholtzDecomposition:
 
     def _build_domain(
         self,
-    ) -> domain_models.UniformDomain_3D:
+    ) -> domain_models.UniformGridDomain_3D:
         resolution = (self.num_cells, self.num_cells, self.num_cells)
-        return domain_models.UniformDomain_3D(
+        return domain_models.UniformGridDomain_3D(
             periodicity=(True, True, True),
             resolution=resolution,
             domain_bounds=(self.domain_bounds, self.domain_bounds, self.domain_bounds),
@@ -385,29 +385,29 @@ class TestHelmholtzDecomposition:
 
     def _build_input_vfields(
         self,
-        uniform_domain_3d: domain_models.UniformDomain_3D,
+        uniform_grid_domain_3d: domain_models.UniformGridDomain_3D,
     ) -> list[VFieldEntry]:
         return [
             VFieldEntry(
                 label="div. + sol. + bulk",
                 vfield_3d=generate_mixed_vfield(
-                    uniform_domain_3d=uniform_domain_3d,
+                    uniform_grid_domain_3d=uniform_grid_domain_3d,
                     bulk_vector=self.bulk_vector,
                 ),
             ),
             VFieldEntry(
                 label="purely div.",
-                vfield_3d=generate_div_vfield(uniform_domain_3d),
+                vfield_3d=generate_div_vfield(uniform_grid_domain_3d),
             ),
             VFieldEntry(
                 label="purely sol.",
-                vfield_3d=generate_sol_vfield(uniform_domain_3d),
+                vfield_3d=generate_sol_vfield(uniform_grid_domain_3d),
             ),
             VFieldEntry(
                 label="purely bulk",
                 vfield_3d=generate_uniform_vfield(
                     bulk_vector=self.bulk_vector,
-                    uniform_domain_3d=uniform_domain_3d,
+                    uniform_grid_domain_3d=uniform_grid_domain_3d,
                 ),
             ),
         ]
@@ -416,7 +416,7 @@ class TestHelmholtzDecomposition:
         self,
         *,
         vfield_3d: field_models.VectorField_3D,
-        uniform_domain_3d: domain_models.UniformDomain_3D,
+        uniform_grid_domain_3d: domain_models.UniformGridDomain_3D,
     ) -> tuple[DecomposedVFields, list[str]]:
         decomposed_fields = decompose_fields.compute_helmholtz_decomposed_fields(
             vfield_3d=vfield_3d,
@@ -431,7 +431,7 @@ class TestHelmholtzDecomposition:
                 field_models.extract_3d_varray(sol_vfield_3d) +
                 field_models.extract_3d_varray(bulk_vfield_3d)
             ),
-            uniform_domain_3d=uniform_domain_3d,
+            uniform_grid_domain_3d=uniform_grid_domain_3d,
             field_name="q_sum",
             latex_label=r"\vec{q}_\mathrm{sum}",
         )
@@ -440,7 +440,7 @@ class TestHelmholtzDecomposition:
             varray_3d=(
                 field_models.extract_3d_varray(vfield_3d) - field_models.extract_3d_varray(sum_vfield_3d)
             ),
-            uniform_domain_3d=uniform_domain_3d,
+            uniform_grid_domain_3d=uniform_grid_domain_3d,
             field_name="q_residual",
             latex_label=r"\vec{q} - \vec{q}_\mathrm{sum}",
         )

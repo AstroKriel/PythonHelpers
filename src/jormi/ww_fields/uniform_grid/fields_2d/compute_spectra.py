@@ -41,7 +41,7 @@ def compute_isotropic_power_spectrum_field(
         farray_2d = field_models.extract_2d_varray(vfield_2d=field_2d)
     return _compute_spectra.compute_isotropic_power_spectrum_farray(
         farray_2d=farray_2d,
-        resolution_2d=field_2d.uniform_domain.resolution,
+        resolution_2d=field_2d.domain.resolution,
         num_ranks=field_2d.fdata.num_ranks,
     )
 

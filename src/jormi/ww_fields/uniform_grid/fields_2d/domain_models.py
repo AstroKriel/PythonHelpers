@@ -28,7 +28,7 @@ from jormi.ww_validation import validate_types
 
 
 @dataclass(frozen=True)
-class UniformDomain_2D(_domain_models.UniformDomain):
+class UniformGridDomain_2D(_domain_models.UniformGridDomain):
     """
     Uniform 2D domain: `num_sdims == 2`.
 
@@ -106,7 +106,7 @@ class UniformDomain_2D(_domain_models.UniformDomain):
 
 
 @dataclass(frozen=True)
-class UniformDomain_2D_Sliced3D(UniformDomain_2D):
+class UniformGridDomain_2D_Sliced3D(UniformGridDomain_2D):
     """
     2D uniform domain obtained by slicing a 3D uniform domain.
 
@@ -134,7 +134,7 @@ class UniformDomain_2D_Sliced3D(UniformDomain_2D):
         out_of_plane_axis: cartesian_axes.AxisLike_3D,
         slice_index: int,
         slice_position: float,
-    ) -> "UniformDomain_2D_Sliced3D":
+    ) -> "UniformGridDomain_2D_Sliced3D":
         out_of_plane_axis = cartesian_axes.as_axis(
             axis=out_of_plane_axis,
             param_name="out_of_plane_axis",
@@ -190,33 +190,33 @@ class UniformDomain_2D_Sliced3D(UniformDomain_2D):
 ##
 
 
-def ensure_2d_uniform_domain(
-    uniform_domain_2d: UniformDomain_2D,
+def ensure_2d_uniform_grid_domain(
+    uniform_grid_domain_2d: UniformGridDomain_2D,
     *,
-    param_name: str = "<uniform_domain_2d>",
+    param_name: str = "<uniform_grid_domain_2d>",
 ) -> None:
     validate_types.ensure_type(
-        param=uniform_domain_2d,
+        param=uniform_grid_domain_2d,
         param_name=param_name,
-        valid_types=UniformDomain_2D,
+        valid_types=UniformGridDomain_2D,
     )
 
 
-def ensure_2d_uniform_domain_sliced_from_3d(
-    uniform_domain_2d: UniformDomain_2D,
+def ensure_2d_uniform_grid_domain_sliced_from_3d(
+    uniform_grid_domain_2d: UniformGridDomain_2D,
     *,
-    param_name: str = "<uniform_domain_2d>",
+    param_name: str = "<uniform_grid_domain_2d>",
 ) -> None:
     """
-    Ensure `uniform_domain_2d` is a 2D domain sliced from 3D.
+    Ensure `uniform_grid_domain_2d` is a 2D domain sliced from 3D.
 
-    Accepts `UniformDomain_2D` in the signature for static annotation compatibility;
-    the subtype-check is enforced via `valid_types=UniformDomain_2D_Sliced3D`.
+    Accepts `UniformGridDomain_2D` in the signature for static annotation compatibility;
+    the subtype-check is enforced via `valid_types=UniformGridDomain_2D_Sliced3D`.
     """
     validate_types.ensure_type(
-        param=uniform_domain_2d,
+        param=uniform_grid_domain_2d,
         param_name=param_name,
-        valid_types=UniformDomain_2D_Sliced3D,
+        valid_types=UniformGridDomain_2D_Sliced3D,
     )
 
 

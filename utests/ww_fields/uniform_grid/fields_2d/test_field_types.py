@@ -23,10 +23,10 @@ from jormi.ww_fields.uniform_grid.fields_2d import (
 ##
 
 
-def _make_2d_uniform_domain(
+def _make_2d_uniform_grid_domain(
     resolution: tuple[int, int] = (4, 4),
-) -> domain_models.UniformDomain_2D:
-    return domain_models.UniformDomain_2D(
+) -> domain_models.UniformGridDomain_2D:
+    return domain_models.UniformGridDomain_2D(
         periodicity=(True, True),
         resolution=resolution,
         domain_bounds=((0.0, 1.0), (0.0, 1.0)),
@@ -39,8 +39,8 @@ def _make_sliced_domain_2d(
     out_of_plane_axis: int = 2,
     slice_index: int = 0,
     slice_position: float = 0.125,
-) -> domain_models.UniformDomain_2D_Sliced3D:
-    return domain_models.UniformDomain_2D_Sliced3D.from_slice(
+) -> domain_models.UniformGridDomain_2D_Sliced3D:
+    return domain_models.UniformGridDomain_2D_Sliced3D.from_slice(
         periodicity=(True, True),
         resolution=resolution,
         domain_bounds=((0.0, 1.0), (0.0, 1.0)),
@@ -57,12 +57,12 @@ def _make_sfield_2d(
     sim_time: float | None = None,
     use_sliced_domain: bool = False,
 ) -> field_models.ScalarField_2D:
-    uniform_domain = (
-        _make_sliced_domain_2d(resolution=resolution) if use_sliced_domain else _make_2d_uniform_domain(resolution)
+    uniform_grid_domain_2d = (
+        _make_sliced_domain_2d(resolution=resolution) if use_sliced_domain else _make_2d_uniform_grid_domain(resolution)
     )
     return field_models.ScalarField_2D.from_2d_sarray(
         sarray_2d=numpy.ones(resolution),
-        uniform_domain_2d=uniform_domain,
+        uniform_grid_domain_2d=uniform_grid_domain_2d,
         field_name=label,
         latex_label=label,
         sim_time=sim_time,
@@ -76,12 +76,12 @@ def _make_vfield_2d(
     sim_time: float | None = None,
     use_sliced_domain: bool = False,
 ) -> field_models.VectorField_2D:
-    uniform_domain = (
-        _make_sliced_domain_2d(resolution=resolution) if use_sliced_domain else _make_2d_uniform_domain(resolution)
+    uniform_grid_domain_2d = (
+        _make_sliced_domain_2d(resolution=resolution) if use_sliced_domain else _make_2d_uniform_grid_domain(resolution)
     )
     return field_models.VectorField_2D.from_2d_varray(
         varray_2d=numpy.ones((2, ) + resolution),
-        uniform_domain_2d=uniform_domain,
+        uniform_grid_domain_2d=uniform_grid_domain_2d,
         field_name=label,
         latex_label=label,
         sim_time=sim_time,
@@ -131,18 +131,18 @@ class TestScalarField2D_Construction(unittest.TestCase):
             sfield.sim_time,
         )
 
-    def test_uniform_domain_is_stored(
+    def test_domain_is_stored(
         self,
     ):
-        domain = _make_2d_uniform_domain()
+        domain = _make_2d_uniform_grid_domain()
         sfield = field_models.ScalarField_2D.from_2d_sarray(
             sarray_2d=numpy.ones((4, 4)),
-            uniform_domain_2d=domain,
+            uniform_grid_domain_2d=domain,
             field_name="q",
             latex_label="q",
         )
         self.assertEqual(
-            sfield.uniform_domain,
+            sfield.domain,
             domain,
         )
 
@@ -152,7 +152,7 @@ class TestScalarField2D_Construction(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             field_models.ScalarField_2D.from_2d_sarray(
                 sarray_2d=numpy.ones((4, 4)),
-                uniform_domain_2d=_make_2d_uniform_domain(),
+                uniform_grid_domain_2d=_make_2d_uniform_grid_domain(),
                 field_name="",
                 latex_label="q",
             )
@@ -163,7 +163,7 @@ class TestScalarField2D_Construction(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             field_models.ScalarField_2D.from_2d_sarray(
                 sarray_2d=numpy.ones((4,)),  # pyright: ignore[reportArgumentType]
-                uniform_domain_2d=_make_2d_uniform_domain(),
+                uniform_grid_domain_2d=_make_2d_uniform_grid_domain(),
                 field_name="bad",
                 latex_label="bad",
             )
@@ -174,7 +174,7 @@ class TestScalarField2D_Construction(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             field_models.ScalarField_2D.from_2d_sarray(
                 sarray_2d=numpy.ones((4, 4, 4)),  # pyright: ignore[reportArgumentType]
-                uniform_domain_2d=_make_2d_uniform_domain(),
+                uniform_grid_domain_2d=_make_2d_uniform_grid_domain(),
                 field_name="bad",
                 latex_label="bad",
             )
@@ -185,7 +185,7 @@ class TestScalarField2D_Construction(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             field_models.ScalarField_2D.from_2d_sarray(
                 sarray_2d=numpy.ones((4, 4)),
-                uniform_domain_2d=_make_2d_uniform_domain(resolution=(8, 8)),
+                uniform_grid_domain_2d=_make_2d_uniform_grid_domain(resolution=(8, 8)),
                 field_name="bad",
                 latex_label="bad",
             )
@@ -276,10 +276,10 @@ class TestScalarField2D_Properties(unittest.TestCase):
         self,
     ):
         sarray = numpy.arange(12, dtype=float).reshape((3, 4))
-        domain = _make_2d_uniform_domain(resolution=(3, 4))
+        domain = _make_2d_uniform_grid_domain(resolution=(3, 4))
         sfield = field_models.ScalarField_2D.from_2d_sarray(
             sarray_2d=sarray,
-            uniform_domain_2d=domain,
+            uniform_grid_domain_2d=domain,
             field_name="q",
             latex_label="q",
         )
@@ -319,7 +319,7 @@ class TestScalarField2D_IsSlicedFrom3D(unittest.TestCase):
         )
         sfield = field_models.ScalarField_2D.from_2d_sarray(
             sarray_2d=numpy.ones((4, 4)),
-            uniform_domain_2d=sliced_domain,
+            uniform_grid_domain_2d=sliced_domain,
             field_name="q",
             latex_label="q",
         )
@@ -327,13 +327,13 @@ class TestScalarField2D_IsSlicedFrom3D(unittest.TestCase):
             sfield.is_sliced_from_3d,
         )
         self.assertIsInstance(
-            sfield.uniform_domain,
-            domain_models.UniformDomain_2D_Sliced3D,
+            sfield.domain,
+            domain_models.UniformGridDomain_2D_Sliced3D,
         )
-        sliced_3d_domain = sfield.uniform_domain
+        sliced_3d_domain = sfield.domain
         assert isinstance(
             sliced_3d_domain,
-            domain_models.UniformDomain_2D_Sliced3D,
+            domain_models.UniformGridDomain_2D_Sliced3D,
         )
         self.assertIs(
             sliced_3d_domain.out_of_plane_axis,
@@ -385,7 +385,7 @@ class TestVectorField2D_Construction(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             field_models.VectorField_2D.from_2d_varray(
                 varray_2d=numpy.ones((3, 4, 4)),  # pyright: ignore[reportArgumentType]
-                uniform_domain_2d=_make_2d_uniform_domain(),
+                uniform_grid_domain_2d=_make_2d_uniform_grid_domain(),
                 field_name="bad",
                 latex_label="bad",
             )
@@ -396,7 +396,7 @@ class TestVectorField2D_Construction(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             field_models.VectorField_2D.from_2d_varray(
                 varray_2d=numpy.ones((2, 4)),  # pyright: ignore[reportArgumentType]
-                uniform_domain_2d=_make_2d_uniform_domain(),
+                uniform_grid_domain_2d=_make_2d_uniform_grid_domain(),
                 field_name="bad",
                 latex_label="bad",
             )
@@ -407,7 +407,7 @@ class TestVectorField2D_Construction(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             field_models.VectorField_2D.from_2d_varray(
                 varray_2d=numpy.ones((2, 4, 4)),
-                uniform_domain_2d=_make_2d_uniform_domain(resolution=(8, 8)),
+                uniform_grid_domain_2d=_make_2d_uniform_grid_domain(resolution=(8, 8)),
                 field_name="bad",
                 latex_label="bad",
             )
@@ -418,7 +418,7 @@ class TestVectorField2D_Construction(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             field_models.VectorField_2D.from_2d_varray(
                 varray_2d=numpy.ones((2, 4, 4)),
-                uniform_domain_2d=_make_2d_uniform_domain(),
+                uniform_grid_domain_2d=_make_2d_uniform_grid_domain(),
                 field_name="",
                 latex_label=r"\vec{q}",
             )
@@ -505,10 +505,10 @@ class TestVectorField2D_Properties(unittest.TestCase):
         self,
     ):
         varray = numpy.arange(24, dtype=float).reshape((2, 3, 4))
-        domain = _make_2d_uniform_domain(resolution=(3, 4))
+        domain = _make_2d_uniform_grid_domain(resolution=(3, 4))
         vfield = field_models.VectorField_2D.from_2d_varray(
             varray_2d=varray,
-            uniform_domain_2d=domain,
+            uniform_grid_domain_2d=domain,
             field_name="q",
             latex_label=r"\vec{q}",
         )
@@ -548,7 +548,7 @@ class TestVectorField2D_IsSlicedFrom3D(unittest.TestCase):
         )
         vfield = field_models.VectorField_2D.from_2d_varray(
             varray_2d=numpy.ones((2, 4, 4)),
-            uniform_domain_2d=sliced_domain,
+            uniform_grid_domain_2d=sliced_domain,
             field_name="q",
             latex_label=r"\vec{q}",
         )
@@ -556,13 +556,13 @@ class TestVectorField2D_IsSlicedFrom3D(unittest.TestCase):
             vfield.is_sliced_from_3d,
         )
         self.assertIsInstance(
-            vfield.uniform_domain,
-            domain_models.UniformDomain_2D_Sliced3D,
+            vfield.domain,
+            domain_models.UniformGridDomain_2D_Sliced3D,
         )
-        sliced_3d_domain = vfield.uniform_domain
+        sliced_3d_domain = vfield.domain
         assert isinstance(
             sliced_3d_domain,
-            domain_models.UniformDomain_2D_Sliced3D,
+            domain_models.UniformGridDomain_2D_Sliced3D,
         )
         self.assertIs(
             sliced_3d_domain.out_of_plane_axis,
@@ -606,7 +606,7 @@ class TestExtract2dSarray(unittest.TestCase):
         sarray = numpy.arange(12, dtype=float).reshape((3, 4))
         sfield = field_models.ScalarField_2D.from_2d_sarray(
             sarray_2d=sarray,
-            uniform_domain_2d=_make_2d_uniform_domain(resolution=(3, 4)),
+            uniform_grid_domain_2d=_make_2d_uniform_grid_domain(resolution=(3, 4)),
             field_name="q",
             latex_label="q",
         )
@@ -653,7 +653,7 @@ class TestExtract2dVarray(unittest.TestCase):
         varray = numpy.arange(24, dtype=float).reshape((2, 3, 4))
         vfield = field_models.VectorField_2D.from_2d_varray(
             varray_2d=varray,
-            uniform_domain_2d=_make_2d_uniform_domain(resolution=(3, 4)),
+            uniform_grid_domain_2d=_make_2d_uniform_grid_domain(resolution=(3, 4)),
             field_name="q",
             latex_label=r"\vec{q}",
         )

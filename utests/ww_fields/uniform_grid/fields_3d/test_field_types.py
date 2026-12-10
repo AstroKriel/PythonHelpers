@@ -24,10 +24,10 @@ from jormi.ww_fields.uniform_grid.fields_3d import (
 ##
 
 
-def _make_3d_uniform_domain(
+def _make_3d_uniform_grid_domain(
     resolution: tuple[int, int, int] = (4, 4, 4),
-) -> domain_models.UniformDomain_3D:
-    return domain_models.UniformDomain_3D(
+) -> domain_models.UniformGridDomain_3D:
+    return domain_models.UniformGridDomain_3D(
         periodicity=(True, True, True),
         resolution=resolution,
         domain_bounds=((0.0, 1.0), (0.0, 1.0), (0.0, 1.0)),
@@ -42,7 +42,7 @@ def _make_sfield_3d(
 ) -> field_models.ScalarField_3D:
     return field_models.ScalarField_3D.from_3d_sarray(
         sarray_3d=numpy.ones(resolution),
-        uniform_domain_3d=_make_3d_uniform_domain(resolution),
+        uniform_grid_domain_3d=_make_3d_uniform_grid_domain(resolution),
         field_name=label,
         latex_label=label,
         sim_time=sim_time,
@@ -57,7 +57,7 @@ def _make_vfield_3d(
 ) -> field_models.VectorField_3D:
     return field_models.VectorField_3D.from_3d_varray(
         varray_3d=numpy.ones((3, ) + resolution),
-        uniform_domain_3d=_make_3d_uniform_domain(resolution),
+        uniform_grid_domain_3d=_make_3d_uniform_grid_domain(resolution),
         field_name=label,
         latex_label=label,
         sim_time=sim_time,
@@ -72,7 +72,7 @@ def _make_r2tfield_3d(
 ) -> field_models.RankTwoTensorField_3D:
     return field_models.RankTwoTensorField_3D.from_3d_r2tarray(
         r2tarray_3d=numpy.ones((3, 3) + resolution),
-        uniform_domain_3d=_make_3d_uniform_domain(resolution),
+        uniform_grid_domain_3d=_make_3d_uniform_grid_domain(resolution),
         field_name=label,
         latex_label=label,
         sim_time=sim_time,
@@ -131,18 +131,18 @@ class TestScalarField3D_Construction(unittest.TestCase):
             sfield.sim_time,
         )
 
-    def test_uniform_domain_is_stored(
+    def test_domain_is_stored(
         self,
     ):
-        domain = _make_3d_uniform_domain()
+        domain = _make_3d_uniform_grid_domain()
         sfield = field_models.ScalarField_3D.from_3d_sarray(
             sarray_3d=numpy.ones((4, 4, 4)),
-            uniform_domain_3d=domain,
+            uniform_grid_domain_3d=domain,
             field_name="q",
             latex_label="q",
         )
         self.assertEqual(
-            sfield.uniform_domain,
+            sfield.domain,
             domain,
         )
 
@@ -152,7 +152,7 @@ class TestScalarField3D_Construction(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             field_models.ScalarField_3D.from_3d_sarray(
                 sarray_3d=numpy.ones((4, 4, 4)),
-                uniform_domain_3d=_make_3d_uniform_domain(),
+                uniform_grid_domain_3d=_make_3d_uniform_grid_domain(),
                 field_name="",
                 latex_label="q",
             )
@@ -165,7 +165,7 @@ class TestScalarField3D_Construction(unittest.TestCase):
                 with self.assertRaises((TypeError, ValueError)):
                     field_models.ScalarField_3D.from_3d_sarray(
                         sarray_3d=numpy.ones((4, 4, 4)),
-                        uniform_domain_3d=_make_3d_uniform_domain(),
+                        uniform_grid_domain_3d=_make_3d_uniform_grid_domain(),
                         field_name=bad_name,
                         latex_label="q",
                     )
@@ -176,7 +176,7 @@ class TestScalarField3D_Construction(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             field_models.ScalarField_3D.from_3d_sarray(
                 sarray_3d=numpy.ones((4, 4)),  # pyright: ignore[reportArgumentType]
-                uniform_domain_3d=_make_3d_uniform_domain(),
+                uniform_grid_domain_3d=_make_3d_uniform_grid_domain(),
                 field_name="bad",
                 latex_label="bad",
             )
@@ -187,7 +187,7 @@ class TestScalarField3D_Construction(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             field_models.ScalarField_3D.from_3d_sarray(
                 sarray_3d=numpy.ones((4, 4, 4)),
-                uniform_domain_3d=_make_3d_uniform_domain(resolution=(8, 8, 8)),
+                uniform_grid_domain_3d=_make_3d_uniform_grid_domain(resolution=(8, 8, 8)),
                 field_name="bad",
                 latex_label="bad",
             )
@@ -274,10 +274,10 @@ class TestScalarField3D_Properties(unittest.TestCase):
         self,
     ):
         sarray = numpy.arange(24, dtype=float).reshape((2, 3, 4))
-        domain = _make_3d_uniform_domain(resolution=(2, 3, 4))
+        domain = _make_3d_uniform_grid_domain(resolution=(2, 3, 4))
         sfield = field_models.ScalarField_3D.from_3d_sarray(
             sarray_3d=sarray,
-            uniform_domain_3d=domain,
+            uniform_grid_domain_3d=domain,
             field_name="q",
             latex_label="q",
         )
@@ -325,7 +325,7 @@ class TestVectorField3D_Construction(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             field_models.VectorField_3D.from_3d_varray(
                 varray_3d=numpy.ones((2, 4, 4, 4)),  # pyright: ignore[reportArgumentType]
-                uniform_domain_3d=_make_3d_uniform_domain(),
+                uniform_grid_domain_3d=_make_3d_uniform_grid_domain(),
                 field_name="bad",
                 latex_label="bad",
             )
@@ -336,7 +336,7 @@ class TestVectorField3D_Construction(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             field_models.VectorField_3D.from_3d_varray(
                 varray_3d=numpy.ones((3, 4, 4)),  # pyright: ignore[reportArgumentType]
-                uniform_domain_3d=_make_3d_uniform_domain(),
+                uniform_grid_domain_3d=_make_3d_uniform_grid_domain(),
                 field_name="bad",
                 latex_label="bad",
             )
@@ -347,7 +347,7 @@ class TestVectorField3D_Construction(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             field_models.VectorField_3D.from_3d_varray(
                 varray_3d=numpy.ones((3, 4, 4, 4)),
-                uniform_domain_3d=_make_3d_uniform_domain(resolution=(8, 8, 8)),
+                uniform_grid_domain_3d=_make_3d_uniform_grid_domain(resolution=(8, 8, 8)),
                 field_name="bad",
                 latex_label="bad",
             )
@@ -358,7 +358,7 @@ class TestVectorField3D_Construction(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             field_models.VectorField_3D.from_3d_varray(
                 varray_3d=numpy.ones((3, 4, 4, 4)),
-                uniform_domain_3d=_make_3d_uniform_domain(),
+                uniform_grid_domain_3d=_make_3d_uniform_grid_domain(),
                 field_name="",
                 latex_label=r"\vec{q}",
             )
@@ -487,7 +487,7 @@ class TestRankTwoTensorField3D_Construction(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             field_models.RankTwoTensorField_3D.from_3d_r2tarray(
                 r2tarray_3d=numpy.ones((3, 2, 4, 4, 4)),  # pyright: ignore[reportArgumentType]
-                uniform_domain_3d=_make_3d_uniform_domain(),
+                uniform_grid_domain_3d=_make_3d_uniform_grid_domain(),
                 field_name="bad",
                 latex_label="bad",
             )
@@ -498,7 +498,7 @@ class TestRankTwoTensorField3D_Construction(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             field_models.RankTwoTensorField_3D.from_3d_r2tarray(
                 r2tarray_3d=numpy.ones((3, 4, 4, 4)),  # pyright: ignore[reportArgumentType]
-                uniform_domain_3d=_make_3d_uniform_domain(),
+                uniform_grid_domain_3d=_make_3d_uniform_grid_domain(),
                 field_name="bad",
                 latex_label="bad",
             )
@@ -509,7 +509,7 @@ class TestRankTwoTensorField3D_Construction(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             field_models.RankTwoTensorField_3D.from_3d_r2tarray(
                 r2tarray_3d=numpy.ones((3, 3, 4, 4, 4)),
-                uniform_domain_3d=_make_3d_uniform_domain(resolution=(8, 8, 8)),
+                uniform_grid_domain_3d=_make_3d_uniform_grid_domain(resolution=(8, 8, 8)),
                 field_name="bad",
                 latex_label="bad",
             )
@@ -569,7 +569,7 @@ class TestVectorField3D_GetVcomp(unittest.TestCase):
         self._varray = rng.standard_normal((3, ) + self._resolution)
         self._vfield = field_models.VectorField_3D.from_3d_varray(
             varray_3d=self._varray,
-            uniform_domain_3d=_make_3d_uniform_domain(self._resolution),
+            uniform_grid_domain_3d=_make_3d_uniform_grid_domain(self._resolution),
             field_name="q",
             latex_label=r"\vec{q}",
         )
@@ -678,7 +678,7 @@ class TestUnitVectorField3D(unittest.TestCase):
     ) -> field_models.VectorField_3D:
         return field_models.VectorField_3D.from_3d_varray(
             varray_3d=_make_unit_varray_3d(resolution),
-            uniform_domain_3d=_make_3d_uniform_domain(resolution),
+            uniform_grid_domain_3d=_make_3d_uniform_grid_domain(resolution),
             field_name="unit_v",
             latex_label="unit_v",
         )
@@ -725,7 +725,7 @@ class TestUnitVectorField3D(unittest.TestCase):
     ):
         vfield = field_models.VectorField_3D.from_3d_varray(
             varray_3d=_make_unit_varray_3d((4, 4, 4)),
-            uniform_domain_3d=_make_3d_uniform_domain(),
+            uniform_grid_domain_3d=_make_3d_uniform_grid_domain(),
             field_name="my_label",
             latex_label="my_label",
             sim_time=2.5,
@@ -741,8 +741,8 @@ class TestUnitVectorField3D(unittest.TestCase):
             2.5,
         )
         self.assertEqual(
-            uvfield.uniform_domain,
-            vfield.uniform_domain,
+            uvfield.domain,
+            vfield.domain,
         )
 
     def test_custom_tolerance_accepts_slightly_off_unit(
@@ -752,7 +752,7 @@ class TestUnitVectorField3D(unittest.TestCase):
         varray[0] *= 1.0001  # 0.01 percent deviation
         vfield = field_models.VectorField_3D.from_3d_varray(
             varray_3d=varray,
-            uniform_domain_3d=_make_3d_uniform_domain(),
+            uniform_grid_domain_3d=_make_3d_uniform_grid_domain(),
             field_name="approx_unit",
             latex_label="approx_unit",
         )
@@ -772,7 +772,7 @@ class TestUnitVectorField3D(unittest.TestCase):
         varray[0] *= 1.01  # 1 percent deviation
         vfield = field_models.VectorField_3D.from_3d_varray(
             varray_3d=varray,
-            uniform_domain_3d=_make_3d_uniform_domain(),
+            uniform_grid_domain_3d=_make_3d_uniform_grid_domain(),
             field_name="approx_unit",
             latex_label="approx_unit",
         )

@@ -24,10 +24,10 @@ from jormi.ww_fields.uniform_grid.fields_2d import (
 ##
 
 
-def _make_2d_uniform_domain(
+def _make_2d_uniform_grid_domain(
     resolution: tuple[int, int],
-) -> domain_models.UniformDomain_2D:
-    return domain_models.UniformDomain_2D(
+) -> domain_models.UniformGridDomain_2D:
+    return domain_models.UniformGridDomain_2D(
         periodicity=(True, True),
         resolution=resolution,
         domain_bounds=((0.0, 1.0), (0.0, 1.0)),
@@ -39,7 +39,7 @@ def _make_sfield(
 ) -> field_models.ScalarField_2D:
     return field_models.ScalarField_2D.from_2d_sarray(
         sarray_2d=sarray_2d,
-        uniform_domain_2d=_make_2d_uniform_domain(sarray_2d.shape),
+        uniform_grid_domain_2d=_make_2d_uniform_grid_domain(sarray_2d.shape),
         field_name="q",
         latex_label="q",
     )
@@ -50,7 +50,7 @@ def _make_vfield(
 ) -> field_models.VectorField_2D:
     return field_models.VectorField_2D.from_2d_varray(
         varray_2d=varray_2d,
-        uniform_domain_2d=_make_2d_uniform_domain(varray_2d.shape[1:]),
+        uniform_grid_domain_2d=_make_2d_uniform_grid_domain(varray_2d.shape[1:]),
         field_name="v",
         latex_label="v",
     )
@@ -62,7 +62,7 @@ def _make_vfield(
 
 
 class TestFieldMatchesArrayLevelKernel(unittest.TestCase):
-    """Confirm the field-level path (extracting fdata.farray + uniform_domain.resolution)
+    """Confirm the field-level path (extracting fdata.farray + domain.resolution)
     matches the array-level kernel exactly, for both scalar and vector fields."""
 
     def test_sfield_matches_array_level_kernel(

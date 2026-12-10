@@ -25,7 +25,7 @@ _RESOLUTION = (8, 8, 8)
 _DOMAIN_BOUNDS = ((0.0, 1.0), (0.0, 1.0), (0.0, 1.0))
 
 
-def _make_3d_uniform_domain(
+def _make_3d_uniform_grid_domain(
     *,
     resolution: tuple[int, int, int] = _RESOLUTION,
     domain_bounds: tuple[
@@ -33,8 +33,8 @@ def _make_3d_uniform_domain(
         tuple[float, float],
         tuple[float, float],
     ] = _DOMAIN_BOUNDS,
-) -> domain_models.UniformDomain_3D:
-    return domain_models.UniformDomain_3D(
+) -> domain_models.UniformGridDomain_3D:
+    return domain_models.UniformGridDomain_3D(
         periodicity=(True, True, True),
         resolution=resolution,
         domain_bounds=domain_bounds,
@@ -49,7 +49,7 @@ def _make_constant_sfield(
 ) -> field_models.ScalarField_3D:
     return field_models.ScalarField_3D.from_3d_sarray(
         sarray_3d=numpy.full(resolution, value),
-        uniform_domain_3d=_make_3d_uniform_domain(resolution=resolution),
+        uniform_grid_domain_3d=_make_3d_uniform_grid_domain(resolution=resolution),
         field_name=label,
         latex_label=label,
     )
@@ -73,7 +73,7 @@ def _make_constant_vfield(
     varray[2] = value_in_x2
     return field_models.VectorField_3D.from_3d_varray(
         varray_3d=varray,
-        uniform_domain_3d=_make_3d_uniform_domain(
+        uniform_grid_domain_3d=_make_3d_uniform_grid_domain(
             resolution=resolution,
             domain_bounds=domain_bounds,
         ),
@@ -142,8 +142,8 @@ class TestScalarFieldGradient(unittest.TestCase):
                 sfield_3d=sfield,
                 field_name="grad_q",
                 latex_label=r"\nabla q",
-            ).uniform_domain,
-            sfield.uniform_domain,
+            ).domain,
+            sfield.domain,
         )
 
     def test_gradient_result_has_same_resolution(
@@ -164,7 +164,7 @@ class TestScalarFieldGradient(unittest.TestCase):
     ):
         sfield = field_models.ScalarField_3D.from_3d_sarray(
             sarray_3d=numpy.ones(_RESOLUTION),
-            uniform_domain_3d=_make_3d_uniform_domain(),
+            uniform_grid_domain_3d=_make_3d_uniform_grid_domain(),
             field_name="q",
             latex_label="q",
             sim_time=2.5,
@@ -230,8 +230,8 @@ class TestVectorFieldMagnitude(unittest.TestCase):
                 vfield_3d=vfield,
                 field_name="q_magnitude",
                 latex_label=r"|\vec{q}|",
-            ).uniform_domain,
-            vfield.uniform_domain,
+            ).domain,
+            vfield.domain,
         )
 
 
@@ -360,8 +360,8 @@ class TestVectorFieldDivergence(unittest.TestCase):
                 vfield_3d=vfield,
                 field_name="div_q",
                 latex_label=r"\nabla\cdot\vec{q}",
-            ).uniform_domain,
-            vfield.uniform_domain,
+            ).domain,
+            vfield.domain,
         )
 
     def test_divergence_result_has_same_resolution(
@@ -386,7 +386,7 @@ class TestVectorFieldDivergence(unittest.TestCase):
     ):
         vfield = field_models.VectorField_3D.from_3d_varray(
             varray_3d=numpy.ones((3, ) + _RESOLUTION),
-            uniform_domain_3d=_make_3d_uniform_domain(),
+            uniform_grid_domain_3d=_make_3d_uniform_grid_domain(),
             field_name="q",
             latex_label=r"\vec{q}",
             sim_time=1.0,
@@ -456,8 +456,8 @@ class TestVectorFieldCurl(unittest.TestCase):
                 vfield_3d=vfield,
                 field_name="curl_q",
                 latex_label=r"\nabla\times\vec{q}",
-            ).uniform_domain,
-            vfield.uniform_domain,
+            ).domain,
+            vfield.domain,
         )
 
     def test_curl_result_has_same_resolution(
@@ -482,7 +482,7 @@ class TestVectorFieldCurl(unittest.TestCase):
     ):
         vfield = field_models.VectorField_3D.from_3d_varray(
             varray_3d=numpy.ones((3, ) + _RESOLUTION),
-            uniform_domain_3d=_make_3d_uniform_domain(),
+            uniform_grid_domain_3d=_make_3d_uniform_grid_domain(),
             field_name="q",
             latex_label=r"\vec{q}",
             sim_time=3.0,
@@ -552,8 +552,8 @@ class TestVectorFieldGrad(unittest.TestCase):
                 vfield_3d=vfield,
                 field_name="grad_q",
                 latex_label=r"\nabla\vec{q}",
-            ).uniform_domain,
-            vfield.uniform_domain,
+            ).domain,
+            vfield.domain,
         )
 
     def test_grad_result_has_expected_shape(
@@ -597,7 +597,7 @@ class TestVectorFieldGrad(unittest.TestCase):
     ):
         vfield = field_models.VectorField_3D.from_3d_varray(
             varray_3d=numpy.ones((3, ) + _RESOLUTION),
-            uniform_domain_3d=_make_3d_uniform_domain(),
+            uniform_grid_domain_3d=_make_3d_uniform_grid_domain(),
             field_name="q",
             latex_label=r"\vec{q}",
             sim_time=4.0,

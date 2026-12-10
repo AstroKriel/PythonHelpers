@@ -25,10 +25,10 @@ from jormi.ww_fields.uniform_grid.fields_3d import (
 ##
 
 
-def _make_3d_uniform_domain(
+def _make_3d_uniform_grid_domain(
     resolution: tuple[int, int, int],
-) -> domain_models.UniformDomain_3D:
-    return domain_models.UniformDomain_3D(
+) -> domain_models.UniformGridDomain_3D:
+    return domain_models.UniformGridDomain_3D(
         periodicity=(True, True, True),
         resolution=resolution,
         domain_bounds=((0.0, 1.0), (0.0, 1.0), (0.0, 1.0)),
@@ -41,7 +41,7 @@ def _make_sfield(
     resolution = sarray_3d.shape
     return field_models.ScalarField_3D.from_3d_sarray(
         sarray_3d=sarray_3d,
-        uniform_domain_3d=_make_3d_uniform_domain(resolution),
+        uniform_grid_domain_3d=_make_3d_uniform_grid_domain(resolution),
         field_name="q",
         latex_label="q",
     )
@@ -67,7 +67,7 @@ def _make_vfield(
     resolution = varray_3d.shape[1:]
     return field_models.VectorField_3D.from_3d_varray(
         varray_3d=varray_3d,
-        uniform_domain_3d=_make_3d_uniform_domain(resolution),
+        uniform_grid_domain_3d=_make_3d_uniform_grid_domain(resolution),
         field_name="v",
         latex_label="v",
     )
@@ -79,7 +79,7 @@ def _make_r2tfield(
     resolution = r2tarray_3d.shape[2:]
     return field_models.RankTwoTensorField_3D.from_3d_r2tarray(
         r2tarray_3d=r2tarray_3d,
-        uniform_domain_3d=_make_3d_uniform_domain(resolution),
+        uniform_grid_domain_3d=_make_3d_uniform_grid_domain(resolution),
         field_name="grad_v",
         latex_label="grad_v",
     )
@@ -300,7 +300,7 @@ class TestVectorPureModeBinPlacement(unittest.TestCase):
 class TestRankTwoTensorFieldSpectrum(unittest.TestCase):
     """Spectrum of an actual velocity-gradient tensor field, cross-checked against
     computing directly from the raw farray, to confirm the field-level path (extracting
-    fdata.farray + uniform_domain.resolution) matches the array-level kernel exactly."""
+    fdata.farray + domain.resolution) matches the array-level kernel exactly."""
 
     def test_matches_array_level_kernel(
         self,
@@ -310,7 +310,7 @@ class TestRankTwoTensorFieldSpectrum(unittest.TestCase):
         rng = numpy.random.default_rng(5)
         vfield = field_models.VectorField_3D.from_3d_varray(
             varray_3d=rng.standard_normal((3, *resolution_3d)),
-            uniform_domain_3d=_make_3d_uniform_domain(resolution_3d),
+            uniform_grid_domain_3d=_make_3d_uniform_grid_domain(resolution_3d),
             field_name="v",
             latex_label="v",
         )

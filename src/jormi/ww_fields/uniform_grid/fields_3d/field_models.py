@@ -34,7 +34,7 @@ class ScalarField_3D(_field_models.Field):
     """3D scalar field: num_ranks=0, num_comps=1, num_sdims=3."""
 
     fdata: _field_data.ScalarFieldData_3D
-    uniform_domain: domain_models.UniformDomain_3D
+    domain: domain_models.UniformGridDomain_3D
 
     def __post_init__(
         self,
@@ -50,15 +50,15 @@ class ScalarField_3D(_field_models.Field):
         cls,
         *,
         sarray_3d: NDArray[Any],
-        uniform_domain_3d: domain_models.UniformDomain_3D,
+        uniform_grid_domain_3d: domain_models.UniformGridDomain_3D,
         field_name: str,
         latex_label: str,
         sim_time: float | None = None,
     ) -> "ScalarField_3D":
-        """Construct a 3D scalar field directly from a (num_x0_cells, num_x1_cells, num_x2_cells) ndarray and a 3D UniformDomain."""
+        """Construct a 3D scalar field directly from a (num_x0_cells, num_x1_cells, num_x2_cells) ndarray and a 3D UniformGridDomain."""
         return cls._from_farray(
             farray=sarray_3d,
-            uniform_domain=uniform_domain_3d,
+            domain=uniform_grid_domain_3d,
             field_name=field_name,
             latex_label=latex_label,
             sim_time=sim_time,
@@ -72,7 +72,7 @@ class VectorField_3D(_field_models.Field):
     """3D vector field: num_ranks=1, num_comps=3, num_sdims=3."""
 
     fdata: _field_data.VectorFieldData_3D
-    uniform_domain: domain_models.UniformDomain_3D
+    domain: domain_models.UniformGridDomain_3D
     comp_axes: cartesian_axes.AxisTuple_3D = cartesian_axes.DEFAULT_3D_AXES_ORDER
 
     def __post_init__(
@@ -110,15 +110,15 @@ class VectorField_3D(_field_models.Field):
         cls,
         *,
         varray_3d: NDArray[Any],
-        uniform_domain_3d: domain_models.UniformDomain_3D,
+        uniform_grid_domain_3d: domain_models.UniformGridDomain_3D,
         field_name: str,
         latex_label: str,
         sim_time: float | None = None,
     ) -> "VectorField_3D":
-        """Construct a 3D vector field directly from a (3, num_x0_cells, num_x1_cells, num_x2_cells) ndarray and a 3D UniformDomain."""
+        """Construct a 3D vector field directly from a (3, num_x0_cells, num_x1_cells, num_x2_cells) ndarray and a 3D UniformGridDomain."""
         return cls._from_farray(
             farray=varray_3d,
-            uniform_domain=uniform_domain_3d,
+            domain=uniform_grid_domain_3d,
             field_name=field_name,
             latex_label=latex_label,
             sim_time=sim_time,
@@ -174,7 +174,7 @@ class UnitVectorField_3D(VectorField_3D):
     ) -> Self:
         return cls(
             fdata=vfield_3d.fdata,
-            uniform_domain=vfield_3d.uniform_domain,
+            domain=vfield_3d.domain,
             field_name=vfield_3d.field_name,
             latex_label=vfield_3d.latex_label,
             comp_axes=vfield_3d.comp_axes,
@@ -188,7 +188,7 @@ class RankTwoTensorField_3D(_field_models.Field):
     """3D rank-2 tensor field: num_ranks=2, num_comps=9, num_sdims=3."""
 
     fdata: _field_data.Rank2TensorData_3D
-    uniform_domain: domain_models.UniformDomain_3D
+    domain: domain_models.UniformGridDomain_3D
 
     def __post_init__(
         self,
@@ -204,15 +204,15 @@ class RankTwoTensorField_3D(_field_models.Field):
         cls,
         *,
         r2tarray_3d: NDArray[Any],
-        uniform_domain_3d: domain_models.UniformDomain_3D,
+        uniform_grid_domain_3d: domain_models.UniformGridDomain_3D,
         field_name: str,
         latex_label: str,
         sim_time: float | None = None,
     ) -> "RankTwoTensorField_3D":
-        """Construct a 3D rank-2 tensor field directly from a (3, 3, num_x0_cells, num_x1_cells, num_x2_cells) ndarray and a 3D UniformDomain."""
+        """Construct a 3D rank-2 tensor field directly from a (3, 3, num_x0_cells, num_x1_cells, num_x2_cells) ndarray and a 3D UniformGridDomain."""
         return cls._from_farray(
             farray=r2tarray_3d,
-            uniform_domain=uniform_domain_3d,
+            domain=uniform_grid_domain_3d,
             field_name=field_name,
             latex_label=latex_label,
             sim_time=sim_time,
@@ -290,40 +290,40 @@ def ensure_3d_r2tfield(
     )
 
 
-def ensure_3d_uniform_domain_matches_sfield(
+def ensure_3d_uniform_grid_domain_matches_sfield(
     *,
     sfield_3d: ScalarField_3D,
-    uniform_domain_3d: domain_models.UniformDomain_3D,
-    domain_name: str = "<uniform_domain_3d>",
+    uniform_grid_domain_3d: domain_models.UniformGridDomain_3D,
+    domain_name: str = "<uniform_grid_domain_3d>",
     sfield_name: str = "<sfield_3d>",
 ) -> None:
-    """Ensure UniformDomain matches a 3D ScalarField_3D."""
+    """Ensure UniformGridDomain matches a 3D ScalarField_3D."""
     ensure_3d_sfield(
         sfield_3d=sfield_3d,
         param_name=sfield_name,
     )
-    _field_models.ensure_uniform_domain_matches_field(
-        uniform_domain=uniform_domain_3d,
+    _field_models.ensure_domain_matches_field(
+        domain=uniform_grid_domain_3d,
         field=sfield_3d,
         domain_name=domain_name,
         field_name=sfield_name,
     )
 
 
-def ensure_3d_uniform_domain_matches_vfield(
+def ensure_3d_uniform_grid_domain_matches_vfield(
     *,
-    uniform_domain_3d: domain_models.UniformDomain_3D,
+    uniform_grid_domain_3d: domain_models.UniformGridDomain_3D,
     vfield_3d: VectorField_3D,
-    domain_name: str = "<uniform_domain_3d>",
+    domain_name: str = "<uniform_grid_domain_3d>",
     vfield_name: str = "<vfield_3d>",
 ) -> None:
-    """Ensure UniformDomain matches a 3D VectorField_3D."""
+    """Ensure UniformGridDomain matches a 3D VectorField_3D."""
     ensure_3d_vfield(
         vfield_3d=vfield_3d,
         param_name=vfield_name,
     )
-    _field_models.ensure_uniform_domain_matches_field(
-        uniform_domain=uniform_domain_3d,
+    _field_models.ensure_domain_matches_field(
+        domain=uniform_grid_domain_3d,
         field=vfield_3d,
         domain_name=domain_name,
         field_name=vfield_name,
@@ -356,14 +356,14 @@ def ensure_same_3d_field_shape(
     )
 
 
-def ensure_same_3d_field_uniform_domains(
+def ensure_same_3d_field_domains(
     *,
     field_3d_a: _field_models.Field,
     field_3d_b: _field_models.Field,
     field_name_a: str = "<field_3d_a>",
     field_name_b: str = "<field_3d_b>",
 ) -> None:
-    """Ensure two 3D Field instances have matching UniformDomain objects."""
+    """Ensure two 3D Field instances have matching UniformGridDomain objects."""
     _field_models.ensure_field_metadata(
         field=field_3d_a,
         param_name=field_name_a,
@@ -374,27 +374,27 @@ def ensure_same_3d_field_uniform_domains(
         param_name=field_name_b,
         num_sdims=3,
     )
-    if field_3d_a.uniform_domain != field_3d_b.uniform_domain:
+    if field_3d_a.domain != field_3d_b.domain:
         raise ValueError(
-            f"`{field_name_a}.uniform_domain` must match `{field_name_b}.uniform_domain`.",
+            f"`{field_name_a}.domain` must match `{field_name_b}.domain`.",
         )
 
 
-def ensure_same_3d_field_shape_and_uniform_domains(
+def ensure_same_3d_field_shape_and_domains(
     *,
     field_3d_a: _field_models.Field,
     field_3d_b: _field_models.Field,
     field_name_a: str = "<field_3d_a>",
     field_name_b: str = "<field_3d_b>",
 ) -> None:
-    """Ensure two 3D Field instances have matching data shapes and UniformDomains."""
+    """Ensure two 3D Field instances have matching data shapes and domains."""
     ensure_same_3d_field_shape(
         field_3d_a=field_3d_a,
         field_3d_b=field_3d_b,
         field_name_a=field_name_a,
         field_name_b=field_name_b,
     )
-    ensure_same_3d_field_uniform_domains(
+    ensure_same_3d_field_domains(
         field_3d_a=field_3d_a,
         field_3d_b=field_3d_b,
         field_name_a=field_name_a,

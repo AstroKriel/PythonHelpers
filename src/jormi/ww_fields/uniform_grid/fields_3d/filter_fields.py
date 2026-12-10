@@ -52,7 +52,7 @@ def compute_bandpass_filtered_field(
     )
     filtered_farray_3d = _filter_farrays.compute_bandpass_filtered_farray(
         farray_3d=field_3d.fdata.farray,
-        resolution_3d=field_3d.uniform_domain.resolution,
+        resolution_3d=field_3d.domain.resolution,
         num_ranks=field_3d.fdata.num_ranks,
         k_min=k_min,
         k_max=k_max,

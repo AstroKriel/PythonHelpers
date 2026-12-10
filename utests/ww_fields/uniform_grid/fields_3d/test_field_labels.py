@@ -22,8 +22,8 @@ from jormi.ww_plots import latex_labels
 _RESOLUTION = (4, 4, 4)
 
 
-def _make_3d_uniform_domain() -> domain_models.UniformDomain_3D:
-    return domain_models.UniformDomain_3D(
+def _make_3d_uniform_grid_domain() -> domain_models.UniformGridDomain_3D:
+    return domain_models.UniformGridDomain_3D(
         periodicity=(True, True, True),
         resolution=_RESOLUTION,
         domain_bounds=((0.0, 1.0), (0.0, 1.0), (0.0, 1.0)),
@@ -33,7 +33,7 @@ def _make_3d_uniform_domain() -> domain_models.UniformDomain_3D:
 def _make_sfield_3d() -> field_models.ScalarField_3D:
     return field_models.ScalarField_3D.from_3d_sarray(
         sarray_3d=numpy.ones(_RESOLUTION),
-        uniform_domain_3d=_make_3d_uniform_domain(),
+        uniform_grid_domain_3d=_make_3d_uniform_grid_domain(),
         field_name="density",
         latex_label=r"\rho",
     )
@@ -42,7 +42,7 @@ def _make_sfield_3d() -> field_models.ScalarField_3D:
 def _make_vfield_3d() -> field_models.VectorField_3D:
     return field_models.VectorField_3D.from_3d_varray(
         varray_3d=numpy.ones((3, ) + _RESOLUTION),
-        uniform_domain_3d=_make_3d_uniform_domain(),
+        uniform_grid_domain_3d=_make_3d_uniform_grid_domain(),
         field_name="velocity",
         latex_label=r"\vec{v}",
     )

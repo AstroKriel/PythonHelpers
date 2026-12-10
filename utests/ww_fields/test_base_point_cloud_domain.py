@@ -51,39 +51,39 @@ class TestConstruction(unittest.TestCase):
     def test_num_cells_counts_the_trailing_axis(
         self,
     ):
-        pointcloud_domain = _make_point_cloud_domain(
+        point_cloud_domain = _make_point_cloud_domain(
             num_cells=50,
             with_volumes=False,
         )
         self.assertEqual(
-            pointcloud_domain.num_cells,
+            point_cloud_domain.num_cells,
             50,
         )
         self.assertEqual(
-            pointcloud_domain.expected_sdims_shape,
+            point_cloud_domain.expected_sdims_shape,
             (50, ),
         )
 
     def test_total_cell_volume_sums_volumes(
         self,
     ):
-        pointcloud_domain = _make_point_cloud_domain(
+        point_cloud_domain = _make_point_cloud_domain(
             num_cells=50,
             with_volumes=True,
         )
         self.assertAlmostEqual(
-            pointcloud_domain.total_cell_volume,
+            point_cloud_domain.total_cell_volume,
             1.0,
         )
 
     def test_kdtree_indexes_cells(
         self,
     ):
-        pointcloud_domain = _make_point_cloud_domain(
+        point_cloud_domain = _make_point_cloud_domain(
             num_cells=50,
             with_volumes=False,
         )
-        _distance, nearest_index = pointcloud_domain.kdtree.query(pointcloud_domain.positions[:, 7])
+        _distance, nearest_index = point_cloud_domain.kdtree.query(point_cloud_domain.positions[:, 7])
         self.assertEqual(
             nearest_index,
             7,
