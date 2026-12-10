@@ -11,7 +11,7 @@ import numpy
 from numpy.typing import NDArray
 
 ## local
-from jormi.ww_arrays import compute_array_stats
+from jormi.ww_arrays import guard_nonfinite_values
 from jormi.ww_arrays.uniform_grid.farrays_3d import (
     difference_sarrays,
     farray_types,
@@ -677,13 +677,13 @@ def compute_varray_normalized(
         farray=out_varray_3d,
         dtype=dtype,
     )
-    with compute_array_stats.suppress_divide_warnings():
+    with guard_nonfinite_values.suppress_divide_warnings():
         numpy.divide(
             varray_3d,
             v_magn_sarray_3d[numpy.newaxis, ...],
             out=out_varray_3d,
         )
-    compute_array_stats.make_nonfinites_zero(out_varray_3d)
+    guard_nonfinite_values.make_nonfinites_zero(out_varray_3d)
     return out_varray_3d
 
 

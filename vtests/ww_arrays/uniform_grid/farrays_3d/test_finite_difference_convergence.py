@@ -14,7 +14,7 @@ import numpy
 
 ## local
 from jormi import ww_lists
-from jormi.ww_arrays import compute_array_stats
+from jormi.ww_arrays import compute_norms
 from jormi.ww_arrays.uniform_grid.farrays_3d import difference_sarrays
 from jormi.ww_data import fit_series
 from jormi.ww_io import manage_log
@@ -231,7 +231,7 @@ class TestFiniteDifferenceConvergence:
                     y_values=y_values,
                     dydx_fn=dydx_fn,
                 )
-                rms_error = compute_array_stats.compute_rms(dydx_exact - dydx_approx)
+                rms_error = compute_norms.compute_rms(dydx_exact - dydx_approx)
                 rms_errors.append(rms_error)
             has_converged = self._check_convergence(
                 panel_grid=panel_grid,

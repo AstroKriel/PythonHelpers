@@ -16,7 +16,7 @@ from matplotlib import ticker as mpl_ticker
 
 ## local
 from jormi import ww_lists
-from jormi.ww_arrays import compute_array_stats
+from jormi.ww_arrays import estimate_distributions
 from jormi.ww_io import manage_log
 from jormi.ww_plots import annotate_panel, manage_figure, style_figure
 from jormi.ww_types import box_positions
@@ -153,7 +153,7 @@ class TestEstimated1DPDFs:
     ) -> list[int]:
         failed_bins: list[int] = []
         for num_bins in self.bin_counts_to_test:
-            result = compute_array_stats.estimate_pdf(
+            result = estimate_distributions.estimate_pdf(
                 values=pdf_samples,
                 num_bins=num_bins,
             )

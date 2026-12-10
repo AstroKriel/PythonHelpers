@@ -11,20 +11,70 @@ import unittest
 import numpy
 
 ## local
-from jormi.ww_arrays import compute_array_stats
+from jormi.ww_arrays import compute_norms
 
 ##
-## === TEST SUITE
+## === TEST SUITES
 ##
 
 
-class Tests(unittest.TestCase):
+class TestComputeRms(unittest.TestCase):
+
+    def test_uniform_array(
+        self,
+    ) -> None:
+        self.assertAlmostEqual(
+            compute_norms.compute_rms(
+                numpy.full(
+                    4,
+                    3.0,
+                ),
+            ),
+            3.0,
+        )
+
+    def test_zero_array(
+        self,
+    ) -> None:
+        self.assertAlmostEqual(
+            compute_norms.compute_rms(numpy.zeros(4)),
+            0.0,
+        )
+
+    def test_known_case(
+        self,
+    ) -> None:
+        ## rms([3, 4]) = sqrt((9 + 16) / 2) = sqrt(12.5)
+        self.assertAlmostEqual(
+            compute_norms.compute_rms(numpy.array([3.0, 4.0])),
+            numpy.sqrt(12.5),
+        )
+
+    def test_returns_float(
+        self,
+    ) -> None:
+        self.assertIsInstance(
+            compute_norms.compute_rms(numpy.array([1.0, 2.0])),
+            float,
+        )
+
+    def test_sign_cancels_in_square(
+        self,
+    ) -> None:
+        ## rms([-1, 1, -1, 1]) = 1.0
+        self.assertAlmostEqual(
+            compute_norms.compute_rms(numpy.array([-1.0, 1.0, -1.0, 1.0])),
+            1.0,
+        )
+
+
+class TestComputePNorm(unittest.TestCase):
 
     def test_l2_norm(
         self,
     ):
         ## Euclidean distance
-        array_output = compute_array_stats.compute_p_norm(
+        array_output = compute_norms.compute_p_norm(
             array_a=[1, 2, 3],
             array_b=[4, 5, 6],
             p_norm=2,
@@ -35,7 +85,7 @@ class Tests(unittest.TestCase):
             expected_output,
             places=5,
         )
-        array_output = compute_array_stats.compute_p_norm(
+        array_output = compute_norms.compute_p_norm(
             array_a=[1, 2, 3],
             array_b=[1, 2, 3],
             p_norm=2,
@@ -46,7 +96,7 @@ class Tests(unittest.TestCase):
             expected_output,
         )
         with self.assertRaises(ValueError):
-            compute_array_stats.compute_p_norm(
+            compute_norms.compute_p_norm(
                 array_a=[],
                 array_b=[1, 2, 3],
                 p_norm=2,
@@ -56,7 +106,7 @@ class Tests(unittest.TestCase):
         self,
     ):
         ## Manhattan distance
-        array_output = compute_array_stats.compute_p_norm(
+        array_output = compute_norms.compute_p_norm(
             array_a=[1, 2, 3],
             array_b=[4, 5, 6],
             p_norm=1,
@@ -66,7 +116,7 @@ class Tests(unittest.TestCase):
             array_output,
             expected_output,
         )
-        array_output = compute_array_stats.compute_p_norm(
+        array_output = compute_norms.compute_p_norm(
             array_a=[1, 2, 3],
             array_b=[1, 2, 3],
             p_norm=1,
@@ -80,7 +130,7 @@ class Tests(unittest.TestCase):
     def test_l0_norm(
         self,
     ):
-        array_output = compute_array_stats.compute_p_norm(
+        array_output = compute_norms.compute_p_norm(
             array_a=[1, 0, 3],
             array_b=[1, 3, 3],
             p_norm=0,
@@ -90,7 +140,7 @@ class Tests(unittest.TestCase):
             array_output,
             expected_output,
         )
-        array_output = compute_array_stats.compute_p_norm(
+        array_output = compute_norms.compute_p_norm(
             array_a=[1, 2, 3],
             array_b=[1, 2, 3],
             p_norm=0,
@@ -104,7 +154,7 @@ class Tests(unittest.TestCase):
     def test_infinity_norm(
         self,
     ):
-        array_output = compute_array_stats.compute_p_norm(
+        array_output = compute_norms.compute_p_norm(
             array_a=[1, 2, 3],
             array_b=[4, 5, 6],
             p_norm=numpy.inf,
@@ -114,7 +164,7 @@ class Tests(unittest.TestCase):
             array_output,
             expected_output,
         )
-        array_output = compute_array_stats.compute_p_norm(
+        array_output = compute_norms.compute_p_norm(
             array_a=[1, 2, 3],
             array_b=[1, 2, 3],
             p_norm=numpy.inf,
@@ -128,7 +178,7 @@ class Tests(unittest.TestCase):
     def test_normalisation(
         self,
     ):
-        array_output = compute_array_stats.compute_p_norm(
+        array_output = compute_norms.compute_p_norm(
             array_a=[1, 2, 3],
             array_b=[4, 5, 6],
             p_norm=1,
@@ -140,7 +190,7 @@ class Tests(unittest.TestCase):
             expected_output,
             places=5,
         )
-        array_output = compute_array_stats.compute_p_norm(
+        array_output = compute_norms.compute_p_norm(
             array_a=[1, 2, 3],
             array_b=[4, 5, 6],
             p_norm=2,
@@ -157,13 +207,13 @@ class Tests(unittest.TestCase):
         self,
     ):
         with self.assertRaises(ValueError):
-            compute_array_stats.compute_p_norm(
+            compute_norms.compute_p_norm(
                 array_a=[1, 2, 3],
                 array_b=[4, 5, 6],
                 p_norm=-1,
             )
         with self.assertRaises(TypeError):
-            compute_array_stats.compute_p_norm(
+            compute_norms.compute_p_norm(
                 array_a=[1, 2, 3],
                 array_b=[4, 5, 6],
                 p_norm="invalid",  # pyright: ignore[reportArgumentType]
@@ -173,7 +223,7 @@ class Tests(unittest.TestCase):
         self,
     ):
         for norm_order in [0, 1, 2, numpy.inf]:
-            array_output = compute_array_stats.compute_p_norm(
+            array_output = compute_norms.compute_p_norm(
                 array_a=[1, 2, 3],
                 array_b=[1, 2, 3],
                 p_norm=norm_order,
@@ -189,7 +239,7 @@ class Tests(unittest.TestCase):
     ):
         for norm_order in [0, 1, 2, numpy.inf]:
             with self.assertRaises(ValueError):
-                compute_array_stats.compute_p_norm(
+                compute_norms.compute_p_norm(
                     array_a=[],
                     array_b=[1, 2, 3],
                     p_norm=norm_order,
@@ -199,7 +249,7 @@ class Tests(unittest.TestCase):
         self,
     ):
         with self.assertRaises(ValueError):
-            compute_array_stats.compute_p_norm(
+            compute_norms.compute_p_norm(
                 array_a=[1, 2, 3],
                 array_b=[1, 2],
                 p_norm=2,
