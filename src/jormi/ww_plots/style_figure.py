@@ -16,6 +16,8 @@ from collections import abc as collections_abc
 import cycler
 import matplotlib
 
+from matplotlib import typing as mpl_typing
+
 ## local
 from jormi.ww_io import manage_log
 from jormi.ww_types import box_positions
@@ -80,7 +82,7 @@ class ThemeParams:
 
     def as_rc_params(
         self,
-    ) -> dict[str, object]:
+    ) -> dict[mpl_typing.RcKeyType, object]:
         """Map each colour onto the Matplotlib rcParams that consume it."""
         return {
             "figure.facecolor": self.background_color,
@@ -193,7 +195,7 @@ class LatexParams:
 
     def as_rc_params(
         self,
-    ) -> dict[str, object]:
+    ) -> dict[mpl_typing.RcKeyType, object]:
         """
         Map the typesetting onto the Matplotlib rcParams that consume it.
 
@@ -343,7 +345,7 @@ class TextSizeParams:
 
     def as_rc_params(
         self,
-    ) -> dict[str, object]:
+    ) -> dict[mpl_typing.RcKeyType, object]:
         """Map each kind of text onto the Matplotlib rcParams that consume it."""
         return {
             "font.size": self.axis_label_size_pt,
@@ -398,7 +400,7 @@ class ArtistParams:
 
     def as_rc_params(
         self,
-    ) -> dict[str, object]:
+    ) -> dict[mpl_typing.RcKeyType, object]:
         """Map each mark onto the Matplotlib rcParams that consume it."""
         return {
             "lines.linewidth": self.line_width_pt,
@@ -454,7 +456,7 @@ class FrameParams:
 
     def as_rc_params(
         self,
-    ) -> dict[str, object]:
+    ) -> dict[mpl_typing.RcKeyType, object]:
         """Map each part of the frame onto the Matplotlib rcParams that consume it."""
         tick_direction = "in" if self.ticks_point_inward else "out"
         return {
@@ -529,7 +531,7 @@ class LegendParams:
 
     def as_rc_params(
         self,
-    ) -> dict[str, object]:
+    ) -> dict[mpl_typing.RcKeyType, object]:
         """Map the legend style onto the Matplotlib rcParams that consume it."""
         return {
             "legend.labelspacing": self.entry_row_gap_em,
@@ -587,7 +589,7 @@ class SaveParams:
 
     def as_rc_params(
         self,
-    ) -> dict[str, object]:
+    ) -> dict[mpl_typing.RcKeyType, object]:
         """Map the save style onto the Matplotlib rcParams that consume it."""
         return {
             "savefig.dpi": self.pixels_per_cm * CM_PER_INCH,
@@ -814,7 +816,7 @@ class FigureParams:
 
     def as_rc_params(
         self,
-    ) -> dict[str, object]:
+    ) -> dict[mpl_typing.RcKeyType, object]:
         """
         Gather the rcParams every group produces.
 

@@ -521,11 +521,14 @@ def _compute_panel_pixel_bounding_box(
 def _compute_content_pixel_bounding_box(
     *,
     figure: mpl_figure.Figure,
-    extra_artists: list[mpl_artist.Artist],
+    extra_artists: collections_abc.Sequence[mpl_artist.Artist],
     renderer: mpl_backend_bases.RendererBase,
 ) -> mpl_transforms.Bbox:
     """The rendered extent every panel and figure-level artist shares (in pixels)."""
-    panel_content_bounding_boxes = [panel.get_tightbbox(renderer) for panel in figure.axes]
+    panel_tight_bounding_boxes = [panel.get_tightbbox(renderer) for panel in figure.axes]
+    panel_content_bounding_boxes = [
+        _bounding_box for _bounding_box in panel_tight_bounding_boxes if _bounding_box is not None
+    ]
     extra_content_bounding_boxes = [artist.get_window_extent(renderer) for artist in extra_artists]
     return mpl_transforms.Bbox.union(panel_content_bounding_boxes + extra_content_bounding_boxes)
 
@@ -1087,7 +1090,6 @@ def _compute_figure_margins(
 
 def _reposition_colorbars(
     *,
-    figure: mpl_figure.Figure,
     resolved_layout: ResolvedLayout,
     figure_width_pt: float,
     figure_height_pt: float,
@@ -1194,7 +1196,6 @@ def fit_figure_to_content(
     )
     ## the panels have moved, so every colorbar is placed again against where they are now
     _reposition_colorbars(
-        figure=figure,
         resolved_layout=resolved_layout,
         figure_width_pt=figure_width_pt,
         figure_height_pt=figure_height_pt,

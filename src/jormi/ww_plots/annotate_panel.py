@@ -13,6 +13,7 @@ import numpy
 from matplotlib import collections as mpl_collections
 from matplotlib import legend as mpl_legend
 from matplotlib import lines as mpl_lines
+from matplotlib import typing as mpl_typing
 from numpy import typing as numpy_typing
 
 ## local
@@ -38,7 +39,7 @@ _VALID_MARKERS: list[str] = [
     "^",  # triangle up
     "v",  # triangle down
 ]
-_VALID_LINES: list[str] = [
+_VALID_LINES: list[mpl_typing.LineStyleType] = [
     "-",  # solid
     "--",  # dashed
     "-.",  # dash-dot
