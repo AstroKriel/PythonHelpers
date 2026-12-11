@@ -214,6 +214,23 @@ def _compute_colorbar_gap_fraction(
     return resolved_gap_pt / figure_length_pt
 
 
+def _compute_colorbar_inner_gap_fraction(
+    *,
+    panel: manage_figure.Panel,
+    colorbar_side: _Side,
+    colorbar_inner_gap_pt: float,
+) -> float:
+    """Convert the gap between two bars sharing an edge (in pt) into the share of the figure along that edge."""
+    figure = manage_figure.get_figure(
+        panels=[panel],
+        param_name="panel",
+    )
+    figure_size = manage_figure.FigureSize(figure=figure)
+    is_beside_panel = colorbar_side in (_Side.Left, _Side.Right)
+    figure_edge_length_pt = figure_size.height_pt if is_beside_panel else figure_size.width_pt
+    return colorbar_inner_gap_pt / figure_edge_length_pt
+
+
 def _place_colorbar_label_and_ticks(
     *,
     colorbar: mpl_colorbar.Colorbar,
@@ -262,6 +279,8 @@ def add_colorbar(
     label: str | None = None,
     colorbar_side: box_positions.Positions.PositionLike = box_positions.Positions.Side.Right,
     colorbar_length_fraction: float = 1.0,
+    colorbar_alignment: box_positions.Positions.PositionLike = box_positions.Positions.Center.Center,
+    colorbar_inner_gap_pt: float = 0.0,
     colorbar_aspect_ratio: float | None = None,
     colorbar_gap_pt: float | None = None,
     label_gap_pt: float | None = None,
@@ -273,7 +292,10 @@ def add_colorbar(
 
     `colorbar_length_fraction` is a share of what the bar describes; `colorbar_aspect_ratio`
     is its length over its thickness, so a bar keeps its proportions whatever it spans.
-    `colorbar_gap_pt` defaults to the panel gap the figure already uses, `text_size_pt` to
+    `colorbar_alignment` places a shortened bar along its edge: centred by default, or flush
+    with one end, so two bars can share an edge; `colorbar_inner_gap_pt` then shortens such a bar
+    at its other end by half that gap, so two bars of length 0.5 sit that gap apart, kept exact
+    when the figure is fitted. `colorbar_gap_pt` defaults to the panel gap the figure already uses, `text_size_pt` to
     the active axis-label size, and `label_gap_pt` to the active tick-to-axis-label gap.
     """
     if figure_params is None:
@@ -305,6 +327,17 @@ def add_colorbar(
         allow_zero=False,
     )
     colorbar_side = validate_box_positions.as_box_side(side=colorbar_side)
+    if colorbar_side in (box_positions.Positions.Side.Top, box_positions.Positions.Side.Bottom):
+        colorbar_alignment = validate_box_positions.as_mpl_ha(colorbar_alignment)
+    else:
+        colorbar_alignment = validate_box_positions.as_mpl_va(colorbar_alignment)
+    validate_types.ensure_finite_float(
+        param=colorbar_inner_gap_pt,
+        param_name="colorbar_inner_gap_pt",
+        allow_none=False,
+        require_positive=True,
+        allow_zero=True,
+    )
     colorbar_orientation = _SIDE_TO_ORIENTATION[colorbar_side]
     neighbouring_panels = manage_figure.as_panel_list(panels=panels)
     manage_figure.get_figure(panels=neighbouring_panels)
@@ -328,6 +361,12 @@ def add_colorbar(
             figure_params=figure_params,
         ),
         length_fraction=colorbar_length_fraction,
+        alignment=colorbar_alignment,
+        inner_gap_fraction=_compute_colorbar_inner_gap_fraction(
+            panel=panel,
+            colorbar_side=colorbar_side,
+            colorbar_inner_gap_pt=colorbar_inner_gap_pt,
+        ),
         thickness_fraction=manage_figure.compute_colorbar_thickness_fraction(
             neighbouring_panels=neighbouring_panels,
             side=colorbar_side,
@@ -350,6 +389,8 @@ def add_colorbar(
         neighbouring_panels=neighbouring_panels,
         side=colorbar_side,
         length_fraction=colorbar_length_fraction,
+        alignment=colorbar_alignment,
+        inner_gap_pt=colorbar_inner_gap_pt,
         aspect_ratio=colorbar_aspect_ratio,
         gap_pt=_get_colorbar_gap_pt(
             colorbar_side=colorbar_side,

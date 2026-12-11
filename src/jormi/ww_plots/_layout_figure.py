@@ -25,7 +25,7 @@ from numpy import typing as numpy_typing
 
 ## local
 from jormi.ww_plots import style_figure
-from jormi.ww_validation import validate_types
+from jormi.ww_validation import validate_box_positions, validate_types
 from jormi.ww_types import box_positions
 
 ##
@@ -253,6 +253,7 @@ def set_panel_gaps(
 ##
 
 _Side = box_positions.Positions.Side
+_Center = box_positions.Positions.Center
 
 
 @dataclasses.dataclass(kw_only=True)
@@ -281,6 +282,8 @@ class _ColorbarPlacement:
     neighbouring_panels: _PanelGroup
     side: _Side
     length_fraction: float
+    alignment: _Side | _Center
+    inner_gap_pt: float
     aspect_ratio: float
     gap_pt: float
 
@@ -432,6 +435,8 @@ def register_colorbar(
     neighbouring_panels: list[Panel],
     side: _Side,
     length_fraction: float,
+    alignment: _Side | _Center,
+    inner_gap_pt: float,
     aspect_ratio: float,
     gap_pt: float,
 ) -> None:
@@ -450,6 +455,8 @@ def register_colorbar(
             ),
             side=side,
             length_fraction=length_fraction,
+            alignment=alignment,
+            inner_gap_pt=inner_gap_pt,
             aspect_ratio=aspect_ratio,
             gap_pt=gap_pt,
         ),
@@ -883,20 +890,38 @@ class PanelBounds:
     y_width_fraction: float
 
 
+def _compute_aligned_length_fraction(
+    *,
+    length_fraction: float,
+    edge_length_fraction: float,
+    alignment: _Side | _Center,
+    inner_gap_fraction: float,
+) -> float:
+    """Length of a bar along its edge (in figure coordinates), shortened by half the inner gap when it sits flush with one end."""
+    if inner_gap_fraction > 0.0 and alignment == _Center.Center:
+        raise ValueError("an inner gap needs a bar flush with one end of its edge, not a centred one.")
+    return length_fraction * edge_length_fraction - 0.5 * inner_gap_fraction
+
+
 def compute_neighbour_panel_fractional_bounds(
     *,
     neighbouring_panels: PanelLike,
     side: _Side = box_positions.Positions.Side.Right,
     gap_fraction: float = 0.1,
     length_fraction: float = 1.0,
+    alignment: box_positions.Positions.PositionLike = box_positions.Positions.Center.Center,
+    inner_gap_fraction: float = 0.0,
     thickness_fraction: float = 1.0,
 ) -> PanelBounds:
     """
     Compute figure bounds for a panel placed neighbouring `neighbouring_panels`.
 
     The new panel sits on the `side` of `neighbouring_panels`, offset by `gap_fraction`
-    (in figure coordinates). `length_fraction` sets its extent parallel to `side`,
-    centered on that edge. `thickness_fraction` sets its extent perpendicular to `side`,
+    (in figure coordinates). `length_fraction` sets its extent parallel to `side`, and
+    `alignment` where along that edge it sits: centred, or flush with one end (left or right
+    of a top or bottom edge, bottom or top of a left or right edge). `inner_gap_fraction` (in figure
+    coordinates) shortens a bar flush with one end by half that gap at its other end, so two bars of
+    `length_fraction` 0.5, flush with opposite ends, sit that gap apart. `thickness_fraction` sets its extent perpendicular to `side`,
     also as a fraction of the corresponding dimension of what it neighbours. Given
     several panels it neighbours all of them, which is how one colorbar comes to
     describe a whole grid.
@@ -914,6 +939,13 @@ def compute_neighbour_panel_fractional_bounds(
         allow_none=False,
         require_positive=True,
         allow_zero=False,
+    )
+    validate_types.ensure_finite_float(
+        param=inner_gap_fraction,
+        param_name="inner_gap_fraction",
+        allow_none=False,
+        require_positive=True,
+        allow_zero=True,
     )
     ## a panel may sit flush against the one it neighbours, so no gap is a gap of zero
     validate_types.ensure_finite_float(
@@ -934,20 +966,42 @@ def compute_neighbour_panel_fractional_bounds(
     neighbouring_height_fraction = neighbouring_fractional_bounding_box.height
     if side in (_Side.Left, _Side.Right):
         panel_x_width_fraction = thickness_fraction * neighbouring_width_fraction
-        panel_y_width_fraction = length_fraction * neighbouring_height_fraction
-        panel_y_min_fraction = (
-            neighbouring_y0_fraction + 0.5 * (neighbouring_height_fraction - panel_y_width_fraction)
+        resolved_alignment = validate_box_positions.as_mpl_va(alignment)
+        panel_y_width_fraction = _compute_aligned_length_fraction(
+            length_fraction=length_fraction,
+            edge_length_fraction=neighbouring_height_fraction,
+            alignment=resolved_alignment,
+            inner_gap_fraction=inner_gap_fraction,
         )
+        if resolved_alignment == _Side.Bottom:
+            panel_y_min_fraction = neighbouring_y0_fraction
+        elif resolved_alignment == _Side.Top:
+            panel_y_min_fraction = neighbouring_y1_fraction - panel_y_width_fraction
+        else:
+            panel_y_min_fraction = (
+                neighbouring_y0_fraction + 0.5 * (neighbouring_height_fraction - panel_y_width_fraction)
+            )
         if side == _Side.Right:
             panel_x_min_fraction = neighbouring_x1_fraction + gap_fraction
         else:
             panel_x_min_fraction = neighbouring_x0_fraction - panel_x_width_fraction - gap_fraction
     elif side in (_Side.Top, _Side.Bottom):
-        panel_x_width_fraction = length_fraction * neighbouring_width_fraction
         panel_y_width_fraction = thickness_fraction * neighbouring_height_fraction
-        panel_x_min_fraction = (
-            neighbouring_x0_fraction + 0.5 * (neighbouring_width_fraction - panel_x_width_fraction)
+        resolved_alignment = validate_box_positions.as_mpl_ha(alignment)
+        panel_x_width_fraction = _compute_aligned_length_fraction(
+            length_fraction=length_fraction,
+            edge_length_fraction=neighbouring_width_fraction,
+            alignment=resolved_alignment,
+            inner_gap_fraction=inner_gap_fraction,
         )
+        if resolved_alignment == _Side.Left:
+            panel_x_min_fraction = neighbouring_x0_fraction
+        elif resolved_alignment == _Side.Right:
+            panel_x_min_fraction = neighbouring_x1_fraction - panel_x_width_fraction
+        else:
+            panel_x_min_fraction = (
+                neighbouring_x0_fraction + 0.5 * (neighbouring_width_fraction - panel_x_width_fraction)
+            )
         if side == _Side.Top:
             panel_y_min_fraction = neighbouring_y1_fraction + gap_fraction
         else:
@@ -1108,11 +1162,15 @@ def _reposition_colorbars(
     for colorbar_placement in resolved_layout.colorbars:
         is_horizontal = colorbar_placement.side in (_Side.Left, _Side.Right)
         figure_length_pt = figure_width_pt if is_horizontal else figure_height_pt
+        ## the inner gap runs along the edge the bar sits on, across the panel gap
+        figure_edge_length_pt = figure_height_pt if is_horizontal else figure_width_pt
         panel_bounds = compute_neighbour_panel_fractional_bounds(
             neighbouring_panels=colorbar_placement.neighbouring_panels.panels,
             side=colorbar_placement.side,
             gap_fraction=colorbar_placement.gap_pt / figure_length_pt,
             length_fraction=colorbar_placement.length_fraction,
+            alignment=colorbar_placement.alignment,
+            inner_gap_fraction=colorbar_placement.inner_gap_pt / figure_edge_length_pt,
             thickness_fraction=compute_colorbar_thickness_fraction(
                 neighbouring_panels=colorbar_placement.neighbouring_panels.panels,
                 side=colorbar_placement.side,

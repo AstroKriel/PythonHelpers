@@ -258,4 +258,149 @@ class TestAddInsetColorbar(unittest.TestCase):
             )
 
 
+class TestAddColorbarAlignment(unittest.TestCase):
+
+    def tearDown(
+        self,
+    ) -> None:
+        mpl_pyplot.close("all")
+
+    def add_top_colorbar(
+        self,
+        *,
+        panel: manage_figure.Panel,
+        colorbar_alignment: box_positions.Positions.PositionLike,
+        colorbar_length_fraction: float = 0.45,
+        colorbar_inner_gap_pt: float = 0.0,
+    ) -> mpl_colorbar.Colorbar:
+        palette = add_color.make_palette(
+            config=add_color.SequentialPaletteConfig(),
+            value_range=(0.0, 1.0),
+        )
+        return add_color.add_colorbar(
+            panels=panel,
+            palette=palette,
+            colorbar_side=box_positions.Positions.Side.Top,
+            colorbar_length_fraction=colorbar_length_fraction,
+            colorbar_alignment=colorbar_alignment,
+            colorbar_inner_gap_pt=colorbar_inner_gap_pt,
+        )
+
+    def test_inner_gap_between_two_half_bars_holds_after_saving(
+        self,
+    ):
+        _, panel_grid = manage_figure.create_figure_grid(
+            num_panel_rows=1,
+            num_panel_cols=1,
+        )
+        panel = panel_grid[0, 0]
+        left_colorbar = self.add_top_colorbar(
+            panel=panel,
+            colorbar_alignment=box_positions.Positions.Side.Left,
+            colorbar_length_fraction=0.5,
+            colorbar_inner_gap_pt=4.0,
+        )
+        right_colorbar = self.add_top_colorbar(
+            panel=panel,
+            colorbar_alignment=box_positions.Positions.Side.Right,
+            colorbar_length_fraction=0.5,
+            colorbar_inner_gap_pt=4.0,
+        )
+        figure = manage_figure.get_figure(panels=[panel])
+        with tempfile.TemporaryDirectory() as temp_dir:
+            manage_figure.save_and_close_figure(
+                figure=figure,
+                figure_path=pathlib.Path(temp_dir) / "inner-gap-colorbars.png",
+                verbose=False,
+            )
+        figure_width_pt = figure.get_size_inches()[0] * 72.0
+        panel_box = panel.get_position()
+        left_box = left_colorbar.ax.get_position()
+        right_box = right_colorbar.ax.get_position()
+        self.assertAlmostEqual((right_box.x0 - left_box.x1) * figure_width_pt, 4.0, places=3)
+        self.assertAlmostEqual(left_box.x0, panel_box.x0, places=6)
+        self.assertAlmostEqual(right_box.x1, panel_box.x1, places=6)
+
+    def test_rejects_an_inner_gap_on_a_centred_bar(
+        self,
+    ):
+        _, panel_grid = manage_figure.create_figure_grid(
+            num_panel_rows=1,
+            num_panel_cols=1,
+        )
+        with self.assertRaises(ValueError):
+            self.add_top_colorbar(
+                panel=panel_grid[0, 0],
+                colorbar_alignment=box_positions.Positions.Center.Center,
+                colorbar_inner_gap_pt=4.0,
+            )
+
+    def test_two_shortened_bars_share_the_top_edge_after_saving(
+        self,
+    ):
+        _, panel_grid = manage_figure.create_figure_grid(
+            num_panel_rows=1,
+            num_panel_cols=1,
+        )
+        panel = panel_grid[0, 0]
+        left_colorbar = self.add_top_colorbar(
+            panel=panel,
+            colorbar_alignment=box_positions.Positions.Side.Left,
+        )
+        right_colorbar = self.add_top_colorbar(
+            panel=panel,
+            colorbar_alignment=box_positions.Positions.Side.Right,
+        )
+        figure = manage_figure.get_figure(panels=[panel])
+        with tempfile.TemporaryDirectory() as temp_dir:
+            manage_figure.save_and_close_figure(
+                figure=figure,
+                figure_path=pathlib.Path(temp_dir) / "aligned-colorbars.png",
+                verbose=False,
+            )
+        panel_box = panel.get_position()
+        left_box = left_colorbar.ax.get_position()
+        right_box = right_colorbar.ax.get_position()
+        left_x_min = (left_box.x0 - panel_box.x0) / panel_box.width
+        left_x_max = (left_box.x1 - panel_box.x0) / panel_box.width
+        right_x_min = (right_box.x0 - panel_box.x0) / panel_box.width
+        right_x_max = (right_box.x1 - panel_box.x0) / panel_box.width
+        self.assertAlmostEqual(left_x_min, 0.0, places=2)
+        self.assertAlmostEqual(left_x_max, 0.45, places=2)
+        self.assertAlmostEqual(right_x_min, 0.55, places=2)
+        self.assertAlmostEqual(right_x_max, 1.0, places=2)
+
+    def test_default_alignment_centres_the_bar(
+        self,
+    ):
+        _, panel_grid = manage_figure.create_figure_grid(
+            num_panel_rows=1,
+            num_panel_cols=1,
+        )
+        panel = panel_grid[0, 0]
+        colorbar = self.add_top_colorbar(
+            panel=panel,
+            colorbar_alignment=box_positions.Positions.Center.Center,
+        )
+        x_min, _, x_max, _ = get_bar_bounds_in_panel(
+            panel=panel,
+            colorbar=colorbar,
+        )
+        self.assertAlmostEqual(x_min, 0.275, places=2)
+        self.assertAlmostEqual(x_max, 0.725, places=2)
+
+    def test_rejects_an_alignment_across_the_edge(
+        self,
+    ):
+        _, panel_grid = manage_figure.create_figure_grid(
+            num_panel_rows=1,
+            num_panel_cols=1,
+        )
+        with self.assertRaises(ValueError):
+            self.add_top_colorbar(
+                panel=panel_grid[0, 0],
+                colorbar_alignment=box_positions.Positions.Side.Top,
+            )
+
+
 ## } U-TEST
