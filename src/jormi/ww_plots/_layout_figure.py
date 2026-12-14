@@ -358,9 +358,10 @@ def as_panel_list(
     """Flatten however a caller names one panel or many into a plain list."""
     if isinstance(panels, mpl_axes.Axes):
         return [panels]
-    if isinstance(panels, numpy.ndarray):
+    elif isinstance(panels, numpy.ndarray):
         return [panel for panel in panels.flatten().tolist()]
-    return list(panels)
+    else:
+        return list(panels)
 
 
 def get_figure(
@@ -588,13 +589,14 @@ class _SideOverflow:
         """The overflow on `side`."""
         if side is _Side.Left:
             return self.left_pt
-        if side is _Side.Right:
+        elif side is _Side.Right:
             return self.right_pt
-        if side is _Side.Bottom:
+        elif side is _Side.Bottom:
             return self.bottom_pt
-        if side is _Side.Top:
+        elif side is _Side.Top:
             return self.top_pt
-        raise ValueError(f"unexpected side: {side!r}.")  # pyright: ignore[reportUnreachable]
+        else:
+            raise ValueError(f"unexpected side: {side!r}.")  # pyright: ignore[reportUnreachable]
 
 
 def _freeze_panel_tick_locations(

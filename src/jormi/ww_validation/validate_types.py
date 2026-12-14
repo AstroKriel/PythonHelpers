@@ -35,9 +35,10 @@ def _as_runtime_type(
         if not all(isinstance(arg, type) for arg in args):
             raise TypeError(f"non-type argument(s) in hint: {type_hint!r}.")
         return tuple(args)
-    if isinstance(type_hint, type):
+    elif isinstance(type_hint, type):
         return (type_hint, )
-    raise TypeError(f"unsupported type-hint: {type_hint!r}.")
+    else:
+        raise TypeError(f"unsupported type-hint: {type_hint!r}.")
 
 
 class RuntimeTypes:
@@ -81,14 +82,15 @@ def as_tuple(
         raise ValueError(f"`{param_name}` must not be None.")
     if isinstance(param, tuple):
         return cast(tuple[Any, ...], param)
-    if isinstance(param, list):
+    elif isinstance(param, list):
         return tuple(
             cast(
                 list[Any],
                 param,
             ),
         )
-    return (param, )
+    else:
+        return (param, )
 
 
 def _as_type_tuple(
@@ -98,16 +100,17 @@ def _as_type_tuple(
     """Canonicalize a type or sequence of types to a (type, ...) tuple."""
     if isinstance(valid_types, type):
         return (valid_types, )
-    if isinstance(valid_types, (tuple, list)):  # pyright: ignore[reportUnnecessaryIsInstance]
+    elif isinstance(valid_types, (tuple, list)):  # pyright: ignore[reportUnnecessaryIsInstance]
         if not valid_types:
             raise ValueError("empty type specification.")
         if not all(isinstance(valid_type, type)  # pyright: ignore[reportUnnecessaryIsInstance]
                    for valid_type in valid_types):
             raise TypeError("`valid_types` entries must be valid Python types.")
         return tuple(valid_types)
-    raise TypeError(
-        "`valid_types` must be a type or a tuple/list of types.",
-    )  # pyright: ignore[reportUnreachable]
+    else:
+        raise TypeError(
+            "`valid_types` must be a type or a tuple/list of types.",
+        )  # pyright: ignore[reportUnreachable]
 
 
 def ensure_type(
@@ -151,10 +154,11 @@ def _preview_indices(
     """Return a short, human-readable preview of index positions."""
     if not indices:
         return "[]"
-    preview = [str(index) for index in indices[:preview_length]]
-    if len(indices) > preview_length:
-        preview.append("...")
-    return "[" + ", ".join(preview) + "]"
+    else:
+        preview = [str(index) for index in indices[:preview_length]]
+        if len(indices) > preview_length:
+            preview.append("...")
+        return "[" + ", ".join(preview) + "]"
 
 
 ##

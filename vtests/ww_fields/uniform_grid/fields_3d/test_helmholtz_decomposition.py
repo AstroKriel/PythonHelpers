@@ -205,7 +205,8 @@ def compute_field_fraction(
         first_percent = float(bin_edges[nonzero_indices[0]])
         last_percent = float(bin_edges[nonzero_indices[-1]])
         return (first_percent if first_percent == last_percent else (last_percent - first_percent))
-    return 0.0
+    else:
+        return 0.0
 
 
 def plot_vfield_slice(
@@ -227,11 +228,15 @@ def plot_vfield_slice(
         lower=float(numpy.min(sfield_q_magn_slice)),
         upper=float(numpy.max(sfield_q_magn_slice)),
     )
+    array_axes = plot_data.ArrayAxes(
+        data_format="xy",
+        axis0_bounds=axis_bounds,
+        axis1_bounds=axis_bounds,
+    )
     plot_data.plot_2d_array(
         panel=panel,
         array_2d=sfield_q_magn_slice,
-        data_format="xy",
-        axis_bounds=(axis_bounds, axis_bounds),
+        array_axes=array_axes,
         colorbar_bounds=value_bounds,
         palette_config=add_color.SequentialPaletteConfig(palette_name="viridis"),
         alpha=0.7,
@@ -241,8 +246,7 @@ def plot_vfield_slice(
         panel=panel,
         array_2d_rows=varray[1, :, :, index_x2],
         array_2d_cols=varray[0, :, :, index_x2],
-        data_format="xy",
-        axis_bounds=(axis_bounds, axis_bounds),
+        array_axes=array_axes,
         streamline_density=0.6,
         arrow_size=0.6,
         color=figure_params.theme_params.foreground_color,

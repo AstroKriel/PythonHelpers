@@ -33,7 +33,7 @@ def _find_match_in_enum(
     for member in enum_type:
         if member_key == _normalise_string(member.name):
             return member
-        if member_key == _normalise_string(str(member.value)):
+        elif member_key == _normalise_string(str(member.value)):
             return member
     return None
 
@@ -87,12 +87,13 @@ def as_enum_type_tuple(
         if not all(isinstance(arg, type) and issubclass(arg, Enum) for arg in args):
             raise TypeError(f"non-Enum argument(s) in hint: {type_hint!r}.")
         return tuple(args)
-    if isinstance(type_hint, type) and issubclass(
+    elif isinstance(type_hint, type) and issubclass(
             type_hint,
             Enum,
     ):  # pyright: ignore[reportUnnecessaryIsInstance]
         return (type_hint, )
-    raise TypeError(f"unsupported Enum type-hint: {type_hint!r}.")
+    else:
+        raise TypeError(f"unsupported Enum type-hint: {type_hint!r}.")
 
 
 def ensure_nonempty_sequence_of_enum_types(
@@ -136,7 +137,8 @@ def resolve_member(
     if isinstance(member, Enum):
         if isinstance(member, valid_enums):
             return member
-        raise ValueError(f"enum member {member!r} is not in the set of valid Enum types.")
+        else:
+            raise ValueError(f"enum member {member!r} is not in the set of valid Enum types.")
     ## otherwise search for a unique instance of the string the user passed in valid_enums name or value
     validate_types.ensure_type(
         param=member,
@@ -150,9 +152,10 @@ def resolve_member(
     )
     if matched_member is not None:
         return matched_member
-    raise ValueError(
-        f"Invalid Enum member: {member!r}; expected one of: {_get_enum_member_names(enum_types=valid_enums)} (to match by member name).",
-    )
+    else:
+        raise ValueError(
+            f"Invalid Enum member: {member!r}; expected one of: {_get_enum_member_names(enum_types=valid_enums)} (to match by member name).",
+        )
 
 
 def as_valid_member(

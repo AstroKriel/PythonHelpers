@@ -87,11 +87,12 @@ def create_continuous_palette_config(
             palette_name=sequential_palette_name,
             palette_bounds=palette_bounds,
         )
-    return DivergingPaletteConfig(
-        mid_value=pivot_value,
-        palette_name=diverging_palette_name,
-        palette_bounds=palette_bounds,
-    )
+    else:
+        return DivergingPaletteConfig(
+            mid_value=pivot_value,
+            palette_name=diverging_palette_name,
+            palette_bounds=palette_bounds,
+        )
 
 
 def _as_required_value_bounds(

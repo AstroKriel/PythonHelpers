@@ -86,7 +86,8 @@ class WarnIfUnused:
         self._result_was_used = True
         if isinstance(other, WarnIfUnused):
             return self._result == other._result
-        return self._result == other
+        else:
+            return self._result == other
 
     def __ne__(
         self,
@@ -138,7 +139,8 @@ def warn_if_fn_result_is_unused(
                 result=result,
                 fn_name=fn.__name__,
             )
-        return result
+        else:
+            return result
 
     return wrapper
 

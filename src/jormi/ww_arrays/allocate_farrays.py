@@ -35,7 +35,8 @@ def get_or_allocate_farray(
         dtype = numpy.dtype(dtype)
     if (farray is None) or (farray.shape != farray_shape) or (farray.dtype != dtype):
         return numpy.empty(farray_shape, dtype=dtype)
-    return farray
+    else:
+        return farray
 
 
 ## } MODULE

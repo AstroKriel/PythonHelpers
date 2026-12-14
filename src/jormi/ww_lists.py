@@ -44,11 +44,12 @@ def sample_list(
         raise ValueError("`elems` must be non-empty.")
     if max_elems == 1:
         return [elems[0]]
-    if num_elems <= max_elems:
+    elif num_elems <= max_elems:
         return elems
-    index_stride = (num_elems - 1) // (max_elems - 1)
-    indices_to_keep = [round(index * index_stride) for index in range(max_elems)]
-    return [elems[elem_index] for elem_index in indices_to_keep]
+    else:
+        index_stride = (num_elems - 1) // (max_elems - 1)
+        indices_to_keep = [round(index * index_stride) for index in range(max_elems)]
+        return [elems[elem_index] for elem_index in indices_to_keep]
 
 
 def filter_out_nones(
@@ -89,19 +90,20 @@ def get_index_of_closest_value(
                 values_array,
             ),
         )
-    if target == -numpy.inf:
+    elif target == -numpy.inf:
         return int(
             numpy.nanargmin(
                 values_array,
             ),
         )
-    return int(
-        numpy.nanargmin(
-            numpy.abs(
-                values_array - target,
+    else:
+        return int(
+            numpy.nanargmin(
+                numpy.abs(
+                    values_array - target,
+                ),
             ),
-        ),
-    )
+        )
 
 
 def get_index_of_first_crossing(
@@ -154,21 +156,22 @@ def get_index_of_first_crossing(
     ## handle endpoints exactly
     if target == min_value:
         return numpy.argmin(values_array)
-    if target == max_value:
+    elif target == max_value:
         return numpy.argmax(values_array)
-    ## scan for first crossing interval
-    for value_index in range(len(values_array) - 1):
-        value_left = values_array[value_index]
-        value_right = values_array[value_index + 1]
-        crossed_rising = (value_left < target <= value_right)
-        crossed_falling = (value_right < target <= value_left)
-        if (direction == "rising") and crossed_rising:
-            return value_index
-        if (direction == "falling") and crossed_falling:
-            return value_index
-        if (direction is None) and (crossed_rising or crossed_falling):
-            return value_index
-    return None
+    else:
+        ## scan for first crossing interval
+        for value_index in range(len(values_array) - 1):
+            value_left = values_array[value_index]
+            value_right = values_array[value_index + 1]
+            crossed_rising = (value_left < target <= value_right)
+            crossed_falling = (value_right < target <= value_left)
+            if (direction == "rising") and crossed_rising:
+                return value_index
+            elif (direction == "falling") and crossed_falling:
+                return value_index
+            elif (direction is None) and (crossed_rising or crossed_falling):
+                return value_index
+        return None
 
 
 def format_list_as_string(
@@ -196,13 +199,15 @@ def format_list_as_string(
     elems = flatten_list(elems)
     if len(elems) == 0:
         return ""
-    elems = [f"`{elem}`" if wrap_in_quotes else str(elem) for elem in elems]
-    conjunction = conjunction.strip()
-    if conjunction == "":
-        return ", ".join(elems)
-    if len(elems) == 2:
-        return f"{elems[0]} {conjunction} {elems[1]}"
-    return ", ".join(elems[:-1]) + f" {conjunction} {elems[-1]}"
+    else:
+        elems = [f"`{elem}`" if wrap_in_quotes else str(elem) for elem in elems]
+        conjunction = conjunction.strip()
+        if conjunction == "":
+            return ", ".join(elems)
+        elif len(elems) == 2:
+            return f"{elems[0]} {conjunction} {elems[1]}"
+        else:
+            return ", ".join(elems[:-1]) + f" {conjunction} {elems[-1]}"
 
 
 def format_list_as_quoted_string(
@@ -246,7 +251,8 @@ def get_preview_string(
     )
     if len(elems) > preview_length:
         return elems_preview + "..."
-    return elems_preview
+    else:
+        return elems_preview
 
 
 def get_intersect_of_lists(
@@ -273,10 +279,12 @@ def get_intersect_of_lists(
     )
     if (len(list_a) == 0) or (len(list_b) == 0):
         return []
-    set_intersect = set(list_a) & set(list_b)
-    if sort_values:
-        return sorted(set_intersect)
-    return list(set_intersect)
+    else:
+        set_intersect = set(list_a) & set(list_b)
+        if sort_values:
+            return sorted(set_intersect)
+        else:
+            return list(set_intersect)
 
 
 def get_union_of_lists(
@@ -304,7 +312,8 @@ def get_union_of_lists(
     set_union = set(list_a) | set(list_b)
     if sort_values:
         return sorted(set_union)
-    return list(set_union)
+    else:
+        return list(set_union)
 
 
 def flatten_list(

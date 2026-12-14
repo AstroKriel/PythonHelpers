@@ -42,18 +42,19 @@ def check_array_has_zero_values(
     )
     if num_zeros == 0:
         return False
-    msg = (
-        f"{param_name} contains {num_zeros} zero-valued cell(s); "
-        "division by zero will produce inf/nan values (zeroed automatically). "
-        "Inspect your simulation data if this is unexpected."
-    )
-    if raise_error:
-        raise ValueError(msg)
-    manage_log.log_outcome(
-        msg,
-        status=manage_log.OutcomeStatus.WARNING,
-    )
-    return True
+    else:
+        msg = (
+            f"{param_name} contains {num_zeros} zero-valued cell(s); "
+            "division by zero will produce inf/nan values (zeroed automatically). "
+            "Inspect your simulation data if this is unexpected."
+        )
+        if raise_error:
+            raise ValueError(msg)
+        manage_log.log_outcome(
+            msg,
+            status=manage_log.OutcomeStatus.WARNING,
+        )
+        return True
 
 
 def check_array_has_nonfinite_values(
@@ -105,18 +106,19 @@ def check_array_has_nonfinite_values(
             troubled_findings.append(f"{num_neginf} -inf")
     if not troubled_findings:
         return False
-    msg = (
-        f"{param_name} contains non-finite values ({ww_lists.format_list_as_string(elems=troubled_findings)}); "
-        "these will be zeroed automatically. "
-        "Inspect your simulation data if this is unexpected."
-    )
-    if raise_error:
-        raise ValueError(msg)
-    manage_log.log_outcome(
-        msg,
-        status=manage_log.OutcomeStatus.WARNING,
-    )
-    return True
+    else:
+        msg = (
+            f"{param_name} contains non-finite values ({ww_lists.format_list_as_string(elems=troubled_findings)}); "
+            "these will be zeroed automatically. "
+            "Inspect your simulation data if this is unexpected."
+        )
+        if raise_error:
+            raise ValueError(msg)
+        manage_log.log_outcome(
+            msg,
+            status=manage_log.OutcomeStatus.WARNING,
+        )
+        return True
 
 
 ##

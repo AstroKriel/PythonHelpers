@@ -260,17 +260,18 @@ def create_figure(
     )
     if is_single_panel:
         return figure, panels
-    _layout_figure.set_panel_gaps(
-        figure=figure,
-        figure_shape=figure_shape,
-        figure_margins=_layout_figure.INITIAL_FIGURE_MARGINS,
-        num_panel_rows=num_panel_rows,
-        num_panel_cols=num_panel_cols,
-        panel_row_gap_pt=panel_gaps.row_pt,
-        panel_col_gap_pt=panel_gaps.col_pt,
-    )
-    panel_grid: PanelGrid = numpy.asarray(panels, dtype=object)
-    return figure, panel_grid
+    else:
+        _layout_figure.set_panel_gaps(
+            figure=figure,
+            figure_shape=figure_shape,
+            figure_margins=_layout_figure.INITIAL_FIGURE_MARGINS,
+            num_panel_rows=num_panel_rows,
+            num_panel_cols=num_panel_cols,
+            panel_row_gap_pt=panel_gaps.row_pt,
+            panel_col_gap_pt=panel_gaps.col_pt,
+        )
+        panel_grid: PanelGrid = numpy.asarray(panels, dtype=object)
+        return figure, panel_grid
 
 
 def create_figure_grid(
@@ -299,19 +300,20 @@ def create_figure_grid(
         )
         panel_grid: PanelGrid = numpy.asarray([[panel]], dtype=object)
         return figure, panel_grid
-    figure, panel_grid = create_figure(
-        num_panel_rows=num_panel_rows,
-        num_panel_cols=num_panel_cols,
-        panel_width_cm=panel_width_cm,
-        figure_params=figure_params,
-        figure_layout=figure_layout,
-        panel_aspect_ratio=panel_aspect_ratio,
-        panel_row_gap_pt=panel_row_gap_pt,
-        panel_col_gap_pt=panel_col_gap_pt,
-        share_x_axis=share_x_axis,
-        share_y_axis=share_y_axis,
-    )
-    return figure, panel_grid
+    else:
+        figure, panel_grid = create_figure(
+            num_panel_rows=num_panel_rows,
+            num_panel_cols=num_panel_cols,
+            panel_width_cm=panel_width_cm,
+            figure_params=figure_params,
+            figure_layout=figure_layout,
+            panel_aspect_ratio=panel_aspect_ratio,
+            panel_row_gap_pt=panel_row_gap_pt,
+            panel_col_gap_pt=panel_col_gap_pt,
+            share_x_axis=share_x_axis,
+            share_y_axis=share_y_axis,
+        )
+        return figure, panel_grid
 
 
 ##

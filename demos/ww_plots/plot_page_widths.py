@@ -160,7 +160,8 @@ def format_trend(
         scatter = f"{series.sigma:.2f}"
     if include_scatter:
         return rf"$y = {trend} + {scatter}$"
-    return rf"$y = {trend}$"
+    else:
+        return rf"$y = {trend}$"
 
 
 def add_shape_legend(

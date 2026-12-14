@@ -76,57 +76,60 @@ def compute_p_norm_of_difference(
     ## early-exit for identical arrays
     if numpy.array_equal(array_a, array_b):
         return 0.0
-    ## compute p-norm value with special cases
-    array_diff = numpy.abs(array_a - array_b)
-    if p_norm == numpy.inf:
-        return float(
-            numpy.max(
-                array_diff,
-            ),
-        )
-    if p_norm == 1:
-        value = float(
-            numpy.sum(
-                array_diff,
-                dtype=numpy.float64,
-            ),
-        )
-        if normalise_by_length:
-            value /= len(array_a)
-        return value
-    if p_norm == 0:
-        return float(
-            numpy.count_nonzero(
-                array_diff,
-            ),
-        )
-    if p_norm > 0:
-        max_diff = float(
-            numpy.max(
-                array_diff,
-            ),
-        )
-        if max_diff == 0.0:
-            return 0.0
-        scaled_diff = array_diff / max_diff
-        value = max_diff * numpy.power(
-            numpy.sum(
-                numpy.power(
-                    scaled_diff,
-                    p_norm,
+    else:
+        ## compute p-norm value with special cases
+        array_diff = numpy.abs(array_a - array_b)
+        if p_norm == numpy.inf:
+            return float(
+                numpy.max(
+                    array_diff,
+                ),
+            )
+        elif p_norm == 1:
+            value = float(
+                numpy.sum(
+                    array_diff,
                     dtype=numpy.float64,
                 ),
-                dtype=numpy.float64,
-            ),
-            1.0 / p_norm,
-        )
-        if normalise_by_length:
-            value /= numpy.power(len(array_a), 1.0 / p_norm)
-        return float(value)
-    ## validate p-norm choice
-    raise ValueError(
-        f"`p_norm = {p_norm}` is invalid; should either be positive or infinity.",
-    )
+            )
+            if normalise_by_length:
+                value /= len(array_a)
+            return value
+        elif p_norm == 0:
+            return float(
+                numpy.count_nonzero(
+                    array_diff,
+                ),
+            )
+        elif p_norm > 0:
+            max_diff = float(
+                numpy.max(
+                    array_diff,
+                ),
+            )
+            if max_diff == 0.0:
+                return 0.0
+            else:
+                scaled_diff = array_diff / max_diff
+                value = max_diff * numpy.power(
+                    numpy.sum(
+                        numpy.power(
+                            scaled_diff,
+                            p_norm,
+                            dtype=numpy.float64,
+                        ),
+                        dtype=numpy.float64,
+                    ),
+                    1.0 / p_norm,
+                )
+                if normalise_by_length:
+                    value /= numpy.power(len(array_a), 1.0 / p_norm)
+                return float(value)
+        else:
+            ## validate p-norm choice
+            raise ValueError(
+                f"`p_norm = {p_norm}` is invalid; should either be positive or infinity.",
+            )
 
 
 ## } MODULE

@@ -185,7 +185,8 @@ class GaussianSeries(DataSeries):
         """Inverse-variance weights (1/sigma^2) for weighted least-squares. Returns ones if no `y_sigmas`."""
         if self.y_sigmas is None:
             return numpy.ones_like(self.y_values, dtype=float)
-        return 1.0 / numpy.square(self.y_sigmas)
+        else:
+            return 1.0 / numpy.square(self.y_sigmas)
 
 
 ##

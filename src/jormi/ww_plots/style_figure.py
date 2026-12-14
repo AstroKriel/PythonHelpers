@@ -854,7 +854,8 @@ def get_figure_params() -> FigureParams:
     """
     if _active_figure_params is None:
         return FigureParams()
-    return _active_figure_params
+    else:
+        return _active_figure_params
 
 
 ##

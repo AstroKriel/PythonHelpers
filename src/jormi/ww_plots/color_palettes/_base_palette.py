@@ -70,7 +70,8 @@ def resolve_palette_cmap(
     )
     if palette_name in _BUILTIN_PALETTES:
         return _BUILTIN_PALETTES[palette_name]
-    return matplotlib.colormaps[palette_name]
+    else:
+        return matplotlib.colormaps[palette_name]
 
 
 def subset_palette(
@@ -82,19 +83,20 @@ def subset_palette(
     ensure_palette_bounds_in_unit_interval(palette_bounds)
     if (palette_bounds.lower == 0.0) and (palette_bounds.upper == 1.0):
         return palette_cmap
-    ## look-up table size should have 256 values; match 8-bit color depth (this exceeds perceptual resolution)
-    sampled_colors = palette_cmap(
-        numpy.linspace(
-            start=palette_bounds.lower,
-            stop=palette_bounds.upper,
-            num=256,
-        ),
-    )
-    return mpl_colors.LinearSegmentedColormap.from_list(
-        name=palette_label,
-        colors=sampled_colors,
-        N=256,
-    )
+    else:
+        ## look-up table size should have 256 values; match 8-bit color depth (this exceeds perceptual resolution)
+        sampled_colors = palette_cmap(
+            numpy.linspace(
+                start=palette_bounds.lower,
+                stop=palette_bounds.upper,
+                num=256,
+            ),
+        )
+        return mpl_colors.LinearSegmentedColormap.from_list(
+            name=palette_label,
+            colors=sampled_colors,
+            N=256,
+        )
 
 
 ##

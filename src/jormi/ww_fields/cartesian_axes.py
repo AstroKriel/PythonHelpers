@@ -137,23 +137,25 @@ def as_axis(
     )
     if isinstance(axis, CartesianAxis_3D):
         return axis
-    if isinstance(axis, int):
+    elif isinstance(axis, int):
         if axis == VALID_3D_AXIS_INDICES[0]:
             return CartesianAxis_3D.X0
-        if axis == VALID_3D_AXIS_INDICES[1]:
+        elif axis == VALID_3D_AXIS_INDICES[1]:
             return CartesianAxis_3D.X1
-        if axis == VALID_3D_AXIS_INDICES[2]:
+        elif axis == VALID_3D_AXIS_INDICES[2]:
             return CartesianAxis_3D.X2
-        raise ValueError(
-            f"`{param_name}` must be one of {VALID_3D_AXIS_INDICES}, got {axis!r}.",
+        else:
+            raise ValueError(
+                f"`{param_name}` must be one of {VALID_3D_AXIS_INDICES}, got {axis!r}.",
+            )
+    else:
+        return cast(
+            CartesianAxis_3D,
+            validate_enums.resolve_member(
+                member=axis,
+                valid_enums=CartesianAxis_3D,
+            ),
         )
-    return cast(
-        CartesianAxis_3D,
-        validate_enums.resolve_member(
-            member=axis,
-            valid_enums=CartesianAxis_3D,
-        ),
-    )
 
 
 def get_axis_label(

@@ -99,21 +99,22 @@ def load_queued_jobs() -> list[tuple[str, str]] | None:
         )
         if not queue_text:
             return []
-        jobs: list[tuple[str, str]] = []
-        job_id: str | None = None
-        job_tag: str | None = None
-        for line in queue_text.splitlines():
-            stripped = line.strip()
-            if stripped.startswith("Job Id:"):
-                if job_id and job_tag:
-                    jobs.append((job_id, job_tag))
-                job_id = stripped.split("Job Id:")[-1].strip().split(".")[0]
-                job_tag = None  # reset
-            elif "Job_Name =" in stripped:
-                job_tag = stripped.split("Job_Name =")[-1].strip()
-        if job_id and job_tag:
-            jobs.append((job_id, job_tag))
-        return jobs if jobs else []
+        else:
+            jobs: list[tuple[str, str]] = []
+            job_id: str | None = None
+            job_tag: str | None = None
+            for line in queue_text.splitlines():
+                stripped = line.strip()
+                if stripped.startswith("Job Id:"):
+                    if job_id and job_tag:
+                        jobs.append((job_id, job_tag))
+                    job_id = stripped.split("Job Id:")[-1].strip().split(".")[0]
+                    job_tag = None  # reset
+                elif "Job_Name =" in stripped:
+                    job_tag = stripped.split("Job_Name =")[-1].strip()
+            if job_id and job_tag:
+                jobs.append((job_id, job_tag))
+            return jobs if jobs else []
     except (subprocess.SubprocessError, FileNotFoundError) as error:
         manage_log.log_outcome(
             f"Error retrieving job info from the queue: {error}",

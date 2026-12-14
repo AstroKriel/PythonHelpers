@@ -99,15 +99,16 @@ def load_queued_jobs() -> list[tuple[str, str]] | None:
         )
         if not queue_text:
             return []
-        jobs: list[tuple[str, str]] = []
-        for line in queue_text.splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            parts = line.split(",", 1)
-            if len(parts) == 2:
-                jobs.append((parts[0], parts[1]))
-        return jobs
+        else:
+            jobs: list[tuple[str, str]] = []
+            for line in queue_text.splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                parts = line.split(",", 1)
+                if len(parts) == 2:
+                    jobs.append((parts[0], parts[1]))
+            return jobs
     except (subprocess.SubprocessError, FileNotFoundError) as error:
         manage_log.log_outcome(
             f"Error retrieving job info from the queue: {error}",

@@ -7,6 +7,8 @@
 ## stdlib
 import typing
 
+from dataclasses import dataclass
+
 ## third-party
 import numpy
 
@@ -27,10 +29,64 @@ from jormi.ww_types import bounds_types, box_positions
 ##
 
 DataFormat = typing.Literal["xy", "ij"]
-AxisBounds = tuple[
-    bounds_types.StrictlyIncreasingBounds,  # x_bounds
-    bounds_types.StrictlyIncreasingBounds,  # y_bounds
-]
+
+
+@dataclass(frozen=True)
+class ArrayAxes:
+    """
+    How a 2D array sits in a plot: its indexing, and the physical bounds of each array axis.
+
+    Fields
+    ---
+    - `data_format`:
+        `"xy"` when the array is indexed [x, y]; `"ij"` when it is indexed [rows, cols],
+        where rows run along y and cols along x.
+
+    - `axis0_bounds`:
+        Physical bounds spanned by the first array axis.
+
+    - `axis1_bounds`:
+        Physical bounds spanned by the second array axis.
+    """
+
+    data_format: DataFormat
+    axis0_bounds: bounds_types.StrictlyIncreasingBounds
+    axis1_bounds: bounds_types.StrictlyIncreasingBounds
+
+    def __post_init__(
+        self,
+    ) -> None:
+        if self.data_format not in typing.get_args(DataFormat):
+            raise ValueError(f"`data_format` must be 'xy' or 'ij'; got `{self.data_format}`.")
+        validate_types.ensure_type(
+            param=self.axis0_bounds,
+            valid_types=bounds_types.StrictlyIncreasingBounds,
+            param_name="axis0_bounds",
+        )
+        validate_types.ensure_type(
+            param=self.axis1_bounds,
+            valid_types=bounds_types.StrictlyIncreasingBounds,
+            param_name="axis1_bounds",
+        )
+
+    @property
+    def x_bounds(
+        self,
+    ) -> bounds_types.StrictlyIncreasingBounds:
+        if self.data_format == "xy":
+            return self.axis0_bounds
+        else:
+            return self.axis1_bounds
+
+    @property
+    def y_bounds(
+        self,
+    ) -> bounds_types.StrictlyIncreasingBounds:
+        if self.data_format == "xy":
+            return self.axis1_bounds
+        else:
+            return self.axis0_bounds
+
 
 ##
 ## === INTERNAL HELPERS
@@ -40,41 +96,36 @@ AxisBounds = tuple[
 def as_plot_view(
     *,
     data_array: numpy_typing.NDArray[typing.Any],
-    data_format: DataFormat,
+    array_axes: ArrayAxes,
 ) -> numpy_typing.NDArray[typing.Any]:
-    """
-    Convert a 2D array to a plot-ready array[rows, cols], given its current indexing format.
-        - `data_format="xy"`: array is currently indexed [x, y] -> transpose to [rows, cols]
-        - `data_format="ij"`: array is currently indexed [i=rows, j=cols] -> pass through unchanged
-    """
-    match data_format:
-        case "xy":
-            return data_array.T
-        case "ij":
-            return data_array
-        case _:  # pyright: ignore[reportUnnecessaryComparison]
-            raise ValueError(
-                f"Data format `{data_format}` is not supported. Use 'xy' or 'ij'.",
-            )  # pyright: ignore[reportUnreachable]
-
-
-def _as_axis_extent(
-    axis_bounds: AxisBounds,
-) -> tuple[float, float, float, float]:
-    """Convert AxisBounds to the flat (xmin, xmax, ymin, ymax) extent format expected by matplotlib."""
-    validate_types.ensure_sequence(
-        param=axis_bounds,
-        param_name="axis_bounds",
-        seq_length=2,
-        valid_seq_types=validate_types.RuntimeTypes.Sequences.TupleLike,
-        valid_elem_types=bounds_types.StrictlyIncreasingBounds,
+    """Convert a 2D array to the [rows, cols] layout matplotlib draws, transposing an array indexed [x, y]."""
+    validate_types.ensure_type(
+        param=array_axes,
+        valid_types=ArrayAxes,
+        param_name="array_axes",
     )
-    x_bounds, y_bounds = axis_bounds
-    return (
-        x_bounds.lower,
-        x_bounds.upper,
-        y_bounds.lower,
-        y_bounds.upper,
+    if array_axes.data_format == "xy":
+        return data_array.T
+    else:
+        return data_array
+
+
+def _apply_axis_limits(
+    *,
+    panel: manage_figure.Panel,
+    array_axes: ArrayAxes,
+) -> None:
+    panel.set_xlim(
+        (
+            array_axes.x_bounds.lower,
+            array_axes.x_bounds.upper,
+        ),
+    )
+    panel.set_ylim(
+        (
+            array_axes.y_bounds.lower,
+            array_axes.y_bounds.upper,
+        ),
     )
 
 
@@ -101,28 +152,29 @@ def _compute_colorbar_value_bounds(
         if not numpy.any(in_bounds_mask):
             raise ValueError(f"`colorbar_bounds` does not overlap with data; got `{colorbar_bounds}`.")
         return colorbar_bounds
-    ## infer bounds from data, with a small pad to avoid degenerate colormaps
-    if not numpy.any(finite_mask):
-        raise ValueError("array contains no finite values; cannot infer colorbar bounds.")
-    min_value = float(
-        numpy.min(
-            array_2d[finite_mask],
-        ),
-    )
-    max_value = float(
-        numpy.max(
-            array_2d[finite_mask],
-        ),
-    )
-    if min_value == max_value:
-        pad_value = 1e-12 if (min_value == 0.0) else 1e-12 * abs(min_value)
-        min_value -= pad_value
-        max_value += pad_value
-    ## widen each bound by 1% of its magnitude, so the extremes stay inside the bounds for either sign
-    return bounds_types.IncreasingBounds(
-        lower=min_value - 0.01 * abs(min_value),
-        upper=max_value + 0.01 * abs(max_value),
-    )
+    else:
+        ## infer bounds from data, with a small pad to avoid degenerate colormaps
+        if not numpy.any(finite_mask):
+            raise ValueError("array contains no finite values; cannot infer colorbar bounds.")
+        min_value = float(
+            numpy.min(
+                array_2d[finite_mask],
+            ),
+        )
+        max_value = float(
+            numpy.max(
+                array_2d[finite_mask],
+            ),
+        )
+        if min_value == max_value:
+            pad_value = 1e-12 if (min_value == 0.0) else 1e-12 * abs(min_value)
+            min_value -= pad_value
+            max_value += pad_value
+        ## widen each bound by 1% of its magnitude, so the extremes stay inside the bounds for either sign
+        return bounds_types.IncreasingBounds(
+            lower=min_value - 0.01 * abs(min_value),
+            upper=max_value + 0.01 * abs(max_value),
+        )
 
 
 ##
@@ -134,9 +186,8 @@ def plot_2d_array(
     *,
     panel: manage_figure.Panel,
     array_2d: numpy_typing.NDArray[typing.Any],
-    data_format: DataFormat,
+    array_axes: ArrayAxes,
     data_aspect_ratio: typing.Literal["equal", "auto"] = "equal",
-    axis_bounds: AxisBounds | None = None,
     colorbar_bounds: bounds_types.IncreasingBounds | None = None,
     palette_config: add_color.PaletteConfig | None = None,
     alpha: float = 1.0,
@@ -159,7 +210,7 @@ def plot_2d_array(
     )
     array_view = as_plot_view(
         data_array=array_2d,
-        data_format=data_format,
+        array_axes=array_axes,
     )
     ## a discrete palette is bounded by its own bin edges, so there are no bounds to take
     ## from the data, and none to accept from the caller either
@@ -179,22 +230,24 @@ def plot_2d_array(
             config=palette_config,
             value_bounds=value_bounds,
         )
-    axis_extent = None
-    if axis_bounds is not None:
-        axis_extent = _as_axis_extent(axis_bounds)
     panel.imshow(
         array_view,
-        extent=axis_extent,
+        extent=(
+            array_axes.x_bounds.lower,
+            array_axes.x_bounds.upper,
+            array_axes.y_bounds.lower,
+            array_axes.y_bounds.upper,
+        ),
         aspect=data_aspect_ratio,
         origin="lower",
         cmap=palette.mpl_cmap,
         norm=palette.mpl_norm,
         alpha=alpha,
     )
-    if axis_extent is not None:
-        min_x_value, max_x_value, min_y_value, max_y_value = axis_extent
-        panel.set_xlim((min_x_value, max_x_value))
-        panel.set_ylim((min_y_value, max_y_value))
+    _apply_axis_limits(
+        panel=panel,
+        array_axes=array_axes,
+    )
     if add_colorbar:
         add_color.add_colorbar(
             panels=panel,
@@ -209,13 +262,24 @@ def plot_2d_array(
 def _generate_grid(
     *,
     field_shape: tuple[int, int],
-    axis_extent: tuple[float, float, float, float],
+    array_axes: ArrayAxes,
 ) -> tuple[numpy_typing.NDArray[typing.Any], numpy_typing.NDArray[typing.Any]]:
-    min_x_value, max_x_value, min_y_value, max_y_value = axis_extent
     num_rows, num_cols = field_shape
-    coords_x = numpy.linspace(min_x_value, max_x_value, num_cols)
-    coords_y = numpy.linspace(min_y_value, max_y_value, num_rows)
-    grid_x, grid_y = numpy.meshgrid(coords_x, coords_y, indexing="xy")
+    coords_x = numpy.linspace(
+        array_axes.x_bounds.lower,
+        array_axes.x_bounds.upper,
+        num_cols,
+    )
+    coords_y = numpy.linspace(
+        array_axes.y_bounds.lower,
+        array_axes.y_bounds.upper,
+        num_rows,
+    )
+    grid_x, grid_y = numpy.meshgrid(
+        coords_x,
+        coords_y,
+        indexing="xy",
+    )
     return grid_x, grid_y
 
 
@@ -224,8 +288,7 @@ def plot_2d_quiver(
     panel: manage_figure.Panel,
     array_2d_rows: numpy_typing.NDArray[typing.Any],
     array_2d_cols: numpy_typing.NDArray[typing.Any],
-    data_format: DataFormat,
-    axis_bounds: AxisBounds,
+    array_axes: ArrayAxes,
     num_quivers: int = 25,
     quiver_width_fraction: float = 5e-3,
     color: str = "white",
@@ -246,16 +309,15 @@ def plot_2d_quiver(
     )
     array_2d_rows = as_plot_view(
         data_array=array_2d_rows,
-        data_format=data_format,
+        array_axes=array_axes,
     )
     array_2d_cols = as_plot_view(
         data_array=array_2d_cols,
-        data_format=data_format,
+        array_axes=array_axes,
     )
-    axis_extent = _as_axis_extent(axis_bounds)
     grid_x, grid_y = _generate_grid(
         field_shape=typing.cast(tuple[int, int], array_2d_rows.shape),
-        axis_extent=axis_extent,
+        array_axes=array_axes,
     )
     quiver_step_rows = max(1, array_2d_rows.shape[0] // num_quivers)
     quiver_step_cols = max(1, array_2d_cols.shape[1] // num_quivers)
@@ -267,9 +329,10 @@ def plot_2d_quiver(
         width=quiver_width_fraction,
         color=color,
     )
-    min_x_value, max_x_value, min_y_value, max_y_value = axis_extent
-    panel.set_xlim((min_x_value, max_x_value))
-    panel.set_ylim((min_y_value, max_y_value))
+    _apply_axis_limits(
+        panel=panel,
+        array_axes=array_axes,
+    )
     return quiver_obj
 
 
@@ -278,8 +341,7 @@ def plot_2d_streamlines(
     panel: manage_figure.Panel,
     array_2d_rows: numpy_typing.NDArray[typing.Any],
     array_2d_cols: numpy_typing.NDArray[typing.Any],
-    data_format: DataFormat,
-    axis_bounds: AxisBounds,
+    array_axes: ArrayAxes,
     streamline_width_pt: float | None = None,
     streamline_density: float = 2.0,
     arrow_size: float = 0.5,
@@ -308,16 +370,15 @@ def plot_2d_streamlines(
     )
     array_2d_rows = as_plot_view(
         data_array=array_2d_rows,
-        data_format=data_format,
+        array_axes=array_axes,
     )
     array_2d_cols = as_plot_view(
         data_array=array_2d_cols,
-        data_format=data_format,
+        array_axes=array_axes,
     )
-    axis_extent = _as_axis_extent(axis_bounds)
     grid_x, grid_y = _generate_grid(
         field_shape=typing.cast(tuple[int, int], array_2d_rows.shape),
-        axis_extent=axis_extent,
+        array_axes=array_axes,
     )
     stream_obj = panel.streamplot(
         grid_x,
@@ -330,9 +391,10 @@ def plot_2d_streamlines(
         color=color,
         broken_streamlines=broken_streamlines,
     )
-    min_x_value, max_x_value, min_y_value, max_y_value = axis_extent
-    panel.set_xlim((min_x_value, max_x_value))
-    panel.set_ylim((min_y_value, max_y_value))
+    _apply_axis_limits(
+        panel=panel,
+        array_axes=array_axes,
+    )
     return stream_obj
 
 
@@ -340,8 +402,7 @@ def plot_2d_contours(
     *,
     panel: manage_figure.Panel,
     array_2d: numpy_typing.NDArray[typing.Any],
-    data_format: DataFormat,
-    axis_bounds: AxisBounds,
+    array_axes: ArrayAxes,
     levels: int | numpy_typing.NDArray[typing.Any] = 10,
     color: str = "white",
     linewidth_pt: float | None = None,
@@ -357,14 +418,13 @@ def plot_2d_contours(
         array=array_2d,
         num_dims=2,
     )
-    axis_extent = _as_axis_extent(axis_bounds)
     array_view = as_plot_view(
         data_array=array_2d,
-        data_format=data_format,
+        array_axes=array_axes,
     )
     grid_x, grid_y = _generate_grid(
         field_shape=typing.cast(tuple[int, int], array_view.shape),
-        axis_extent=axis_extent,
+        array_axes=array_axes,
     )
     contour_obj = panel.contour(
         grid_x,
@@ -375,9 +435,10 @@ def plot_2d_contours(
         linewidths=linewidth_pt,
         linestyles=linestyle,
     )
-    min_x_value, max_x_value, min_y_value, max_y_value = axis_extent
-    panel.set_xlim((min_x_value, max_x_value))
-    panel.set_ylim((min_y_value, max_y_value))
+    _apply_axis_limits(
+        panel=panel,
+        array_axes=array_axes,
+    )
     return contour_obj
 
 

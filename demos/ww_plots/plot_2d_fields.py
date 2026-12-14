@@ -33,7 +33,12 @@ DOMAIN_BOUNDS = bounds_types.StrictlyIncreasingBounds(
     lower=-1.0,
     upper=1.0,
 )
-AXIS_BOUNDS = (DOMAIN_BOUNDS, DOMAIN_BOUNDS)
+## every demo array is indexed [rows, cols]
+ARRAY_AXES = plot_data.ArrayAxes(
+    data_format="ij",
+    axis0_bounds=DOMAIN_BOUNDS,
+    axis1_bounds=DOMAIN_BOUNDS,
+)
 ## the panels sit side by side, so a tick label on the domain edge would collide with its
 ## neighbour's; nothing sits above or below, so the y axis keeps its endpoints
 X_TICKS = (
@@ -100,8 +105,7 @@ def draw_backdrop(
     plot_data.plot_2d_array(
         panel=panel,
         array_2d=vorticity,
-        data_format="ij",
-        axis_bounds=AXIS_BOUNDS,
+        array_axes=ARRAY_AXES,
         colorbar_bounds=VORTICITY_BOUNDS,
         palette_config=PALETTE_CONFIG,
         add_colorbar=False,
@@ -161,8 +165,7 @@ def main() -> None:
         panel=panel_row[0],
         array_2d_rows=velocity_y,
         array_2d_cols=velocity_x,
-        data_format="ij",
-        axis_bounds=AXIS_BOUNDS,
+        array_axes=ARRAY_AXES,
         num_quivers=14,
         color=OVERLAY_COLOR,
     )
@@ -170,8 +173,7 @@ def main() -> None:
         panel=panel_row[1],
         array_2d_rows=velocity_y,
         array_2d_cols=velocity_x,
-        data_format="ij",
-        axis_bounds=AXIS_BOUNDS,
+        array_axes=ARRAY_AXES,
         streamline_width_pt=0.6,
         streamline_density=1.1,
         color=OVERLAY_COLOR,
@@ -179,8 +181,7 @@ def main() -> None:
     plot_data.plot_2d_contours(
         panel=panel_row[2],
         array_2d=vorticity,
-        data_format="ij",
-        axis_bounds=AXIS_BOUNDS,
+        array_axes=ARRAY_AXES,
         levels=9,
         color=OVERLAY_COLOR,
     )

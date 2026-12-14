@@ -278,9 +278,10 @@ def get_matching_directory_entries(
     ) -> list[str]:
         if value is None:
             return []
-        if isinstance(value, str):
+        elif isinstance(value, str):
             return [value]
-        return value  # pyright: ignore[reportReturnType]
+        else:
+            return value  # pyright: ignore[reportReturnType]
 
     if not (include_files or include_folders):
         raise ValueError(

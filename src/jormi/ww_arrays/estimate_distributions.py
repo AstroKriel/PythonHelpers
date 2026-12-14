@@ -97,24 +97,25 @@ def _create_bins_spanning_full_value_range(
             dtype=numpy.float64,
         ) - (num_bins // 2)
         return delta_value + bin_offsets * bin_width
-    ## otherwise the bins span the value range, which float64 must be able to split into `num_bins` bins
-    bin_centers = numpy.linspace(
-        start=start_value,
-        stop=stop_value,
-        num=num_bins,
-    )
-    bin_edges = _compute_bin_edges(bin_centers)
-    try:
-        validate_arrays.ensure_strictly_increasing_array(
-            array=bin_edges,
-            param_name="bin_edges",
+    else:
+        ## otherwise the bins span the value range, which float64 must be able to split into `num_bins` bins
+        bin_centers = numpy.linspace(
+            start=start_value,
+            stop=stop_value,
+            num=num_bins,
         )
-    except ValueError as error:
-        raise ValueError(
-            f"`values` span {value_spread:.3e}, too narrow to split into {num_bins} bins; set `value_tolerance` to"
-            " treat them as one value, or pass `bin_centers`.",
-        ) from error
-    return bin_centers
+        bin_edges = _compute_bin_edges(bin_centers)
+        try:
+            validate_arrays.ensure_strictly_increasing_array(
+                array=bin_edges,
+                param_name="bin_edges",
+            )
+        except ValueError as error:
+            raise ValueError(
+                f"`values` span {value_spread:.3e}, too narrow to split into {num_bins} bins; set `value_tolerance` to"
+                " treat them as one value, or pass `bin_centers`.",
+            ) from error
+        return bin_centers
 
 
 def _get_bin_edges_from_centers(
@@ -173,13 +174,14 @@ def _get_bin_centers(
             param_name=bin_centers_name,
             check_finite=True,
         )
-    if num_bins is None:
-        raise ValueError(f"one of `{bin_centers_name}` and `{num_bins_name}` must be given; got neither.")
-    return _create_bins_spanning_full_value_range(
-        values=values,
-        num_bins=num_bins,
-        value_tolerance=value_tolerance,
-    )
+    else:
+        if num_bins is None:
+            raise ValueError(f"one of `{bin_centers_name}` and `{num_bins_name}` must be given; got neither.")
+        return _create_bins_spanning_full_value_range(
+            values=values,
+            num_bins=num_bins,
+            value_tolerance=value_tolerance,
+        )
 
 
 def _get_bin_indices(
@@ -237,9 +239,10 @@ def _get_mask_in_region(
     upper_bound = bin_edges[-1]
     if region == RegionsRelativeToBounds.BELOW:
         return values < lower_bound
-    if region == RegionsRelativeToBounds.ABOVE:
+    elif region == RegionsRelativeToBounds.ABOVE:
         return values > upper_bound
-    return (lower_bound <= values) & (values <= upper_bound)
+    else:
+        return (lower_bound <= values) & (values <= upper_bound)
 
 
 def _get_mask_in_joint_region(
@@ -504,9 +507,10 @@ class EstimatedPDF:
         probabilities_outside_bounds = self._probabilities_outside_bounds
         if region is None:
             return probabilities_outside_bounds.lower + probabilities_outside_bounds.upper
-        if region == RegionsRelativeToBounds.BELOW:
+        elif region == RegionsRelativeToBounds.BELOW:
             return probabilities_outside_bounds.lower
-        return probabilities_outside_bounds.upper
+        else:
+            return probabilities_outside_bounds.upper
 
 
 def estimate_pdf(

@@ -69,15 +69,16 @@ class NumpyEncoder(json.JSONEncoder):
     ) -> Any:
         if isinstance(param, numpy.integer):
             return int(param)
-        if isinstance(param, numpy.floating):
+        elif isinstance(param, numpy.floating):
             return float(param)
-        if isinstance(param, numpy.bool_):
+        elif isinstance(param, numpy.bool_):
             return bool(param)
-        if isinstance(param, numpy.ndarray):
+        elif isinstance(param, numpy.ndarray):
             return param.tolist()
-        if isinstance(param, fn_decorators.WarnIfUnused):
+        elif isinstance(param, fn_decorators.WarnIfUnused):
             return param.unwrap()
-        return super().default(param)
+        else:
+            return super().default(param)
 
 
 def save_dict_to_json_file(
