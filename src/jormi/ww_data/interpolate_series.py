@@ -31,7 +31,7 @@ def interpolate_data_series(
     """
     Interpolate a `DataSeries` at new x positions, clipping to the data domain.
 
-    `data_series.x_values` must be monotonically increasing. Any `x_interp` points
+    `data_series.x_values` must strictly increase. Any `x_interp` points
     outside the data domain are dropped, with a hint logged. Raises if all
     points are out of bounds.
 
@@ -50,9 +50,10 @@ def interpolate_data_series(
         param_name="x_interp",
         check_finite=True,
     )
-    ## require monotonically increasing x_values
-    if not numpy.all(numpy.diff(data_series.x_values) > 0):
-        raise ValueError("`data_series.x_values` must be monotonically increasing.")
+    validate_arrays.ensure_strictly_increasing_array(
+        array=data_series.x_values,
+        param_name="data_series.x_values",
+    )
     ## clip x_interp to the data domain
     x_min_data, x_max_data = data_series.x_bounds
     in_bounds_mask = (x_min_data <= x_interp) & (x_interp <= x_max_data)

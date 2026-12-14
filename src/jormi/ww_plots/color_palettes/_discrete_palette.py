@@ -21,7 +21,7 @@ from jormi.ww_plots.color_palettes._base_palette import (
     resolve_palette_cmap,
     subset_palette,
 )
-from jormi.ww_validation import validate_types
+from jormi.ww_validation import validate_arrays, validate_types
 
 ##
 ## === DISCRETE PALETTE
@@ -51,13 +51,10 @@ class DiscretePalette(ColorPalette):
         )
         if len(self.bin_edges) < 2:
             raise ValueError("`bin_edges` must have at least 2 elements.")
-        for boundary_idx in range(len(self.bin_edges) - 1):
-            if not (float(self.bin_edges[boundary_idx]) < float(self.bin_edges[boundary_idx + 1])):
-                raise ValueError(
-                    f"`bin_edges` must be strictly increasing;"
-                    f" got bin_edges[{boundary_idx}]={self.bin_edges[boundary_idx]}"
-                    f" >= bin_edges[{boundary_idx + 1}]={self.bin_edges[boundary_idx + 1]}.",
-                )
+        validate_arrays.ensure_strictly_increasing_array(
+            array=numpy.asarray(self.bin_edges, dtype=numpy.float64),
+            param_name="bin_edges",
+        )
         ensure_palette_range_in_unit_interval(self.palette_range)
 
     @classmethod

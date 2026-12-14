@@ -89,6 +89,46 @@ class TestEstimatedPDF_Construction(unittest.TestCase):
                 densities=numpy.array([1.0, 1.0, 1.0]),
             )
 
+    def test_rejects_negative_densities(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError):
+            estimate_distributions.EstimatedPDF(
+                bin_centers=_PDF_BIN_CENTERS,
+                densities=numpy.array([0.5, -0.5, 1.0]),
+            )
+
+    def test_rejects_repeated_bin_centers(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError):
+            estimate_distributions.EstimatedPDF(
+                bin_centers=numpy.array([0.0, 1.0, 1.0]),
+                densities=_PDF_DENSITIES,
+            )
+
+    def test_rejects_bin_centers_out_of_order_with_increasing_edges(
+        self,
+    ) -> None:
+        ## edges [-5, 5, 7.5, 12.5, 27.5] increase although the centers do not
+        with self.assertRaises(ValueError):
+            estimate_distributions.EstimatedPDF(
+                bin_centers=numpy.array([0.0, 10.0, 5.0, 20.0]),
+                densities=numpy.full(4, 0.25),
+            )
+
+    def test_rejects_bin_centers_too_close_for_distinct_edges(
+        self,
+    ) -> None:
+        first_center = 1.0
+        second_center = numpy.nextafter(first_center, 2.0)
+        third_center = numpy.nextafter(second_center, 2.0)
+        with self.assertRaises(ValueError):
+            estimate_distributions.EstimatedPDF(
+                bin_centers=numpy.array([first_center, second_center, third_center]),
+                densities=_PDF_DENSITIES,
+            )
+
 
 class TestEstimatedPDF_Properties(unittest.TestCase):
 
@@ -499,6 +539,26 @@ class TestEstimatedJointPDF_Construction(unittest.TestCase):
                 row_centers=_JOINT_PDF_ROW_CENTERS,
                 col_centers=_JOINT_PDF_COL_CENTERS,
                 densities=numpy.ones((2, 2)),
+            )
+
+    def test_rejects_negative_densities(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError):
+            estimate_distributions.EstimatedJointPDF(
+                row_centers=_JOINT_PDF_ROW_CENTERS,
+                col_centers=_JOINT_PDF_COL_CENTERS,
+                densities=numpy.array([[0.5, -0.25], [0.5, 0.25]]),
+            )
+
+    def test_rejects_decreasing_row_centers(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError):
+            estimate_distributions.EstimatedJointPDF(
+                row_centers=numpy.array([1.0, 0.0]),
+                col_centers=_JOINT_PDF_COL_CENTERS,
+                densities=_JOINT_PDF_DENSITIES,
             )
 
 

@@ -103,19 +103,23 @@ def _create_bins_spanning_full_value_range(
         stop=stop_value,
         num=num_bins,
     )
-    bin_widths = numpy.diff(_get_bin_edges_from_centers(bin_centers))
-    if not numpy.all(bin_widths > 0):
+    bin_edges = _compute_bin_edges(bin_centers)
+    try:
+        validate_arrays.ensure_strictly_increasing_array(
+            array=bin_edges,
+            param_name="bin_edges",
+        )
+    except ValueError as error:
         raise ValueError(
             f"`values` span {value_range:.3e}, too narrow to split into {num_bins} bins; set `value_tolerance` to"
             " treat them as one value, or pass `bin_centers`.",
-        )
+        ) from error
     return bin_centers
 
 
 def _get_bin_edges_from_centers(
     bin_centers: NDArray[Any],
 ) -> NDArray[Any]:
-    ## validate centers and ordering
     bin_centers = validate_arrays.as_1d_float64_array(
         array_like=bin_centers,
         param_name="bin_centers",
@@ -123,9 +127,22 @@ def _get_bin_edges_from_centers(
     )
     if bin_centers.size < 2:
         raise ValueError("`bin_centers` must contain at least two values.")
-    if not numpy.all(bin_centers[1:] >= bin_centers[:-1]):
-        raise ValueError("`bin_centers` must be sorted in non-decreasing order.")
-    ## compute edges assuming centered, contiguous bins
+    validate_arrays.ensure_strictly_increasing_array(
+        array=bin_centers,
+        param_name="bin_centers",
+    )
+    bin_edges = _compute_bin_edges(bin_centers)
+    validate_arrays.ensure_strictly_increasing_array(
+        array=bin_edges,
+        param_name="bin_edges",
+    )
+    return bin_edges
+
+
+def _compute_bin_edges(
+    bin_centers: NDArray[Any],
+) -> NDArray[Any]:
+    """Compute the edges of contiguous bins centred on `bin_centers`."""
     bin_widths = numpy.diff(bin_centers)
     left_bin_edge = bin_centers[0] - 0.5 * bin_widths[0]
     right_bin_edge = bin_centers[-1] + 0.5 * bin_widths[-1]
@@ -384,7 +401,7 @@ class EstimatedPDF:
         1D array of bin center positions; must be finite.
 
     - `densities`:
-        1D array of probability densities at each bin center; must be finite,
+        1D array of probability densities at each bin center; must be finite, non-negative,
         same length as `bin_centers`, and normalised so the probability inside
         plus the probability outside `bounds` equals 1.
 
@@ -422,6 +439,10 @@ class EstimatedPDF:
             param_name="densities",
         )
         validate_arrays.ensure_finite_array(
+            array=self.densities,
+            param_name="densities",
+        )
+        validate_arrays.ensure_nonnegative_array(
             array=self.densities,
             param_name="densities",
         )
@@ -557,8 +578,6 @@ def estimate_pdf(
     ## bin the weights and convert them to densities
     bin_edges = _get_bin_edges_from_centers(bin_centers).astype(numpy.float64)
     bin_widths = numpy.diff(bin_edges)
-    if numpy.any(bin_widths <= 0):
-        raise ValueError("all bin widths must be positive.")
     if weights is None:
         weights = numpy.ones_like(values)
     total_weight = float(
@@ -633,7 +652,7 @@ class EstimatedJointPDF:
 
     - `densities`:
         2D array of joint probability densities with shape (num_rows, num_cols);
-        must be finite and normalised so the probability inside plus the
+        must be finite, non-negative, and normalised so the probability inside plus the
         probability outside `row_bounds` and `col_bounds` equals 1.
 
     - `_probabilities_outside_joint_bounds`:
@@ -685,7 +704,11 @@ class EstimatedJointPDF:
             array=self.densities,
             param_name="densities",
         )
-        num_rows = self.row_centers.shape[0]
+        validate_arrays.ensure_nonnegative_array(
+            array=self.densities,
+            param_name="densities",
+        )
+        num_rows =self.row_centers.shape[0]
         num_cols = self.col_centers.shape[0]
         validate_arrays.ensure_shape(
             array=self.densities,
@@ -879,8 +902,6 @@ def estimate_joint_pdf(
     col_edges = _get_bin_edges_from_centers(col_centers).astype(numpy.float64)
     row_widths = numpy.diff(row_edges)
     col_widths = numpy.diff(col_edges)
-    if numpy.any(row_widths <= 0) or numpy.any(col_widths <= 0):
-        raise ValueError("all bin widths must be positive.")
     bin_areas = numpy.outer(row_widths, col_widths)
     if weights is None:
         weights = numpy.ones_like(col_values)

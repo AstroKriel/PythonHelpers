@@ -60,6 +60,35 @@ def ensure_finite_array(
         raise ValueError(f"`{param_name}` contains NaN or Inf.")
 
 
+def ensure_nonnegative_array(
+    array: NDArray[Any],
+    *,
+    param_name: str = "<array>",
+) -> None:
+    """Ensure every element of `array` is zero or greater."""
+    ensure_array(
+        array=array,
+        param_name=param_name,
+    )
+    if (array < 0).any():
+        raise ValueError(f"`{param_name}` must be non-negative; got a minimum of `{array.min()}`.")
+
+
+def ensure_strictly_increasing_array(
+    array: NDArray[Any],
+    *,
+    param_name: str = "<array>",
+) -> None:
+    """Ensure each element of a 1D `array` is greater than the one before it."""
+    ensure_1d(
+        array=array,
+        param_name=param_name,
+    )
+    steps = numpy.diff(array)
+    if (steps <= 0).any():
+        raise ValueError(f"`{param_name}` must strictly increase; got a smallest step of `{steps.min()}`.")
+
+
 def ensure_shape(
     array: NDArray[Any],
     *,
