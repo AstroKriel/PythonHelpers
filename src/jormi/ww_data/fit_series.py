@@ -75,10 +75,10 @@ def compute_powerlaw_amplitude(
         param=y_ref,
         param_name="y_ref",
     )
-    if numpy.isclose(x_ref, 0.0):
+    if x_ref == 0.0:
         raise ValueError("`x_ref` must be nonzero.")
-    if (x_ref <= 0.0) and not numpy.isclose(exponent, numpy.round(exponent)):
-        raise ValueError("`x_ref` must be positive for non-integer `exponent`.")
+    if (x_ref < 0.0) and not float(exponent).is_integer():
+        raise ValueError(f"`x_ref` must be positive for non-integer `exponent`; got `exponent={exponent}`.")
     return y_ref / x_ref**exponent
 
 
@@ -112,10 +112,10 @@ def compute_line_angle_deg(
         allow_none=False,
     )
     x_min, x_max, y_min, y_max = domain_bounds
-    if numpy.isclose(x_max, x_min):
-        raise ValueError("`x_min` and `x_max` must not be equal.")
-    if numpy.isclose(y_max, y_min):
-        raise ValueError("`y_min` and `y_max` must not be equal.")
+    if x_max == x_min:
+        raise ValueError(f"`x_min` and `x_max` must not be equal; got `{x_min}`.")
+    if y_max == y_min:
+        raise ValueError(f"`y_min` and `y_max` must not be equal; got `{y_min}`.")
     ## compute angle
     data_aspect_ratio = (x_max - x_min) / (y_max - y_min)
     scale_y = data_aspect_ratio / aspect_ratio

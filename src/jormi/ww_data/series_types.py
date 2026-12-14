@@ -14,7 +14,17 @@ from typing import Any
 from numpy.typing import NDArray
 
 ## local
-from jormi.ww_validation import validate_arrays
+from jormi.ww_validation import (
+    validate_arrays,
+    validate_tolerances,
+    validate_types,
+)
+
+##
+## === CONSTANTS
+##
+
+_DEFAULT_VALUE_TOLERANCE: validate_tolerances.Tolerance = validate_tolerances.Tolerance(relative=1e-12)
 
 ##
 ## === DATA SERIES
@@ -33,17 +43,35 @@ class DataSeries:
 
     - `y_values`:
         1D array of y-values; must be finite, non-constant, and same length as `x_values`.
+
+    - `value_tolerance`:
+        Values whose spread is within this tolerance (relative to their largest magnitude)
+        count as constant.
     """
 
     x_values: NDArray[Any]
     y_values: NDArray[Any]
+    value_tolerance: validate_tolerances.Tolerance = _DEFAULT_VALUE_TOLERANCE
 
     def __post_init__(
         self,
     ):
+        validate_types.ensure_type(
+            param=self.value_tolerance,
+            valid_types=validate_tolerances.Tolerance,
+            param_name="value_tolerance",
+        )
         ## validate each coordinate series independently
-        self._ensure_finite_nonconstant_1d_array(array=self.x_values)
-        self._ensure_finite_nonconstant_1d_array(array=self.y_values)
+        self._ensure_finite_nonconstant_1d_array(
+            array=self.x_values,
+            param_name="x_values",
+            value_tolerance=self.value_tolerance,
+        )
+        self._ensure_finite_nonconstant_1d_array(
+            array=self.y_values,
+            param_name="y_values",
+            value_tolerance=self.value_tolerance,
+        )
         ## validate paired x/y sampling
         validate_arrays.ensure_same_shape(
             array_a=self.x_values,
@@ -54,14 +82,19 @@ class DataSeries:
     def _ensure_finite_nonconstant_1d_array(
         *,
         array: NDArray[Any],
-        abs_tol: float = 1e-9,
+        param_name: str,
+        value_tolerance: validate_tolerances.Tolerance,
     ):
         validate_arrays.ensure_nonempty_array(array)
         validate_arrays.ensure_finite_array(array)
         validate_arrays.ensure_1d(array)
-        value_range = numpy.max(array) - numpy.min(array)
-        if value_range < abs_tol:
-            raise ValueError("data values are (nearly) identical.")
+        value_spread = float(numpy.max(array) - numpy.min(array))
+        value_scale = float(numpy.max(numpy.abs(array)))
+        allowed_difference = value_tolerance.get_allowed_difference(reference_value=value_scale)
+        if value_spread <= allowed_difference:
+            raise ValueError(
+                f"`{param_name}` must not be constant within `value_tolerance`; got a spread of `{value_spread}`.",
+            )
 
     @staticmethod
     def _ensure_positive_sigmas_match_shape(
