@@ -6,9 +6,11 @@
 
 ## stdlib
 import unittest
+from typing import Any
 
 ## third-party
 import numpy
+from numpy.typing import NDArray
 
 ## local
 from jormi.ww_arrays.uniform_grid.farrays_3d import compute_spectra
@@ -102,7 +104,7 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
 def _create_abc_varray(
     *,
     num_cells: int,
-) -> numpy.ndarray:
+) -> NDArray[Any]:
     """ABC field, which satisfies curl(v) = +v and so is right-handed."""
     coordinates = 2.0 * numpy.pi * numpy.arange(num_cells) / num_cells
     x_grid, y_grid, z_grid = numpy.meshgrid(coordinates, coordinates, coordinates, indexing="ij")
@@ -117,8 +119,8 @@ def _create_abc_varray(
 
 def _mirror_varray_in_x(
     *,
-    varray_3d: numpy.ndarray,
-) -> numpy.ndarray:
+    varray_3d: NDArray[Any],
+) -> NDArray[Any]:
     """Reflect a periodic vector field through x = 0, which flips its handedness."""
     reflected_varray = numpy.roll(numpy.flip(varray_3d, axis=1), shift=1, axis=1)
     reflected_varray[0] = -reflected_varray[0]
@@ -130,8 +132,8 @@ class TestVarrayHelicalPowerSpectrum(unittest.TestCase):
     def _compute_both_spectra(
         self,
         *,
-        varray_3d: numpy.ndarray,
-    ) -> tuple[numpy.ndarray, numpy.ndarray]:
+        varray_3d: NDArray[Any],
+    ) -> tuple[NDArray[Any], NDArray[Any]]:
         resolution_3d = (varray_3d.shape[1], varray_3d.shape[2], varray_3d.shape[3])
         power_spectrum = compute_spectra.compute_isotropic_power_spectrum_varray(
             varray_3d=varray_3d,
