@@ -52,13 +52,17 @@ def plot_fit(
         gaussian_series.x_bounds.upper,
         200,
     )
+    if is_top_panel:
+        data_label = "data"
+    else:
+        data_label = None
     panel.errorbar(
         gaussian_series.x_values,
         gaussian_series.y_values,
         yerr=gaussian_series.y_sigmas,
         fmt="o",
         color="black",
-        label="data" if is_top_panel else None,
+        label=data_label,
     )
     panel.plot(
         x_fit_values,

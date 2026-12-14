@@ -289,9 +289,15 @@ def main() -> None:
             figure_layout=figure_layout,
             panel_aspect_ratio=PANEL_ASPECT,
         )
-        series_to_draw = (
-            all_series if is_full_page else [dataclasses.replace(all_series[0], color=SINGLE_SERIES_COLOR)]
-        )
+        if is_full_page:
+            series_to_draw = all_series
+        else:
+            series_to_draw = [
+                dataclasses.replace(
+                    all_series[0],
+                    color=SINGLE_SERIES_COLOR,
+                ),
+            ]
         for series in series_to_draw:
             plot_series(
                 panel=panel,

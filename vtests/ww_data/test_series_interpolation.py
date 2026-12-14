@@ -50,6 +50,12 @@ def plot_order(
 ) -> None:
     is_top_panel = order_index == 0
     is_bottom_panel = order_index == num_orders - 1
+    if is_top_panel:
+        input_data_label = "input data"
+        true_model_label = "true f(x)"
+    else:
+        input_data_label = None
+        true_model_label = None
     panel.plot(
         result.x_values,
         result.y_values,
@@ -61,14 +67,14 @@ def plot_order(
         data_series.y_values,
         color="black",
         zorder=3,
-        label="input data" if is_top_panel else None,
+        label=input_data_label,
     )
     panel.plot(
         result.x_values,
         evaluate_model(result.x_values),
         color="black",
         ls="--",
-        label="true f(x)" if is_top_panel else None,
+        label=true_model_label,
     )
     panel.set_ylabel("y")
     panel.legend(

@@ -167,7 +167,10 @@ def _compute_colorbar_value_bounds(
             ),
         )
         if min_value == max_value:
-            pad_value = 1e-12 if (min_value == 0.0) else 1e-12 * abs(min_value)
+            if min_value == 0.0:
+                pad_value = 1e-12
+            else:
+                pad_value = 1e-12 * abs(min_value)
             min_value -= pad_value
             max_value += pad_value
         ## widen each bound by 1% of its magnitude, so the extremes stay inside the bounds for either sign

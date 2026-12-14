@@ -161,7 +161,10 @@ def main() -> None:
     )
     for row_index, (kind, (named_palette, custom_palette)) in enumerate(palettes.items()):
         for col_index, palette in enumerate((named_palette, custom_palette)):
-            route = "from_name" if col_index == 0 else "from_colors"
+            if col_index == 0:
+                route = "from_name"
+            else:
+                route = "from_colors"
             draw_palette(
                 panel=panel_grid[row_index, col_index],
                 array_2d=array_2d,

@@ -64,9 +64,10 @@ def _make_sfield_2d(
     sim_time: float | None = None,
     use_sliced_domain: bool = False,
 ) -> field_models.ScalarField_2D:
-    uniform_grid_domain_2d = (
-        _make_sliced_domain_2d(resolution=resolution) if use_sliced_domain else _make_2d_uniform_grid_domain(resolution)
-    )
+    if use_sliced_domain:
+        uniform_grid_domain_2d = _make_sliced_domain_2d(resolution=resolution)
+    else:
+        uniform_grid_domain_2d = _make_2d_uniform_grid_domain(resolution)
     return field_models.ScalarField_2D.from_2d_sarray(
         sarray_2d=numpy.ones(resolution),
         uniform_grid_domain_2d=uniform_grid_domain_2d,
@@ -83,9 +84,10 @@ def _make_vfield_2d(
     sim_time: float | None = None,
     use_sliced_domain: bool = False,
 ) -> field_models.VectorField_2D:
-    uniform_grid_domain_2d = (
-        _make_sliced_domain_2d(resolution=resolution) if use_sliced_domain else _make_2d_uniform_grid_domain(resolution)
-    )
+    if use_sliced_domain:
+        uniform_grid_domain_2d = _make_sliced_domain_2d(resolution=resolution)
+    else:
+        uniform_grid_domain_2d = _make_2d_uniform_grid_domain(resolution)
     return field_models.VectorField_2D.from_2d_varray(
         varray_2d=numpy.ones((2, ) + resolution),
         uniform_grid_domain_2d=uniform_grid_domain_2d,

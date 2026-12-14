@@ -130,14 +130,15 @@ def add_text(
     y_anchor = validate_box_positions.as_mpl_va(y_alignment)
     ## Matplotlib spells the box's margin `pad` inside its style string, so the house name
     ## is what is written here and the translation happens at the boundary
-    box_params = (
-        dict(
+    if box_alpha > 0.0:
+        box_params = dict(
             facecolor=box_color,
             edgecolor=theme_params.foreground_color,
             alpha=box_alpha,
             boxstyle=f"{box_corner_style},pad={box_margin_em}",
-        ) if box_alpha > 0.0 else None
-    )
+        )
+    else:
+        box_params = None
     panel.text(
         x=x_pos_fraction,
         y=y_pos_fraction,
@@ -249,7 +250,11 @@ def add_custom_legend(
     artists_to_draw = []
     label_colors: list[ColorType] = []
     for artist, color in zip(artists, colors):
-        label_colors.append(text_color if artist is not None else color)
+        if artist is not None:
+            label_color = text_color
+        else:
+            label_color = color
+        label_colors.append(label_color)
         if artist is None:
             artist_to_draw = mpl_lines.Line2D(
                 [0],
@@ -287,8 +292,12 @@ def add_custom_legend(
     ## draws, so close it when no entry has a swatch to put there; None leaves both to the
     ## rcParams the style sets
     has_no_swatches = all(artist is None for artist in artists)
-    handle_length = 0.0 if has_no_swatches else None
-    handle_gap = 0.0 if has_no_swatches else None
+    if has_no_swatches:
+        handle_length = 0.0
+        handle_gap = 0.0
+    else:
+        handle_length = None
+        handle_gap = None
     ## draw legend; use Legend directly so multiple legends can coexist on the same panel
     legend = mpl_legend.Legend(
         panel,
@@ -419,13 +428,17 @@ def add_shared_axis_label(
         box_positions.Positions.Side.Left,
         box_positions.Positions.Side.Right,
     )
+    if is_beside_panels:
+        rotate_deg = 90.0
+    else:
+        rotate_deg = 0.0
     text = figure.text(
         0.5,
         0.5,
         label,
         ha="center",
         va="center",
-        rotation=90.0 if is_beside_panels else 0.0,
+        rotation=rotate_deg,
         fontsize=text_size_pt,
         color=text_color,
     )

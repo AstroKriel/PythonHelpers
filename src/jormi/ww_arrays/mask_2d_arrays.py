@@ -269,7 +269,11 @@ class CircleMasks2D:
             radius = 0.5 * min(num_rows, num_cols)
         r_sq = (row_indices - center_row_col[0])**2 + (col_indices - center_row_col[1])**2
         r_limit_sq = radius * radius
-        return r_sq <= r_limit_sq if include_boundary else r_sq < r_limit_sq
+        if include_boundary:
+            mask = r_sq <= r_limit_sq
+        else:
+            mask = r_sq < r_limit_sq
+        return mask
 
     @staticmethod
     def get_mask_outside(

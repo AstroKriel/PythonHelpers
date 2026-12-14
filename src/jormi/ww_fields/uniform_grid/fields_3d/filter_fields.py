@@ -58,11 +58,19 @@ def compute_bandpass_filtered_field(
         k_max=k_max,
     )
     filtered_fdata = type(field_3d.fdata)(farray=filtered_farray_3d)
+    if field_name is None:
+        filtered_field_name = field_3d.field_name
+    else:
+        filtered_field_name = field_name
+    if latex_label is None:
+        filtered_latex_label = field_3d.latex_label
+    else:
+        filtered_latex_label = latex_label
     return dataclasses.replace(
         field_3d,
         fdata=filtered_fdata,
-        field_name=field_3d.field_name if (field_name is None) else field_name,
-        latex_label=field_3d.latex_label if (latex_label is None) else latex_label,
+        field_name=filtered_field_name,
+        latex_label=filtered_latex_label,
     )
 
 

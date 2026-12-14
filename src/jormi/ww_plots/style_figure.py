@@ -206,10 +206,14 @@ class LatexParams:
         set regardless, since that shapes the text rather than typesets it.
         """
         available_and_requested = self.use_tex and (shutil.which("latex") is not None)
+        if available_and_requested:
+            latex_preamble = self._get_packages()
+        else:
+            latex_preamble = ""
         return {
             "font.family": self.font_family,
             "text.usetex": available_and_requested,
-            "text.latex.preamble": self._get_packages() if available_and_requested else "",
+            "text.latex.preamble": latex_preamble,
         }
 
 
@@ -460,7 +464,10 @@ class FrameParams:
         self,
     ) -> dict[mpl_typing.RcKeyType, object]:
         """Map each part of the frame onto the Matplotlib rcParams that consume it."""
-        tick_direction = "in" if self.ticks_point_inward else "out"
+        if self.ticks_point_inward:
+            tick_direction = "in"
+        else:
+            tick_direction = "out"
         return {
             "axes.linewidth": self.line_width_pt,
             ## a box drawn around text is furniture too, and the Matplotlib default of 1.0
@@ -592,9 +599,13 @@ class SaveParams:
         self,
     ) -> dict[mpl_typing.RcKeyType, object]:
         """Map the save style onto the Matplotlib rcParams that consume it."""
+        if self.crop_to_ink:
+            savefig_bbox = "tight"
+        else:
+            savefig_bbox = None
         return {
             "savefig.dpi": self.pixels_per_cm * CM_PER_INCH,
-            "savefig.bbox": "tight" if self.crop_to_ink else None,
+            "savefig.bbox": savefig_bbox,
             "savefig.pad_inches": self.ink_margin_cm / CM_PER_INCH,
             "savefig.transparent": self.transparent_background,
         }

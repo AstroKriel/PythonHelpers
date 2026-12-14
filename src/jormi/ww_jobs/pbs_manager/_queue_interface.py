@@ -114,7 +114,7 @@ def load_queued_jobs() -> list[tuple[str, str]] | None:
                     job_tag = stripped.split("Job_Name =")[-1].strip()
             if job_id and job_tag:
                 jobs.append((job_id, job_tag))
-            return jobs if jobs else []
+            return jobs
     except (subprocess.SubprocessError, FileNotFoundError) as error:
         manage_log.log_outcome(
             f"Error retrieving job info from the queue: {error}",

@@ -200,7 +200,10 @@ def format_list_as_string(
     if len(elems) == 0:
         return ""
     else:
-        elems = [f"`{elem}`" if wrap_in_quotes else str(elem) for elem in elems]
+        if wrap_in_quotes:
+            elems = [f"`{elem}`" for elem in elems]
+        else:
+            elems = [str(elem) for elem in elems]
         conjunction = conjunction.strip()
         if conjunction == "":
             return ", ".join(elems)

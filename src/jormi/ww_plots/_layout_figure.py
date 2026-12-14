@@ -632,9 +632,10 @@ def _measure_rendered_colorbar_overflow(
             renderer=renderer,
         )
         is_horizontal = colorbar_placement.side in (_Side.Left, _Side.Right)
-        panel_pixel_length = (
-            panel_pixel_bounding_box.height if is_horizontal else panel_pixel_bounding_box.width
-        )
+        if is_horizontal:
+            panel_pixel_length = panel_pixel_bounding_box.height
+        else:
+            panel_pixel_length = panel_pixel_bounding_box.width
         colorbar_pixel_thickness = (
             colorbar_placement.length_fraction * panel_pixel_length
         ) / colorbar_placement.aspect_ratio
@@ -769,17 +770,21 @@ def _compute_colorbar_overflow_terms(
     is_horizontal = side in (_Side.Left, _Side.Right)
     ## a bar beside the panels runs along their height, which is panel width over aspect;
     ## a bar above or below runs along their width
-    span_gap_pt = resolved_layout.panel_row_gap_pt if is_horizontal else resolved_layout.panel_col_gap_pt
+    if is_horizontal:
+        span_gap_pt = resolved_layout.panel_row_gap_pt
+    else:
+        span_gap_pt = resolved_layout.panel_col_gap_pt
     panel_coefficient = 0.0
     constant_pt = 0.0
     for colorbar_placement in resolved_layout.colorbars:
         if colorbar_placement.side is not side:
             continue
-        num_panels = (
-            colorbar_placement.neighbouring_panels.num_rows
-            if is_horizontal else colorbar_placement.neighbouring_panels.num_cols
-        )
-        panel_length_coefficient = 1.0 / resolved_layout.panel_aspect_ratio if is_horizontal else 1.0
+        if is_horizontal:
+            num_panels = colorbar_placement.neighbouring_panels.num_rows
+            panel_length_coefficient = 1.0 / resolved_layout.panel_aspect_ratio
+        else:
+            num_panels = colorbar_placement.neighbouring_panels.num_cols
+            panel_length_coefficient = 1.0
         overflow_coefficient = (
             num_panels * panel_length_coefficient * colorbar_placement.length_fraction /
             colorbar_placement.aspect_ratio
@@ -812,7 +817,10 @@ def _measure_shared_label_overflow(
     for shared_label_placement in resolved_layout.shared_labels:
         text_pixel_bounding_box = shared_label_placement.text.get_window_extent(renderer)
         is_horizontal = shared_label_placement.side in (_Side.Left, _Side.Right)
-        text_pixel_thickness = text_pixel_bounding_box.width if is_horizontal else text_pixel_bounding_box.height
+        if is_horizontal:
+            text_pixel_thickness = text_pixel_bounding_box.width
+        else:
+            text_pixel_thickness = text_pixel_bounding_box.height
         text_thickness_pt = pt_per_pixel * text_pixel_thickness
         overflow_pt = shared_label_placement.gap_pt + text_thickness_pt
         if shared_label_placement.side is _Side.Left:
@@ -856,11 +864,17 @@ def _place_shared_labels(
         ## converted once, rather than coordinate by coordinate as each is used below
         panel_bounding_box_pt = mpl_transforms.Bbox(pt_per_pixel * panel_pixel_bounding_box.get_points())
         text_pixel_bounding_box = shared_label_placement.text.get_window_extent(renderer)
-        text_pixel_thickness = text_pixel_bounding_box.width if is_horizontal else text_pixel_bounding_box.height
+        if is_horizontal:
+            text_pixel_thickness = text_pixel_bounding_box.width
+        else:
+            text_pixel_thickness = text_pixel_bounding_box.height
         text_thickness_pt = pt_per_pixel * text_pixel_thickness
         panel_overflow_pt = panel_overflow.value_for_side(side=shared_label_placement.side)
         offset_pt = panel_overflow_pt + shared_label_placement.gap_pt + 0.5 * text_thickness_pt
-        offset_sign = -1.0 if shared_label_placement.side in (_Side.Left, _Side.Bottom) else 1.0
+        if shared_label_placement.side in (_Side.Left, _Side.Bottom):
+            offset_sign = -1.0
+        else:
+            offset_sign = 1.0
         if shared_label_placement.side is _Side.Left:
             edge_pt = panel_bounding_box_pt.x0
         elif shared_label_placement.side is _Side.Right:

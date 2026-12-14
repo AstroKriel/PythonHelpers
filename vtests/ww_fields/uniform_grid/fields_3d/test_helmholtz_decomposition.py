@@ -201,12 +201,12 @@ def compute_field_fraction(
     pdf: numpy.ndarray[Any, numpy.dtype[Any]],
 ) -> float:
     nonzero_indices = numpy.where(pdf > 0)[0]
-    if len(nonzero_indices) > 0:
-        first_percent = float(bin_edges[nonzero_indices[0]])
-        last_percent = float(bin_edges[nonzero_indices[-1]])
-        return (first_percent if first_percent == last_percent else (last_percent - first_percent))
-    else:
+    if len(nonzero_indices) == 0:
         return 0.0
+    elif nonzero_indices[0] == nonzero_indices[-1]:
+        return float(bin_edges[nonzero_indices[0]])
+    else:
+        return float(bin_edges[nonzero_indices[-1]]) - float(bin_edges[nonzero_indices[0]])
 
 
 def plot_vfield_slice(

@@ -184,7 +184,10 @@ def _get_colorbar_gap_pt(
         if panel_gaps is None:
             panel_gaps = figure_params.figure_layout.panel_gaps
         is_beside_panel = colorbar_side in (_Side.Left, _Side.Right)
-        colorbar_gap_pt = panel_gaps.col_pt if is_beside_panel else panel_gaps.row_pt
+        if is_beside_panel:
+            colorbar_gap_pt = panel_gaps.col_pt
+        else:
+            colorbar_gap_pt = panel_gaps.row_pt
     validate_types.ensure_finite_float(
         param=colorbar_gap_pt,
         param_name="colorbar_gap_pt",
@@ -218,7 +221,10 @@ def _compute_colorbar_gap_fraction(
         param_name="panel",
     )
     figure_size = manage_figure.FigureSize(figure=figure)
-    figure_length_pt = figure_size.width_pt if is_beside_panel else figure_size.height_pt
+    if is_beside_panel:
+        figure_length_pt = figure_size.width_pt
+    else:
+        figure_length_pt = figure_size.height_pt
     return resolved_gap_pt / figure_length_pt
 
 

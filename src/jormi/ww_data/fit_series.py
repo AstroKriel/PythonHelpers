@@ -185,7 +185,10 @@ class Model:
             sigma = None
             if sigmas_array is not None:
                 sigma_value = sigmas_array[param_index]
-                sigma = float(sigma_value) if numpy.isfinite(sigma_value) else None
+                if numpy.isfinite(sigma_value):
+                    sigma = float(sigma_value)
+                else:
+                    sigma = None
             fit_stats[param_name] = FitStatistic(
                 param_name=param_name,
                 value=value,
@@ -421,7 +424,10 @@ def fit_line(
     except RuntimeError as err:
         raise RuntimeError("fit failed to converge.") from err
     diag_array = numpy.diag(covariance_matrix)
-    sigmas_vector = numpy.sqrt(diag_array) if numpy.isfinite(diag_array).all() else None
+    if numpy.isfinite(diag_array).all():
+        sigmas_vector = numpy.sqrt(diag_array)
+    else:
+        sigmas_vector = None
     fit_stats = linear_model.create_fit_stats(
         values_vector=fitted_vector,
         sigmas_vector=sigmas_vector,  # uncertainties can be ill-conditioned

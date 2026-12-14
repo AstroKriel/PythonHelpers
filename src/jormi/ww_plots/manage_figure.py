@@ -89,9 +89,17 @@ def _compose_figure_params(
         figure_layout = figure_params.figure_layout
     panel_gaps = figure_layout.panel_gaps
     if (panel_row_gap_pt is not None) or (panel_col_gap_pt is not None):
+        if panel_row_gap_pt is None:
+            resolved_row_gap_pt = panel_gaps.row_pt
+        else:
+            resolved_row_gap_pt = panel_row_gap_pt
+        if panel_col_gap_pt is None:
+            resolved_col_gap_pt = panel_gaps.col_pt
+        else:
+            resolved_col_gap_pt = panel_col_gap_pt
         panel_gaps = style_figure.PanelGaps(
-            row_pt=(panel_gaps.row_pt if panel_row_gap_pt is None else panel_row_gap_pt),
-            col_pt=(panel_gaps.col_pt if panel_col_gap_pt is None else panel_col_gap_pt),
+            row_pt=resolved_row_gap_pt,
+            col_pt=resolved_col_gap_pt,
         )
     return dataclasses.replace(
         figure_params,
@@ -248,7 +256,10 @@ def create_figure(
     ## the gap arguments were folded into the composed layout, so read them back from it
     panel_gaps = figure_layout.panel_gaps
     ## the shape set above is provisional; `save_and_close_figure` measures the labels and resizes it
-    panel_width_pt = None if (panel_width_cm is None) else style_figure.PT_PER_CM * panel_width_cm
+    if panel_width_cm is None:
+        panel_width_pt = None
+    else:
+        panel_width_pt = style_figure.PT_PER_CM * panel_width_cm
     _layout_figure.RESOLVED_LAYOUTS[figure] = _layout_figure.ResolvedLayout(
         num_panel_rows=num_panel_rows,
         num_panel_cols=num_panel_cols,
