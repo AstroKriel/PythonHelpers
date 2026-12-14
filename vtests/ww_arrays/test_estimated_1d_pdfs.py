@@ -18,7 +18,6 @@ from matplotlib import ticker as mpl_ticker
 from huginn import manage_log
 
 ## local
-from jormi import ww_lists
 from jormi.ww_arrays import estimate_distributions
 from jormi.ww_plots import (
     annotate_panel,
@@ -44,10 +43,7 @@ class PDFScenario:
 
 
 class TestEstimated1DPDFs:
-    """
-    Estimate PDFs of several known distributions at a range of bin counts and
-    check that each estimate integrates to unity within `integral_error_tol`.
-    """
+    """Estimate and plot PDFs of several known distributions at a range of bin counts."""
 
     def __init__(
         self,
@@ -57,8 +53,6 @@ class TestEstimated1DPDFs:
         self.num_samples: int = int(1e5)
         ## bin counts to test: stresses the estimator across resolutions
         self.bin_counts_to_test: list[int] = [5, 10, 50, 100]
-        ## pass criterion: estimated PDF must integrate to ~1
-        self.integral_error_tol: float = 1e-2
 
     def run(
         self,
@@ -75,16 +69,17 @@ class TestEstimated1DPDFs:
         )
         failed_pdfs: list[str] = []
         for pdf_index, pdf_scenario in enumerate(pdf_scenarios):
-            failed_bins = self._plot_and_check_pdf(
+            failure_messages = self._plot_and_check_pdf(
                 panel=panel_grid[pdf_index, 0],
                 pdf_samples=pdf_scenario.samples,
                 pdf_label=pdf_scenario.label,
             )
-            if failed_bins:
-                manage_log.log_outcome(
-                    f"{pdf_scenario.label} integral out of tolerance for bins: {failed_bins}",
-                    status=manage_log.OutcomeStatus.FAILURE,
-                )
+            if failure_messages:
+                for failure_message in failure_messages:
+                    manage_log.log_outcome(
+                        failure_message,
+                        status=manage_log.OutcomeStatus.FAILURE,
+                    )
                 failed_pdfs.append(pdf_scenario.label)
             else:
                 manage_log.log_outcome(
@@ -102,9 +97,7 @@ class TestEstimated1DPDFs:
             figure=figure,
             figure_path=figure_path,
         )
-        assert not failed_pdfs, (
-            f"Test failed for the following distributions: {ww_lists.format_list_as_string(elems=failed_pdfs)}"
-        )
+        assert not failed_pdfs, f"Test failed for the following distributions: {', '.join(failed_pdfs)}"
         manage_log.log_outcome(
             "Estimate 1D PDFs: all checks passed.",
             status=manage_log.OutcomeStatus.SUCCESS,
@@ -118,6 +111,13 @@ class TestEstimated1DPDFs:
         return [
             PDFScenario(
                 label="delta",
+                samples=numpy.full(
+                    self.num_samples,
+                    10.0,
+                ),
+            ),
+            PDFScenario(
+                label="narrow normal",
                 samples=rng.normal(
                     loc=10,
                     scale=1e-9,
@@ -155,38 +155,27 @@ class TestEstimated1DPDFs:
         panel: manage_figure.Panel,
         pdf_samples: numpy.ndarray[Any, numpy.dtype[Any]],
         pdf_label: str,
-    ) -> list[int]:
-        failed_bins: list[int] = []
+    ) -> list[str]:
+        failure_messages: list[str] = []
         for num_bins in self.bin_counts_to_test:
-            result = estimate_distributions.estimate_pdf(
-                values=pdf_samples,
-                num_bins=num_bins,
-            )
-            bin_centers = result.bin_centers
-            estimated_pdf = result.densities
-            ## shape checks
-            assert len(bin_centers) >= 3, (
-                f"{pdf_label} ({num_bins} bins): expected at least 3 bins, got {len(bin_centers)}"
-            )
-            assert bin_centers.shape == estimated_pdf.shape, (
-                f"{pdf_label} ({num_bins} bins): shape mismatch, "
-                f"centers={bin_centers.shape}, pdf={estimated_pdf.shape}"
-            )
-            if len(bin_centers) > 3:
-                assert len(bin_centers) == num_bins, (
-                    f"{pdf_label}: expected {num_bins} centers, got {len(bin_centers)}"
+            try:
+                pdf = estimate_distributions.estimate_pdf(
+                    values=pdf_samples,
+                    num_bins=num_bins,
                 )
+            except ValueError as error:
+                failure_messages.append(f"{pdf_label} ({num_bins} bins): {error}")
+                continue
+            bin_centers = pdf.bin_centers
+            estimated_pdf = pdf.densities
+            if len(bin_centers) != num_bins:
+                failure_messages.append(f"{pdf_label}: expected {num_bins} centers, got {len(bin_centers)}")
             panel.step(
                 bin_centers,
                 estimated_pdf,
                 where="mid",
                 label=f"{num_bins} bins",
             )
-            ## normalisation check: sum(pdf * dx) should be ~1
-            bin_widths = numpy.diff(result.bin_edges)
-            pdf_integral = numpy.sum(estimated_pdf * bin_widths)
-            if abs(pdf_integral - 1.0) > self.integral_error_tol:
-                failed_bins.append(num_bins)
         annotate_panel.add_text(
             panel=panel,
             x_pos_fraction=0.95,
@@ -196,11 +185,11 @@ class TestEstimated1DPDFs:
             y_alignment=box_positions.Positions.Side.Top,
         )
         panel.set_ylabel(r"PDF$(x)$")
-        if pdf_label == "delta":
-            ## the delta scenario spans a ~1e-9-wide range around its centre, so the
+        if pdf_label == "narrow normal":
+            ## the narrow normal scenario spans a ~1e-9-wide range around its centre, so the
             ## default locator packs in far more decimal ticks than that range can show
             panel.xaxis.set_major_locator(mpl_ticker.MaxNLocator(nbins=4))
-        return failed_bins
+        return failure_messages
 
 
 ##

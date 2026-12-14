@@ -5,7 +5,10 @@
 ##
 
 ## stdlib
+import enum
 import functools
+import types
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -15,7 +18,21 @@ from numpy.typing import NDArray
 
 ## local
 from jormi.ww_arrays import guard_nonfinite_values, smooth_2d_arrays
-from jormi.ww_validation import validate_arrays, validate_types
+from jormi.ww_types import bounds_types
+from jormi.ww_validation import (
+    validate_arrays,
+    validate_tolerances,
+    validate_types,
+)
+
+##
+## === CONSTANTS
+##
+
+_DEFAULT_VALUE_TOLERANCE: validate_tolerances.Tolerance = validate_tolerances.Tolerance(relative=1e-12)
+
+## width spanned by the bin centers around a delta, relative to its magnitude (absolute when the delta is zero)
+_DELTA_WIDTH: float = 2e-4
 
 ##
 ## === BINNING HELPERS
@@ -26,8 +43,14 @@ def _create_bins_spanning_full_value_range(
     *,
     values: NDArray[Any],
     num_bins: int,
+    value_tolerance: validate_tolerances.Tolerance,
 ) -> NDArray[Any]:
-    """Create uniformly spaced bin centers spanning the full value range."""
+    """
+    Create `num_bins` uniformly spaced bin centers from `min(values)` to `max(values)`.
+
+    When `values` are all equal within `value_tolerance`, they are treated as one value (a delta): the value sits
+    at the center of one bin and the bin centers span `_DELTA_WIDTH` around it.
+    """
     ## validate and canonicalise input values and bin configuration
     values = validate_arrays.as_1d_float64_array(
         array_like=values,
@@ -40,6 +63,13 @@ def _create_bins_spanning_full_value_range(
         allow_none=False,
         require_positive=True,
     )
+    if num_bins < 2:
+        raise ValueError(f"`num_bins` must be at least 2; got `{num_bins}`.")
+    validate_types.ensure_type(
+        param=value_tolerance,
+        valid_types=validate_tolerances.Tolerance,
+        param_name="value_tolerance",
+    )
     start_value = float(
         numpy.min(
             values,
@@ -50,7 +80,36 @@ def _create_bins_spanning_full_value_range(
             values,
         ),
     )
-    return numpy.linspace(start_value, stop_value, num_bins)
+    value_range = stop_value - start_value
+    value_scale = max(abs(start_value), abs(stop_value))
+    allowed_difference = value_tolerance.get_allowed_difference(reference_value=value_scale)
+    ## values equal within the tolerance are one value: center a bin on it
+    if value_range <= allowed_difference:
+        delta_value = 0.5 * (start_value + stop_value)
+        if value_scale > 0:
+            delta_width = _DELTA_WIDTH * value_scale
+        else:
+            delta_width = _DELTA_WIDTH
+        bin_width = delta_width / (num_bins - 1)
+        bin_offsets = numpy.arange(
+            start=0,
+            stop=num_bins,
+            dtype=numpy.float64,
+        ) - (num_bins // 2)
+        return delta_value + bin_offsets * bin_width
+    ## otherwise the bins span the value range, which float64 must be able to split into `num_bins` bins
+    bin_centers = numpy.linspace(
+        start=start_value,
+        stop=stop_value,
+        num=num_bins,
+    )
+    bin_widths = numpy.diff(_get_bin_edges_from_centers(bin_centers))
+    if not numpy.all(bin_widths > 0):
+        raise ValueError(
+            f"`values` span {value_range:.3e}, too narrow to split into {num_bins} bins; set `value_tolerance` to"
+            " treat them as one value, or pass `bin_centers`.",
+        )
+    return bin_centers
 
 
 def _get_bin_edges_from_centers(
@@ -79,97 +138,233 @@ def _get_bin_edges_from_centers(
     )
 
 
+def _get_bin_centers(
+    *,
+    values: NDArray[Any],
+    bin_centers: NDArray[Any] | None,
+    num_bins: int | None,
+    value_tolerance: validate_tolerances.Tolerance,
+    bin_centers_name: str,
+    num_bins_name: str,
+) -> NDArray[Any]:
+    """Bin centers along one axis: `bin_centers` as given, or `num_bins` bins spanning the value range."""
+    if bin_centers is not None:
+        if num_bins is not None:
+            raise ValueError(f"only one of `{bin_centers_name}` and `{num_bins_name}` may be given; got both.")
+        return validate_arrays.as_1d_float64_array(
+            array_like=bin_centers,
+            param_name=bin_centers_name,
+            check_finite=True,
+        )
+    if num_bins is None:
+        raise ValueError(f"one of `{bin_centers_name}` and `{num_bins_name}` must be given; got neither.")
+    return _create_bins_spanning_full_value_range(
+        values=values,
+        num_bins=num_bins,
+        value_tolerance=value_tolerance,
+    )
+
+
+def _get_bin_indices(
+    *,
+    values: NDArray[Any],
+    bin_edges: NDArray[Any],
+) -> NDArray[numpy.int64]:
+    """Bin index of each value inside the bounds; a value on the upper bound belongs to the last bin."""
+    bin_indices = numpy.searchsorted(bin_edges, values, side="right") - 1
+    return numpy.minimum(bin_indices, len(bin_edges) - 2)
+
+
+##
+## === PROBABILITY OUTSIDE BOUNDS
+##
+
+## --- SELECTING VALUES BY REGION
+
+
+class RegionsRelativeToBounds(enum.Enum):
+    """Where a value can lie relative to the outermost bin edges (the bounds) of a PDF along one axis."""
+
+    BELOW = enum.auto()
+    INSIDE = enum.auto()
+    ABOVE = enum.auto()
+
+
+@dataclass(frozen=True)
+class _RegionRelativeToJointBounds:
+    row_region: RegionsRelativeToBounds
+    col_region: RegionsRelativeToBounds
+
+    @classmethod
+    def get_regions_outside_bounds(
+        cls,
+    ) -> frozenset["_RegionRelativeToJointBounds"]:
+        return frozenset(
+            cls(
+                row_region=_row_region,
+                col_region=_col_region,
+            ) for _row_region in RegionsRelativeToBounds for _col_region in RegionsRelativeToBounds if not (
+                (_row_region == RegionsRelativeToBounds.INSIDE) and
+                (_col_region == RegionsRelativeToBounds.INSIDE)
+            )
+        )
+
+
+def _get_mask_in_region(
+    *,
+    values: NDArray[Any],
+    bin_edges: NDArray[Any],
+    region: RegionsRelativeToBounds,
+) -> NDArray[numpy.bool_]:
+    lower_bound = bin_edges[0]
+    upper_bound = bin_edges[-1]
+    if region == RegionsRelativeToBounds.BELOW:
+        return values < lower_bound
+    if region == RegionsRelativeToBounds.ABOVE:
+        return values > upper_bound
+    return (lower_bound <= values) & (values <= upper_bound)
+
+
+def _get_mask_in_joint_region(
+    *,
+    row_values: NDArray[Any],
+    col_values: NDArray[Any],
+    row_edges: NDArray[Any],
+    col_edges: NDArray[Any],
+    joint_region: _RegionRelativeToJointBounds,
+) -> NDArray[numpy.bool_]:
+    value_is_in_row_region = _get_mask_in_region(
+        values=row_values,
+        bin_edges=row_edges,
+        region=joint_region.row_region,
+    )
+    value_is_in_col_region = _get_mask_in_region(
+        values=col_values,
+        bin_edges=col_edges,
+        region=joint_region.col_region,
+    )
+    return value_is_in_row_region & value_is_in_col_region
+
+
+## --- MEASURING PROBABILITY BY REGION
+
+
+def _compute_probability_of_selected_values(
+    *,
+    weights: NDArray[Any],
+    total_weight: float,
+    value_is_selected: NDArray[numpy.bool_],
+) -> float:
+    """Probability of the selected values (the fraction of the total weight they account for)."""
+    selected_weight = float(
+        numpy.sum(
+            weights[value_is_selected],
+            dtype=numpy.float64,
+        ),
+    )
+    return selected_weight / total_weight
+
+
+@dataclass(frozen=True)
+class _ProbabilitiesOutsideBounds(bounds_types.Bounds):
+
+    def __post_init__(
+        self,
+    ) -> None:
+        super().__post_init__()
+        validate_types.ensure_in_bounds(
+            param=self.lower,
+            min_value=0.0,
+            max_value=1.0,
+            param_name="lower",
+        )
+        validate_types.ensure_in_bounds(
+            param=self.upper,
+            min_value=0.0,
+            max_value=1.0,
+            param_name="upper",
+        )
+
+
+@dataclass(frozen=True)
+class _ProbabilitiesOutsideJointBounds:
+    """A probability measured in every direction around the joint PDF (each joint region outside the bounds)."""
+
+    probabilities: Mapping[_RegionRelativeToJointBounds, float]
+
+    def __post_init__(
+        self,
+    ) -> None:
+        regions_provided = frozenset(self.probabilities.keys())
+        regions_outside_bounds = _RegionRelativeToJointBounds.get_regions_outside_bounds()
+        if regions_provided != regions_outside_bounds:
+            raise ValueError("`probabilities` must hold every joint region outside the bounds.")
+        for _joint_region, _probability in self.probabilities.items():
+            validate_types.ensure_in_bounds(
+                param=_probability,
+                min_value=0.0,
+                max_value=1.0,
+                param_name=f"probabilities at {_joint_region}",
+            )
+        ## store a read-only copy
+        object.__setattr__(self, "probabilities", types.MappingProxyType(dict(self.probabilities)))
+
+
+def _create_zero_probabilities_outside_joint_bounds() -> _ProbabilitiesOutsideJointBounds:
+    probabilities = {_joint_region: 0.0 for _joint_region in _RegionRelativeToJointBounds.get_regions_outside_bounds()}
+    return _ProbabilitiesOutsideJointBounds(probabilities=probabilities)
+
+
 ##
 ## === PDF NORMALISATION CHECKS
 ##
 
 
-def _ensure_integral_is_one(
-    *,
-    integral: float,
-    param_name: str,
-    relative_tol: float,
-    absolute_tol: float,
-) -> None:
-    validate_types.ensure_finite_float(
-        param=relative_tol,
-        param_name="relative_tol",
-        allow_none=False,
-        require_positive=True,
-        allow_zero=True,
-    )
-    validate_types.ensure_finite_float(
-        param=absolute_tol,
-        param_name="absolute_tol",
-        allow_none=False,
-        require_positive=True,
-        allow_zero=True,
-    )
-    validate_types.ensure_finite_float(
-        param=integral,
-        param_name="integral",
-        allow_none=False,
-        require_positive=True,
-        allow_zero=False,
-    )
-    if not numpy.isclose(
-            integral,
-            1.0,
-            rtol=relative_tol,
-            atol=absolute_tol,
-    ):
-        raise ValueError(f"{param_name} is not normalised: integral={integral}.")
-
-
-def _ensure_pdf_integrates_to_one(
+def _ensure_normalised_pdf(
     *,
     bin_centers: NDArray[Any],
     densities: NDArray[Any],
-    param_name: str = "<EstimatedPDF>",
-    relative_tol: float = 1e-6,
-    absolute_tol: float = 1e-12,
+    probability_outside_bounds: float,
 ) -> None:
     bin_edges = _get_bin_edges_from_centers(bin_centers)
     bin_widths = numpy.diff(bin_edges)
-    integral = float(
+    probability_inside_bounds = float(
         numpy.sum(
             densities * bin_widths,
             dtype=numpy.float64,
         ),
     )
-    _ensure_integral_is_one(
-        integral=integral,
-        param_name=param_name,
-        relative_tol=relative_tol,
-        absolute_tol=absolute_tol,
+    total_probability = probability_inside_bounds + probability_outside_bounds
+    validate_tolerances.ensure_close_to(
+        param=total_probability,
+        target_value=1.0,
+        param_name="total_probability",
     )
 
 
-def _ensure_jpdf_integrates_to_one(
+def _ensure_normalised_joint_pdf(
     *,
     row_centers: NDArray[Any],
     col_centers: NDArray[Any],
     densities: NDArray[Any],
-    param_name: str = "<EstimatedJPDF>",
-    relative_tol: float = 1e-6,
-    absolute_tol: float = 1e-12,
+    probability_outside_bounds: float,
 ) -> None:
     row_edges = _get_bin_edges_from_centers(row_centers)
     col_edges = _get_bin_edges_from_centers(col_centers)
-    bin_widths_rows = numpy.diff(row_edges)
-    bin_widths_cols = numpy.diff(col_edges)
-    bin_areas = numpy.outer(bin_widths_rows, bin_widths_cols)
-    integral = float(
+    row_widths = numpy.diff(row_edges)
+    col_widths = numpy.diff(col_edges)
+    bin_areas = numpy.outer(row_widths, col_widths)
+    probability_inside_bounds = float(
         numpy.sum(
             densities * bin_areas,
             dtype=numpy.float64,
         ),
     )
-    _ensure_integral_is_one(
-        integral=integral,
-        param_name=param_name,
-        relative_tol=relative_tol,
-        absolute_tol=absolute_tol,
+    total_probability = probability_inside_bounds + probability_outside_bounds
+    validate_tolerances.ensure_close_to(
+        param=total_probability,
+        target_value=1.0,
+        param_name="total_probability",
     )
 
 
@@ -181,7 +376,7 @@ def _ensure_jpdf_integrates_to_one(
 @dataclass(frozen=True)
 class EstimatedPDF:
     """
-    Estimated 1D probability density function from binned data.
+    1D probability density function estimated by binning values.
 
     Fields
     ---
@@ -190,15 +385,29 @@ class EstimatedPDF:
 
     - `densities`:
         1D array of probability densities at each bin center; must be finite,
-        same length as `bin_centers`, and normalised so the integral equals 1.
+        same length as `bin_centers`, and normalised so the probability inside
+        plus the probability outside `bounds` equals 1.
+
+    - `_probabilities_outside_bounds`:
+        Probability below and above `bounds`; zero for both when not given.
     """
 
     bin_centers: NDArray[Any]
     densities: NDArray[Any]
+    _probabilities_outside_bounds: _ProbabilitiesOutsideBounds = _ProbabilitiesOutsideBounds(
+        lower=0.0,
+        upper=0.0,
+    )
 
     def __post_init__(
         self,
     ) -> None:
+        ## validate the probability outside the bounds
+        validate_types.ensure_type(
+            param=self._probabilities_outside_bounds,
+            valid_types=_ProbabilitiesOutsideBounds,
+            param_name="_probabilities_outside_bounds",
+        )
         ## validate input arrays and shapes
         validate_arrays.ensure_1d(
             array=self.bin_centers,
@@ -222,11 +431,10 @@ class EstimatedPDF:
             param_name_a="bin_centers",
             param_name_b="densities",
         )
-        ## validate that the PDF is correctly normalised
-        _ensure_pdf_integrates_to_one(
+        _ensure_normalised_pdf(
             bin_centers=self.bin_centers,
             densities=self.densities,
-            param_name="EstimatedPDF",
+            probability_outside_bounds=self.get_probability_outside_bounds(),
         )
 
     @functools.cached_property
@@ -245,18 +453,39 @@ class EstimatedPDF:
     @property
     def bounds(
         self,
-    ) -> tuple[float, float]:
-        """Return the lower and upper bounds of the full bin support."""
-        return (
-            float(self.bin_edges[0]),
-            float(self.bin_edges[-1]),
+    ) -> bounds_types.IncreasingBounds:
+        """The outermost bin edges."""
+        return bounds_types.IncreasingBounds(
+            lower=float(self.bin_edges[0]),
+            upper=float(self.bin_edges[-1]),
         )
 
     @property
-    def resolution(
+    def num_bins(
         self,
     ) -> int:
         return self.bin_centers.shape[0]
+
+    def get_probability_outside_bounds(
+        self,
+        *,
+        region: RegionsRelativeToBounds | None = None,
+    ) -> float:
+        """Probability in `region` (`BELOW` or `ABOVE` the bounds), or in both together when `region` is `None`."""
+        validate_types.ensure_type(
+            param=region,
+            valid_types=RegionsRelativeToBounds,
+            param_name="region",
+            allow_none=True,
+        )
+        if region == RegionsRelativeToBounds.INSIDE:
+            raise ValueError("`region` must lie outside the bounds; the inside is `densities`.")
+        probabilities_outside_bounds = self._probabilities_outside_bounds
+        if region is None:
+            return probabilities_outside_bounds.lower + probabilities_outside_bounds.upper
+        if region == RegionsRelativeToBounds.BELOW:
+            return probabilities_outside_bounds.lower
+        return probabilities_outside_bounds.upper
 
 
 def estimate_pdf(
@@ -265,20 +494,49 @@ def estimate_pdf(
     weights: NDArray[Any] | None = None,
     num_bins: int | None = None,
     bin_centers: NDArray[Any] | None = None,
-    delta_threshold: float = 1e-5,
+    value_tolerance: validate_tolerances.Tolerance = _DEFAULT_VALUE_TOLERANCE,
 ) -> EstimatedPDF:
-    """Compute a 1D probability density function (PDF) for the provided `values`."""
+    """
+    Estimate the 1D probability density function (PDF) of `values`, weighting each by `weights` when given.
+
+    When the bins cover only part of the value range, values beyond the outermost bin edges are not binned; their
+    probability is recorded and read through `get_probability_outside_bounds`.
+
+    Parameters
+    ---
+    - `values`:
+        Finite values; non-finite values raise.
+
+    - `weights`:
+        Finite and non-negative, one per value; each value counts once when `None`.
+
+    - `num_bins`:
+        Number of uniformly spaced bins from `min(values)` to `max(values)`; give this or `bin_centers`, not both.
+
+    - `bin_centers`:
+        Sorted bin centers to use as given; give this or `num_bins`, not both.
+
+    - `value_tolerance`:
+        Values equal within it are treated as one value and binned as a delta; used only with `num_bins`. The
+        default is relative only: it absorbs float64 roundoff but shows roundoff around a zero mean; set `absolute`
+        in the units of the data to absorb that too, `Tolerance(relative=1e-6)` for data stored in float32, or
+        `Tolerance()` to surface every difference when debugging.
+    """
     ## validate inputs
     values = validate_arrays.as_1d_float64_array(
         array_like=values,
         param_name="values",
-        check_finite=False,
+        check_finite=True,
+    )
+    validate_arrays.ensure_nonempty_array(
+        array=values,
+        param_name="values",
     )
     if weights is not None:
         weights = validate_arrays.as_1d_float64_array(
             array_like=weights,
             param_name="weights",
-            check_finite=False,
+            check_finite=True,
         )
         validate_arrays.ensure_same_shape(
             array_a=values,
@@ -286,151 +544,119 @@ def estimate_pdf(
             param_name_a="values",
             param_name_b="weights",
         )
-        mask = numpy.isfinite(values) & numpy.isfinite(weights)
-        values = values[mask]
-        weights = weights[mask]
-        validate_arrays.ensure_nonempty_array(
-            array=values,
-            param_name="values[finite]",
-        )
         if numpy.any(weights < 0):
             raise ValueError("`weights` must be non-negative.")
-    else:
-        mask = numpy.isfinite(values)
-        values = values[mask]
-        validate_arrays.ensure_nonempty_array(
-            array=values,
-            param_name="values[finite]",
-        )
-        weights = None
-    ## validate delta-threshold and detect near-delta distributions
-    validate_types.ensure_finite_float(
-        param=delta_threshold,
-        param_name="delta_threshold",
-        allow_none=False,
-        require_positive=True,
-        allow_zero=False,
+    bin_centers = _get_bin_centers(
+        values=values,
+        bin_centers=bin_centers,
+        num_bins=num_bins,
+        value_tolerance=value_tolerance,
+        bin_centers_name="bin_centers",
+        num_bins_name="num_bins",
     )
-    if numpy.std(values, dtype=numpy.float64) < delta_threshold:
-        ## construct an explicit narrow "delta-like" PDF around the mean
-        mean_value = float(
-            numpy.mean(
-                values,
-                dtype=numpy.float64,
-            ),
-        )
-        epsilon_width = 1e-4 * (1.0 if mean_value == 0.0 else abs(mean_value))
-        bin_centers_delta = numpy.array(
-            [
-                mean_value - epsilon_width,
-                mean_value,
-                mean_value + epsilon_width,
-            ],
-            dtype=numpy.float64,
-        )
-        bin_edges_delta = numpy.array(
-            [
-                mean_value - 1.5 * epsilon_width,
-                mean_value - 0.5 * epsilon_width,
-                mean_value + 0.5 * epsilon_width,
-                mean_value + 1.5 * epsilon_width,
-            ],
-            dtype=numpy.float64,
-        )
-        bin_widths_delta = numpy.diff(bin_edges_delta)
-        bin_counts_delta = numpy.array(
-            [0.0, 1.0, 0.0],
-            dtype=numpy.float64,
-        )
-        densities_delta = bin_counts_delta / (
-            bin_widths_delta * numpy.sum(
-                bin_counts_delta,
-                dtype=numpy.float64,
-            )
-        )
-        return EstimatedPDF(
-            bin_centers=bin_centers_delta,
-            densities=densities_delta,
-        )
-    if bin_centers is None:
-        if num_bins is None:
-            raise ValueError("no binning option was provided.")
-        bin_centers = _create_bins_spanning_full_value_range(
-            values=values,
-            num_bins=num_bins,
-        ).astype(numpy.float64)
-    else:
-        bin_centers = validate_arrays.as_1d_float64_array(
-            array_like=bin_centers,
-            param_name="bin_centers",
-            check_finite=True,
-        )
-        if not numpy.all(bin_centers[:-1] <= bin_centers[1:]):
-            raise ValueError("bin centers must be sorted in ascending order.")
-    ## compute binned counts and convert to a normalised PDF
+    ## bin the weights and convert them to densities
     bin_edges = _get_bin_edges_from_centers(bin_centers).astype(numpy.float64)
     bin_widths = numpy.diff(bin_edges)
     if numpy.any(bin_widths <= 0):
         raise ValueError("all bin widths must be positive.")
-    bin_indices = numpy.searchsorted(bin_edges, values, side="right") - 1
-    bin_indices = numpy.clip(bin_indices, 0, len(bin_centers) - 1)
-    bin_counts = numpy.zeros(len(bin_centers), dtype=numpy.float64)
-    if weights is not None:
-        numpy.add.at(bin_counts, bin_indices, weights)
-        total_counts = float(
-            numpy.sum(
-                weights,
-                dtype=numpy.float64,
-            ),
-        )
-    else:
-        numpy.add.at(bin_counts, bin_indices, 1.0)
-        total_counts = float(
-            numpy.sum(
-                bin_counts,
-                dtype=numpy.float64,
-            ),
-        )
-    if total_counts <= 0:
+    if weights is None:
+        weights = numpy.ones_like(values)
+    total_weight = float(
+        numpy.sum(
+            weights,
+            dtype=numpy.float64,
+        ),
+    )
+    if total_weight <= 0:
+        raise ValueError("`weights` sum to zero.")
+    ## values inside the bounds are binned
+    value_is_inside_bounds = _get_mask_in_region(
+        values=values,
+        bin_edges=bin_edges,
+        region=RegionsRelativeToBounds.INSIDE,
+    )
+    bin_indices = _get_bin_indices(
+        values=values[value_is_inside_bounds],
+        bin_edges=bin_edges,
+    )
+    bin_weights = numpy.zeros(len(bin_centers), dtype=numpy.float64)
+    numpy.add.at(bin_weights, bin_indices, weights[value_is_inside_bounds])
+    if not numpy.any(bin_weights > 0):
         raise ValueError("none of the `values` fell into any bins.")
-    densities = bin_counts / (total_counts * bin_widths)
+    densities = bin_weights / (total_weight * bin_widths)
+    ## values outside the bounds are recorded by the probability below and above them
+    probabilities_outside_bounds = _ProbabilitiesOutsideBounds(
+        lower=_compute_probability_of_selected_values(
+            weights=weights,
+            total_weight=total_weight,
+            value_is_selected=_get_mask_in_region(
+                values=values,
+                bin_edges=bin_edges,
+                region=RegionsRelativeToBounds.BELOW,
+            ),
+        ),
+        upper=_compute_probability_of_selected_values(
+            weights=weights,
+            total_weight=total_weight,
+            value_is_selected=_get_mask_in_region(
+                values=values,
+                bin_edges=bin_edges,
+                region=RegionsRelativeToBounds.ABOVE,
+            ),
+        ),
+    )
     ## return validated PDF object (normalisation is validated in __post_init__)
     return EstimatedPDF(
         bin_centers=bin_centers,
         densities=densities,
+        _probabilities_outside_bounds=probabilities_outside_bounds,
     )
 
 
 ##
-## === ESTIMATE 2D JOINT PDF
+## === ESTIMATE JOINT PDF
 ##
 
 
 @dataclass(frozen=True)
-class EstimatedJPDF:
+class EstimatedJointPDF:
     """
-    Estimated 2D joint probability density function from binned data.
+    Joint probability density function estimated by binning row and column values.
 
     Fields
     ---
     - `row_centers`:
-        1D array of bin center positions along the row (y) axis; must be finite.
+        1D array of bin center positions along the row axis; must be finite.
 
     - `col_centers`:
-        1D array of bin center positions along the column (x) axis; must be finite.
+        1D array of bin center positions along the column axis; must be finite.
 
     - `densities`:
         2D array of joint probability densities with shape (num_rows, num_cols);
-        must be finite and normalised so the integral over bin areas equals 1.
+        must be finite and normalised so the probability inside plus the
+        probability outside `row_bounds` and `col_bounds` equals 1.
+
+    - `_probabilities_outside_joint_bounds`:
+        Probability in each joint region outside `row_bounds` and `col_bounds`; zero in
+        every region when not given.
     """
 
     row_centers: NDArray[Any]
     col_centers: NDArray[Any]
     densities: NDArray[Any]
+    _probabilities_outside_joint_bounds: _ProbabilitiesOutsideJointBounds = (
+        _create_zero_probabilities_outside_joint_bounds()
+    )
 
     def __post_init__(
         self,
     ) -> None:
+        ## validate the probability outside the bounds
+        validate_types.ensure_type(
+            param=self._probabilities_outside_joint_bounds,
+            valid_types=_ProbabilitiesOutsideJointBounds,
+            param_name="_probabilities_outside_joint_bounds",
+        )
         ## validate row centers
         validate_arrays.ensure_1d(
             array=self.row_centers,
@@ -466,12 +692,11 @@ class EstimatedJPDF:
             param_name="densities",
             expected_shape=(num_rows, num_cols),
         )
-        ## validate that the JPDF is correctly normalised
-        _ensure_jpdf_integrates_to_one(
+        _ensure_normalised_joint_pdf(
             row_centers=self.row_centers,
             col_centers=self.col_centers,
             densities=self.densities,
-            param_name="EstimatedJPDF",
+            probability_outside_bounds=self.get_probability_outside_bounds(),
         )
 
     @functools.cached_property
@@ -487,145 +712,221 @@ class EstimatedJPDF:
         return _get_bin_edges_from_centers(self.col_centers)
 
     @property
-    def bounds(
+    def row_bounds(
         self,
-    ) -> tuple[tuple[float, float], tuple[float, float]]:
-        """Return the lower and upper bounds of the full column and row bin support."""
-        return (
-            (
-                float(self.col_edges[0]),
-                float(self.col_edges[-1]),
-            ),
-            (
-                float(self.row_edges[0]),
-                float(self.row_edges[-1]),
-            ),
+    ) -> bounds_types.IncreasingBounds:
+        """The outermost row edges."""
+        return bounds_types.IncreasingBounds(
+            lower=float(self.row_edges[0]),
+            upper=float(self.row_edges[-1]),
         )
 
     @property
-    def resolution(
+    def col_bounds(
         self,
-    ) -> tuple[int, int]:
-        return (
-            self.row_centers.shape[0],
-            self.col_centers.shape[0],
+    ) -> bounds_types.IncreasingBounds:
+        """The outermost column edges."""
+        return bounds_types.IncreasingBounds(
+            lower=float(self.col_edges[0]),
+            upper=float(self.col_edges[-1]),
         )
 
+    @property
+    def num_row_bins(
+        self,
+    ) -> int:
+        return self.row_centers.shape[0]
 
-def estimate_jpdf(
+    @property
+    def num_col_bins(
+        self,
+    ) -> int:
+        return self.col_centers.shape[0]
+
+    def get_probability_outside_bounds(
+        self,
+        *,
+        row_region: RegionsRelativeToBounds | None = None,
+        col_region: RegionsRelativeToBounds | None = None,
+    ) -> float:
+        """
+        Probability that a row value lies in `row_region` of the row bounds and its paired
+        column value lies in `col_region` of the column bounds, counting only pairs outside
+        the bounds on at least one axis. A region left as `None` is marginalised over, so
+        with neither given this is everything outside the bounds, each pair counted once.
+        """
+        validate_types.ensure_type(
+            param=row_region,
+            valid_types=RegionsRelativeToBounds,
+            param_name="row_region",
+            allow_none=True,
+        )
+        validate_types.ensure_type(
+            param=col_region,
+            valid_types=RegionsRelativeToBounds,
+            param_name="col_region",
+            allow_none=True,
+        )
+        if (row_region == RegionsRelativeToBounds.INSIDE) and (col_region == RegionsRelativeToBounds.INSIDE):
+            raise ValueError("inside both bounds is not outside them; the inside is `densities`.")
+        probability_outside_bounds = 0.0
+        for _joint_region, _probability in self._probabilities_outside_joint_bounds.probabilities.items():
+            row_region_matches = (row_region is None) or (_joint_region.row_region == row_region)
+            col_region_matches = (col_region is None) or (_joint_region.col_region == col_region)
+            if row_region_matches and col_region_matches:
+                probability_outside_bounds += _probability
+        return probability_outside_bounds
+
+
+def estimate_joint_pdf(
     *,
-    data_x: NDArray[Any],
-    data_y: NDArray[Any],
-    data_weights: NDArray[Any] | None = None,
-    col_centers: NDArray[Any] | None = None,
+    row_values: NDArray[Any],
+    col_values: NDArray[Any],
+    weights: NDArray[Any] | None = None,
     row_centers: NDArray[Any] | None = None,
-    num_bins: int | None = None,
+    num_row_bins: int | None = None,
+    col_centers: NDArray[Any] | None = None,
+    num_col_bins: int | None = None,
     smoothing_length: float | None = None,
-) -> EstimatedJPDF:
-    """Compute the 2D joint probability density function (JPDF)."""
+    value_tolerance: validate_tolerances.Tolerance = _DEFAULT_VALUE_TOLERANCE,
+) -> EstimatedJointPDF:
+    """
+    Estimate the joint probability density function (PDF) of paired `row_values` and `col_values`, weighting each
+    pair by `weights` when given.
+
+    When the bins cover only part of the value range, pairs beyond the outermost row or column edges are not
+    binned; their probability is recorded and read through `get_probability_outside_bounds`.
+
+    Parameters
+    ---
+    - `row_values`, `col_values`:
+        Finite values of the same length; the pair at each index is one sample of the joint PDF.
+
+    - `weights`:
+        Finite and non-negative, one per pair; each pair counts once when `None`.
+
+    - `row_centers`, `num_row_bins`:
+        Sorted bin centers to use as given, or the number of uniformly spaced bins spanning the row value range;
+        give one, not both.
+
+    - `col_centers`, `num_col_bins`:
+        As for the rows, along the columns.
+
+    - `smoothing_length`:
+        Width of the Gaussian smoothing applied to `densities`, in bins; the smoothed densities are rescaled to
+        keep the probability inside the bounds.
+
+    - `value_tolerance`:
+        Values equal within it are treated as one value and binned as a delta along that axis; used only along an
+        axis without centers. The default is relative only: it absorbs float64 roundoff but shows roundoff around a
+        zero mean; set `absolute` in the units of the data to absorb that too, `Tolerance(relative=1e-6)` for data
+        stored in float32, or `Tolerance()` to surface every difference when debugging.
+    """
     ## validate inputs
-    data_x = validate_arrays.as_1d_float64_array(
-        array_like=data_x,
-        param_name="data_x",
+    row_values = validate_arrays.as_1d_float64_array(
+        array_like=row_values,
+        param_name="row_values",
         check_finite=True,
     )
-    data_y = validate_arrays.as_1d_float64_array(
-        array_like=data_y,
-        param_name="data_y",
+    col_values = validate_arrays.as_1d_float64_array(
+        array_like=col_values,
+        param_name="col_values",
         check_finite=True,
+    )
+    validate_arrays.ensure_nonempty_array(
+        array=row_values,
+        param_name="row_values",
     )
     validate_arrays.ensure_same_shape(
-        array_a=data_x,
-        array_b=data_y,
-        param_name_a="data_x",
-        param_name_b="data_y",
+        array_a=row_values,
+        array_b=col_values,
+        param_name_a="row_values",
+        param_name_b="col_values",
     )
-    if data_weights is not None:
-        data_weights = validate_arrays.as_1d_float64_array(
-            array_like=data_weights,
-            param_name="data_weights",
+    if weights is not None:
+        weights = validate_arrays.as_1d_float64_array(
+            array_like=weights,
+            param_name="weights",
             check_finite=True,
         )
         validate_arrays.ensure_same_shape(
-            array_a=data_x,
-            array_b=data_weights,
-            param_name_a="data_x",
-            param_name_b="data_weights",
+            array_a=row_values,
+            array_b=weights,
+            param_name_a="row_values",
+            param_name_b="weights",
         )
-        if numpy.any(data_weights < 0):
-            raise ValueError("`data_weights` must be non-negative.")
-    else:
-        data_weights = None
-    ## infer or validate binning configuration in both grid-dimensions
-    if (col_centers is None) and (row_centers is None) and (num_bins is None):
-        raise ValueError("You did not provide a binning option.")
-    if num_bins is None:
-        if col_centers is not None:
-            num_bins = len(col_centers)
-        if row_centers is not None:
-            num_bins = len(row_centers)
-    assert num_bins is not None
-    if col_centers is None:
-        col_centers = _create_bins_spanning_full_value_range(
-            values=data_x,
-            num_bins=num_bins,
-        ).astype(numpy.float64)
-    else:
-        col_centers = validate_arrays.as_1d_float64_array(
-            array_like=col_centers,
-            param_name="col_centers",
-            check_finite=True,
-        )
-    if row_centers is None:
-        row_centers = _create_bins_spanning_full_value_range(
-            values=data_y,
-            num_bins=num_bins,
-        ).astype(numpy.float64)
-    else:
-        row_centers = validate_arrays.as_1d_float64_array(
-            array_like=row_centers,
-            param_name="row_centers",
-            check_finite=True,
-        )
-    ## compute 2D counts on the grid and convert to a JPDF
+        if numpy.any(weights < 0):
+            raise ValueError("`weights` must be non-negative.")
+    ## bin centers along each axis
+    row_centers = _get_bin_centers(
+        values=row_values,
+        bin_centers=row_centers,
+        num_bins=num_row_bins,
+        value_tolerance=value_tolerance,
+        bin_centers_name="row_centers",
+        num_bins_name="num_row_bins",
+    )
+    col_centers = _get_bin_centers(
+        values=col_values,
+        bin_centers=col_centers,
+        num_bins=num_col_bins,
+        value_tolerance=value_tolerance,
+        bin_centers_name="col_centers",
+        num_bins_name="num_col_bins",
+    )
+    ## bin the weights and convert them to densities
     row_edges = _get_bin_edges_from_centers(row_centers).astype(numpy.float64)
     col_edges = _get_bin_edges_from_centers(col_centers).astype(numpy.float64)
-    bin_widths_rows = numpy.diff(row_edges)
-    bin_widths_cols = numpy.diff(col_edges)
-    if numpy.any(bin_widths_rows <= 0) or numpy.any(bin_widths_cols <= 0):
+    row_widths = numpy.diff(row_edges)
+    col_widths = numpy.diff(col_edges)
+    if numpy.any(row_widths <= 0) or numpy.any(col_widths <= 0):
         raise ValueError("all bin widths must be positive.")
-    bin_areas = numpy.outer(bin_widths_rows, bin_widths_cols)
-    bin_indices_rows = numpy.searchsorted(row_edges, data_y, side="right") - 1
-    bin_indices_cols = numpy.searchsorted(col_edges, data_x, side="right") - 1
-    bin_indices_rows = numpy.clip(bin_indices_rows, 0, len(row_centers) - 1)
-    bin_indices_cols = numpy.clip(bin_indices_cols, 0, len(col_centers) - 1)
-    bin_counts = numpy.zeros(
+    bin_areas = numpy.outer(row_widths, col_widths)
+    if weights is None:
+        weights = numpy.ones_like(col_values)
+    total_weight = float(
+        numpy.sum(
+            weights,
+            dtype=numpy.float64,
+        ),
+    )
+    if total_weight <= 0:
+        raise ValueError("`weights` sum to zero.")
+    ## values inside both bounds are binned
+    value_is_inside_bounds = _get_mask_in_joint_region(
+        row_values=row_values,
+        col_values=col_values,
+        row_edges=row_edges,
+        col_edges=col_edges,
+        joint_region=_RegionRelativeToJointBounds(
+            row_region=RegionsRelativeToBounds.INSIDE,
+            col_region=RegionsRelativeToBounds.INSIDE,
+        ),
+    )
+    row_indices = _get_bin_indices(
+        values=row_values[value_is_inside_bounds],
+        bin_edges=row_edges,
+    )
+    col_indices = _get_bin_indices(
+        values=col_values[value_is_inside_bounds],
+        bin_edges=col_edges,
+    )
+    bin_weights = numpy.zeros(
         (
             len(row_centers),
             len(col_centers),
         ),
         dtype=numpy.float64,
     )
-    if data_weights is not None:
-        numpy.add.at(
-            bin_counts,
-            (bin_indices_rows, bin_indices_cols),
-            data_weights,
-        )
-    else:
-        numpy.add.at(
-            bin_counts,
-            (bin_indices_rows, bin_indices_cols),
-            1.0,
-        )
-    total_counts = float(
-        numpy.sum(
-            bin_counts,
-            dtype=numpy.float64,
-        ),
+    numpy.add.at(
+        bin_weights,
+        (row_indices, col_indices),
+        weights[value_is_inside_bounds],
     )
-    estimated_jpdf = (bin_counts / (total_counts * bin_areas) if total_counts > 0 else bin_counts)
-    ## optional smoothing and re-normalisation
+    if not numpy.any(bin_weights > 0):
+        raise ValueError("none of the values fell into any bins.")
+    densities = bin_weights / (total_weight * bin_areas)
+    ## optional smoothing, re-normalised to the probability inside the bounds
     if smoothing_length is not None:
         validate_types.ensure_finite_float(
             param=smoothing_length,
@@ -634,23 +935,47 @@ def estimate_jpdf(
             require_positive=True,
             allow_zero=True,
         )
-        estimated_jpdf = smooth_2d_arrays.smooth_2d_array(
-            estimated_jpdf,
+        densities = smooth_2d_arrays.smooth_2d_array(
+            densities,
             sigma=smoothing_length,
         )
-        total = float(
+        smoothed_probability_inside_bounds = float(
             numpy.sum(
-                estimated_jpdf * bin_areas,
+                densities * bin_areas,
                 dtype=numpy.float64,
             ),
         )
-        if total > 0:
-            estimated_jpdf /= total
-    ## return validated JPDF object (normalisation checked in __post_init__)
-    return EstimatedJPDF(
+        probability_inside_bounds = _compute_probability_of_selected_values(
+            weights=weights,
+            total_weight=total_weight,
+            value_is_selected=value_is_inside_bounds,
+        )
+        if smoothed_probability_inside_bounds > 0:
+            densities *= probability_inside_bounds / smoothed_probability_inside_bounds
+    ## values outside the bounds are recorded by the probability in each joint region
+    probabilities_outside_joint_bounds = _ProbabilitiesOutsideJointBounds(
+        probabilities={
+            _joint_region:
+            _compute_probability_of_selected_values(
+                weights=weights,
+                total_weight=total_weight,
+                value_is_selected=_get_mask_in_joint_region(
+                    row_values=row_values,
+                    col_values=col_values,
+                    row_edges=row_edges,
+                    col_edges=col_edges,
+                    joint_region=_joint_region,
+                ),
+            )
+            for _joint_region in _RegionRelativeToJointBounds.get_regions_outside_bounds()
+        },
+    )
+    ## return validated joint PDF object (normalisation checked in __post_init__)
+    return EstimatedJointPDF(
         row_centers=row_centers,
         col_centers=col_centers,
-        densities=estimated_jpdf,
+        densities=densities,
+        _probabilities_outside_joint_bounds=probabilities_outside_joint_bounds,
     )
 
 

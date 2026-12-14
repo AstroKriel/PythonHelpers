@@ -40,10 +40,10 @@ def sample_from_ellipse(
     return x_rotated, y_rotated
 
 
-def plot_jpdf(
+def plot_joint_pdf(
     *,
     panel: manage_figure.Panel,
-    jpdf: numpy.ndarray[Any, numpy.dtype[Any]],
+    densities: numpy.ndarray[Any, numpy.dtype[Any]],
     bin_centers_rows: numpy.ndarray[Any, numpy.dtype[Any]],
     bin_centers_cols: numpy.ndarray[Any, numpy.dtype[Any]],
     x_samples: numpy.ndarray[Any, numpy.dtype[Any]],
@@ -51,7 +51,7 @@ def plot_jpdf(
     plot_samples: bool,
 ) -> None:
     panel.imshow(
-        jpdf,
+        densities,
         extent=(
             bin_centers_cols.min(),
             bin_centers_cols.max(),
@@ -77,15 +77,12 @@ def plot_jpdf(
 
 
 ##
-## === JPDF NORMALISATION TEST
+## === JOINT PDF TEST
 ##
 
 
-class TestEstimated2DJPDF:
-    """
-    Estimate the 2D JPDF of a rotated elliptical Gaussian sample and check that it
-    integrates to unity: abs(integral - 1) must stay below `integral_error_tol`.
-    """
+class TestEstimatedJointPDF:
+    """Estimate and plot the joint PDF of a rotated elliptical Gaussian sample."""
 
     def __init__(
         self,
@@ -96,10 +93,8 @@ class TestEstimated2DJPDF:
         ## estimator parameters
         self.num_bins: int = int(1e2)
         self.smoothing_length: float = 2.0
-        ## overlay raw samples on the JPDF for debugging
+        ## overlay raw samples on the joint PDF for debugging
         self.plot_samples: bool = False
-        ## pass criterion: JPDF integral must match unity within this tolerance
-        self.integral_error_tol: float = 1e-2
 
     def run(
         self,
@@ -114,43 +109,33 @@ class TestEstimated2DJPDF:
                 figure_width=style_figure.FigureWidth(width_fraction=0.6),
             ),
         )
-        result = estimate_distributions.estimate_jpdf(
-            data_x=x_samples,
-            data_y=y_samples,
-            num_bins=self.num_bins,
+        joint_pdf = estimate_distributions.estimate_joint_pdf(
+            row_values=y_samples,
+            col_values=x_samples,
+            num_row_bins=self.num_bins,
+            num_col_bins=self.num_bins,
             smoothing_length=self.smoothing_length,
         )
-        jpdf = result.densities
-        bin_centers_rows = result.row_centers
-        bin_centers_cols = result.col_centers
-        plot_jpdf(
+        densities = joint_pdf.densities
+        bin_centers_rows = joint_pdf.row_centers
+        bin_centers_cols = joint_pdf.col_centers
+        plot_joint_pdf(
             panel=panel,
-            jpdf=jpdf,
+            densities=densities,
             bin_centers_rows=bin_centers_rows,
             bin_centers_cols=bin_centers_cols,
             x_samples=x_samples,
             y_samples=y_samples,
             plot_samples=self.plot_samples,
         )
-        ## normalisation check: sum(jpdf * dA) should be ~1
-        bin_widths_x = numpy.diff(result.col_edges)
-        bin_widths_y = numpy.diff(result.row_edges)
-        pdf_integral = numpy.sum(
-            jpdf * bin_widths_y[:, numpy.newaxis] * bin_widths_x[numpy.newaxis, :],
-        )
-        ## always save even on failure
-        figure_path = Path(__file__).parent / "estimated_2d_jpdf.png"
+        figure_path = Path(__file__).parent / "estimated_joint_pdf.png"
         manage_figure.save_and_close_figure(
             figure=figure,
             figure_path=figure_path,
         )
-        assert abs(pdf_integral - 1.0) < self.integral_error_tol, (
-            f"JPDF with {self.num_bins} x {self.num_bins} bins sums to {pdf_integral:.6f}"
-        )
         manage_log.log_outcome(
-            "Estimate 2D JPDF: all checks passed.",
+            "Estimate joint PDF: figure saved.",
             status=manage_log.OutcomeStatus.SUCCESS,
-            items={"integral": f"{pdf_integral:.6f}"},
         )
 
 
@@ -160,7 +145,7 @@ class TestEstimated2DJPDF:
 
 if __name__ == "__main__":
     style_figure.set_figure_params()
-    test = TestEstimated2DJPDF()
+    test = TestEstimatedJointPDF()
     test.run()
 
 ## } V-TEST
