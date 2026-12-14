@@ -14,6 +14,7 @@ from typing import Any
 from numpy.typing import NDArray
 
 ## local
+from jormi.ww_types import bounds_types
 from jormi.ww_validation import (
     validate_arrays,
     validate_tolerances,
@@ -121,19 +122,19 @@ class DataSeries:
     @cached_property
     def x_bounds(
         self,
-    ) -> tuple[float, float]:
-        return (
-            numpy.min(self.x_values),
-            numpy.max(self.x_values),
+    ) -> bounds_types.StrictlyIncreasingBounds:
+        return bounds_types.StrictlyIncreasingBounds(
+            lower=float(numpy.min(self.x_values)),
+            upper=float(numpy.max(self.x_values)),
         )
 
     @cached_property
     def y_bounds(
         self,
-    ) -> tuple[float, float]:
-        return (
-            numpy.min(self.y_values),
-            numpy.max(self.y_values),
+    ) -> bounds_types.StrictlyIncreasingBounds:
+        return bounds_types.StrictlyIncreasingBounds(
+            lower=float(numpy.min(self.y_values)),
+            upper=float(numpy.max(self.y_values)),
         )
 
 

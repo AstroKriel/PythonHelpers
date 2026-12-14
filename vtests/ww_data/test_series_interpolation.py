@@ -107,8 +107,8 @@ class TestSeriesInterpolation:
     ) -> None:
         data_series = self._generate_data_series()
         x_interp_values = numpy.linspace(
-            data_series.x_bounds[0],
-            data_series.x_bounds[1],
+            data_series.x_bounds.lower,
+            data_series.x_bounds.upper,
             self.num_interp_points,
         )
         num_orders = len(self.spline_orders_to_test)

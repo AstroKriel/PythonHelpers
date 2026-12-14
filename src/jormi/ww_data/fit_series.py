@@ -20,6 +20,7 @@ from huginn import manage_log
 ## local
 from jormi.ww_arrays import compute_norms
 from jormi.ww_data.series_types import GaussianSeries
+from jormi.ww_types import bounds_types
 from jormi.ww_validation import validate_arrays, validate_types
 
 ##
@@ -85,7 +86,8 @@ def compute_powerlaw_amplitude(
 def compute_line_angle_deg(
     *,
     slope: float,
-    domain_bounds: tuple[float, float, float, float],
+    x_bounds: bounds_types.StrictlyIncreasingBounds,
+    y_bounds: bounds_types.StrictlyIncreasingBounds,
     aspect_ratio: float = 1.0,
 ) -> float:
     """
@@ -103,21 +105,19 @@ def compute_line_angle_deg(
     )
     if aspect_ratio <= 0.0:
         raise ValueError("`aspect_ratio` must be positive.")
-    ## validate domain_bounds
-    validate_types.ensure_sequence(
-        param=domain_bounds,
-        seq_length=4,
-        valid_seq_types=(tuple, list),
-        valid_elem_types=(int, float),
-        allow_none=False,
+    ## validate bounds
+    validate_types.ensure_type(
+        param=x_bounds,
+        valid_types=bounds_types.StrictlyIncreasingBounds,
+        param_name="x_bounds",
     )
-    x_min, x_max, y_min, y_max = domain_bounds
-    if x_max == x_min:
-        raise ValueError(f"`x_min` and `x_max` must not be equal; got `{x_min}`.")
-    if y_max == y_min:
-        raise ValueError(f"`y_min` and `y_max` must not be equal; got `{y_min}`.")
+    validate_types.ensure_type(
+        param=y_bounds,
+        valid_types=bounds_types.StrictlyIncreasingBounds,
+        param_name="y_bounds",
+    )
     ## compute angle
-    data_aspect_ratio = (x_max - x_min) / (y_max - y_min)
+    data_aspect_ratio = (x_bounds.upper - x_bounds.lower) / (y_bounds.upper - y_bounds.lower)
     scale_y = data_aspect_ratio / aspect_ratio
     angle_rad = numpy.arctan2(slope * scale_y, 1.0)
     angle_deg = angle_rad * 180 / numpy.pi
@@ -219,22 +219,33 @@ class FitSummary:
         Number of data points used in the fit.
 
     - `x_bounds`:
-        (min, max) of the x data used in the fit.
+        Smallest and largest x data used in the fit.
 
     - `y_bounds`:
-        (min, max) of the y data used in the fit.
+        Smallest and largest y data used in the fit.
     """
 
     model: Model
     fit_stats: dict[str, FitStatistic]
     residual_array: NDArray[Any]
     num_points: int
-    x_bounds: tuple[float, float]
-    y_bounds: tuple[float, float]
+    x_bounds: bounds_types.StrictlyIncreasingBounds
+    y_bounds: bounds_types.StrictlyIncreasingBounds
 
     def __post_init__(
         self,
     ):
+        ## validate the data bounds
+        validate_types.ensure_type(
+            param=self.x_bounds,
+            valid_types=bounds_types.StrictlyIncreasingBounds,
+            param_name="x_bounds",
+        )
+        validate_types.ensure_type(
+            param=self.y_bounds,
+            valid_types=bounds_types.StrictlyIncreasingBounds,
+            param_name="y_bounds",
+        )
         ## validate that all fitted parameters have recorded fit statistics
         validate_types.ensure_dict_has_keys(
             self.fit_stats,

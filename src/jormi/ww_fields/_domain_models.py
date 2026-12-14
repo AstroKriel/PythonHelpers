@@ -17,6 +17,7 @@ from scipy.spatial import KDTree as scipy_KDTree
 
 ## local
 from jormi.ww_fields import cartesian_axes
+from jormi.ww_types import bounds_types
 from jormi.ww_validation import validate_arrays, validate_types
 
 ##
@@ -42,12 +43,12 @@ class Domain(ABC):
         Per-axis periodicity flags; length must equal `num_sdims`.
 
     - `domain_bounds`:
-        Physical (min, max) bounds for each axis; length must equal `num_sdims`.
+        Physical bounds for each axis; length must equal `num_sdims`.
     """
 
     num_sdims: int
     periodicity: tuple[bool, ...]
-    domain_bounds: tuple[tuple[float, float], ...]
+    domain_bounds: tuple[bounds_types.StrictlyIncreasingBounds, ...]
 
     def __post_init__(
         self,
@@ -55,7 +56,7 @@ class Domain(ABC):
         ## validate the per-axis domain metadata
         self._ensure_positive_num_sdims()
         self._ensure_periodicity()
-        self._ensure_ordered_domain_bounds()
+        self._ensure_domain_bounds()
 
     def _get_axis_label(
         self,
@@ -86,7 +87,7 @@ class Domain(ABC):
             valid_elem_types=validate_types.RuntimeTypes.Booleans.BooleanLike,
         )
 
-    def _ensure_ordered_domain_bounds(
+    def _ensure_domain_bounds(
         self,
     ) -> None:
         validate_types.ensure_sequence(
@@ -94,46 +95,14 @@ class Domain(ABC):
             param_name="<domain_bounds>",
             seq_length=self.num_sdims,
             valid_seq_types=validate_types.RuntimeTypes.Sequences.TupleLike,
-            valid_elem_types=validate_types.RuntimeTypes.Sequences.TupleLike,
+            valid_elem_types=bounds_types.StrictlyIncreasingBounds,
         )
-        for axis_index in range(self.num_sdims):
-            bounds = self.domain_bounds[axis_index]
-            axis_label = self._get_axis_label(
-                axis_index=axis_index,
-            )
-            axis_param_name = f"<domain_bounds[{axis_label}]>"
-            validate_types.ensure_sequence(
-                param=bounds,
-                param_name=axis_param_name,
-                seq_length=2,
-                valid_seq_types=validate_types.RuntimeTypes.Sequences.TupleLike,
-                valid_elem_types=validate_types.RuntimeTypes.Numerics.NumericLike,
-            )
-            lo_value, hi_value = bounds
-            validate_types.ensure_finite_float(
-                param=lo_value,
-                param_name=f"{axis_param_name}[0]",
-                allow_none=False,
-                allow_zero=True,
-                require_positive=False,
-            )
-            validate_types.ensure_finite_float(
-                param=hi_value,
-                param_name=f"{axis_param_name}[1]",
-                allow_none=False,
-                allow_zero=True,
-                require_positive=False,
-            )
-            if not (hi_value > lo_value):
-                raise ValueError(
-                    f"{axis_label}-axis: max bound must be > min bound.",
-                )
 
     @cached_property
     def domain_lengths(
         self,
     ) -> tuple[float, ...]:
-        return tuple(axis_range[1] - axis_range[0] for axis_range in self.domain_bounds)
+        return tuple(_axis_bounds.upper - _axis_bounds.lower for _axis_bounds in self.domain_bounds)
 
     @property
     @abstractmethod
@@ -200,8 +169,10 @@ class UniformGridDomain(Domain):
         self,
     ) -> tuple[float, ...]:
         return tuple(
-            (axis_range[1] - axis_range[0]) / num_cells
-            for axis_range, num_cells in zip(self.domain_bounds, self.resolution)
+            _domain_length / _num_cells for _domain_length, _num_cells in zip(
+                self.domain_lengths,
+                self.resolution,
+            )
         )
 
     @property
@@ -256,13 +227,13 @@ class UniformGridDomain(Domain):
             return axis_min + (numpy.arange(num_cells, dtype=float) + 0.5) * cell_width
 
         cell_centers_per_axis: list[NDArray[Any]] = []
-        for (axis_min, _), cell_width, num_cells in zip(
+        for axis_bounds, cell_width, num_cells in zip(
                 self.domain_bounds,
                 self.cell_widths,
                 self.resolution,
         ):
             cell_centers = _compute_axis_cell_centers(
-                axis_min=axis_min,
+                axis_min=axis_bounds.lower,
                 cell_width=cell_width,
                 num_cells=num_cells,
             )

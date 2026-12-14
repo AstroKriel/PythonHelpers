@@ -21,7 +21,7 @@ from jormi.ww_plots import (
     manage_figure,
     style_figure,
 )
-from jormi.ww_types import box_positions
+from jormi.ww_types import bounds_types, box_positions
 
 ##
 ## === CONSTANTS
@@ -31,7 +31,10 @@ NUM_CELLS = 128
 PIXELS_PER_CM = 160.0
 ## the width over height of the panel as it is drawn
 PANEL_ASPECT = 2.284
-VALUE_RANGE = (-1.3, 1.3)
+VALUE_BOUNDS = bounds_types.IncreasingBounds(
+    lower=-1.3,
+    upper=1.3,
+)
 DIVERGING_MID_VALUE = 0.0
 DISCRETE_BIN_EDGES = (-1.3, -0.6, -0.2, 0.2, 0.6, 1.3)
 
@@ -62,22 +65,22 @@ def build_palettes() -> dict[str, tuple[color_palettes.ColorPalette, color_palet
     return {
         "sequential": (
             color_palettes.SequentialPalette.from_name(
-                value_range=VALUE_RANGE,
+                value_bounds=VALUE_BOUNDS,
                 palette_name="cmr.arctic",
             ),
             color_palettes.SequentialPalette.from_colors(
-                value_range=VALUE_RANGE,
+                value_bounds=VALUE_BOUNDS,
                 colors=["#0b132b", "#3a506b", "#5bc0be", "#f2f7f5"],
             ),
         ),
         "diverging": (
             color_palettes.DivergingPalette.from_name(
-                value_range=VALUE_RANGE,
+                value_bounds=VALUE_BOUNDS,
                 mid_value=DIVERGING_MID_VALUE,
                 palette_name="pink-white-green",
             ),
             color_palettes.DivergingPalette.from_colors(
-                value_range=VALUE_RANGE,
+                value_bounds=VALUE_BOUNDS,
                 mid_value=DIVERGING_MID_VALUE,
                 colors=["#5b2c6f", "#c39bd3", "#ffffff", "#f5b041", "#7e5109"],
             ),

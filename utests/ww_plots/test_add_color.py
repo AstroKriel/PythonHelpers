@@ -15,7 +15,16 @@ from matplotlib import pyplot as mpl_pyplot
 
 ## local
 from jormi.ww_plots import add_color, manage_figure
-from jormi.ww_types import box_positions
+from jormi.ww_types import bounds_types, box_positions
+
+##
+## === CONSTANTS
+##
+
+_UNIT_BOUNDS = bounds_types.IncreasingBounds(
+    lower=0.0,
+    upper=1.0,
+)
 
 ##
 ## === HELPER FUNCTIONS
@@ -35,7 +44,7 @@ def make_panel_with_inset_colorbar(
     panel = panel_grid[0, 0]
     palette = add_color.make_palette(
         config=add_color.SequentialPaletteConfig(),
-        value_range=(0.0, 1.0),
+        value_bounds=_UNIT_BOUNDS,
     )
     colorbar = add_color.add_inset_colorbar(
         panel=panel,
@@ -76,7 +85,7 @@ class TestCreateContinuousPaletteConfig(unittest.TestCase):
     ):
         config = add_color.create_continuous_palette_config(
             pivot_value=None,
-            value_range=(0.0, 1.0),
+            value_bounds=_UNIT_BOUNDS,
         )
         self.assertIsInstance(config, add_color.SequentialPaletteConfig)
 
@@ -85,7 +94,10 @@ class TestCreateContinuousPaletteConfig(unittest.TestCase):
     ):
         config = add_color.create_continuous_palette_config(
             pivot_value=1.0,
-            value_range=(0.0, 2.0),
+            value_bounds=bounds_types.IncreasingBounds(
+                lower=0.0,
+                upper=2.0,
+            ),
         )
         self.assertIsInstance(config, add_color.DivergingPaletteConfig)
         assert isinstance(config, add_color.DivergingPaletteConfig)
@@ -97,31 +109,40 @@ class TestCreateContinuousPaletteConfig(unittest.TestCase):
         ## `0.0` is falsy but must not be treated the same as `None`
         config = add_color.create_continuous_palette_config(
             pivot_value=0.0,
-            value_range=(-1.0, 1.0),
+            value_bounds=bounds_types.IncreasingBounds(
+                lower=-1.0,
+                upper=1.0,
+            ),
         )
         self.assertIsInstance(config, add_color.DivergingPaletteConfig)
         assert isinstance(config, add_color.DivergingPaletteConfig)
         self.assertEqual(config.mid_value, 0.0)
 
-    def test_one_sided_value_range_falls_back_to_sequential(
+    def test_one_sided_value_bounds_fall_back_to_sequential(
         self,
     ):
         ## a signed quantity can still have an instance that comes out one-sided; a diverging
-        ## palette cannot render a range that misses its own pivot
+        ## palette cannot render bounds that miss its own pivot
         config = add_color.create_continuous_palette_config(
             pivot_value=0.0,
-            value_range=(-6.4e-4, -2.96e-9),
+            value_bounds=bounds_types.IncreasingBounds(
+                lower=-6.4e-4,
+                upper=-2.96e-9,
+            ),
         )
         self.assertIsInstance(config, add_color.SequentialPaletteConfig)
 
-    def test_flat_value_range_falls_back_to_sequential(
+    def test_flat_value_bounds_fall_back_to_sequential(
         self,
     ):
-        ## a uniform initial condition (eg. density = 1.0 everywhere) gives a zero-width
-        ## range; nothing can straddle it, so this must fall back rather than raise
+        ## a uniform initial condition (eg. density = 1.0 everywhere) gives zero-width
+        ## bounds; nothing can straddle them, so this must fall back rather than raise
         config = add_color.create_continuous_palette_config(
             pivot_value=0.0,
-            value_range=(1.0, 1.0),
+            value_bounds=bounds_types.IncreasingBounds(
+                lower=1.0,
+                upper=1.0,
+            ),
         )
         self.assertIsInstance(config, add_color.SequentialPaletteConfig)
 
@@ -130,7 +151,7 @@ class TestCreateContinuousPaletteConfig(unittest.TestCase):
     ):
         config = add_color.create_continuous_palette_config(
             pivot_value=None,
-            value_range=(0.0, 1.0),
+            value_bounds=_UNIT_BOUNDS,
             sequential_palette_name="custom-sequential",
         )
         self.assertIsInstance(config, add_color.SequentialPaletteConfig)
@@ -248,7 +269,7 @@ class TestAddInsetColorbar(unittest.TestCase):
         )
         palette = add_color.make_palette(
             config=add_color.SequentialPaletteConfig(),
-            value_range=(0.0, 1.0),
+            value_bounds=_UNIT_BOUNDS,
         )
         with self.assertRaises(ValueError):
             add_color.add_inset_colorbar(
@@ -275,7 +296,7 @@ class TestAddColorbarAlignment(unittest.TestCase):
     ) -> mpl_colorbar.Colorbar:
         palette = add_color.make_palette(
             config=add_color.SequentialPaletteConfig(),
-            value_range=(0.0, 1.0),
+            value_bounds=_UNIT_BOUNDS,
         )
         return add_color.add_colorbar(
             panels=panel,
@@ -343,7 +364,7 @@ class TestAddColorbarAlignment(unittest.TestCase):
         panel = panel_grid[0, 0]
         palette = add_color.make_palette(
             config=add_color.SequentialPaletteConfig(),
-            value_range=(0.0, 1.0),
+            value_bounds=_UNIT_BOUNDS,
         )
         lower_colorbar = add_color.add_colorbar(
             panels=panel,
@@ -478,7 +499,7 @@ class TestAddColorbarAlignment(unittest.TestCase):
         panel = panel_grid[0, 0]
         palette = add_color.make_palette(
             config=add_color.SequentialPaletteConfig(),
-            value_range=(0.0, 1.0),
+            value_bounds=_UNIT_BOUNDS,
         )
         colorbar = add_color.add_colorbar(
             panels=panel,

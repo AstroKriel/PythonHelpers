@@ -21,7 +21,7 @@ from jormi.ww_plots import (
     manage_figure,
     plot_data,
 )
-from jormi.ww_types import box_positions
+from jormi.ww_types import bounds_types, box_positions
 
 ##
 ## === CONSTANTS
@@ -29,8 +29,11 @@ from jormi.ww_types import box_positions
 
 NUM_CELLS = 192
 PIXELS_PER_CM = 160.0
-DOMAIN_RANGE = (-1.0, 1.0)
-AXIS_RANGES = (DOMAIN_RANGE, DOMAIN_RANGE)
+DOMAIN_BOUNDS = bounds_types.StrictlyIncreasingBounds(
+    lower=-1.0,
+    upper=1.0,
+)
+AXIS_BOUNDS = (DOMAIN_BOUNDS, DOMAIN_BOUNDS)
 ## the panels sit side by side, so a tick label on the domain edge would collide with its
 ## neighbour's; nothing sits above or below, so the y axis keeps its endpoints
 X_TICKS = (
@@ -50,9 +53,12 @@ Y_TICKS = (
 ## the colorbar above them
 PANEL_GAP_PT = 4.0
 
-## the vorticity of the vortex below peaks at 2 pi, so pinning the range here lets the
+## the vorticity of the vortex below peaks at 2 pi, so pinning the bounds here lets the
 ## panels and the shared colorbar build the same palette from the same numbers
-VORTICITY_RANGE = (-2.0 * numpy.pi, 2.0 * numpy.pi)
+VORTICITY_BOUNDS = bounds_types.IncreasingBounds(
+    lower=-2.0 * numpy.pi,
+    upper=2.0 * numpy.pi,
+)
 PALETTE_CONFIG = add_color.DivergingPaletteConfig(mid_value=0.0)
 
 OVERLAY_COLOR = "black"
@@ -68,7 +74,11 @@ def generate_vortex() -> tuple[NDArray[Any], NDArray[Any], NDArray[Any]]:
 
     Every array is indexed [rows, cols], which is what the plot functions call "ij".
     """
-    axis_values = numpy.linspace(DOMAIN_RANGE[0], DOMAIN_RANGE[1], NUM_CELLS)
+    axis_values = numpy.linspace(
+        DOMAIN_BOUNDS.lower,
+        DOMAIN_BOUNDS.upper,
+        NUM_CELLS,
+    )
     grid_x, grid_y = numpy.meshgrid(axis_values, axis_values, indexing="xy")
     velocity_x = numpy.sin(numpy.pi * grid_x) * numpy.cos(numpy.pi * grid_y)
     velocity_y = -numpy.cos(numpy.pi * grid_x) * numpy.sin(numpy.pi * grid_y)
@@ -91,8 +101,8 @@ def draw_backdrop(
         panel=panel,
         array_2d=vorticity,
         data_format="ij",
-        axis_ranges=AXIS_RANGES,
-        colorbar_range=VORTICITY_RANGE,
+        axis_bounds=AXIS_BOUNDS,
+        colorbar_bounds=VORTICITY_BOUNDS,
         palette_config=PALETTE_CONFIG,
         add_colorbar=False,
     )
@@ -111,7 +121,7 @@ def add_shared_colorbar(
         panels=panel_row,
         palette=add_color.make_palette(
             config=PALETTE_CONFIG,
-            value_range=VORTICITY_RANGE,
+            value_bounds=VORTICITY_BOUNDS,
         ),
         label=label,
         colorbar_side=box_positions.Positions.Side.Top,
@@ -151,7 +161,8 @@ def main() -> None:
         panel=panel_row[0],
         array_2d_rows=velocity_y,
         array_2d_cols=velocity_x,
-        axis_ranges=AXIS_RANGES,
+        data_format="ij",
+        axis_bounds=AXIS_BOUNDS,
         num_quivers=14,
         color=OVERLAY_COLOR,
     )
@@ -159,7 +170,8 @@ def main() -> None:
         panel=panel_row[1],
         array_2d_rows=velocity_y,
         array_2d_cols=velocity_x,
-        axis_ranges=AXIS_RANGES,
+        data_format="ij",
+        axis_bounds=AXIS_BOUNDS,
         streamline_width_pt=0.6,
         streamline_density=1.1,
         color=OVERLAY_COLOR,
@@ -168,7 +180,7 @@ def main() -> None:
         panel=panel_row[2],
         array_2d=vorticity,
         data_format="ij",
-        axis_ranges=AXIS_RANGES,
+        axis_bounds=AXIS_BOUNDS,
         levels=9,
         color=OVERLAY_COLOR,
     )

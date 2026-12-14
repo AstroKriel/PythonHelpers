@@ -20,31 +20,41 @@ import cmasher  # noqa: F401  # pyright: ignore[reportUnusedImport]
 
 ## local
 from jormi.ww_plots import annotate_panel
+from jormi.ww_types import bounds_types
 from jormi.ww_validation import validate_types
+
+##
+## === CONSTANTS
+##
+
+FULL_PALETTE_BOUNDS: bounds_types.IncreasingBounds = bounds_types.IncreasingBounds(
+    lower=0.0,
+    upper=1.0,
+)
 
 ##
 ## === INTERNAL HELPERS
 ##
 
 
-def ensure_palette_range_in_unit_interval(
-    palette_range: tuple[float, float],
+def ensure_palette_bounds_in_unit_interval(
+    palette_bounds: bounds_types.IncreasingBounds,
 ) -> None:
-    validate_types.ensure_ordered_pair(
-        param=palette_range,
-        param_name="palette_range",
-        allow_none=False,
+    validate_types.ensure_type(
+        param=palette_bounds,
+        valid_types=bounds_types.IncreasingBounds,
+        param_name="palette_bounds",
     )
     validate_types.ensure_in_bounds(
-        param=palette_range[0],
-        param_name="palette_range[0]",
+        param=palette_bounds.lower,
+        param_name="palette_bounds.lower",
         allow_none=False,
         min_value=0.0,
         max_value=1.0,
     )
     validate_types.ensure_in_bounds(
-        param=palette_range[1],
-        param_name="palette_range[1]",
+        param=palette_bounds.upper,
+        param_name="palette_bounds.upper",
         allow_none=False,
         min_value=0.0,
         max_value=1.0,
@@ -66,18 +76,17 @@ def resolve_palette_cmap(
 def subset_palette(
     *,
     palette_cmap: mpl_colors.Colormap,
-    palette_range: tuple[float, float],
+    palette_bounds: bounds_types.IncreasingBounds,
     palette_label: str,
 ) -> mpl_colors.Colormap:
-    ensure_palette_range_in_unit_interval(palette_range)
-    palette_min, palette_max = palette_range
-    if (palette_min == 0.0) and (palette_max == 1.0):
+    ensure_palette_bounds_in_unit_interval(palette_bounds)
+    if (palette_bounds.lower == 0.0) and (palette_bounds.upper == 1.0):
         return palette_cmap
     ## look-up table size should have 256 values; match 8-bit color depth (this exceeds perceptual resolution)
     sampled_colors = palette_cmap(
         numpy.linspace(
-            start=palette_min,
-            stop=palette_max,
+            start=palette_bounds.lower,
+            stop=palette_bounds.upper,
             num=256,
         ),
     )
@@ -148,7 +157,7 @@ class ColorPalette(ABC):
     Abstract base for all color palette types.
 
     Subclasses must implement `mpl_norm` and `mpl_cmap`, and expose
-    a `palette_range` field.
+    a `palette_bounds` field.
     """
 
     _base_cmap: mpl_colors.Colormap = dataclasses.field(
@@ -171,11 +180,14 @@ class ColorPalette(ABC):
     ) -> mpl_colors.Colormap:
         ...
 
-    def with_palette_range(
+    def with_palette_bounds(
         self,
-        palette_range: tuple[float, float],
+        palette_bounds: bounds_types.IncreasingBounds,
     ) -> "ColorPalette":
-        return dataclasses.replace(self, palette_range=palette_range)
+        return dataclasses.replace(
+            self,
+            palette_bounds=palette_bounds,
+        )
 
     def get_color(
         self,

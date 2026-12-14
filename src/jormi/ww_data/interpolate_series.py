@@ -55,8 +55,8 @@ def interpolate_data_series(
         param_name="data_series.x_values",
     )
     ## clip x_interp to the data domain
-    x_min_data, x_max_data = data_series.x_bounds
-    in_bounds_mask = (x_min_data <= x_interp) & (x_interp <= x_max_data)
+    x_bounds = data_series.x_bounds
+    in_bounds_mask = (x_bounds.lower <= x_interp) & (x_interp <= x_bounds.upper)
     num_out_of_bounds = int(
         numpy.sum(
             ~in_bounds_mask,
@@ -64,10 +64,10 @@ def interpolate_data_series(
     )
     if num_out_of_bounds == x_interp.size:
         raise ValueError(
-            f"All `x_interp` points are outside the data domain [{x_min_data}, {x_max_data}].",
+            f"All `x_interp` points are outside the data domain [{x_bounds.lower}, {x_bounds.upper}].",
         )
     if num_out_of_bounds > 0:
-        msg_text = f"Dropping {num_out_of_bounds} `x_interp` point(s) outside the data domain [{x_min_data}, {x_max_data}]."
+        msg_text = f"Dropping {num_out_of_bounds} `x_interp` point(s) outside the data domain [{x_bounds.lower}, {x_bounds.upper}]."
         manage_log.log_note(msg_text)
     ## interpolate
     interpolator = scipy_make_interp_spline(

@@ -16,22 +16,31 @@ from jormi.ww_fields.uniform_grid.fields_3d import (
     field_models,
     field_operators,
 )
+from jormi.ww_types import bounds_types
 
 ##
 ## === HELPERS
 ##
 
 _RESOLUTION = (8, 8, 8)
-_DOMAIN_BOUNDS = ((0.0, 1.0), (0.0, 1.0), (0.0, 1.0))
+_UNIT_BOUNDS = bounds_types.StrictlyIncreasingBounds(
+    lower=0.0,
+    upper=1.0,
+)
+_DOUBLE_BOUNDS = bounds_types.StrictlyIncreasingBounds(
+    lower=0.0,
+    upper=2.0,
+)
+_DOMAIN_BOUNDS = (_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS)
 
 
 def _make_3d_uniform_grid_domain(
     *,
     resolution: tuple[int, int, int] = _RESOLUTION,
     domain_bounds: tuple[
-        tuple[float, float],
-        tuple[float, float],
-        tuple[float, float],
+        bounds_types.StrictlyIncreasingBounds,
+        bounds_types.StrictlyIncreasingBounds,
+        bounds_types.StrictlyIncreasingBounds,
     ] = _DOMAIN_BOUNDS,
 ) -> domain_models.UniformGridDomain_3D:
     return domain_models.UniformGridDomain_3D(
@@ -62,9 +71,9 @@ def _make_constant_vfield(
     value_in_x2: float,
     resolution: tuple[int, int, int] = _RESOLUTION,
     domain_bounds: tuple[
-        tuple[float, float],
-        tuple[float, float],
-        tuple[float, float],
+        bounds_types.StrictlyIncreasingBounds,
+        bounds_types.StrictlyIncreasingBounds,
+        bounds_types.StrictlyIncreasingBounds,
     ] = _DOMAIN_BOUNDS,
 ) -> field_models.VectorField_3D:
     varray = numpy.zeros((3, ) + resolution)
@@ -269,7 +278,7 @@ class TestVectorFieldDotProduct(unittest.TestCase):
             value_in_x1=0.0,
             value_in_x2=0.0,
             resolution=(4, 4, 4),
-            domain_bounds=((0.0, 2.0), (0.0, 2.0), (0.0, 2.0)),
+            domain_bounds=(_DOUBLE_BOUNDS, _DOUBLE_BOUNDS, _DOUBLE_BOUNDS),
         )
         with self.assertRaises(ValueError):
             field_operators.compute_vfield_dot_product(

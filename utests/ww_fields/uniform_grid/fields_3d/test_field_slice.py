@@ -20,6 +20,24 @@ from jormi.ww_fields.uniform_grid.fields_3d import (
     field_models as field_models_3d,
     slice_fields,
 )
+from jormi.ww_types import bounds_types
+
+##
+## === CONSTANTS
+##
+
+_X0_BOUNDS = bounds_types.StrictlyIncreasingBounds(
+    lower=0.0,
+    upper=3.0,
+)
+_X1_BOUNDS = bounds_types.StrictlyIncreasingBounds(
+    lower=0.0,
+    upper=4.0,
+)
+_X2_BOUNDS = bounds_types.StrictlyIncreasingBounds(
+    lower=0.0,
+    upper=5.0,
+)
 
 ##
 ## === TEST SUITES
@@ -34,7 +52,7 @@ class TestUniformGridDomain(unittest.TestCase):
         return domain_models_3d.UniformGridDomain_3D(
             periodicity=(True, False, True),
             resolution=(3, 4, 5),
-            domain_bounds=((0.0, 3.0), (0.0, 4.0), (0.0, 5.0)),
+            domain_bounds=(_X0_BOUNDS, _X1_BOUNDS, _X2_BOUNDS),
         )
 
     def test_constructs_sliced_domain_axis_x0(
@@ -65,7 +83,7 @@ class TestUniformGridDomain(unittest.TestCase):
         )
         self.assertEqual(
             uniform_grid_domain_2d.domain_bounds,
-            ((0.0, 4.0), (0.0, 5.0)),
+            (_X1_BOUNDS, _X2_BOUNDS),
         )
         self.assertEqual(
             uniform_grid_domain_2d.slice_index,
@@ -100,7 +118,7 @@ class TestUniformGridDomain(unittest.TestCase):
         )
         self.assertEqual(
             uniform_grid_domain_2d.domain_bounds,
-            ((0.0, 3.0), (0.0, 5.0)),
+            (_X0_BOUNDS, _X2_BOUNDS),
         )
         self.assertEqual(
             uniform_grid_domain_2d.slice_index,
@@ -135,7 +153,7 @@ class TestUniformGridDomain(unittest.TestCase):
         )
         self.assertEqual(
             uniform_grid_domain_2d.domain_bounds,
-            ((0.0, 3.0), (0.0, 4.0)),
+            (_X0_BOUNDS, _X1_BOUNDS),
         )
         self.assertEqual(
             uniform_grid_domain_2d.slice_index,
@@ -191,7 +209,7 @@ class TestScalarField(unittest.TestCase):
         return domain_models_3d.UniformGridDomain_3D(
             periodicity=(True, True, True),
             resolution=(3, 4, 5),
-            domain_bounds=((0.0, 3.0), (0.0, 4.0), (0.0, 5.0)),
+            domain_bounds=(_X0_BOUNDS, _X1_BOUNDS, _X2_BOUNDS),
         )
 
     def _make_sfield_3d(
@@ -301,7 +319,7 @@ class TestVectorField(unittest.TestCase):
         return domain_models_3d.UniformGridDomain_3D(
             periodicity=(True, True, True),
             resolution=(3, 4, 5),
-            domain_bounds=((0.0, 3.0), (0.0, 4.0), (0.0, 5.0)),
+            domain_bounds=(_X0_BOUNDS, _X1_BOUNDS, _X2_BOUNDS),
         )
 
     def _make_vfield_3d(

@@ -14,6 +14,7 @@ from numpy.typing import NDArray
 
 ## local
 from jormi.ww_fields import _domain_models, cartesian_axes
+from jormi.ww_types import bounds_types
 from jormi.ww_validation import validate_types
 
 ##
@@ -35,7 +36,7 @@ class UniformGridDomain_2D(_domain_models.UniformGridDomain):
         Number of cells along each axis as (num_x0_cells, num_x1_cells).
 
     - `domain_bounds`:
-        Physical bounds as ((x0_min, x0_max), (x1_min, x1_max)).
+        Physical bounds as (x0_bounds, x1_bounds).
     """
 
     num_sdims: int = field(
@@ -45,8 +46,8 @@ class UniformGridDomain_2D(_domain_models.UniformGridDomain):
     periodicity: tuple[bool, bool]
     resolution: tuple[int, int]
     domain_bounds: tuple[
-        tuple[float, float],
-        tuple[float, float],
+        bounds_types.StrictlyIncreasingBounds,
+        bounds_types.StrictlyIncreasingBounds,
     ]
 
     def __post_init__(
@@ -122,8 +123,8 @@ class UniformGridDomain_2D_Sliced3D(UniformGridDomain_2D):
         periodicity: tuple[bool, bool],
         resolution: tuple[int, int],
         domain_bounds: tuple[
-            tuple[float, float],
-            tuple[float, float],
+            bounds_types.StrictlyIncreasingBounds,
+            bounds_types.StrictlyIncreasingBounds,
         ],
         out_of_plane_axis: cartesian_axes.AxisLike_3D,
         slice_index: int,

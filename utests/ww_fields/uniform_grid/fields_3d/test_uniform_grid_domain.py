@@ -12,6 +12,16 @@ import numpy
 
 ## local
 from jormi.ww_fields.uniform_grid.fields_3d import domain_models
+from jormi.ww_types import bounds_types
+
+##
+## === CONSTANTS
+##
+
+_UNIT_BOUNDS = bounds_types.StrictlyIncreasingBounds(
+    lower=0.0,
+    upper=1.0,
+)
 
 ##
 ## === TEST SUITES
@@ -23,10 +33,21 @@ class TestConstruction(unittest.TestCase):
     def test_constructs_valid_3d_domain(
         self,
     ):
+        domain_bounds = (
+            _UNIT_BOUNDS,
+            bounds_types.StrictlyIncreasingBounds(
+                lower=-2.0,
+                upper=2.0,
+            ),
+            bounds_types.StrictlyIncreasingBounds(
+                lower=10.0,
+                upper=12.0,
+            ),
+        )
         uniform_grid_domain_3d = domain_models.UniformGridDomain_3D(
             periodicity=(True, True, False),
             resolution=(8, 4, 2),
-            domain_bounds=((0.0, 1.0), (-2.0, 2.0), (10.0, 12.0)),
+            domain_bounds=domain_bounds,
         )
         self.assertEqual(
             uniform_grid_domain_3d.num_sdims,
@@ -42,7 +63,7 @@ class TestConstruction(unittest.TestCase):
         )
         self.assertEqual(
             uniform_grid_domain_3d.domain_bounds,
-            ((0.0, 1.0), (-2.0, 2.0), (10.0, 12.0)),
+            domain_bounds,
         )
 
     def test_rejects_num_sdims_argument(
@@ -53,7 +74,7 @@ class TestConstruction(unittest.TestCase):
                 num_sdims=3, # pyright: ignore[reportCallIssue]
                 periodicity=(True, False, True),
                 resolution=(8, 4),
-                domain_bounds=((0.0, 1.0), (0.0, 1.0), (0.0, 1.0)),
+                domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
             )
 
     def test_resolution_length_must_be_3(
@@ -63,7 +84,7 @@ class TestConstruction(unittest.TestCase):
             domain_models.UniformGridDomain_3D(
                 periodicity=(True, True, True),
                 resolution=(8, 4), # pyright: ignore[reportArgumentType]
-                domain_bounds=((0.0, 1.0), (0.0, 1.0), (0.0, 1.0)),
+                domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
             )
 
     def test_domain_bounds_length_must_be_3(
@@ -73,7 +94,7 @@ class TestConstruction(unittest.TestCase):
             domain_models.UniformGridDomain_3D(
                 periodicity=(True, True, True),
                 resolution=(8, 4, 2),
-                domain_bounds=((0.0, 1.0), (0.0, 1.0)),  # pyright: ignore[reportArgumentType]
+                domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),  # pyright: ignore[reportArgumentType]
             )
 
 
@@ -85,7 +106,17 @@ class TestProperties(unittest.TestCase):
         uniform_grid_domain_3d = domain_models.UniformGridDomain_3D(
             periodicity=(True, True, True),
             resolution=(10, 4, 2),
-            domain_bounds=((0.0, 2.0), (-1.0, 3.0), (0.0, 1.0)),
+            domain_bounds=(
+                bounds_types.StrictlyIncreasingBounds(
+                    lower=0.0,
+                    upper=2.0,
+                ),
+                bounds_types.StrictlyIncreasingBounds(
+                    lower=-1.0,
+                    upper=3.0,
+                ),
+                _UNIT_BOUNDS,
+            ),
         )
         self.assertEqual(
             uniform_grid_domain_3d.domain_lengths,
@@ -114,7 +145,17 @@ class TestProperties(unittest.TestCase):
         uniform_grid_domain_3d = domain_models.UniformGridDomain_3D(
             periodicity=(True, True, True),
             resolution=(4, 2, 2),
-            domain_bounds=((0.0, 1.0), (0.0, 2.0), (-1.0, 1.0)),
+            domain_bounds=(
+                _UNIT_BOUNDS,
+                bounds_types.StrictlyIncreasingBounds(
+                    lower=0.0,
+                    upper=2.0,
+                ),
+                bounds_types.StrictlyIncreasingBounds(
+                    lower=-1.0,
+                    upper=1.0,
+                ),
+            ),
         )
         x0_centers, x1_centers, x2_centers = uniform_grid_domain_3d.cell_centers
         self.assertEqual(
@@ -157,7 +198,7 @@ class TestProperties(unittest.TestCase):
         uniform_grid_domain_3d = domain_models.UniformGridDomain_3D(
             periodicity=(True, True, True),
             resolution=(3, 3, 3),
-            domain_bounds=((0.0, 1.0), (0.0, 1.0), (0.0, 1.0)),
+            domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
         )
         self.assertIs(
             uniform_grid_domain_3d.cell_widths,
@@ -181,7 +222,7 @@ class TestEnsureHelpers(unittest.TestCase):
         uniform_grid_domain_3d = domain_models.UniformGridDomain_3D(
             periodicity=(True, True, True),
             resolution=(4, 4, 4),
-            domain_bounds=((0.0, 1.0), (0.0, 1.0), (0.0, 1.0)),
+            domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
         )
         domain_models.ensure_3d_uniform_grid_domain(uniform_grid_domain_3d=uniform_grid_domain_3d)
 
@@ -197,7 +238,7 @@ class TestEnsureHelpers(unittest.TestCase):
         uniform_grid_domain_3d = domain_models.UniformGridDomain_3D(
             periodicity=(True, True, True),
             resolution=(4, 4, 4),
-            domain_bounds=((0.0, 1.0), (0.0, 1.0), (0.0, 1.0)),
+            domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
         )
         domain_models.ensure_3d_periodic_uniform_grid_domain(uniform_grid_domain_3d=uniform_grid_domain_3d)
 
@@ -207,7 +248,7 @@ class TestEnsureHelpers(unittest.TestCase):
         uniform_grid_domain_3d = domain_models.UniformGridDomain_3D(
             periodicity=(True, False, True),
             resolution=(4, 4, 4),
-            domain_bounds=((0.0, 1.0), (0.0, 1.0), (0.0, 1.0)),
+            domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
         )
         with self.assertRaises(ValueError):
             domain_models.ensure_3d_periodic_uniform_grid_domain(uniform_grid_domain_3d=uniform_grid_domain_3d)

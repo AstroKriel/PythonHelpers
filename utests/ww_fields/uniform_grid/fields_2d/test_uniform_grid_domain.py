@@ -13,6 +13,16 @@ import numpy
 ## local
 from jormi.ww_fields import cartesian_axes
 from jormi.ww_fields.uniform_grid.fields_2d import domain_models
+from jormi.ww_types import bounds_types
+
+##
+## === CONSTANTS
+##
+
+_UNIT_BOUNDS = bounds_types.StrictlyIncreasingBounds(
+    lower=0.0,
+    upper=1.0,
+)
 
 ##
 ## === TEST SUITES
@@ -24,10 +34,14 @@ class TestConstruction(unittest.TestCase):
     def test_constructs_valid_2d_domain(
         self,
     ):
+        x1_bounds = bounds_types.StrictlyIncreasingBounds(
+            lower=-2.0,
+            upper=2.0,
+        )
         uniform_grid_domain_2d = domain_models.UniformGridDomain_2D(
             periodicity=(True, False),
             resolution=(8, 4),
-            domain_bounds=((0.0, 1.0), (-2.0, 2.0)),
+            domain_bounds=(_UNIT_BOUNDS, x1_bounds),
         )
         self.assertEqual(
             uniform_grid_domain_2d.num_sdims,
@@ -43,7 +57,7 @@ class TestConstruction(unittest.TestCase):
         )
         self.assertEqual(
             uniform_grid_domain_2d.domain_bounds,
-            ((0.0, 1.0), (-2.0, 2.0)),
+            (_UNIT_BOUNDS, x1_bounds),
         )
 
     def test_rejects_num_sdims_argument(
@@ -54,7 +68,7 @@ class TestConstruction(unittest.TestCase):
                 num_sdims=2, # pyright: ignore[reportCallIssue]
                 periodicity=(True, False),
                 resolution=(8, 4),
-                domain_bounds=((0.0, 1.0), (-2.0, 2.0)),
+                domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
             )
 
     def test_resolution_length_must_be_2(
@@ -64,7 +78,7 @@ class TestConstruction(unittest.TestCase):
             domain_models.UniformGridDomain_2D(
                 periodicity=(True, False),
                 resolution=(8, 4, 2),  # pyright: ignore[reportArgumentType]
-                domain_bounds=((0.0, 1.0), (0.0, 1.0)),
+                domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
             )
 
     def test_domain_bounds_length_must_be_2(
@@ -74,7 +88,7 @@ class TestConstruction(unittest.TestCase):
             domain_models.UniformGridDomain_2D(
                 periodicity=(True, False),
                 resolution=(8, 4),
-                domain_bounds=((0.0, 1.0), ),  # pyright: ignore[reportArgumentType]
+                domain_bounds=(_UNIT_BOUNDS, ),  # pyright: ignore[reportArgumentType]
             )
 
 
@@ -86,7 +100,16 @@ class TestProperties(unittest.TestCase):
         uniform_grid_domain_2d = domain_models.UniformGridDomain_2D(
             periodicity=(True, True),
             resolution=(10, 4),
-            domain_bounds=((0.0, 2.0), (-1.0, 3.0)),
+            domain_bounds=(
+                bounds_types.StrictlyIncreasingBounds(
+                    lower=0.0,
+                    upper=2.0,
+                ),
+                bounds_types.StrictlyIncreasingBounds(
+                    lower=-1.0,
+                    upper=3.0,
+                ),
+            ),
         )
         self.assertEqual(
             uniform_grid_domain_2d.domain_lengths,
@@ -111,7 +134,13 @@ class TestProperties(unittest.TestCase):
         uniform_grid_domain_2d = domain_models.UniformGridDomain_2D(
             periodicity=(True, True),
             resolution=(4, 2),
-            domain_bounds=((0.0, 1.0), (0.0, 2.0)),
+            domain_bounds=(
+                _UNIT_BOUNDS,
+                bounds_types.StrictlyIncreasingBounds(
+                    lower=0.0,
+                    upper=2.0,
+                ),
+            ),
         )
         x0_centers, x1_centers = uniform_grid_domain_2d.cell_centers
         self.assertEqual(
@@ -143,7 +172,7 @@ class TestProperties(unittest.TestCase):
         uniform_grid_domain_2d = domain_models.UniformGridDomain_2D(
             periodicity=(True, True),
             resolution=(3, 3),
-            domain_bounds=((0.0, 1.0), (0.0, 1.0)),
+            domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
         )
         self.assertIs(
             uniform_grid_domain_2d.cell_widths,
@@ -167,7 +196,7 @@ class TestSliced3D(unittest.TestCase):
         uniform_grid_domain_2d = domain_models.UniformGridDomain_2D_Sliced3D.from_slice(
             periodicity=(True, True),
             resolution=(8, 8),
-            domain_bounds=((0.0, 1.0), (0.0, 1.0)),
+            domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
             out_of_plane_axis="X1",
             slice_index=3,
             slice_position=0.5,
@@ -187,7 +216,7 @@ class TestSliced3D(unittest.TestCase):
         uniform_grid_domain_from_int = domain_models.UniformGridDomain_2D_Sliced3D.from_slice(
             periodicity=(True, True),
             resolution=(4, 4),
-            domain_bounds=((0.0, 1.0), (0.0, 1.0)),
+            domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
             out_of_plane_axis=2,
             slice_index=0,
             slice_position=0.0,
@@ -204,7 +233,7 @@ class TestSliced3D(unittest.TestCase):
         uniform_grid_domain_from_enum = domain_models.UniformGridDomain_2D_Sliced3D.from_slice(
             periodicity=(True, True),
             resolution=(4, 4),
-            domain_bounds=((0.0, 1.0), (0.0, 1.0)),
+            domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
             out_of_plane_axis=cartesian_axes.CartesianAxis_3D.X0,
             slice_index=1,
             slice_position=0.25,
@@ -225,7 +254,7 @@ class TestSliced3D(unittest.TestCase):
             domain_models.UniformGridDomain_2D_Sliced3D.from_slice(
                 periodicity=(True, True),
                 resolution=(4, 4),
-                domain_bounds=((0.0, 1.0), (0.0, 1.0)),
+                domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
                 out_of_plane_axis="x3",
                 slice_index=0,
                 slice_position=0.0,
@@ -238,7 +267,7 @@ class TestSliced3D(unittest.TestCase):
             domain_models.UniformGridDomain_2D_Sliced3D.from_slice(
                 periodicity=(True, True),
                 resolution=(4, 4),
-                domain_bounds=((0.0, 1.0), (0.0, 1.0)),
+                domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
                 out_of_plane_axis=0,
                 slice_index=-1,
                 slice_position=0.0,
@@ -251,7 +280,7 @@ class TestSliced3D(unittest.TestCase):
             domain_models.UniformGridDomain_2D_Sliced3D(
                 periodicity=(True, True),
                 resolution=(4, 4),
-                domain_bounds=((0.0, 1.0), (0.0, 1.0)),
+                domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
                 out_of_plane_axis=cartesian_axes.CartesianAxis_3D.X0,
                 slice_index=-1,
                 slice_position=0.0,
@@ -264,7 +293,7 @@ class TestSliced3D(unittest.TestCase):
             domain_models.UniformGridDomain_2D_Sliced3D.from_slice(
                 periodicity=(True, True),
                 resolution=(4, 4),
-                domain_bounds=((0.0, 1.0), (0.0, 1.0)),
+                domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
                 out_of_plane_axis=0,
                 slice_index=0,
                 slice_position="a",  # pyright: ignore[reportArgumentType]
@@ -279,7 +308,7 @@ class TestEnsureHelpers(unittest.TestCase):
         uniform_grid_domain_2d = domain_models.UniformGridDomain_2D_Sliced3D.from_slice(
             periodicity=(True, True),
             resolution=(4, 4),
-            domain_bounds=((0.0, 1.0), (0.0, 1.0)),
+            domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
             out_of_plane_axis=0,
             slice_index=0,
             slice_position=0.0,
@@ -292,7 +321,7 @@ class TestEnsureHelpers(unittest.TestCase):
         uniform_grid_domain_2d = domain_models.UniformGridDomain_2D(
             periodicity=(True, True),
             resolution=(4, 4),
-            domain_bounds=((0.0, 1.0), (0.0, 1.0)),
+            domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
         )
         with self.assertRaises(TypeError):
             domain_models.ensure_2d_uniform_grid_domain_sliced_from_3d(uniform_grid_domain_2d=uniform_grid_domain_2d)

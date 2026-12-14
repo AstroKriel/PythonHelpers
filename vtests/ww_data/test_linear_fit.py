@@ -47,7 +47,11 @@ def plot_fit(
 ) -> None:
     is_top_panel = fit_index == 0
     is_bottom_panel = fit_index == num_fits - 1
-    x_fit_values = numpy.linspace(gaussian_series.x_bounds[0], gaussian_series.x_bounds[1], 200)
+    x_fit_values = numpy.linspace(
+        gaussian_series.x_bounds.lower,
+        gaussian_series.x_bounds.upper,
+        200,
+    )
     panel.errorbar(
         gaussian_series.x_values,
         gaussian_series.y_values,

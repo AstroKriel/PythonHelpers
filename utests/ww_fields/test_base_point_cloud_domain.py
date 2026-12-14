@@ -12,6 +12,16 @@ import numpy
 
 ## local
 from jormi.ww_fields import _domain_models
+from jormi.ww_types import bounds_types
+
+##
+## === CONSTANTS
+##
+
+_UNIT_BOUNDS = bounds_types.StrictlyIncreasingBounds(
+    lower=0.0,
+    upper=1.0,
+)
 
 ##
 ## === HELPERS
@@ -35,7 +45,7 @@ def _make_point_cloud_domain(
     return _domain_models.PointCloudDomain(
         num_sdims=3,
         periodicity=(False, False, False),
-        domain_bounds=((0.0, 1.0), (0.0, 1.0), (0.0, 1.0)),
+        domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
         positions=positions,
         volumes=volumes,
     )
@@ -100,7 +110,7 @@ class TestValidation(unittest.TestCase):
             _domain_models.PointCloudDomain(
                 num_sdims=3,
                 periodicity=(False, False, False),
-                domain_bounds=((0.0, 1.0), (0.0, 1.0), (0.0, 1.0)),
+                domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
                 positions=rng.uniform(0.0, 1.0, size=(50, 3)),
             )
 
@@ -112,7 +122,7 @@ class TestValidation(unittest.TestCase):
             _domain_models.PointCloudDomain(
                 num_sdims=3,
                 periodicity=(False, False, False),
-                domain_bounds=((0.0, 1.0), (0.0, 1.0), (0.0, 1.0)),
+                domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
                 positions=rng.uniform(0.0, 1.0, size=(3, 50)),
                 volumes=numpy.ones(49),
             )

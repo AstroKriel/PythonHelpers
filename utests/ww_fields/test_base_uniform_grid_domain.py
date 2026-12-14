@@ -12,6 +12,16 @@ import numpy
 
 ## local
 from jormi.ww_fields import _domain_models, cartesian_axes
+from jormi.ww_types import bounds_types
+
+##
+## === CONSTANTS
+##
+
+_UNIT_BOUNDS = bounds_types.StrictlyIncreasingBounds(
+    lower=0.0,
+    upper=1.0,
+)
 
 ##
 ## === TEST SUITES
@@ -27,7 +37,7 @@ class TestConstruction(unittest.TestCase):
             num_sdims=1,
             periodicity=(True, ),
             resolution=(4, ),
-            domain_bounds=((0.0, 1.0), ),
+            domain_bounds=(_UNIT_BOUNDS, ),
         )
         self.assertEqual(
             uniform_grid_domain.num_sdims,
@@ -43,7 +53,7 @@ class TestConstruction(unittest.TestCase):
         )
         self.assertEqual(
             uniform_grid_domain.domain_bounds,
-            ((0.0, 1.0), ),
+            (_UNIT_BOUNDS, ),
         )
 
     def test_constructs_valid_2d(
@@ -53,7 +63,13 @@ class TestConstruction(unittest.TestCase):
             num_sdims=2,
             periodicity=(True, False),
             resolution=(8, 4),
-            domain_bounds=((0.0, 1.0), (-2.0, 2.0)),
+            domain_bounds=(
+                _UNIT_BOUNDS,
+                bounds_types.StrictlyIncreasingBounds(
+                    lower=-2.0,
+                    upper=2.0,
+                ),
+            ),
         )
         self.assertEqual(
             uniform_grid_domain.num_sdims,
@@ -71,7 +87,17 @@ class TestConstruction(unittest.TestCase):
             num_sdims=3,
             periodicity=(True, True, True),
             resolution=(4, 5, 6),
-            domain_bounds=((0.0, 1.0), (0.0, 2.0), (-3.0, 3.0)),
+            domain_bounds=(
+                _UNIT_BOUNDS,
+                bounds_types.StrictlyIncreasingBounds(
+                    lower=0.0,
+                    upper=2.0,
+                ),
+                bounds_types.StrictlyIncreasingBounds(
+                    lower=-3.0,
+                    upper=3.0,
+                ),
+            ),
         )
         self.assertEqual(
             uniform_grid_domain.num_sdims,
@@ -107,7 +133,7 @@ class TestValidation(unittest.TestCase):
                 num_sdims=1.0, # pyright: ignore[reportArgumentType]
                 periodicity=(True,),
                 resolution=(4,),
-                domain_bounds=((0.0, 1.0),),
+                domain_bounds=(_UNIT_BOUNDS, ),
             )
 
     def test_rejects_wrong_periodicity_length(
@@ -118,7 +144,7 @@ class TestValidation(unittest.TestCase):
                 num_sdims=2,
                 periodicity=(True, True, True),
                 resolution=(4, 4),
-                domain_bounds=((0.0, 1.0), (0.0, 1.0)),
+                domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
             )
 
     def test_rejects_non_bool_periodicity(
@@ -129,7 +155,7 @@ class TestValidation(unittest.TestCase):
                 num_sdims=2,
                 periodicity=(True, 1), # pyright: ignore[reportArgumentType]
                 resolution=(4, 4),
-                domain_bounds=((0.0, 1.0), (0.0, 1.0)),
+                domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
             )
 
     def test_rejects_wrong_resolution_length(
@@ -140,7 +166,7 @@ class TestValidation(unittest.TestCase):
                 num_sdims=2,
                 periodicity=(True, False),
                 resolution=(4, 4, 4),
-                domain_bounds=((0.0, 1.0), (0.0, 1.0)),
+                domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
             )
 
     def test_rejects_non_int_resolution(
@@ -151,7 +177,7 @@ class TestValidation(unittest.TestCase):
                 num_sdims=2,
                 periodicity=(True, False),
                 resolution=(4.0, 4), # pyright: ignore[reportArgumentType]
-                domain_bounds=((0.0, 1.0), (0.0, 1.0)),
+                domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
             )
 
     def test_rejects_non_positive_resolution_and_mentions_axis_label(
@@ -162,7 +188,7 @@ class TestValidation(unittest.TestCase):
                 num_sdims=3,
                 periodicity=(True, True, True),
                 resolution=(4, 0, 6),
-                domain_bounds=((0.0, 1.0), (0.0, 1.0), (0.0, 1.0)),
+                domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
             )
         assert_message = str(assert_context.exception)
         self.assertIn(
@@ -182,50 +208,19 @@ class TestValidation(unittest.TestCase):
                 num_sdims=2,
                 periodicity=(True, False),
                 resolution=(4, 4),
-                domain_bounds=((0.0, 1.0), ),
+                domain_bounds=(_UNIT_BOUNDS, ),
             )
 
-    def test_rejects_domain_bounds_not_pairs(
+    def test_rejects_domain_bounds_as_tuple_pairs(
         self,
     ):
-        with self.assertRaises((TypeError, ValueError)):
+        with self.assertRaises(TypeError):
             _domain_models.UniformGridDomain(
                 num_sdims=2,
                 periodicity=(True, False),
                 resolution=(4, 4),
-                domain_bounds=((0.0, 1.0, 2.0), (0.0, 1.0)),  # pyright: ignore[reportArgumentType]
+                domain_bounds=((0.0, 1.0), (0.0, 1.0)),  # pyright: ignore[reportArgumentType]
             )
-
-    def test_rejects_domain_bounds_non_numeric(
-        self,
-    ):
-        with self.assertRaises((TypeError, ValueError)):
-            _domain_models.UniformGridDomain(
-                num_sdims=2,
-                periodicity=(True, False),
-                resolution=(4, 4),
-                domain_bounds=(("a", "b"), (0.0, 1.0)),  # pyright: ignore[reportArgumentType]
-            )
-
-    def test_rejects_domain_bounds_hi_not_greater_than_lo_and_mentions_axis_label(
-        self,
-    ):
-        with self.assertRaises(ValueError) as assert_context:
-            _domain_models.UniformGridDomain(
-                num_sdims=2,
-                periodicity=(True, False),
-                resolution=(4, 4),
-                domain_bounds=((0.0, 0.0), (0.0, 1.0)),
-            )
-        assert_message = str(assert_context.exception)
-        self.assertIn(
-            cartesian_axes.get_axis_label(axis=0),
-            assert_message,
-        )
-        self.assertIn(
-            "max bound must be > min bound",
-            assert_message,
-        )
 
     def test_rejects_num_sdims_exceeding_supported_cartesian_axes(
         self,
@@ -235,7 +230,7 @@ class TestValidation(unittest.TestCase):
                 num_sdims=4,
                 periodicity=(True, True, True, True),
                 resolution=(4, 4, 4, 4),
-                domain_bounds=((0.0, 1.0), (0.0, 1.0), (0.0, 1.0), (0.0, 1.0)),
+                domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
             )
 
 
@@ -248,7 +243,16 @@ class TestProperties(unittest.TestCase):
             num_sdims=2,
             periodicity=(True, False),
             resolution=(10, 4),
-            domain_bounds=((0.0, 2.0), (-1.0, 3.0)),
+            domain_bounds=(
+                bounds_types.StrictlyIncreasingBounds(
+                    lower=0.0,
+                    upper=2.0,
+                ),
+                bounds_types.StrictlyIncreasingBounds(
+                    lower=-1.0,
+                    upper=3.0,
+                ),
+            ),
         )
         self.assertEqual(
             uniform_grid_domain.domain_lengths,
@@ -278,7 +282,17 @@ class TestProperties(unittest.TestCase):
             num_sdims=3,
             periodicity=(True, True, True),
             resolution=(2, 3, 4),
-            domain_bounds=((0.0, 1.0), (0.0, 3.0), (-2.0, 2.0)),
+            domain_bounds=(
+                _UNIT_BOUNDS,
+                bounds_types.StrictlyIncreasingBounds(
+                    lower=0.0,
+                    upper=3.0,
+                ),
+                bounds_types.StrictlyIncreasingBounds(
+                    lower=-2.0,
+                    upper=2.0,
+                ),
+            ),
         )
         self.assertEqual(
             uniform_grid_domain.domain_lengths,
@@ -308,7 +322,7 @@ class TestProperties(unittest.TestCase):
             num_sdims=1,
             periodicity=(True, ),
             resolution=(4, ),
-            domain_bounds=((0.0, 1.0), ),
+            domain_bounds=(_UNIT_BOUNDS, ),
         )
         cell_centers = uniform_grid_domain.cell_centers
         self.assertEqual(
@@ -330,7 +344,20 @@ class TestProperties(unittest.TestCase):
             num_sdims=3,
             periodicity=(True, True, True),
             resolution=(3, 5, 7),
-            domain_bounds=((0.0, 3.0), (10.0, 20.0), (-7.0, 0.0)),
+            domain_bounds=(
+                bounds_types.StrictlyIncreasingBounds(
+                    lower=0.0,
+                    upper=3.0,
+                ),
+                bounds_types.StrictlyIncreasingBounds(
+                    lower=10.0,
+                    upper=20.0,
+                ),
+                bounds_types.StrictlyIncreasingBounds(
+                    lower=-7.0,
+                    upper=0.0,
+                ),
+            ),
         )
         x0_centers, x1_centers, x2_centers = uniform_grid_domain.cell_centers
         self.assertEqual(
@@ -359,7 +386,7 @@ class TestProperties(unittest.TestCase):
             num_sdims=2,
             periodicity=(True, True),
             resolution=(3, 3),
-            domain_bounds=((0.0, 1.0), (0.0, 1.0)),
+            domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
         )
         self.assertIs(
             uniform_grid_domain.cell_widths,
@@ -384,7 +411,7 @@ class TestEnsureHelpers(unittest.TestCase):
             num_sdims=2,
             periodicity=(True, False),
             resolution=(4, 4),
-            domain_bounds=((0.0, 1.0), (0.0, 1.0)),
+            domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
         )
         _domain_models.ensure_domain(domain=uniform_grid_domain)
 
@@ -401,7 +428,7 @@ class TestEnsureHelpers(unittest.TestCase):
             num_sdims=2,
             periodicity=(True, False),
             resolution=(4, 4),
-            domain_bounds=((0.0, 1.0), (0.0, 1.0)),
+            domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
         )
         _domain_models.ensure_domain_num_sdims(
             domain=uniform_grid_domain,

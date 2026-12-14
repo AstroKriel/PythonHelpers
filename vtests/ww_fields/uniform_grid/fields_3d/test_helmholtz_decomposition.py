@@ -30,7 +30,7 @@ from jormi.ww_plots import (
     plot_data,
     style_figure,
 )
-from jormi.ww_types import box_positions
+from jormi.ww_types import bounds_types, box_positions
 from jormi.ww_validation import validate_types
 
 ##
@@ -211,7 +211,7 @@ def compute_field_fraction(
 def plot_vfield_slice(
     panel: manage_figure.Panel,
     vfield_3d: field_models.VectorField_3D,
-    domain_bounds: tuple[float, float],
+    axis_bounds: bounds_types.StrictlyIncreasingBounds,
 ) -> None:
     varray = field_models.extract_3d_varray(vfield_3d)
     index_x2 = varray.shape[3] // 2  # middle slice in the z-direction
@@ -223,20 +223,16 @@ def plot_vfield_slice(
     sfield_q_magn_array = field_models.extract_3d_sarray(sfield_q_magn_3d)
     sfield_q_magn_slice = sfield_q_magn_array[:, :, index_x2]
     figure_params = style_figure.get_figure_params()
-    axis_ranges = (
-        (domain_bounds[0], domain_bounds[1]),
-        (domain_bounds[0], domain_bounds[1]),
-    )
-    value_range = (
-        float(numpy.min(sfield_q_magn_slice)),
-        float(numpy.max(sfield_q_magn_slice)),
+    value_bounds = bounds_types.IncreasingBounds(
+        lower=float(numpy.min(sfield_q_magn_slice)),
+        upper=float(numpy.max(sfield_q_magn_slice)),
     )
     plot_data.plot_2d_array(
         panel=panel,
         array_2d=sfield_q_magn_slice,
         data_format="xy",
-        axis_ranges=axis_ranges,
-        colorbar_range=value_range,
+        axis_bounds=(axis_bounds, axis_bounds),
+        colorbar_bounds=value_bounds,
         palette_config=add_color.SequentialPaletteConfig(palette_name="viridis"),
         alpha=0.7,
         add_colorbar=False,
@@ -246,14 +242,14 @@ def plot_vfield_slice(
         array_2d_rows=varray[1, :, :, index_x2],
         array_2d_cols=varray[0, :, :, index_x2],
         data_format="xy",
-        axis_ranges=axis_ranges,
+        axis_bounds=(axis_bounds, axis_bounds),
         streamline_density=0.6,
         arrow_size=0.6,
         color=figure_params.theme_params.foreground_color,
         broken_streamlines=False,
     )
-    min_label = f"min: {value_range[0]:.2e}"
-    max_label = f"max: {value_range[1]:.2e}"
+    min_label = f"min: {value_bounds.lower:.2e}"
+    max_label = f"max: {value_bounds.upper:.2e}"
     annotate_panel.add_text(
         panel=panel,
         x_pos_fraction=0.5,
@@ -299,7 +295,10 @@ class TestHelmholtzDecomposition:
     ):
         ## domain parameters
         self.num_cells: int = 50
-        self.domain_bounds: tuple[float, float] = (-1.0, 1.0)
+        self.axis_bounds = bounds_types.StrictlyIncreasingBounds(
+            lower=-1.0,
+            upper=1.0,
+        )
         ## bulk component included in the mixed and pure-bulk inputs
         self.bulk_vector: tuple[float, float, float] = (0.0, 0.3, 0.2)
         ## pass criteria: per-check thresholds on the abs-median of each diagnostic
@@ -383,7 +382,7 @@ class TestHelmholtzDecomposition:
         return domain_models.UniformGridDomain_3D(
             periodicity=(True, True, True),
             resolution=resolution,
-            domain_bounds=(self.domain_bounds, self.domain_bounds, self.domain_bounds),
+            domain_bounds=(self.axis_bounds, self.axis_bounds, self.axis_bounds),
         )
 
     def _build_input_vfields(
@@ -525,7 +524,7 @@ class TestHelmholtzDecomposition:
             plot_vfield_slice(
                 panel=panel,
                 vfield_3d=plot_vfield_3d,
-                domain_bounds=self.domain_bounds,
+                axis_bounds=self.axis_bounds,
             )
             annotate_panel_title(
                 panel=panel,

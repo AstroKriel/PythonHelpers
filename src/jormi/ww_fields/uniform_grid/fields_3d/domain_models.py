@@ -14,6 +14,7 @@ from numpy.typing import NDArray
 
 ## local
 from jormi.ww_fields import _domain_models
+from jormi.ww_types import bounds_types
 from jormi.ww_validation import validate_types
 
 ##
@@ -35,7 +36,7 @@ class UniformGridDomain_3D(_domain_models.UniformGridDomain):
         Number of cells along each axis as (num_x0_cells, num_x1_cells, num_x2_cells).
 
     - `domain_bounds`:
-        Physical bounds as ((x0_min, x0_max), (x1_min, x1_max), (x2_min, x2_max)).
+        Physical bounds as (x0_bounds, x1_bounds, x2_bounds).
     """
 
     num_sdims: int = field(
@@ -45,9 +46,9 @@ class UniformGridDomain_3D(_domain_models.UniformGridDomain):
     periodicity: tuple[bool, bool, bool]
     resolution: tuple[int, int, int]
     domain_bounds: tuple[
-        tuple[float, float],
-        tuple[float, float],
-        tuple[float, float],
+        bounds_types.StrictlyIncreasingBounds,
+        bounds_types.StrictlyIncreasingBounds,
+        bounds_types.StrictlyIncreasingBounds,
     ]
 
     def __post_init__(

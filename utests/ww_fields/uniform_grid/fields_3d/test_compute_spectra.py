@@ -19,6 +19,16 @@ from jormi.ww_fields.uniform_grid.fields_3d import (
     field_models,
     field_operators,
 )
+from jormi.ww_types import bounds_types
+
+##
+## === CONSTANTS
+##
+
+_UNIT_BOUNDS = bounds_types.StrictlyIncreasingBounds(
+    lower=0.0,
+    upper=1.0,
+)
 
 ##
 ## === HELPERS
@@ -31,7 +41,7 @@ def _make_3d_uniform_grid_domain(
     return domain_models.UniformGridDomain_3D(
         periodicity=(True, True, True),
         resolution=resolution,
-        domain_bounds=((0.0, 1.0), (0.0, 1.0), (0.0, 1.0)),
+        domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
     )
 
 

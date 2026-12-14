@@ -9,6 +9,7 @@ import unittest
 
 ## local
 from jormi.ww_data import fit_series
+from jormi.ww_types import bounds_types
 
 ##
 ## === TEST SUITES
@@ -71,21 +72,19 @@ class TestComputeLineAngleDeg(unittest.TestCase):
     ) -> None:
         angle_deg = fit_series.compute_line_angle_deg(
             slope=1.0,
-            domain_bounds=(0.0, 1e-9, 0.0, 1e-9),
+            x_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=0.0,
+                upper=1e-9,
+            ),
+            y_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=0.0,
+                upper=1e-9,
+            ),
         )
         self.assertAlmostEqual(
             angle_deg,
             45.0,
         )
-
-    def test_rejects_an_empty_domain(
-        self,
-    ) -> None:
-        with self.assertRaises(ValueError):
-            fit_series.compute_line_angle_deg(
-                slope=1.0,
-                domain_bounds=(1.0, 1.0, 0.0, 1.0),
-            )
 
 
 ## } U-TEST

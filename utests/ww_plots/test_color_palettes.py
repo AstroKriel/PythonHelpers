@@ -9,6 +9,7 @@ import unittest
 
 ## local
 from jormi.ww_plots import add_color, color_palettes
+from jormi.ww_types import bounds_types
 
 ##
 ## === TEST SUITE
@@ -22,7 +23,10 @@ class TestGetColor(unittest.TestCase):
     ) -> color_palettes.ColorPalette:
         return add_color.make_palette(
             config=add_color.SequentialPaletteConfig(palette_name="cmr.lavender"),
-            value_range=(0.0, 10.0),
+            value_bounds=bounds_types.IncreasingBounds(
+                lower=0.0,
+                upper=10.0,
+            ),
         )
 
     def test_matches_composing_mpl_norm_and_mpl_cmap(

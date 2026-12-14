@@ -155,7 +155,7 @@ class TestEstimatedPDF_Properties(unittest.TestCase):
         pdf = self._make_pdf()
         self.assertEqual(
             pdf.bounds,
-            bounds_types.IncreasingBounds(
+            bounds_types.StrictlyIncreasingBounds(
                 lower=-0.5,
                 upper=2.5,
             ),
@@ -597,7 +597,7 @@ class TestEstimatedJointPDF_Properties(unittest.TestCase):
         joint_pdf = self._make_joint_pdf()
         self.assertEqual(
             joint_pdf.row_bounds,
-            bounds_types.IncreasingBounds(
+            bounds_types.StrictlyIncreasingBounds(
                 lower=float(joint_pdf.row_edges[0]),
                 upper=float(joint_pdf.row_edges[-1]),
             ),
@@ -609,7 +609,7 @@ class TestEstimatedJointPDF_Properties(unittest.TestCase):
         joint_pdf = self._make_joint_pdf()
         self.assertEqual(
             joint_pdf.col_bounds,
-            bounds_types.IncreasingBounds(
+            bounds_types.StrictlyIncreasingBounds(
                 lower=float(joint_pdf.col_edges[0]),
                 upper=float(joint_pdf.col_edges[-1]),
             ),

@@ -20,16 +20,16 @@ from jormi.ww_plots import (
     style_figure,
 )
 from jormi.ww_validation import validate_arrays, validate_types
-from jormi.ww_types import box_positions
+from jormi.ww_types import bounds_types, box_positions
 
 ##
 ## === DATA TYPES
 ##
 
 DataFormat = typing.Literal["xy", "ij"]
-AxisRanges = tuple[
-    tuple[float, float],  # (min_x_value, max_x_value)
-    tuple[float, float],  # (min_y_value, max_y_value)
+AxisBounds = tuple[
+    bounds_types.StrictlyIncreasingBounds,  # x_bounds
+    bounds_types.StrictlyIncreasingBounds,  # y_bounds
 ]
 
 ##
@@ -59,72 +59,48 @@ def as_plot_view(
 
 
 def _as_axis_extent(
-    axis_ranges: AxisRanges | None,
-) -> tuple[float, float, float, float] | None:
-    """
-    Convert AxisRanges to the flat (xmin, xmax, ymin, ymax) extent format expected by matplotlib.
-    Returns None if `axis_ranges` is None.
-    """
-    if axis_ranges is None:
-        return None
-    validate_types.ensure_nested_tuple(
-        param=axis_ranges,
-        param_name="axis_ranges",
-        outer_length=2,
-        inner_length=2,
-        valid_elem_types=validate_types.RuntimeTypes.Numerics.NumericLike,
-        allow_none=False,
+    axis_bounds: AxisBounds,
+) -> tuple[float, float, float, float]:
+    """Convert AxisBounds to the flat (xmin, xmax, ymin, ymax) extent format expected by matplotlib."""
+    validate_types.ensure_sequence(
+        param=axis_bounds,
+        param_name="axis_bounds",
+        seq_length=2,
+        valid_seq_types=validate_types.RuntimeTypes.Sequences.TupleLike,
+        valid_elem_types=bounds_types.StrictlyIncreasingBounds,
     )
-    validate_types.ensure_ordered_pair(
-        param=axis_ranges[0],
-        param_name="axis_ranges[0]",
-        allow_none=False,
-        strict_ordering=True,
-    )
-    validate_types.ensure_ordered_pair(
-        param=axis_ranges[1],
-        param_name="axis_ranges[1]",
-        allow_none=False,
-        strict_ordering=True,
-    )
-    (min_x_value, max_x_value), (min_y_value, max_y_value) = axis_ranges
+    x_bounds, y_bounds = axis_bounds
     return (
-        float(min_x_value),
-        float(max_x_value),
-        float(min_y_value),
-        float(max_y_value),
+        x_bounds.lower,
+        x_bounds.upper,
+        y_bounds.lower,
+        y_bounds.upper,
     )
 
 
-def _compute_colorbar_value_range(
+def _compute_colorbar_value_bounds(
     *,
     array_2d: numpy_typing.NDArray[typing.Any],
-    colorbar_range: tuple[float, float] | None,
-) -> tuple[float, float]:
+    colorbar_bounds: bounds_types.IncreasingBounds | None,
+) -> bounds_types.IncreasingBounds:
     """
-    Calculate the (min, max) value range for colorbar scaling.
+    Calculate the value bounds for colorbar scaling.
 
-    If `colorbar_range` is provided, validate and use it directly. Otherwise, infer from the finite
+    If `colorbar_bounds` is provided, validate and use it directly. Otherwise, infer from the finite
     values in `array_2d`, with a small pad applied.
     """
     finite_mask = numpy.isfinite(array_2d)
     ## validate user supplied bounds and return directly
-    if colorbar_range is not None:
-        validate_types.ensure_ordered_pair(
-            param=colorbar_range,
-            param_name="colorbar_range",
-            allow_none=False,
+    if colorbar_bounds is not None:
+        validate_types.ensure_type(
+            param=colorbar_bounds,
+            valid_types=bounds_types.IncreasingBounds,
+            param_name="colorbar_bounds",
         )
-        min_value, max_value = float(colorbar_range[0]), float(colorbar_range[1])
-        if not (numpy.isfinite(min_value) and numpy.isfinite(max_value)):
-            raise ValueError(f"`colorbar_range` must be finite, got ({min_value}, {max_value}).")
-        in_range_mask = finite_mask & (array_2d >= min_value) & (array_2d <= max_value)
-        if not numpy.any(in_range_mask):
-            raise ValueError(f"`colorbar_range` ({min_value}, {max_value}) does not overlap with data.")
-        return (
-            min_value,
-            max_value,
-        )
+        in_bounds_mask = finite_mask & (array_2d >= colorbar_bounds.lower) & (array_2d <= colorbar_bounds.upper)
+        if not numpy.any(in_bounds_mask):
+            raise ValueError(f"`colorbar_bounds` does not overlap with data; got `{colorbar_bounds}`.")
+        return colorbar_bounds
     ## infer bounds from data, with a small pad to avoid degenerate colormaps
     if not numpy.any(finite_mask):
         raise ValueError("array contains no finite values; cannot infer colorbar bounds.")
@@ -142,10 +118,10 @@ def _compute_colorbar_value_range(
         pad_value = 1e-12 if (min_value == 0.0) else 1e-12 * abs(min_value)
         min_value -= pad_value
         max_value += pad_value
-    ## widen each bound by 1% of its magnitude, so the extremes stay inside the range for either sign
-    return (
-        min_value - 0.01 * abs(min_value),
-        max_value + 0.01 * abs(max_value),
+    ## widen each bound by 1% of its magnitude, so the extremes stay inside the bounds for either sign
+    return bounds_types.IncreasingBounds(
+        lower=min_value - 0.01 * abs(min_value),
+        upper=max_value + 0.01 * abs(max_value),
     )
 
 
@@ -160,8 +136,8 @@ def plot_2d_array(
     array_2d: numpy_typing.NDArray[typing.Any],
     data_format: DataFormat,
     data_aspect_ratio: typing.Literal["equal", "auto"] = "equal",
-    axis_ranges: AxisRanges | None = None,
-    colorbar_range: tuple[float, float] | None = None,
+    axis_bounds: AxisBounds | None = None,
+    colorbar_bounds: bounds_types.IncreasingBounds | None = None,
     palette_config: add_color.PaletteConfig | None = None,
     alpha: float = 1.0,
     add_colorbar: bool = True,
@@ -185,25 +161,27 @@ def plot_2d_array(
         data_array=array_2d,
         data_format=data_format,
     )
-    ## a discrete palette is bounded by its own bin edges, so there is no range to take
+    ## a discrete palette is bounded by its own bin edges, so there are no bounds to take
     ## from the data, and none to accept from the caller either
     if isinstance(palette_config, add_color.DiscretePaletteConfig):
-        if colorbar_range is not None:
+        if colorbar_bounds is not None:
             raise ValueError(
-                "`colorbar_range` cannot apply to a discrete palette; its `bin_edges`"
+                "`colorbar_bounds` cannot apply to a discrete palette; its `bin_edges`"
                 " already bound it.",
             )
         palette = add_color.make_palette(config=palette_config)
     else:
-        min_value, max_value = _compute_colorbar_value_range(
+        value_bounds = _compute_colorbar_value_bounds(
             array_2d=array_view,
-            colorbar_range=colorbar_range,
+            colorbar_bounds=colorbar_bounds,
         )
         palette = add_color.make_palette(
             config=palette_config,
-            value_range=(min_value, max_value),
+            value_bounds=value_bounds,
         )
-    axis_extent = _as_axis_extent(axis_ranges)
+    axis_extent = None
+    if axis_bounds is not None:
+        axis_extent = _as_axis_extent(axis_bounds)
     panel.imshow(
         array_view,
         extent=axis_extent,
@@ -246,8 +224,8 @@ def plot_2d_quiver(
     panel: manage_figure.Panel,
     array_2d_rows: numpy_typing.NDArray[typing.Any],
     array_2d_cols: numpy_typing.NDArray[typing.Any],
-    data_format: DataFormat = "ij",
-    axis_ranges: AxisRanges = ((-1.0, 1.0), (-1.0, 1.0)),
+    data_format: DataFormat,
+    axis_bounds: AxisBounds,
     num_quivers: int = 25,
     quiver_width_fraction: float = 5e-3,
     color: str = "white",
@@ -274,9 +252,7 @@ def plot_2d_quiver(
         data_array=array_2d_cols,
         data_format=data_format,
     )
-    axis_extent = _as_axis_extent(axis_ranges)
-    if axis_extent is None:
-        raise ValueError("`axis_ranges` must not be None.")
+    axis_extent = _as_axis_extent(axis_bounds)
     grid_x, grid_y = _generate_grid(
         field_shape=typing.cast(tuple[int, int], array_2d_rows.shape),
         axis_extent=axis_extent,
@@ -302,8 +278,8 @@ def plot_2d_streamlines(
     panel: manage_figure.Panel,
     array_2d_rows: numpy_typing.NDArray[typing.Any],
     array_2d_cols: numpy_typing.NDArray[typing.Any],
-    data_format: DataFormat = "ij",
-    axis_ranges: AxisRanges = ((0.0, 1.0), (0.0, 1.0)),
+    data_format: DataFormat,
+    axis_bounds: AxisBounds,
     streamline_width_pt: float | None = None,
     streamline_density: float = 2.0,
     arrow_size: float = 0.5,
@@ -338,9 +314,7 @@ def plot_2d_streamlines(
         data_array=array_2d_cols,
         data_format=data_format,
     )
-    axis_extent = _as_axis_extent(axis_ranges)
-    if axis_extent is None:
-        raise ValueError("`axis_ranges` must not be None.")
+    axis_extent = _as_axis_extent(axis_bounds)
     grid_x, grid_y = _generate_grid(
         field_shape=typing.cast(tuple[int, int], array_2d_rows.shape),
         axis_extent=axis_extent,
@@ -367,7 +341,7 @@ def plot_2d_contours(
     panel: manage_figure.Panel,
     array_2d: numpy_typing.NDArray[typing.Any],
     data_format: DataFormat,
-    axis_ranges: AxisRanges = ((-1.0, 1.0), (-1.0, 1.0)),
+    axis_bounds: AxisBounds,
     levels: int | numpy_typing.NDArray[typing.Any] = 10,
     color: str = "white",
     linewidth_pt: float | None = None,
@@ -383,9 +357,7 @@ def plot_2d_contours(
         array=array_2d,
         num_dims=2,
     )
-    axis_extent = _as_axis_extent(axis_ranges)
-    if axis_extent is None:
-        raise ValueError("`axis_ranges` must not be None.")
+    axis_extent = _as_axis_extent(axis_bounds)
     array_view = as_plot_view(
         data_array=array_2d,
         data_format=data_format,

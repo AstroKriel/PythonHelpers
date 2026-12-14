@@ -80,11 +80,11 @@ def _create_bins_spanning_full_value_range(
             values,
         ),
     )
-    value_range = stop_value - start_value
+    value_spread = stop_value - start_value
     value_scale = max(abs(start_value), abs(stop_value))
     allowed_difference = value_tolerance.get_allowed_difference(reference_value=value_scale)
     ## values equal within the tolerance are one value: center a bin on it
-    if value_range <= allowed_difference:
+    if value_spread <= allowed_difference:
         delta_value = 0.5 * (start_value + stop_value)
         if value_scale > 0:
             delta_width = _DELTA_WIDTH * value_scale
@@ -111,7 +111,7 @@ def _create_bins_spanning_full_value_range(
         )
     except ValueError as error:
         raise ValueError(
-            f"`values` span {value_range:.3e}, too narrow to split into {num_bins} bins; set `value_tolerance` to"
+            f"`values` span {value_spread:.3e}, too narrow to split into {num_bins} bins; set `value_tolerance` to"
             " treat them as one value, or pass `bin_centers`.",
         ) from error
     return bin_centers
@@ -474,9 +474,9 @@ class EstimatedPDF:
     @property
     def bounds(
         self,
-    ) -> bounds_types.IncreasingBounds:
+    ) -> bounds_types.StrictlyIncreasingBounds:
         """The outermost bin edges."""
-        return bounds_types.IncreasingBounds(
+        return bounds_types.StrictlyIncreasingBounds(
             lower=float(self.bin_edges[0]),
             upper=float(self.bin_edges[-1]),
         )
@@ -737,9 +737,9 @@ class EstimatedJointPDF:
     @property
     def row_bounds(
         self,
-    ) -> bounds_types.IncreasingBounds:
+    ) -> bounds_types.StrictlyIncreasingBounds:
         """The outermost row edges."""
-        return bounds_types.IncreasingBounds(
+        return bounds_types.StrictlyIncreasingBounds(
             lower=float(self.row_edges[0]),
             upper=float(self.row_edges[-1]),
         )
@@ -747,9 +747,9 @@ class EstimatedJointPDF:
     @property
     def col_bounds(
         self,
-    ) -> bounds_types.IncreasingBounds:
+    ) -> bounds_types.StrictlyIncreasingBounds:
         """The outermost column edges."""
-        return bounds_types.IncreasingBounds(
+        return bounds_types.StrictlyIncreasingBounds(
             lower=float(self.col_edges[0]),
             upper=float(self.col_edges[-1]),
         )

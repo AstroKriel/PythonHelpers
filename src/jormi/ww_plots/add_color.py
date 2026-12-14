@@ -17,7 +17,7 @@ from jormi.ww_plots import (
     manage_figure,
     style_figure,
 )
-from jormi.ww_types import box_positions
+from jormi.ww_types import bounds_types, box_positions
 from jormi.ww_validation import validate_box_positions, validate_types
 
 ##
@@ -30,7 +30,7 @@ class SequentialPaletteConfig:
     """Lightweight config for a sequential (single-direction) palette."""
 
     palette_name: str = "cmr.arctic"
-    palette_range: tuple[float, float] = (0.0, 1.0)
+    palette_bounds: bounds_types.IncreasingBounds = color_palettes.FULL_PALETTE_BOUNDS
 
 
 @dataclasses.dataclass
@@ -39,7 +39,7 @@ class DivergingPaletteConfig:
 
     mid_value: float = 0.0
     palette_name: str = "blue-white-red"
-    palette_range: tuple[float, float] = (0.0, 1.0)
+    palette_bounds: bounds_types.IncreasingBounds = color_palettes.FULL_PALETTE_BOUNDS
 
 
 @dataclasses.dataclass
@@ -48,7 +48,7 @@ class DiscretePaletteConfig:
 
     bin_edges: tuple[float, ...]
     palette_name: str = "cmr.arctic"
-    palette_range: tuple[float, float] = (0.0, 1.0)
+    palette_bounds: bounds_types.IncreasingBounds = color_palettes.FULL_PALETTE_BOUNDS
 
 
 ContinuousPaletteConfig = SequentialPaletteConfig | DivergingPaletteConfig
@@ -58,88 +58,95 @@ PaletteConfig = SequentialPaletteConfig | DivergingPaletteConfig | DiscretePalet
 def create_continuous_palette_config(
     *,
     pivot_value: float | None,
-    value_range: tuple[float, float],
+    value_bounds: bounds_types.IncreasingBounds,
     sequential_palette_name: str = SequentialPaletteConfig.palette_name,
     diverging_palette_name: str = DivergingPaletteConfig.palette_name,
-    palette_range: tuple[float, float] = (0.0, 1.0),
+    palette_bounds: bounds_types.IncreasingBounds = color_palettes.FULL_PALETTE_BOUNDS,
 ) -> ContinuousPaletteConfig:
     """
     Choose a sequential or diverging config, centred at `pivot_value` when there is one.
 
-    `pivot_value` is the pivot for whatever `value_range` actually describes, not necessarily
+    `pivot_value` is the pivot for whatever `value_bounds` actually describes, not necessarily
     a fixed fact about the underlying quantity: eg. log10 of a strictly-positive quantity
     diverges around 0 even though the raw quantity has no pivot, so a caller resolves which
     pivot value applies to the values it is about to plot.
 
-    Falls back to sequential when `value_range` does not straddle `pivot_value`: a signed
+    Falls back to sequential when `value_bounds` does not straddle `pivot_value`: a signed
     quantity can still have an instance that comes out one-sided, which a diverging palette
     cannot render regardless of what the quantity looks like overall. A flat quantity (eg. a
-    uniform initial condition) has `value_range[0] == value_range[1]`, which falls back the
-    same way rather than being rejected: nothing can straddle a range with no width.
+    uniform initial condition) has equal `value_bounds.lower` and `value_bounds.upper`, which
+    falls back the same way rather than being rejected: nothing can straddle bounds with no width.
     """
-    validate_types.ensure_ordered_pair(
-        param=value_range,
-        param_name="value_range",
+    validate_types.ensure_type(
+        param=value_bounds,
+        valid_types=bounds_types.IncreasingBounds,
+        param_name="value_bounds",
     )
-    min_value, max_value = value_range
-    if (pivot_value is None) or not (min_value < pivot_value < max_value):
-        return SequentialPaletteConfig(palette_name=sequential_palette_name, palette_range=palette_range)
-    return DivergingPaletteConfig(mid_value=pivot_value, palette_name=diverging_palette_name, palette_range=palette_range)
+    if (pivot_value is None) or not (value_bounds.lower < pivot_value < value_bounds.upper):
+        return SequentialPaletteConfig(
+            palette_name=sequential_palette_name,
+            palette_bounds=palette_bounds,
+        )
+    return DivergingPaletteConfig(
+        mid_value=pivot_value,
+        palette_name=diverging_palette_name,
+        palette_bounds=palette_bounds,
+    )
 
 
-def _as_required_value_range(
+def _as_required_value_bounds(
     *,
     config: PaletteConfig,
-    value_range: tuple[float, float] | None,
-) -> tuple[float, float]:
-    """Raise ValueError if `value_range` is not given; a continuous palette has no default."""
-    if value_range is None:
-        raise ValueError(f"a {type(config).__name__} spans a `value_range`, so one must be given.")
-    return value_range
+    value_bounds: bounds_types.IncreasingBounds | None,
+) -> bounds_types.IncreasingBounds:
+    """Raise ValueError if `value_bounds` is not given; a continuous palette has no default."""
+    if value_bounds is None:
+        raise ValueError(f"a {type(config).__name__} spans `value_bounds`, so they must be given.")
+    return value_bounds
 
 
 def make_palette(
     *,
     config: PaletteConfig,
-    value_range: tuple[float, float] | None = None,
+    value_bounds: bounds_types.IncreasingBounds | None = None,
 ) -> color_palettes.ColorPalette:
     """
-    Construct a ColorPalette from a PaletteConfig and a data-driven value range.
+    Construct a ColorPalette from a PaletteConfig and data-driven value bounds.
     For full control over palette construction, use the palette classes directly.
 
-    A continuous palette spans `value_range`, so it must be given one. A discrete palette
-    is bounded by its own `bin_edges` instead, so passing it a range is a contradiction
+    A continuous palette spans `value_bounds`, so it must be given them. A discrete palette
+    is bounded by its own `bin_edges` instead, so passing it bounds is a contradiction
     rather than something to quietly ignore.
     """
     match config:
         case SequentialPaletteConfig():
             return color_palettes.SequentialPalette.from_name(
                 palette_name=config.palette_name,
-                palette_range=config.palette_range,
-                value_range=_as_required_value_range(
+                palette_bounds=config.palette_bounds,
+                value_bounds=_as_required_value_bounds(
                     config=config,
-                    value_range=value_range,
+                    value_bounds=value_bounds,
                 ),
             )
         case DivergingPaletteConfig():
             return color_palettes.DivergingPalette.from_name(
                 palette_name=config.palette_name,
-                palette_range=config.palette_range,
-                value_range=_as_required_value_range(
+                palette_bounds=config.palette_bounds,
+                value_bounds=_as_required_value_bounds(
                     config=config,
-                    value_range=value_range,
+                    value_bounds=value_bounds,
                 ),
                 mid_value=config.mid_value,
             )
         case DiscretePaletteConfig():
-            if value_range is not None:
+            if value_bounds is not None:
                 raise ValueError(
-                    "`value_range` cannot apply to a DiscretePaletteConfig; its `bin_edges`"
+                    "`value_bounds` cannot apply to a DiscretePaletteConfig; its `bin_edges`"
                     " already bound the palette.",
                 )
             return color_palettes.DiscretePalette.from_name(
                 palette_name=config.palette_name,
-                palette_range=config.palette_range,
+                palette_bounds=config.palette_bounds,
                 bin_edges=config.bin_edges,
             )
 

@@ -16,11 +16,13 @@ import numpy
 ## local
 ## import directly from the module file (not via the package __init__) to avoid a static import cycle
 from jormi.ww_plots.color_palettes._base_palette import (
+    FULL_PALETTE_BOUNDS,
     ColorPalette,
-    ensure_palette_range_in_unit_interval,
+    ensure_palette_bounds_in_unit_interval,
     resolve_palette_cmap,
     subset_palette,
 )
+from jormi.ww_types import bounds_types
 from jormi.ww_validation import validate_arrays, validate_types
 
 ##
@@ -36,11 +38,11 @@ class DiscretePalette(ColorPalette):
     """
     A discrete color palette defined by explicit bin edges.
 
-    Use `from_name`, `from_colors`, or `from_uniform_range` to construct.
+    Use `from_name`, `from_colors`, or `from_uniform_bins` to construct.
     """
 
     bin_edges: tuple[float, ...]  # strictly increasing bin edges; N edges define N-1 bins
-    palette_range: tuple[float, float] = (0.0, 1.0)  # portion of palette to use, in [0, 1]
+    palette_bounds: bounds_types.IncreasingBounds = FULL_PALETTE_BOUNDS  # portion of palette to use, in [0, 1]
 
     def __post_init__(
         self,
@@ -55,7 +57,7 @@ class DiscretePalette(ColorPalette):
             array=numpy.asarray(self.bin_edges, dtype=numpy.float64),
             param_name="bin_edges",
         )
-        ensure_palette_range_in_unit_interval(self.palette_range)
+        ensure_palette_bounds_in_unit_interval(self.palette_bounds)
 
     @classmethod
     def from_name(
@@ -63,11 +65,11 @@ class DiscretePalette(ColorPalette):
         *,
         bin_edges: tuple[float, ...],
         palette_name: str = "cmr.arctic",
-        palette_range: tuple[float, float] = (0.0, 1.0),
+        palette_bounds: bounds_types.IncreasingBounds = FULL_PALETTE_BOUNDS,
     ) -> "DiscretePalette":
         return cls(
             bin_edges=bin_edges,
-            palette_range=palette_range,
+            palette_bounds=palette_bounds,
             _base_cmap=resolve_palette_cmap(palette_name),
         )
 
@@ -77,7 +79,7 @@ class DiscretePalette(ColorPalette):
         *,
         bin_edges: tuple[float, ...],
         colors: list[str],
-        palette_range: tuple[float, float] = (0.0, 1.0),
+        palette_bounds: bounds_types.IncreasingBounds = FULL_PALETTE_BOUNDS,
     ) -> "DiscretePalette":
         ## look-up table size should be 256 to match 8-bit color depth (this exceeds perceptual resolution)
         cmap = mpl_colors.LinearSegmentedColormap.from_list(
@@ -87,41 +89,45 @@ class DiscretePalette(ColorPalette):
         )
         return cls(
             bin_edges=bin_edges,
-            palette_range=palette_range,
+            palette_bounds=palette_bounds,
             _base_cmap=cmap,
         )
 
     @classmethod
-    def from_uniform_range(
+    def from_uniform_bins(
         cls,
         *,
-        value_range: tuple[float, float],
+        value_bounds: bounds_types.StrictlyIncreasingBounds,
         num_bins: int,
         palette_name: str = "cmr.arctic",
-        palette_range: tuple[float, float] = (0.0, 1.0),
+        palette_bounds: bounds_types.IncreasingBounds = FULL_PALETTE_BOUNDS,
     ) -> "DiscretePalette":
-        """Construct with evenly spaced bin_edges across value_range."""
-        value_min, value_max = value_range
+        """Construct with evenly spaced bin_edges across value_bounds."""
+        validate_types.ensure_type(
+            param=value_bounds,
+            valid_types=bounds_types.StrictlyIncreasingBounds,
+            param_name="value_bounds",
+        )
         bin_edges = tuple(
             float(value) for value in numpy.linspace(
-                start=value_min,
-                stop=value_max,
+                start=value_bounds.lower,
+                stop=value_bounds.upper,
                 num=num_bins + 1,
             )
         )
         return cls.from_name(
             bin_edges=bin_edges,
             palette_name=palette_name,
-            palette_range=palette_range,
+            palette_bounds=palette_bounds,
         )
 
     @property
-    def value_range(
+    def value_bounds(
         self,
-    ) -> tuple[float, float]:
-        return (
-            self.bin_edges[0],
-            self.bin_edges[-1],
+    ) -> bounds_types.StrictlyIncreasingBounds:
+        return bounds_types.StrictlyIncreasingBounds(
+            lower=self.bin_edges[0],
+            upper=self.bin_edges[-1],
         )
 
     @property
@@ -141,7 +147,7 @@ class DiscretePalette(ColorPalette):
         num_bins = len(self.bin_edges) - 1
         continuous_cmap = subset_palette(
             palette_cmap=self._base_cmap,
-            palette_range=self.palette_range,
+            palette_bounds=self.palette_bounds,
             palette_label="subset-discrete-cmap",
         )
         sampled_colors = continuous_cmap(
