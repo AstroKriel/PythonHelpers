@@ -18,7 +18,7 @@ from huginn import manage_log
 from jormi.ww_arrays.point_cloud.farrays_3d import farray_operators
 from jormi.ww_data import fit_series, series_types
 from jormi.ww_plots import manage_figure, style_figure
-from jormi.ww_types import box_positions
+from jormi.ww_types import bounds_types, box_positions
 
 ##
 ## === HELPER FUNCTIONS
@@ -155,6 +155,11 @@ class TestGradientWLSConvergence:
     ) -> tuple[numpy.ndarray[Any, numpy.dtype[Any]], numpy.ndarray[Any, numpy.dtype[Any]]]:
         rng = numpy.random.default_rng(seed=self.seed)
         domain_volume = (2.0 * self.full_half_width)**3
+        axis_bounds = bounds_types.StrictlyIncreasingBounds(
+            lower=-self.full_half_width,
+            upper=self.full_half_width,
+        )
+        domain_bounds = (axis_bounds, axis_bounds, axis_bounds)
         typical_spacings: list[float] = []
         rms_errors: list[float] = []
         for num_points in self.num_points_to_test:
@@ -168,6 +173,8 @@ class TestGradientWLSConvergence:
             gradient = farray_operators.compute_sarray_grad(
                 values,
                 positions=positions.T,
+                periodicity=(False, False, False),
+                domain_bounds=domain_bounds,
                 k_neighbors=self.k_neighbors,
             ).T
             ## score only points well inside the domain, so every scored point has a

@@ -13,10 +13,44 @@ from numpy.typing import NDArray
 
 ## local
 from jormi.ww_arrays.point_cloud.farrays_3d import farray_operators
+from jormi.ww_types import bounds_types
 
 ##
 ## === HELPERS
 ##
+
+
+def _make_cube_bounds(
+    *,
+    lower: float,
+    upper: float,
+) -> tuple[bounds_types.StrictlyIncreasingBounds, ...]:
+    axis_bounds = bounds_types.StrictlyIncreasingBounds(
+        lower=lower,
+        upper=upper,
+    )
+    return (axis_bounds, axis_bounds, axis_bounds)
+
+
+_OPEN_PERIODICITY = (False, False, False)
+_UNIT_CUBE_BOUNDS = _make_cube_bounds(
+    lower=0.0,
+    upper=1.0,
+)
+_UNEQUAL_DOMAIN_BOUNDS = (
+    bounds_types.StrictlyIncreasingBounds(
+        lower=0.0,
+        upper=2.0,
+    ),
+    bounds_types.StrictlyIncreasingBounds(
+        lower=0.0,
+        upper=1.0,
+    ),
+    bounds_types.StrictlyIncreasingBounds(
+        lower=0.0,
+        upper=0.5,
+    ),
+)
 
 
 def _generate_scattered_positions(
@@ -109,6 +143,8 @@ class TestComputeSarrayGrad_LinearField(unittest.TestCase):
         gradient = farray_operators.compute_sarray_grad(
             values,
             positions=positions,
+            periodicity=_OPEN_PERIODICITY,
+            domain_bounds=_UNIT_CUBE_BOUNDS,
             k_neighbors=20,
         )
         self.assertEqual(
@@ -144,6 +180,11 @@ class TestComputeSarrayGrad_LinearField(unittest.TestCase):
         gradient = farray_operators.compute_sarray_grad(
             values,
             positions=positions,
+            periodicity=_OPEN_PERIODICITY,
+            domain_bounds=_make_cube_bounds(
+                lower=-5.0,
+                upper=5.0,
+            ),
             k_neighbors=20,
         )
         expected = numpy.tile(
@@ -185,6 +226,8 @@ class TestComputeVarrayGrad_LinearField(unittest.TestCase):
         gradient = farray_operators.compute_varray_grad(
             values,
             positions=positions,
+            periodicity=_OPEN_PERIODICITY,
+            domain_bounds=_UNIT_CUBE_BOUNDS,
             k_neighbors=20,
         )
         self.assertEqual(
@@ -245,6 +288,8 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
         gradient = farray_operators.compute_sarray_grad(
             values,
             positions=positions,
+            periodicity=_OPEN_PERIODICITY,
+            domain_bounds=_UNIT_CUBE_BOUNDS,
             k_neighbors=20,
         )
         self.assertGreater(
@@ -261,6 +306,8 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
         gradient = farray_operators.compute_sarray_grad(
             values,
             positions=positions,
+            periodicity=_OPEN_PERIODICITY,
+            domain_bounds=_UNIT_CUBE_BOUNDS,
             k_neighbors=20,
             min_distances=min_distances,
         )
@@ -283,6 +330,8 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
         min_distances = numpy.full(positions.shape[1], 0.01)
         floor_mask = farray_operators.find_floored_cells(
             positions=positions,
+            periodicity=_OPEN_PERIODICITY,
+            domain_bounds=_UNIT_CUBE_BOUNDS,
             min_distances=min_distances,
         )
         self.assertEqual(
@@ -302,11 +351,15 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
         gradient_omitted = farray_operators.compute_sarray_grad(
             values,
             positions=positions,
+            periodicity=_OPEN_PERIODICITY,
+            domain_bounds=_UNIT_CUBE_BOUNDS,
             k_neighbors=20,
         )
         gradient_explicit_none = farray_operators.compute_sarray_grad(
             values,
             positions=positions,
+            periodicity=_OPEN_PERIODICITY,
+            domain_bounds=_UNIT_CUBE_BOUNDS,
             k_neighbors=20,
             min_distances=None,
         )
@@ -334,6 +387,8 @@ class TestGradientWLS_Parameters(unittest.TestCase):
         gradient = farray_operators.compute_sarray_grad(
             values,
             positions=positions,
+            periodicity=_OPEN_PERIODICITY,
+            domain_bounds=_UNIT_CUBE_BOUNDS,
         )
         self.assertEqual(
             gradient.shape,
@@ -357,6 +412,8 @@ class TestGradientWLS_Parameters(unittest.TestCase):
         gradient = farray_operators.compute_sarray_grad(
             values,
             positions=positions,
+            periodicity=_OPEN_PERIODICITY,
+            domain_bounds=_UNIT_CUBE_BOUNDS,
             k_neighbors=4,
         )
         expected = numpy.tile(
@@ -387,6 +444,268 @@ class TestGradientWLS_Parameters(unittest.TestCase):
             farray_operators.compute_sarray_grad(
                 values,
                 positions=positions.T,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
+            )
+
+
+class TestGradientWLS_PeriodicDomain(unittest.TestCase):
+    """
+    In a periodic domain a point next to a face has neighbours just across it, at a short
+    separation; an open domain gives the same point a one-sided stencil.
+    """
+
+    def _measure_face_and_interior_errors(
+        self,
+        *,
+        periodicity: tuple[bool, ...],
+    ) -> tuple[float, float]:
+        """RMS error of `d_x sin(2 pi x)` next to the x faces and in the middle of the domain."""
+        rng = numpy.random.default_rng(seed=7)
+        positions = _generate_scattered_positions(
+            num_points=4000,
+            rng=rng,
+        )
+        values = numpy.sin(2.0 * numpy.pi * positions[0])
+        exact_x_gradient = 2.0 * numpy.pi * numpy.cos(2.0 * numpy.pi * positions[0])
+        gradient = farray_operators.compute_sarray_grad(
+            values,
+            positions=positions,
+            periodicity=periodicity,
+            domain_bounds=_UNIT_CUBE_BOUNDS,
+            k_neighbors=20,
+        )
+        squared_errors = (gradient[0] - exact_x_gradient)**2
+        is_near_face = (positions[0] < 0.05) | (positions[0] > 0.95)
+        is_interior = (positions[0] > 0.4) & (positions[0] < 0.6)
+        face_rms_error = float(numpy.sqrt(numpy.mean(squared_errors[is_near_face])))
+        interior_rms_error = float(numpy.sqrt(numpy.mean(squared_errors[is_interior])))
+        return face_rms_error, interior_rms_error
+
+    def _make_pair_with_background(
+        self,
+        *,
+        pair_positions: NDArray[numpy.float64],
+    ) -> NDArray[numpy.float64]:
+        """Two points under test, plus background points far from both."""
+        background_positions = numpy.array(
+            [
+                [0.5, 0.5, 0.3, 0.7],
+                [0.5, 0.3, 0.5, 0.5],
+                [0.3, 0.5, 0.5, 0.7],
+            ],
+        )
+        return numpy.concatenate(
+            [pair_positions, background_positions],
+            axis=1,
+        )
+
+    def test_periodic_domain_is_as_accurate_at_the_faces_as_inside(
+        self,
+    ):
+        face_rms_error, interior_rms_error = self._measure_face_and_interior_errors(
+            periodicity=(True, True, True),
+        )
+        self.assertLess(
+            face_rms_error,
+            1.25 * interior_rms_error,
+        )
+
+    def test_open_domain_is_less_accurate_at_the_faces(
+        self,
+    ):
+        """The same field and points with open axes; the faces lose accuracy, so the domain matters."""
+        face_rms_error, interior_rms_error = self._measure_face_and_interior_errors(
+            periodicity=_OPEN_PERIODICITY,
+        )
+        self.assertGreater(
+            face_rms_error,
+            1.5 * interior_rms_error,
+        )
+
+    def test_pair_across_a_periodic_face_are_close_neighbours(
+        self,
+    ):
+        positions = self._make_pair_with_background(
+            pair_positions=numpy.array(
+                [
+                    [0.001, 0.999],
+                    [0.5, 0.5],
+                    [0.5, 0.5],
+                ],
+            ),
+        )
+        floor_mask = farray_operators.find_floored_cells(
+            positions=positions,
+            periodicity=(True, False, False),
+            domain_bounds=_UNIT_CUBE_BOUNDS,
+            min_distances=numpy.full(positions.shape[1], 0.01),
+        )
+        numpy.testing.assert_array_equal(
+            numpy.where(floor_mask)[0],
+            numpy.array([0, 1]),
+        )
+
+    def test_pair_across_an_open_face_are_far_apart(
+        self,
+    ):
+        """Only the x axis is periodic, so a pair straddling the y faces stays a full domain length apart."""
+        positions = self._make_pair_with_background(
+            pair_positions=numpy.array(
+                [
+                    [0.5, 0.5],
+                    [0.001, 0.999],
+                    [0.5, 0.5],
+                ],
+            ),
+        )
+        floor_mask = farray_operators.find_floored_cells(
+            positions=positions,
+            periodicity=(True, False, False),
+            domain_bounds=_UNIT_CUBE_BOUNDS,
+            min_distances=numpy.full(positions.shape[1], 0.01),
+        )
+        self.assertFalse(numpy.any(floor_mask))
+
+    def test_unequal_periodic_domain_is_as_accurate_at_the_z_faces_as_inside(
+        self,
+    ):
+        """Each periodic axis repeats at its own length; z is the shortest, at 0.5."""
+        rng = numpy.random.default_rng(seed=7)
+        unit_positions = rng.uniform(
+            0.0,
+            1.0,
+            size=(3, 4000),
+        )
+        axis_lengths = numpy.array([[2.0], [1.0], [0.5]])
+        positions = unit_positions * axis_lengths
+        wavenumber = 2.0 * numpy.pi / 0.5
+        values = numpy.sin(wavenumber * positions[2])
+        exact_z_gradient = wavenumber * numpy.cos(wavenumber * positions[2])
+        gradient = farray_operators.compute_sarray_grad(
+            values,
+            positions=positions,
+            periodicity=(True, True, True),
+            domain_bounds=_UNEQUAL_DOMAIN_BOUNDS,
+            k_neighbors=20,
+        )
+        squared_errors = (gradient[2] - exact_z_gradient)**2
+        is_near_face = (positions[2] < 0.025) | (positions[2] > 0.475)
+        is_interior = (positions[2] > 0.2) & (positions[2] < 0.3)
+        face_rms_error = float(numpy.sqrt(numpy.mean(squared_errors[is_near_face])))
+        interior_rms_error = float(numpy.sqrt(numpy.mean(squared_errors[is_interior])))
+        self.assertLess(
+            face_rms_error,
+            1.25 * interior_rms_error,
+        )
+
+    def test_pairs_across_faces_of_unequal_axes_are_close_neighbours(
+        self,
+    ):
+        """
+        The z pair is 0.02 apart across a face of length 0.5 and the y pair is 0.3 apart across
+        a face of length 1; using the x length of 2 for either axis would leave them unfloored.
+        """
+        positions = numpy.array(
+            [
+                [1.0, 1.0, 0.5, 0.5, 1.5],
+                [0.5, 0.5, 0.05, 0.75, 0.5],
+                [0.01, 0.49, 0.25, 0.25, 0.25],
+            ],
+        )
+        min_distances = numpy.array([0.03, 0.03, 0.35, 0.35, 0.01])
+        floor_mask = farray_operators.find_floored_cells(
+            positions=positions,
+            periodicity=(True, True, True),
+            domain_bounds=_UNEQUAL_DOMAIN_BOUNDS,
+            min_distances=min_distances,
+        )
+        floored_indices = numpy.where(floor_mask)[0]
+        expected_indices = numpy.array([0, 1, 2, 3])
+        numpy.testing.assert_array_equal(
+            floored_indices,
+            expected_indices,
+        )
+
+    def test_position_on_upper_face_of_periodic_axis_is_rejected(
+        self,
+    ):
+        """A periodic axis covers [lower, upper); `upper` is the same place as `lower`."""
+        positions = self._make_pair_with_background(
+            pair_positions=numpy.array(
+                [
+                    [0.2, 1.0],
+                    [0.5, 0.5],
+                    [0.5, 0.5],
+                ],
+            ),
+        )
+        with self.assertRaises(ValueError):
+            farray_operators.find_floored_cells(
+                positions=positions,
+                periodicity=(True, False, False),
+                domain_bounds=_UNIT_CUBE_BOUNDS,
+                min_distances=numpy.full(positions.shape[1], 0.01),
+            )
+
+    def test_position_on_upper_face_of_open_axis_is_accepted(
+        self,
+    ):
+        positions = self._make_pair_with_background(
+            pair_positions=numpy.array(
+                [
+                    [0.2, 1.0],
+                    [0.5, 0.5],
+                    [0.5, 0.5],
+                ],
+            ),
+        )
+        floor_mask = farray_operators.find_floored_cells(
+            positions=positions,
+            periodicity=_OPEN_PERIODICITY,
+            domain_bounds=_UNIT_CUBE_BOUNDS,
+            min_distances=numpy.full(positions.shape[1], 0.01),
+        )
+        self.assertFalse(numpy.any(floor_mask))
+
+    def test_position_outside_open_axis_is_rejected(
+        self,
+    ):
+        positions = self._make_pair_with_background(
+            pair_positions=numpy.array(
+                [
+                    [0.2, 1.5],
+                    [0.5, 0.5],
+                    [0.5, 0.5],
+                ],
+            ),
+        )
+        with self.assertRaises(ValueError):
+            farray_operators.find_floored_cells(
+                positions=positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
+                min_distances=numpy.full(positions.shape[1], 0.01),
+            )
+
+    def test_periodicity_with_two_axes_is_rejected(
+        self,
+    ):
+        positions = self._make_pair_with_background(
+            pair_positions=numpy.array(
+                [
+                    [0.2, 0.8],
+                    [0.5, 0.5],
+                    [0.5, 0.5],
+                ],
+            ),
+        )
+        with self.assertRaises(ValueError):
+            farray_operators.find_floored_cells(
+                positions=positions,
+                periodicity=(True, True),
+                domain_bounds=_UNIT_CUBE_BOUNDS,
+                min_distances=numpy.full(positions.shape[1], 0.01),
             )
 
 
@@ -413,6 +732,8 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
             farray_operators.compute_sarray_grad(
                 numpy.concatenate([self.sarray, self.sarray]),
                 positions=self.positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
             )
 
     def test_varray_with_extra_cells_is_rejected(
@@ -423,6 +744,8 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
             farray_operators.compute_varray_grad(
                 varray,
                 positions=self.positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
             )
 
     def test_varray_with_two_components_is_rejected(
@@ -432,6 +755,8 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
             farray_operators.compute_varray_grad(
                 self.positions[:2],
                 positions=self.positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
             )
 
     def test_2d_sarray_is_rejected(
@@ -441,6 +766,8 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
             farray_operators.compute_sarray_grad(
                 self.positions,
                 positions=self.positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
             )
 
     def test_too_few_neighbours_is_rejected(
@@ -450,6 +777,8 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
             farray_operators.compute_sarray_grad(
                 self.sarray,
                 positions=self.positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
                 k_neighbors=2,
             )
 
@@ -460,6 +789,8 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
             farray_operators.compute_sarray_grad(
                 self.sarray,
                 positions=self.positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
                 k_neighbors=30,
             )
 
@@ -470,6 +801,8 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
             farray_operators.compute_sarray_grad(
                 self.sarray,
                 positions=self.positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
                 weight_power=numpy.inf,
             )
 
@@ -480,6 +813,8 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
             farray_operators.compute_sarray_grad(
                 self.sarray,
                 positions=self.positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
                 min_distances=numpy.ones(29),
             )
 
@@ -489,6 +824,8 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             farray_operators.find_floored_cells(
                 positions=self.positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
                 min_distances=numpy.ones(29),
             )
 
