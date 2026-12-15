@@ -16,8 +16,7 @@ from huginn import manage_log
 
 ## local
 from jormi.ww_arrays.point_cloud.farrays_3d import farray_operators
-from jormi.ww_data import fit_series
-from jormi.ww_data.series_types import GaussianSeries
+from jormi.ww_data import fit_series, series_types
 from jormi.ww_plots import manage_figure, style_figure
 from jormi.ww_types import box_positions
 
@@ -63,7 +62,7 @@ def plot_convergence(
     ## `inverse_dx_values` convention, rather than plotting spacing directly
     inverse_spacings = 1.0 / typical_spacings
     ## fit log(e) = slope * log(mean_dx) + const; slope > 0 means error shrinks as mean_dx shrinks
-    log_series = GaussianSeries(
+    log_series = series_types.GaussianSeries(
         x_values=numpy.log(typical_spacings),
         y_values=numpy.log(rms_errors),
     )
