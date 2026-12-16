@@ -73,11 +73,6 @@ def _compute_edge_fade_alphas(
     alpha: float,
 ) -> numpy_typing.NDArray[numpy.float64]:
     """Return the opacity of each pixel, rising linearly from zero at the box edge to `alpha` across a band `edge_fade_px` wide; the band also rounds the corners."""
-    if edge_fade_px == 0.0:
-        return numpy.full(
-            (height_px, width_px),
-            alpha,
-        )
     half_width = 0.5 * width_px
     half_height = 0.5 * height_px
     corner_radius = min(edge_fade_px, half_width, half_height)
@@ -155,6 +150,53 @@ class _FadedBox(mpl_image.BboxImage):
             magnification,
             unsampled,
         )
+
+
+class _OutlinedBox(mpl_patches.FancyBboxPatch):
+    """A solid box with a rounded outline, refitted to `measure_extent` on every draw."""
+
+    def __init__(
+        self,
+        *,
+        measure_extent: typing.Callable[[mpl_RendererBase | None], mpl_transforms.Bbox],
+        corner_radius_pt: float,
+        color: ColorType,
+        edge_color: ColorType,
+        alpha: float,
+        zorder: float,
+    ):
+        super().__init__(
+            (0.0, 0.0),
+            0.0,
+            0.0,
+            boxstyle="round,pad=0",
+            transform=mpl_transforms.IdentityTransform(),
+            facecolor=color,
+            edgecolor=edge_color,
+            alpha=alpha,
+            zorder=zorder,
+        )
+        self._measure_extent = measure_extent
+        self._corner_radius_pt = corner_radius_pt
+
+    def draw(
+        self,
+        renderer: mpl_RendererBase,
+    ) -> None:
+        box_extent = self._measure_extent(renderer)
+        corner_radius_px = float(renderer.points_to_pixels(self._corner_radius_pt))  # pyright: ignore[reportArgumentType]
+        self.set_bounds(
+            box_extent.x0,
+            box_extent.y0,
+            box_extent.width,
+            box_extent.height,
+        )
+        self.set_boxstyle(
+            "round",
+            pad=0.0,
+            rounding_size=corner_radius_px,
+        )
+        super().draw(renderer)
 
 
 def add_box(
@@ -260,14 +302,15 @@ def add_box_around(
     edge_fade_em: float = 0.0,
     zorder: float = _BOX_ZORDER,
     figure_params: style_figure.FigureParams | None = None,
-) -> mpl_image.BboxImage:
+) -> mpl_image.BboxImage | mpl_patches.FancyBboxPatch:
     """
     Draw a box on `panel` around everything `artist` draws, such as an inset colorbar with its ticks and label.
 
     The box is measured each time the figure is drawn, so it still fits after saving refits the figure.
     It wraps the artist with `padding_em` on every side; along its edge, a band `edge_fade_em` wide
-    fades in from clear to `alpha`. Both are in multiples of the active annotation text size, and at
-    zero fade the box is solid. The colour defaults to the active theme background.
+    fades in from clear to `alpha`. Both are in multiples of the active annotation text size. At zero
+    fade the box is solid with a rounded outline, as `add_text` draws its box; a faded box has no
+    outline. The colour defaults to the active theme background and the outline to its foreground.
     """
     if figure_params is None:
         figure_params = style_figure.get_figure_params()
@@ -312,15 +355,27 @@ def add_box_around(
         padding_px = float(renderer.points_to_pixels(padding_pt))  # pyright: ignore[reportArgumentType, reportOptionalMemberAccess]
         return artist_extent.padded(padding_px)
 
-    faded_box = _FadedBox(
-        bbox=measure_box_extent,
-        color=color,
-        alpha=alpha,
-        edge_fade_pt=edge_fade_pt,
-        zorder=zorder,
-    )
-    panel.add_artist(faded_box)
-    return faded_box
+    if edge_fade_em == 0.0:
+        outlined_box = _OutlinedBox(
+            measure_extent=measure_box_extent,
+            corner_radius_pt=padding_pt,
+            color=color,
+            edge_color=figure_params.theme_params.foreground_color,
+            alpha=alpha,
+            zorder=zorder,
+        )
+        panel.add_artist(outlined_box)
+        return outlined_box
+    else:
+        faded_box = _FadedBox(
+            bbox=measure_box_extent,
+            color=color,
+            alpha=alpha,
+            edge_fade_pt=edge_fade_pt,
+            zorder=zorder,
+        )
+        panel.add_artist(faded_box)
+        return faded_box
 
 
 def _add_faded_text_box(
