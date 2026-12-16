@@ -12,7 +12,7 @@ from typing import Any, Callable
 ## third-party
 import numpy
 
-## personal
+## personal (remote)
 from huginn import manage_log
 
 ## local
@@ -28,7 +28,7 @@ from jormi.ww_plots import (
 from jormi.ww_types import box_positions
 
 ##
-## === TYPE ALIASES
+## === DATA TYPES
 ##
 
 
@@ -150,7 +150,7 @@ class TestFiniteDifferenceConvergence:
         )
         assert len(
             failed_methods,
-        ) == 0, f"Convergence test failed for the following method(s): {ww_lists.format_list_as_string(elems=failed_methods)}"
+        ) == 0, f"convergence test failed for the following method(s): {ww_lists.format_list_as_string(elems=failed_methods)}."
         manage_log.log_outcome(
             "Finite difference convergence: all checks passed.",
             status=manage_log.OutcomeStatus.SUCCESS,

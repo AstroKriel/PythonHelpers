@@ -9,7 +9,7 @@ import csv
 from pathlib import Path
 from typing import Any
 
-## personal
+## personal (remote)
 from huginn import manage_log
 
 ## local
@@ -68,7 +68,7 @@ def load_csv_file_as_dict(
         suffix=".csv",
     )
     if not file_path.is_file():
-        raise FileNotFoundError(f"No csv-file found: {file_path}")
+        raise FileNotFoundError(f"no csv-file found: {file_path}.")
     if verbose:
         manage_log.log_task(f"Reading csv-file: {file_path}")
     with open(
@@ -88,7 +88,7 @@ def load_csv_file_as_dict(
             for key, value in entry.items():
                 if (value is None) or (value == ""):
                     raise ValueError(
-                        f"Missing value in column `{key}` on line {entry_index}.",
+                        f"missing value in column `{key}` on line {entry_index}.",
                     )
                 try:
                     dataset[key].append(
@@ -98,7 +98,7 @@ def load_csv_file_as_dict(
                     )
                 except ValueError as error:
                     raise ValueError(
-                        f"Non-numeric value in column `{key}` on line {entry_index}: {value!r}.",
+                        f"non-numeric value in column `{key}` on line {entry_index}: {value!r}.",
                     ) from error
     return dataset
 
@@ -187,8 +187,8 @@ def _write_csv(
     dataset_shape = [len(column) for column in input_dict.values()]
     if len(set(dataset_shape)) != 1:
         raise ValueError(
-            "All dataset columns should be the same length."
-            f" Provided `input_dict` shape: {dataset_shape}.",
+            "all dataset columns should be the same length;"
+            f" got `input_dict` shape {dataset_shape}.",
         )
     with open(
             file=file_path,
@@ -233,7 +233,7 @@ def _append_dict_to_csv_file(
                 growth_of_existing_columns = input_column_length
             elif input_column_length != growth_of_existing_columns:
                 raise ValueError(
-                    "Inconsistent append lengths for existing keys:"
+                    "inconsistent append lengths for existing keys:"
                     f" expected {growth_of_existing_columns},"
                     f" got {input_column_length} for `{key}`.",
                 )
@@ -246,7 +246,7 @@ def _append_dict_to_csv_file(
             input_column_length = len(value)
             if input_column_length != expected_final_column_length:
                 raise ValueError(
-                    f"New column `{key}` must have length"
+                    f"new column `{key}` must have length"
                     f" {expected_final_column_length} (existing rows + growth),"
                     f" but got {input_column_length}.",
                 )
@@ -260,7 +260,7 @@ def _append_dict_to_csv_file(
     final_dataset_shape = [len(column) for column in existing_dataset.values()]
     if len(set(final_dataset_shape)) != 1:
         raise ValueError(
-            f"Final dataset has inconsistent column lengths: {final_dataset_shape}",
+            f"final dataset has inconsistent column lengths: {final_dataset_shape}.",
         )
     _write_csv(
         file_path=file_path,

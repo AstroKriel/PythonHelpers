@@ -12,7 +12,7 @@ from typing import Any
 ## third-party
 import numpy
 
-## personal
+## personal (remote)
 from huginn import manage_log
 
 ## local
@@ -34,7 +34,7 @@ from jormi.ww_types import bounds_types, box_positions
 from jormi.ww_validation import validate_types
 
 ##
-## === TYPE ALIASES
+## === DATA TYPES
 ##
 
 
@@ -371,8 +371,8 @@ class TestHelmholtzDecomposition:
             figure_path=figure_path,
         )
         assert not failed_vfields, (
-            f"Test failed for the following vector field(s): "
-            f"{ww_lists.format_list_as_string(elems=failed_vfields)}"
+            f"test failed for the following vector field(s): "
+            f"{ww_lists.format_list_as_string(elems=failed_vfields)}."
         )
         manage_log.log_outcome(
             "Helmholtz decomposition: all checks passed.",

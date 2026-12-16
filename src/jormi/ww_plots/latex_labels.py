@@ -34,10 +34,10 @@ class LatexLabel:
         )
         if "$" in self.content:
             raise ValueError(
-                f"`<content>` must not include `$`; read `.label` once instead of embedding it, got: {self.content!r}",
+                f"`<content>` must not include `$`; read `.label` once instead of embedding it, got: {self.content!r}.",
             )
         if self.content.count("{") != self.content.count("}"):
-            raise ValueError(f"`<content>` has unbalanced braces: {self.content!r}")
+            raise ValueError(f"`<content>` has unbalanced braces: {self.content!r}.")
 
     @property
     def label(

@@ -914,7 +914,7 @@ def ensure_dict_has_keys(
     """Ensure `param` contains all `required_keys`; raise with a descriptive message if any are missing."""
     if missing_keys := required_keys - param.keys():
         raise ValueError(
-            f"`{param_name}` is missing required keys: {sorted(missing_keys)}",
+            f"`{param_name}` is missing required keys: {sorted(missing_keys)}.",
         )
 
 

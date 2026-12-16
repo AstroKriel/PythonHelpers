@@ -13,7 +13,7 @@ from typing import Any
 ## third-party
 import numpy
 
-## personal
+## personal (remote)
 from huginn import manage_log
 
 ## local
@@ -43,7 +43,7 @@ def load_json_file_as_dict(
         suffix=".json",
     )
     if not file_path.is_file():
-        raise FileNotFoundError(f"No json-file found: {file_path}")
+        raise FileNotFoundError(f"no json-file found: {file_path}.")
     if verbose:
         manage_log.log_task(f"Reading json-file: {file_path}")
     with open(

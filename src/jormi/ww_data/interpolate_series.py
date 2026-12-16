@@ -10,7 +10,7 @@ from typing import Any
 from numpy.typing import NDArray
 from scipy.interpolate import make_interp_spline as scipy_make_interp_spline
 
-## personal
+## personal (remote)
 from huginn import manage_log
 
 ## local
@@ -64,7 +64,7 @@ def interpolate_data_series(
     )
     if num_out_of_bounds == x_interp.size:
         raise ValueError(
-            f"All `x_interp` points are outside the data domain [{x_bounds.lower}, {x_bounds.upper}].",
+            f"all `x_interp` points are outside the data domain [{x_bounds.lower}, {x_bounds.upper}].",
         )
     if num_out_of_bounds > 0:
         msg_text = f"Dropping {num_out_of_bounds} `x_interp` point(s) outside the data domain [{x_bounds.lower}, {x_bounds.upper}]."

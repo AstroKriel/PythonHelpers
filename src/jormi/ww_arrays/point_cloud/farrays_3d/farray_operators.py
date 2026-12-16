@@ -146,7 +146,7 @@ def _ensure_valid_wls_inputs(
     )
     if farray_by_comp.shape[1] != num_cells:
         raise ValueError(
-            f"The farray has {farray_by_comp.shape[1]} cells but `positions` has {num_cells}.",
+            f"the farray has {farray_by_comp.shape[1]} cells but `positions` has {num_cells}.",
         )
     validate_types.ensure_finite_int(
         param=k_neighbors,

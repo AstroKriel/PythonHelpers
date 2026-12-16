@@ -147,7 +147,7 @@ def ensure_same_shape(
     )
     if array_a.shape != array_b.shape:
         raise ValueError(
-            f"Shape mismatch: `{param_name_a}` {array_a.shape} vs "
+            f"shape mismatch: `{param_name_a}` {array_a.shape} vs "
             f"`{param_name_b}` {array_b.shape}.",
         )
 

@@ -8,7 +8,7 @@
 import subprocess
 from pathlib import Path
 
-## personal
+## personal (remote)
 from huginn import manage_log, manage_shell
 
 ##

@@ -11,7 +11,7 @@ from typing import Any
 ## third-party
 import numpy
 
-## personal
+## personal (remote)
 from huginn import manage_log
 
 ## local

@@ -13,7 +13,7 @@ from typing import Any
 import numpy
 from numpy.typing import NDArray
 
-## personal
+## personal (remote)
 from huginn import manage_log
 
 ## local
@@ -36,7 +36,7 @@ from jormi.ww_plots import (
 from jormi.ww_types import bounds_types, box_positions
 
 ##
-## === TYPE ALIASES
+## === DATA TYPES
 ##
 
 

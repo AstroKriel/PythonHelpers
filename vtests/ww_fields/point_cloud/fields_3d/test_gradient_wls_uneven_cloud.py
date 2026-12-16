@@ -14,7 +14,7 @@ import numpy
 from numpy.typing import NDArray
 from scipy.spatial import KDTree as scipy_KDTree
 
-## personal
+## personal (remote)
 from huginn import manage_log
 
 ## local
@@ -36,7 +36,7 @@ from jormi.ww_plots import (
 from jormi.ww_types import bounds_types, box_positions
 
 ##
-## === TYPE ALIASES
+## === DATA TYPES
 ##
 
 
@@ -249,7 +249,7 @@ def look_up_binned_error(
         bin_centre,
     )
     if not numpy.any(is_matching_bin):
-        raise ValueError(f"The uneven cloud has too few points at log10 resolution {log10_resolution:.2f}.")
+        raise ValueError(f"the uneven cloud has too few points at log10 resolution {log10_resolution:.2f}.")
     return float(binned_errors.y_values[is_matching_bin][0])
 
 
@@ -569,7 +569,7 @@ class TestGradientWLSUnevenCloud:
         slope_is_below_upper = (fitted_slope.value < self.slope_bounds.upper)
         is_converged = slope_is_above_lower and slope_is_below_upper
         assert is_converged, (
-            f"Gradient error did not shrink as the local resolution grew; fitted slope={slope_label}."
+            f"gradient error did not shrink as the local resolution grew; fitted slope={slope_label}."
         )
         error_ratios = [float(10**_log10_error_ratio) for _log10_error_ratio in log10_error_ratios]
         ratio_label = ", ".join(f"{_error_ratio:.2f}" for _error_ratio in error_ratios)
@@ -577,7 +577,7 @@ class TestGradientWLSUnevenCloud:
             _error_ratio < self.max_error_ratio_to_even for _error_ratio in error_ratios
         )
         assert ratios_are_below_threshold, (
-            f"Gradient error on the uneven cloud exceeds {self.max_error_ratio_to_even:g} times"
+            f"gradient error on the uneven cloud exceeds {self.max_error_ratio_to_even:g} times"
             f" an even cloud at the same resolution; ratios={ratio_label}."
         )
         manage_log.log_outcome(

@@ -23,7 +23,7 @@ import numpy
 from matplotlib import figure as mpl_figure
 from matplotlib import pyplot as mpl_plot
 
-## personal
+## personal (remote)
 from huginn import manage_log, manage_shell
 
 ## local
@@ -190,8 +190,8 @@ def create_figure(
         num_panel_cols = 1
     elif (num_panel_rows is None) or (num_panel_cols is None):
         raise ValueError(
-            "Either specify both `num_panel_rows` and `num_panel_cols`, or neither."
-            " Mixed None/int combinations are not supported.",
+            "either specify both `num_panel_rows` and `num_panel_cols`, or neither;"
+            " mixed `None`/int combinations are not supported.",
         )
     else:
         validate_types.ensure_finite_int(
@@ -206,7 +206,7 @@ def create_figure(
         )
         if (num_panel_rows == 1) and (num_panel_cols == 1):
             raise ValueError(
-                "For a single-panel figure, omit `num_panel_rows` and `num_panel_cols` so that"
+                "for a single-panel figure, omit `num_panel_rows` and `num_panel_cols` so that"
                 " a single Panel is returned instead of a 1x1 panel grid.",
             )
     ## a 1x1 grid is rejected above, so both being 1 means the arguments were omitted

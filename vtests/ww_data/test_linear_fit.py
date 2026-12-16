@@ -11,7 +11,7 @@ from pathlib import Path
 ## third-party
 import numpy
 
-## personal
+## personal (remote)
 from huginn import manage_log
 
 ## local
@@ -21,7 +21,7 @@ from jormi.ww_data import series_types
 from jormi.ww_plots import manage_figure, style_figure
 
 ##
-## === TYPE ALIASES
+## === DATA TYPES
 ##
 
 
@@ -150,7 +150,7 @@ class TestLinearFit:
             figure_path=figure_path,
         )
         assert not failed_fits, (
-            f"Test failed for the following fit methods: {ww_lists.format_list_as_string(elems=failed_fits)}"
+            f"test failed for the following fit methods: {ww_lists.format_list_as_string(elems=failed_fits)}."
         )
         manage_log.log_outcome(
             "Linear fit: all checks passed.",

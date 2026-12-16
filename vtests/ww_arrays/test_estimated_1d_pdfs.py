@@ -14,7 +14,7 @@ import numpy
 
 from matplotlib import ticker as mpl_ticker
 
-## personal
+## personal (remote)
 from huginn import manage_log
 
 ## local
@@ -27,7 +27,7 @@ from jormi.ww_plots import (
 from jormi.ww_types import box_positions
 
 ##
-## === TYPE ALIASES
+## === DATA TYPES
 ##
 
 
@@ -97,7 +97,7 @@ class TestEstimated1DPDFs:
             figure=figure,
             figure_path=figure_path,
         )
-        assert not failed_pdfs, f"Test failed for the following distributions: {', '.join(failed_pdfs)}"
+        assert not failed_pdfs, f"test failed for the following distributions: {', '.join(failed_pdfs)}."
         manage_log.log_outcome(
             "Estimate 1D PDFs: all checks passed.",
             status=manage_log.OutcomeStatus.SUCCESS,

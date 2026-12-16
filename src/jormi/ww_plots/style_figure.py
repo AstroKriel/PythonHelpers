@@ -18,7 +18,7 @@ import matplotlib
 
 from matplotlib import typing as mpl_typing
 
-## personal
+## personal (remote)
 from huginn import manage_log
 
 ## local

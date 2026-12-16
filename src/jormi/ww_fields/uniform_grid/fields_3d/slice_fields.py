@@ -46,7 +46,7 @@ def _slice_3d_uniform_grid_domain(
     )
     if slice_index < 0:
         raise ValueError(
-            f"`{param_name}.slice_index` must be non-negative: got {slice_index}",
+            f"`{param_name}.slice_index` must be non-negative: got {slice_index}.",
         )
     periodicity_3d = uniform_grid_domain_3d.periodicity
     resolution_3d = uniform_grid_domain_3d.resolution

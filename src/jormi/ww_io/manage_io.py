@@ -8,7 +8,7 @@
 import shutil
 from pathlib import Path
 
-## personal
+## personal (remote)
 from huginn import manage_log
 
 ## local
@@ -285,7 +285,7 @@ def get_matching_directory_entries(
 
     if not (include_files or include_folders):
         raise ValueError(
-            "At least one of `include_files` or `include_folders` must be provided.",
+            "at least one of `include_files` or `include_folders` must be provided.",
         )
     directory = Path(directory).absolute()
     if not directory.is_dir():

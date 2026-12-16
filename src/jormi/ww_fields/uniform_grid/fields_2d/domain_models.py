@@ -161,8 +161,8 @@ class UniformGridDomain_2D_Sliced3D(UniformGridDomain_2D):
         )
         if self.slice_index < 0:
             raise ValueError(
-                "slice_index must be non-negative:"
-                f" got {self.slice_index}",
+                "`slice_index` must be non-negative:"
+                f" got {self.slice_index}.",
             )
         validate_types.ensure_finite_float(
             param=self.slice_position,

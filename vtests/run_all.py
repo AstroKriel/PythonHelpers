@@ -11,7 +11,7 @@ import time
 
 from pathlib import Path
 
-## personal
+## personal (remote)
 from huginn import manage_log
 
 ##

@@ -7,7 +7,7 @@
 ## stdlib
 from pathlib import Path
 
-## personal
+## personal (remote)
 from huginn import manage_log
 
 ## local

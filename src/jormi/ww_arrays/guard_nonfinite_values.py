@@ -11,7 +11,7 @@ from typing import Any
 import numpy
 from numpy.typing import NDArray
 
-## personal
+## personal (remote)
 from huginn import manage_log
 
 ## local

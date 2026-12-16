@@ -11,7 +11,7 @@ from typing import Any
 ## third-party
 import numpy
 
-## personal
+## personal (remote)
 from huginn import manage_log
 
 ## local
@@ -161,7 +161,7 @@ class TestSeriesInterpolation:
             figure_path=figure_path,
         )
         assert not failed_orders, (
-            f"Test failed for spline orders: {ww_lists.format_list_as_string(elems=failed_orders)}"
+            f"test failed for spline orders: {ww_lists.format_list_as_string(elems=failed_orders)}."
         )
         manage_log.log_outcome(
             "Series interpolation: all checks passed.",

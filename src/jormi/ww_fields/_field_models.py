@@ -83,7 +83,7 @@ class Field:
         if not re.fullmatch(r"[a-z][a-z0-9_]*", self.field_name):
             raise ValueError(
                 "`<field_name>` must be snake_case (lowercase letters, digits, underscores,"
-                f" starting with a letter), got: {self.field_name!r}",
+                f" starting with a letter), got: {self.field_name!r}.",
             )
 
     def _ensure_undelimited_latex_label(

@@ -516,7 +516,7 @@ def add_text(
     box_is_faded = box_is_drawn and (box_edge_fade_em > 0.0)
     text_is_rotated = (rotate_deg is not None) and (rotate_deg != 0.0)
     if box_is_faded and text_is_rotated:
-        raise ValueError("A faded box cannot follow rotated text; set `box_edge_fade_em` to 0 or drop `rotate_deg`.")
+        raise ValueError("a faded box cannot follow rotated text; set `box_edge_fade_em` to 0 or drop `rotate_deg`.")
     x_anchor = validate_box_positions.as_mpl_ha(x_alignment)
     y_anchor = validate_box_positions.as_mpl_va(y_alignment)
     ## Matplotlib spells the box's padding `pad` inside its style string, so the house name
@@ -682,10 +682,10 @@ def add_custom_legend(
             )
         else:
             raise ValueError(
-                f"Artist `{artist}` is not a recognized marker or line style.\n"
-                f"\t- Valid markers: {_VALID_MARKERS}.\n"
-                f"\t- Valid line styles: {_VALID_LINES}.\n"
-                "\t- Use None for an entry that is text alone.",
+                f"artist `{artist}` is not a recognized marker or line style.\n"
+                f"\t- valid markers: {_VALID_MARKERS}.\n"
+                f"\t- valid line styles: {_VALID_LINES}.\n"
+                "\t- use `None` for an entry that is text alone.",
             )
         artists_to_draw.append(artist_to_draw)
     ## Matplotlib holds the handle column open at its configured width whatever the handle

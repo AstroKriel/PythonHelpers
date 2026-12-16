@@ -9,7 +9,7 @@ import time
 import warnings
 from typing import Any, Callable
 
-## personal
+## personal (remote)
 from huginn import manage_log
 
 ##

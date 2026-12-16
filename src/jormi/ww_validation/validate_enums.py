@@ -154,7 +154,7 @@ def resolve_member(
         return matched_member
     else:
         raise ValueError(
-            f"Invalid Enum member: {member!r}; expected one of: {_get_enum_member_names(enum_types=valid_enums)} (to match by member name).",
+            f"invalid Enum member: {member!r}; expected one of: {_get_enum_member_names(enum_types=valid_enums)} (to match by member name).",
         )
 
 
