@@ -16,6 +16,7 @@ from matplotlib import pyplot as mpl_pyplot
 
 ## local
 from jormi.ww_plots import manage_figure
+from jormi.ww_types import box_positions
 
 ##
 ## === TEST SUITE
@@ -104,6 +105,120 @@ class TestCreateFigure_PanelAspectRatio(unittest.TestCase):
     ):
         with self.assertRaises(ValueError):
             manage_figure.create_figure(panel_aspect_ratio=numpy.inf)
+
+
+class TestPlaceAxisLabels_Sides(unittest.TestCase):
+
+    def tearDown(
+        self,
+    ):
+        mpl_pyplot.close("all")
+
+    def _assert_y_axis_on_right(
+        self,
+        panel: manage_figure.Panel,
+    ) -> None:
+        y_tick_params = panel.yaxis.get_tick_params()
+        self.assertEqual(
+            panel.yaxis.get_label_position(),
+            "right",
+        )
+        self.assertFalse(y_tick_params["labelleft"])
+        self.assertTrue(y_tick_params["labelright"])
+        self.assertTrue(y_tick_params["left"])
+        self.assertTrue(y_tick_params["right"])
+
+    def test_main_panel_y_axis_moves_to_the_right(
+        self,
+    ):
+        _, panel = manage_figure.create_figure()
+        manage_figure.place_axis_labels(
+            panel=panel,
+            y_label_side=box_positions.Positions.Side.Right,
+        )
+        self._assert_y_axis_on_right(panel)
+
+    def test_inset_panel_y_axis_moves_to_the_right(
+        self,
+    ):
+        _, panel = manage_figure.create_figure()
+        inset_panel = panel.inset_axes((0.5, 0.5, 0.4, 0.4))
+        manage_figure.place_axis_labels(
+            panel=inset_panel,
+            y_label_side=box_positions.Positions.Side.Right,
+        )
+        self._assert_y_axis_on_right(inset_panel)
+
+    def test_main_panel_x_axis_moves_to_the_top(
+        self,
+    ):
+        _, panel = manage_figure.create_figure()
+        manage_figure.place_axis_labels(
+            panel=panel,
+            x_label_side=box_positions.Positions.Side.Top,
+        )
+        x_tick_params = panel.xaxis.get_tick_params()
+        self.assertEqual(
+            panel.xaxis.get_label_position(),
+            "top",
+        )
+        self.assertTrue(x_tick_params["labeltop"])
+        self.assertFalse(x_tick_params["labelbottom"])
+
+    def test_axis_left_as_none_is_unchanged(
+        self,
+    ):
+        _, panel = manage_figure.create_figure()
+        x_label_position_before = panel.xaxis.get_label_position()
+        x_tick_params_before = panel.xaxis.get_tick_params()
+        manage_figure.place_axis_labels(
+            panel=panel,
+            y_label_side=box_positions.Positions.Side.Right,
+        )
+        self.assertEqual(
+            panel.xaxis.get_label_position(),
+            x_label_position_before,
+        )
+        self.assertEqual(
+            panel.xaxis.get_tick_params(),
+            x_tick_params_before,
+        )
+
+    def test_y_axis_on_top_raises(
+        self,
+    ):
+        _, panel = manage_figure.create_figure()
+        with self.assertRaises(ValueError):
+            manage_figure.place_axis_labels(
+                panel=panel,
+                y_label_side=box_positions.Positions.Side.Top,
+            )
+
+    def test_x_axis_on_left_raises(
+        self,
+    ):
+        _, panel = manage_figure.create_figure()
+        with self.assertRaises(ValueError):
+            manage_figure.place_axis_labels(
+                panel=panel,
+                x_label_side=box_positions.Positions.Side.Left,
+            )
+
+    def test_inset_panel_takes_its_label_sides(
+        self,
+    ):
+        _, panel = manage_figure.create_figure()
+        inset_panel = manage_figure.add_inset_panel(
+            panel=panel,
+            y_label=r"$y$",
+            x_label_side=box_positions.Positions.Side.Bottom,
+            y_label_side=box_positions.Positions.Side.Right,
+        )
+        self.assertEqual(
+            inset_panel.xaxis.get_label_position(),
+            "bottom",
+        )
+        self._assert_y_axis_on_right(inset_panel)
 
 
 ##

@@ -331,6 +331,66 @@ def create_figure_grid(
 ## === AXIS HELPERS
 
 
+def _place_x_axis_labels(
+    *,
+    panel: Panel,
+    x_label_side: box_positions.Positions.PositionLike,
+) -> None:
+    resolved_side = validate_box_positions.as_box_side(x_label_side)
+    if resolved_side not in (box_positions.Positions.Side.Top, box_positions.Positions.Side.Bottom):
+        raise ValueError(f"`x_label_side` must be `Top` or `Bottom`; got `{resolved_side.name}`.")
+    panel.xaxis.set_label_position(resolved_side.value)  # pyright: ignore[reportArgumentType]
+    panel.tick_params(
+        axis="x",
+        labeltop=(resolved_side is box_positions.Positions.Side.Top),
+        labelbottom=(resolved_side is box_positions.Positions.Side.Bottom),
+        top=True,
+        bottom=True,
+    )
+
+
+def _place_y_axis_labels(
+    *,
+    panel: Panel,
+    y_label_side: box_positions.Positions.PositionLike,
+) -> None:
+    resolved_side = validate_box_positions.as_box_side(y_label_side)
+    if resolved_side not in (box_positions.Positions.Side.Left, box_positions.Positions.Side.Right):
+        raise ValueError(f"`y_label_side` must be `Left` or `Right`; got `{resolved_side.name}`.")
+    panel.yaxis.set_label_position(resolved_side.value)  # pyright: ignore[reportArgumentType]
+    panel.tick_params(
+        axis="y",
+        labelleft=(resolved_side is box_positions.Positions.Side.Left),
+        labelright=(resolved_side is box_positions.Positions.Side.Right),
+        left=True,
+        right=True,
+    )
+
+
+def place_axis_labels(
+    *,
+    panel: Panel,
+    x_label_side: box_positions.Positions.PositionLike | None = None,
+    y_label_side: box_positions.Positions.PositionLike | None = None,
+) -> None:
+    """
+    Move the axis label and tick labels of `panel` to one side per axis; tick marks stay on both sides.
+
+    `panel` can be a main panel or an inset. `x_label_side` is `Top` or `Bottom` and
+    `y_label_side` is `Left` or `Right`; `None` leaves that axis as it is.
+    """
+    if x_label_side is not None:
+        _place_x_axis_labels(
+            panel=panel,
+            x_label_side=x_label_side,
+        )
+    if y_label_side is not None:
+        _place_y_axis_labels(
+            panel=panel,
+            y_label_side=y_label_side,
+        )
+
+
 def add_inset_panel(
     *,
     panel: Panel,
@@ -339,8 +399,8 @@ def add_inset_panel(
     y_label: str | None = None,
     text_size_pt: float | None = None,
     figure_params: style_figure.FigureParams | None = None,
-    x_label_alignment: box_positions.Positions.PositionLike = box_positions.Positions.Side.Top,
-    y_label_alignment: box_positions.Positions.PositionLike = box_positions.Positions.Side.Right,
+    x_label_side: box_positions.Positions.PositionLike = box_positions.Positions.Side.Top,
+    y_label_side: box_positions.Positions.PositionLike = box_positions.Positions.Side.Right,
 ) -> Panel:
     """
     Add an inset Axis to `panel`; `text_size_pt` defaults to the active axis-label size.
@@ -369,8 +429,6 @@ def add_inset_panel(
         )
     if figure_params is None:
         figure_params = style_figure.get_figure_params()
-    x_label_side = validate_box_positions.as_box_side(x_label_alignment)
-    y_label_side = validate_box_positions.as_box_side(y_label_alignment)
     inset_panel = panel.inset_axes(bounds_fraction)
     if text_size_pt is None:
         text_size_pt = figure_params.text_size_params.axis_label_size_pt
@@ -379,26 +437,15 @@ def add_inset_panel(
             xlabel=x_label,
             fontsize=text_size_pt,
         )
-        inset_panel.xaxis.set_label_position(x_label_side.value)  # pyright: ignore[reportArgumentType]
     if y_label is not None:
         inset_panel.set_ylabel(
             ylabel=y_label,
             fontsize=text_size_pt,
         )
-        inset_panel.yaxis.set_label_position(y_label_side.value)  # pyright: ignore[reportArgumentType]
-    inset_panel.tick_params(
-        axis="x",
-        labeltop=(x_label_side is box_positions.Positions.Side.Top),
-        labelbottom=(x_label_side is box_positions.Positions.Side.Bottom),
-        top=True,
-        bottom=True,
-    )
-    inset_panel.tick_params(
-        axis="y",
-        labelleft=(y_label_side is box_positions.Positions.Side.Left),
-        labelright=(y_label_side is box_positions.Positions.Side.Right),
-        left=True,
-        right=True,
+    place_axis_labels(
+        panel=inset_panel,
+        x_label_side=x_label_side,
+        y_label_side=y_label_side,
     )
     return inset_panel
 

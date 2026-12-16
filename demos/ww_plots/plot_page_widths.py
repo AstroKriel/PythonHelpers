@@ -248,8 +248,8 @@ def add_residual_inset(
         bounds_fraction=(0.035, 0.65, 0.35, 0.3),
         x_label=r"$x$",
         y_label=r"$y - m\,x$",
-        x_label_alignment=box_positions.Positions.Side.Bottom,
-        y_label_alignment=box_positions.Positions.Side.Right,
+        x_label_side=box_positions.Positions.Side.Bottom,
+        y_label_side=box_positions.Positions.Side.Right,
     )
     max_abs_residual = 0.0
     for series in all_series:
