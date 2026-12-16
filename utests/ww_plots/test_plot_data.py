@@ -32,6 +32,36 @@ _AXIS1_BOUNDS = bounds_types.StrictlyIncreasingBounds(
 )
 
 ##
+## === HELPER FUNCTIONS
+##
+
+
+def _make_marked_rgb_image() -> plot_data.RGBImage:
+    """A 4 x 3 black image indexed [x, y], red at (x=3, y=0) and green at (x=0, y=2)."""
+    red = numpy.zeros((4, 3))
+    green = numpy.zeros((4, 3))
+    blue = numpy.zeros((4, 3))
+    red[3, 0] = 1.0
+    green[0, 2] = 1.0
+    return plot_data.RGBImage(
+        red=red,
+        green=green,
+        blue=blue,
+    )
+
+
+def _make_array_axes(
+    *,
+    data_format: plot_data.DataFormat,
+) -> plot_data.ArrayAxes:
+    return plot_data.ArrayAxes(
+        data_format=data_format,
+        axis0_bounds=_AXIS0_BOUNDS,
+        axis1_bounds=_AXIS1_BOUNDS,
+    )
+
+
+##
 ## === TEST SUITE
 ##
 
@@ -268,6 +298,125 @@ class TestPlotPDF(unittest.TestCase):
             plot_data.plot_pdf(
                 panel=panel,
                 estimated_pdf=numpy.array([0.2, 0.5, 0.3]),  # pyright: ignore[reportArgumentType]
+            )
+
+
+class TestRGBImage(unittest.TestCase):
+
+    def test_stacks_channels_last_in_rgb_order(
+        self,
+    ):
+        rgb_array = _make_marked_rgb_image().stack_channels_last()
+        self.assertEqual(
+            rgb_array.shape,
+            (4, 3, 3),
+        )
+        numpy.testing.assert_array_equal(rgb_array[3, 0], (1.0, 0.0, 0.0))
+        numpy.testing.assert_array_equal(rgb_array[0, 2], (0.0, 1.0, 0.0))
+
+    def test_rejects_a_1d_channel(
+        self,
+    ):
+        with self.assertRaises(ValueError):
+            plot_data.RGBImage(
+                red=numpy.zeros(4),  # pyright: ignore[reportArgumentType]
+                green=numpy.zeros((4, 3)),
+                blue=numpy.zeros((4, 3)),
+            )
+
+    def test_rejects_channels_of_different_shapes(
+        self,
+    ):
+        with self.assertRaises(ValueError):
+            plot_data.RGBImage(
+                red=numpy.zeros((4, 3)),
+                green=numpy.zeros((4, 3)),
+                blue=numpy.zeros((3, 4)),
+            )
+
+    def test_rejects_values_outside_zero_to_one(
+        self,
+    ):
+        red = numpy.zeros((4, 3))
+        red[1, 1] = 1.5
+        with self.assertRaises(ValueError):
+            plot_data.RGBImage(
+                red=red,
+                green=numpy.zeros((4, 3)),
+                blue=numpy.zeros((4, 3)),
+            )
+
+
+class TestPlot2DRgbImage(unittest.TestCase):
+
+    def tearDown(
+        self,
+    ):
+        mpl_pyplot.close("all")
+
+    def test_xy_puts_axis0_along_columns(
+        self,
+    ):
+        _, panel = manage_figure.create_figure()
+        plot_data.plot_2d_rgb_image(
+            panel=panel,
+            rgb_image=_make_marked_rgb_image(),
+            array_axes=_make_array_axes(data_format="xy"),
+        )
+        drawn_array = numpy.asarray(panel.images[0].get_array())
+        self.assertEqual(
+            drawn_array.shape,
+            (3, 4, 3),
+        )
+        numpy.testing.assert_array_equal(drawn_array[0, 3], (1.0, 0.0, 0.0))
+        numpy.testing.assert_array_equal(drawn_array[2, 0], (0.0, 1.0, 0.0))
+
+    def test_ij_draws_unchanged(
+        self,
+    ):
+        _, panel = manage_figure.create_figure()
+        rgb_image = _make_marked_rgb_image()
+        plot_data.plot_2d_rgb_image(
+            panel=panel,
+            rgb_image=rgb_image,
+            array_axes=_make_array_axes(data_format="ij"),
+        )
+        numpy.testing.assert_array_equal(
+            numpy.asarray(panel.images[0].get_array()),
+            rgb_image.stack_channels_last(),
+        )
+
+    def test_array_axes_set_the_extent_and_limits(
+        self,
+    ):
+        _, panel = manage_figure.create_figure()
+        plot_data.plot_2d_rgb_image(
+            panel=panel,
+            rgb_image=_make_marked_rgb_image(),
+            array_axes=_make_array_axes(data_format="xy"),
+        )
+        self.assertEqual(
+            tuple(panel.images[0].get_extent()),
+            (0.0, 1.0, -2.0, 2.0),
+        )
+        self.assertEqual(
+            panel.get_xlim(),
+            (0.0, 1.0),
+        )
+        self.assertEqual(
+            panel.get_ylim(),
+            (-2.0, 2.0),
+        )
+
+    def test_rejects_a_bare_array(
+        self,
+    ):
+        _, panel = manage_figure.create_figure()
+        with self.assertRaises(TypeError):
+            plot_data.plot_2d_rgb_image(
+                panel=panel,
+                rgb_image=numpy.zeros((4, 3, 3)),  # pyright: ignore[reportArgumentType]
+                array_axes=_make_array_axes(data_format="xy"),
             )
 
 

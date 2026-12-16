@@ -36,6 +36,38 @@ class TestEnsureNonnegativeArray(unittest.TestCase):
             )
 
 
+class TestEnsureInBoundsArray(unittest.TestCase):
+
+    def test_accepts_values_on_and_between_the_bounds(
+        self,
+    ) -> None:
+        validate_arrays.ensure_in_bounds_array(
+            array=numpy.array([0.0, 0.5, 1.0]),
+            min_value=0.0,
+            max_value=1.0,
+        )
+
+    def test_rejects_a_value_below_the_lower_bound(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError):
+            validate_arrays.ensure_in_bounds_array(
+                array=numpy.array([-1e-12, 0.5, 1.0]),
+                min_value=0.0,
+                max_value=1.0,
+            )
+
+    def test_rejects_a_value_above_the_upper_bound(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError):
+            validate_arrays.ensure_in_bounds_array(
+                array=numpy.array([0.0, 0.5, 1.0 + 1e-12]),
+                min_value=0.0,
+                max_value=1.0,
+            )
+
+
 class TestEnsureStrictlyIncreasingArray(unittest.TestCase):
 
     def test_accepts_an_increasing_array(

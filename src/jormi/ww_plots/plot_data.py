@@ -25,7 +25,7 @@ from jormi.ww_plots import (
     style_figure,
 )
 from jormi.ww_validation import validate_arrays, validate_types
-from jormi.ww_types import bounds_types, box_positions
+from jormi.ww_types import array_types, bounds_types, box_positions
 
 ##
 ## === DATA TYPES
@@ -91,6 +91,78 @@ class ArrayAxes:
             return self.axis0_bounds
 
 
+@dataclass(frozen=True)
+class RGBImage:
+    """
+    Image held as its red, green and blue channels.
+
+    Fields
+    ---
+    - `red`, `green`, `blue`:
+        2D arrays of one shape; finite, with values between 0 and 1.
+    """
+
+    red: array_types.Array2D
+    green: array_types.Array2D
+    blue: array_types.Array2D
+
+    def __post_init__(
+        self,
+    ) -> None:
+        for channel_name, channel_array in self._named_channels():
+            validate_arrays.ensure_dims(
+                array=channel_array,
+                num_dims=2,
+                param_name=channel_name,
+            )
+            validate_arrays.ensure_finite_array(
+                array=channel_array,
+                param_name=channel_name,
+            )
+            validate_arrays.ensure_in_bounds_array(
+                array=channel_array,
+                min_value=0.0,
+                max_value=1.0,
+                param_name=channel_name,
+            )
+        validate_arrays.ensure_same_shape(
+            array_a=self.red,
+            array_b=self.green,
+            param_name_a="red",
+            param_name_b="green",
+        )
+        validate_arrays.ensure_same_shape(
+            array_a=self.red,
+            array_b=self.blue,
+            param_name_a="red",
+            param_name_b="blue",
+        )
+
+    def _named_channels(
+        self,
+    ) -> tuple[tuple[str, array_types.Array2D], ...]:
+        return (
+            ("red", self.red),
+            ("green", self.green),
+            ("blue", self.blue),
+        )
+
+    @property
+    def shape(
+        self,
+    ) -> tuple[int, int]:
+        return self.red.shape
+
+    def stack_channels_last(
+        self,
+    ) -> numpy_typing.NDArray[numpy.floating[typing.Any]]:
+        """Return the image as one array of shape (*shape, 3), channels in red, green, blue order."""
+        return numpy.stack(
+            [self.red, self.green, self.blue],
+            axis=-1,
+        )
+
+
 ##
 ## === INTERNAL HELPERS
 ##
@@ -101,14 +173,14 @@ def as_plot_view(
     data_array: numpy_typing.NDArray[typing.Any],
     array_axes: ArrayAxes,
 ) -> numpy_typing.NDArray[typing.Any]:
-    """Convert a 2D array to the [rows, cols] layout matplotlib draws, transposing an array indexed [x, y]."""
+    """Convert an array to the [rows, cols, ...] layout matplotlib draws, swapping the first two axes of an array indexed [x, y]."""
     validate_types.ensure_type(
         param=array_axes,
         valid_types=ArrayAxes,
         param_name="array_axes",
     )
     if array_axes.data_format == "xy":
-        return data_array.T
+        return numpy.swapaxes(data_array, 0, 1)
     else:
         return data_array
 
@@ -263,6 +335,40 @@ def plot_2d_array(
             figure_params=figure_params,
         )
     return palette
+
+
+def plot_2d_rgb_image(
+    *,
+    panel: manage_figure.Panel,
+    rgb_image: RGBImage,
+    array_axes: ArrayAxes,
+    data_aspect_ratio: typing.Literal["equal", "auto"] = "equal",
+) -> None:
+    """Draw `rgb_image` onto `panel`, its channels placed by `array_axes` as `plot_2d_array` places an array."""
+    validate_types.ensure_type(
+        param=rgb_image,
+        valid_types=RGBImage,
+        param_name="rgb_image",
+    )
+    rgb_view = as_plot_view(
+        data_array=rgb_image.stack_channels_last(),
+        array_axes=array_axes,
+    )
+    panel.imshow(
+        rgb_view,
+        extent=(
+            array_axes.x_bounds.lower,
+            array_axes.x_bounds.upper,
+            array_axes.y_bounds.lower,
+            array_axes.y_bounds.upper,
+        ),
+        aspect=data_aspect_ratio,
+        origin="lower",
+    )
+    _apply_axis_limits(
+        panel=panel,
+        array_axes=array_axes,
+    )
 
 
 def _generate_grid(
