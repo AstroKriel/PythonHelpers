@@ -408,6 +408,22 @@ def extract_3d_r2tarray(
 ##
 
 
+def get_sfield_latex_label(
+    sfield_3d: ScalarField_3D,
+    *,
+    param_name: str = "<sfield_3d>",
+) -> latex_labels.LatexLabel:
+    """Return the label for a scalar field.
+
+    Example: sfield with label `\\rho` -> content `\\rho`
+    """
+    ensure_3d_sfield(
+        sfield_3d=sfield_3d,
+        param_name=param_name,
+    )
+    return latex_labels.LatexLabel(content=sfield_3d.latex_label)
+
+
 def get_vcomp_latex_label(
     vfield_3d: VectorField_3D,
     *,

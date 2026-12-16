@@ -18,7 +18,6 @@ from numpy.typing import NDArray
 
 ## local
 from jormi.ww_fields import _domain_models, _field_data
-from jormi.ww_plots import latex_labels
 from jormi.ww_validation import validate_arrays, validate_types
 
 ##
@@ -229,24 +228,6 @@ def ensure_same_field_shape(
         param_name_a=f"{field_name_a}.fdata.farray",
         param_name_b=f"{field_name_b}.fdata.farray",
     )
-
-
-##
-## === RENDERING FIELD LABEL
-##
-
-
-def get_field_latex_label(
-    field: Field,
-    *,
-    param_name: str = "<field>",
-) -> latex_labels.LatexLabel:
-    """Return `field.latex_label` wrapped as a `LatexLabel`."""
-    _ensure_field(
-        field=field,
-        param_name=param_name,
-    )
-    return latex_labels.LatexLabel(content=field.latex_label)
 
 
 ## } MODULE

@@ -15,7 +15,7 @@ dependencies = [
   "cmasher>=1.9.2",
   "h5py>=3.13.0",
   "huginn",
-  "matplotlib>=3.10.6",
+  "matplotlib>=3.11",
   "memory-profiler>=0.61.0",
   "numpy>=2.2.4",
   "pebble>=5.1.1",
