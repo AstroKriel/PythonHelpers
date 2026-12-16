@@ -560,6 +560,7 @@ def add_custom_legend(
     labels: list[str],
     colors: list[ColorType],
     marker_size_pt: float | None = None,
+    markers_are_open: bool = False,
     line_width_pt: float | None = None,
     text_size_pt: float | None = None,
     text_color: ColorType | None = None,
@@ -567,6 +568,7 @@ def add_custom_legend(
     anchor_at_corner: box_positions.Positions.PositionLike = box_positions.Positions.Corner.TopRight,
     frame_alpha: float = 0.0,
     num_legend_columns: int = 1,
+    entry_col_gap_em: float | None = None,
     marker_first: bool = True,
     figure_params: style_figure.FigureParams | None = None,
 ) -> mpl_legend.Legend:
@@ -577,12 +579,15 @@ def add_custom_legend(
     `None` for an entry that is text alone, paired with the corresponding entry in `labels`
     and `colors`. Every entry carries a colour: it draws the swatch where there is one, and
     the label itself where there is not, so a legend can key shapes and colours separately.
-    A legend frame is drawn when `frame_alpha > 0`.
+    Markers are filled with their colour and edged in the foreground colour, or with
+    `markers_are_open` drawn hollow and edged in their colour. A legend frame is drawn when
+    `frame_alpha > 0`.
 
-    Everything left unset is taken from the active style: the text size, the colours, and
-    the marker and line sizes the data is drawn with, so a swatch matches what it stands
-    for. How tightly the legend packs is left to Matplotlib to read from the rcParams the
-    style sets.
+    Everything left unset is taken from the active style: the text size, the colours, the
+    gap between columns, and the marker and line sizes the data is drawn with, so a swatch
+    matches what it stands for. How tightly the legend packs is left to Matplotlib to read
+    from the rcParams the style sets, except that a legend whose swatches are all markers
+    gets a swatch column as wide as one marker.
     """
     if figure_params is None:
         figure_params = style_figure.get_figure_params()
@@ -597,6 +602,8 @@ def add_custom_legend(
         marker_size_pt = artist_params.marker_size_pt
     if line_width_pt is None:
         line_width_pt = artist_params.line_width_pt
+    if entry_col_gap_em is None:
+        entry_col_gap_em = figure_params.legend_params.entry_col_gap_em
     ## validate parallel lists; an artist may be None, for an entry that is text alone
     validate_types.ensure_sequence(
         param=artists,
@@ -662,6 +669,16 @@ def add_custom_legend(
                 linestyle="",
                 marker="",
             )
+        elif (artist in _VALID_MARKERS) and markers_are_open:
+            artist_to_draw = mpl_lines.Line2D(
+                [0],
+                [0],
+                marker=artist,
+                linewidth=0,
+                markerfacecolor="none",
+                markeredgecolor=color,
+                markersize=marker_size_pt,
+            )
         elif artist in _VALID_MARKERS:
             artist_to_draw = mpl_lines.Line2D(
                 [0],
@@ -689,12 +706,17 @@ def add_custom_legend(
             )
         artists_to_draw.append(artist_to_draw)
     ## Matplotlib holds the handle column open at its configured width whatever the handle
-    ## draws, so close it when no entry has a swatch to put there; None leaves both to the
-    ## rcParams the style sets
+    ## draws, so close it when no entry has a swatch to put there, and narrow it to one
+    ## marker (in units of the text size) when every swatch is a marker; None leaves both
+    ## to the rcParams the style sets
     has_no_swatches = all(artist is None for artist in artists)
+    has_only_marker_swatches = all((artist is None) or (artist in _VALID_MARKERS) for artist in artists)
     if has_no_swatches:
         handle_length = 0.0
         handle_gap = 0.0
+    elif has_only_marker_swatches:
+        handle_length = marker_size_pt / text_size_pt
+        handle_gap = None
     else:
         handle_length = None
         handle_gap = None
@@ -712,6 +734,7 @@ def add_custom_legend(
         facecolor=theme_params.background_color,
         edgecolor=theme_params.foreground_color,
         ncol=num_legend_columns,
+        columnspacing=entry_col_gap_em,
         markerfirst=marker_first,
         handlelength=handle_length,
         handletextpad=handle_gap,

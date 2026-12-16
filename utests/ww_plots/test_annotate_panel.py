@@ -15,6 +15,7 @@ import numpy
 from matplotlib import colors as mpl_colors
 from matplotlib import image as mpl_image
 from matplotlib import legend as mpl_legend
+from matplotlib import lines as mpl_lines
 from matplotlib import patches as mpl_patches
 from matplotlib import pyplot as mpl_pyplot
 
@@ -55,6 +56,81 @@ class TestAddCustomLegend(unittest.TestCase):
             [_text.get_text() for _text in legend.get_texts()],
             ["marker", "text alone"],
         )
+
+    def test_open_markers_are_hollow_and_edged_in_their_colour(
+        self,
+    ):
+        _, panel_grid = manage_figure.create_figure_grid(
+            num_panel_rows=1,
+            num_panel_cols=1,
+        )
+        legend = annotate_panel.add_custom_legend(
+            panel=panel_grid[0, 0],
+            artists=["o"],
+            labels=["open"],
+            colors=["red"],
+            markers_are_open=True,
+        )
+        handle = legend.legend_handles[0]
+        assert isinstance(handle, mpl_lines.Line2D)
+        self.assertEqual(handle.get_markerfacecolor(), "none")
+        self.assertEqual(handle.get_markeredgecolor(), "red")
+
+    def test_marker_only_legend_narrows_the_swatch_column_to_one_marker(
+        self,
+    ):
+        _, panel_grid = manage_figure.create_figure_grid(
+            num_panel_rows=1,
+            num_panel_cols=1,
+        )
+        panel = panel_grid[0, 0]
+        marker_legend = annotate_panel.add_custom_legend(
+            panel=panel,
+            artists=["o", "D"],
+            labels=["circle", "diamond"],
+            colors=["red", "blue"],
+            marker_size_pt=4.0,
+            text_size_pt=8.0,
+        )
+        line_legend = annotate_panel.add_custom_legend(
+            panel=panel,
+            artists=["o", "--"],
+            labels=["circle", "dashed"],
+            colors=["red", "blue"],
+            marker_size_pt=4.0,
+            text_size_pt=8.0,
+        )
+        self.assertAlmostEqual(marker_legend.handlelength, 0.5)
+        self.assertGreater(line_legend.handlelength, marker_legend.handlelength)
+
+    def test_column_gap_defaults_to_the_style_and_can_be_set(
+        self,
+    ):
+        _, panel_grid = manage_figure.create_figure_grid(
+            num_panel_rows=1,
+            num_panel_cols=1,
+        )
+        panel = panel_grid[0, 0]
+        style_legend = annotate_panel.add_custom_legend(
+            panel=panel,
+            artists=["o", "D"],
+            labels=["circle", "diamond"],
+            colors=["red", "blue"],
+            num_legend_columns=2,
+        )
+        set_legend = annotate_panel.add_custom_legend(
+            panel=panel,
+            artists=["o", "D"],
+            labels=["circle", "diamond"],
+            colors=["red", "blue"],
+            num_legend_columns=2,
+            entry_col_gap_em=0.5,
+        )
+        self.assertAlmostEqual(
+            style_legend.columnspacing,
+            style_figure.get_figure_params().legend_params.entry_col_gap_em,
+        )
+        self.assertAlmostEqual(set_legend.columnspacing, 0.5)
 
 
 class TestComputeEdgeFadeAlphas(unittest.TestCase):
