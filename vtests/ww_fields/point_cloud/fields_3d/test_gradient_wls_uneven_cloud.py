@@ -1,0 +1,602 @@
+## { V-TEST
+
+##
+## === DEPENDENCIES
+##
+
+## stdlib
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+## third-party
+import numpy
+from numpy.typing import NDArray
+from scipy.spatial import KDTree as scipy_KDTree
+
+## personal
+from huginn import manage_log
+
+## local
+from jormi.ww_arrays import compute_norms
+from jormi.ww_arrays.farray_algebra import tensor_operators
+from jormi.ww_data import fit_series, series_types
+from jormi.ww_fields.point_cloud.fields_3d import (
+    domain_models,
+    field_models,
+    field_operators,
+)
+from jormi.ww_plots import (
+    add_color,
+    annotate_panel,
+    latex_labels,
+    manage_figure,
+    style_figure,
+)
+from jormi.ww_types import bounds_types, box_positions
+
+##
+## === TYPE ALIASES
+##
+
+
+@dataclass(frozen=True)
+class MeasuredCloud:
+    """One cloud: the local resolution and the gradient error at each of its points, and which points are scored."""
+
+    log10_resolution_sfield: field_models.ScalarField_PointCloud
+    grad_f_error_magnitude_sfield: field_models.ScalarField_PointCloud
+    is_scored: NDArray[numpy.bool_]
+
+    @property
+    def num_points(
+        self,
+    ) -> int:
+        return self.log10_resolution_sfield.domain.num_cells
+
+    @property
+    def scored_log10_resolutions(
+        self,
+    ) -> NDArray[Any]:
+        log10_resolution_sarray = field_models.extract_pointcloud_sarray(self.log10_resolution_sfield)
+        return log10_resolution_sarray[self.is_scored]
+
+    @property
+    def scored_grad_f_error_magnitudes(
+        self,
+    ) -> NDArray[Any]:
+        grad_f_error_magnitude_sarray = field_models.extract_pointcloud_sarray(self.grad_f_error_magnitude_sfield)
+        return grad_f_error_magnitude_sarray[self.is_scored]
+
+
+@dataclass(frozen=True)
+class EvenReference:
+    """An evenly distributed cloud reduced to one point: its resolution `log10((N / V)^(1/3))` and its error over the scored cube."""
+
+    log10_resolution: float
+    log10_rms_error: float
+
+
+##
+## === HELPER FUNCTIONS
+##
+
+
+def sample_uneven_positions(
+    *,
+    random_generator: numpy.random.Generator,
+    num_points: int,
+    core_radius: float,
+    outer_radius: float,
+    density_slope: float,
+) -> NDArray[Any]:
+    """Positions in a sphere with number density `(1 + (r / core_radius)^2)^(-density_slope / 2)`; shape (3, num_points)."""
+    radius_grid = numpy.linspace(
+        start=0.0,
+        stop=outer_radius,
+        num=10_000,
+    )
+    number_density = (1.0 + (radius_grid / core_radius)**2)**(-0.5 * density_slope)
+    shell_counts = radius_grid**2 * number_density
+    cumulative_counts = numpy.cumsum(shell_counts)
+    cumulative_fraction = cumulative_counts / cumulative_counts[-1]
+    uniform_draws = random_generator.uniform(
+        low=0.0,
+        high=1.0,
+        size=num_points,
+    )
+    radii = numpy.interp(
+        x=uniform_draws,
+        xp=cumulative_fraction,
+        fp=radius_grid,
+    )
+    directions = random_generator.normal(size=(3, num_points))
+    direction_lengths = numpy.linalg.norm(
+        directions,
+        axis=0,
+    )
+    unit_directions = directions / direction_lengths[numpy.newaxis, :]
+    return radii[numpy.newaxis, :] * unit_directions
+
+
+def make_open_domain(
+    *,
+    positions: NDArray[Any],
+    half_width: float,
+) -> domain_models.PointCloudDomain_3D:
+    """A non-periodic domain over the cube `|x_i| < half_width`."""
+    axis_bounds = bounds_types.StrictlyIncreasingBounds(
+        lower=-half_width,
+        upper=half_width,
+    )
+    return domain_models.PointCloudDomain_3D(
+        periodicity=(False, False, False),
+        domain_bounds=(axis_bounds, axis_bounds, axis_bounds),
+        positions=positions,
+    )
+
+
+def generate_quadratic_vfield(
+    point_cloud_domain_3d: domain_models.PointCloudDomain_3D,
+) -> field_models.VectorField_PointCloud:
+    """
+    `f = (x_1^2 / 2 + x_0^2 / 4, x_2^2 / 2 + x_1^2 / 4, x_0^2 / 2 + x_2^2 / 4)` at the positions of the domain;
+    its second derivatives are the same everywhere, so the error depends on the local spacing and not on where the point sits.
+    """
+    x0_positions, x1_positions, x2_positions = point_cloud_domain_3d.positions
+    f_varray = numpy.stack(
+        [
+            0.5 * x1_positions**2 + 0.25 * x0_positions**2,
+            0.5 * x2_positions**2 + 0.25 * x1_positions**2,
+            0.5 * x0_positions**2 + 0.25 * x2_positions**2,
+        ],
+    )
+    return field_models.VectorField_PointCloud.from_pointcloud_varray(
+        varray_pointcloud=f_varray,
+        point_cloud_domain=point_cloud_domain_3d,
+        field_name="f",
+        latex_label=r"\vec{f}",
+    )
+
+
+def generate_true_grad_r2tfield(
+    point_cloud_domain_3d: domain_models.PointCloudDomain_3D,
+) -> field_models.RankTwoTensorField_PointCloud:
+    """The gradient `d_i f_j` of `f`, worked out by hand and indexed `[j, i]`, at the positions of the domain."""
+    x0_positions, x1_positions, x2_positions = point_cloud_domain_3d.positions
+    grad_f_r2tarray = numpy.zeros((3, 3, point_cloud_domain_3d.num_cells))
+    grad_f_r2tarray[0, 0] = 0.5 * x0_positions
+    grad_f_r2tarray[0, 1] = x1_positions
+    grad_f_r2tarray[1, 1] = 0.5 * x1_positions
+    grad_f_r2tarray[1, 2] = x2_positions
+    grad_f_r2tarray[2, 2] = 0.5 * x2_positions
+    grad_f_r2tarray[2, 0] = x0_positions
+    return field_models.RankTwoTensorField_PointCloud.from_pointcloud_r2tarray(
+        r2tarray_pointcloud=grad_f_r2tarray,
+        point_cloud_domain=point_cloud_domain_3d,
+        field_name="true_grad_f",
+        latex_label=r"\nabla \vec{f}",
+    )
+
+
+def compute_log10_resolution_sfield(
+    *,
+    point_cloud_domain_3d: domain_models.PointCloudDomain_3D,
+    num_neighbors: int,
+) -> field_models.ScalarField_PointCloud:
+    """`log10(n^(1/3))`, where `n` is the number of points per unit volume in the sphere reaching the `num_neighbors`-th neighbour."""
+    cells_first_positions = point_cloud_domain_3d.positions.T
+    kdtree = scipy_KDTree(cells_first_positions)
+    neighbor_distances, _ = kdtree.query(
+        x=cells_first_positions,
+        k=num_neighbors + 1,
+    )
+    enclosing_radii = neighbor_distances[:, -1]
+    local_spacings = enclosing_radii * (4.0 * numpy.pi / (3.0 * num_neighbors))**(1.0 / 3.0)
+    log10_resolution_sarray = -numpy.log10(local_spacings)
+    return field_models.ScalarField_PointCloud.from_pointcloud_sarray(
+        sarray_pointcloud=log10_resolution_sarray,
+        point_cloud_domain=point_cloud_domain_3d,
+        field_name="log10_resolution",
+        latex_label=r"\log_{10}(n^{1/3})",
+    )
+
+
+def bin_errors(
+    *,
+    grad_f_error_magnitudes: NDArray[Any],
+    log10_resolutions: NDArray[Any],
+    bin_edges: NDArray[Any],
+    min_points_per_bin: int,
+) -> series_types.GaussianSeries:
+    """`log10` of the root-mean-square gradient error, binned in `log10` resolution; bins with too few points are left out."""
+    bin_indices = numpy.digitize(
+        x=log10_resolutions,
+        bins=bin_edges,
+    ) - 1
+    bin_centres: list[float] = []
+    log10_rms_errors: list[float] = []
+    for bin_index in range(len(bin_edges) - 1):
+        is_in_bin = (bin_indices == bin_index)
+        if (numpy.count_nonzero(is_in_bin) < min_points_per_bin):
+            continue
+        bin_centre = 0.5 * (bin_edges[bin_index] + bin_edges[bin_index + 1])
+        rms_error = compute_norms.compute_rms(grad_f_error_magnitudes[is_in_bin])
+        bin_centres.append(bin_centre)
+        log10_rms_errors.append(float(numpy.log10(rms_error)))
+    return series_types.GaussianSeries(
+        x_values=numpy.array(bin_centres),
+        y_values=numpy.array(log10_rms_errors),
+    )
+
+
+def look_up_binned_error(
+    *,
+    binned_errors: series_types.GaussianSeries,
+    bin_edges: NDArray[Any],
+    log10_resolution: float,
+) -> float:
+    """The binned error in the bin that `log10_resolution` falls in."""
+    bin_index = int(
+        numpy.digitize(
+            x=log10_resolution,
+            bins=bin_edges,
+        ),
+    ) - 1
+    bin_centre = 0.5 * (bin_edges[bin_index] + bin_edges[bin_index + 1])
+    is_matching_bin = numpy.isclose(
+        binned_errors.x_values,
+        bin_centre,
+    )
+    if not numpy.any(is_matching_bin):
+        raise ValueError(f"The uneven cloud has too few points at log10 resolution {log10_resolution:.2f}.")
+    return float(binned_errors.y_values[is_matching_bin][0])
+
+
+##
+## === NUMERICAL TEST
+##
+
+
+class TestGradientWLSUnevenCloud:
+    """
+    Codes like Arepo hand over clouds whose point spacing varies by orders of magnitude,
+    so the `k` nearest neighbours of a point lean towards the denser side. This test asks
+    whether that costs accuracy: at the same local resolution, is the gradient estimated
+    on an unevenly distributed cloud, densest at its centre, as accurate as on an even one?
+    Each cloud is padded beyond the cube it is scored in, so no scored point sits at an outer edge.
+    """
+
+    def __init__(
+        self,
+    ):
+        self.seed: int = 42
+        self.k_neighbors: int = 20
+        ## uneven cloud: padded out to `outer_radius`, scored in the cube `|x_i| < scored_half_width`
+        self.num_points: int = 200_000
+        self.core_radius: float = 0.5
+        self.density_slope: float = 3.0
+        self.outer_radius: float = 8.0
+        self.scored_half_width: float = 3.5
+        ## the middle of `cmr.arctic`, the palette of the cloud panel
+        self.uneven_color: str = "#3176c6"
+        ## even reference clouds: filling `|x_i| < even_half_width`, scored in `|x_i| < even_scored_half_width`
+        ## doubling `N` steps the resolution by `log10(2) / 3`, about 0.1, across the range the uneven cloud covers
+        self.even_num_points_to_test: list[int] = [
+            625,
+            1_250,
+            2_500,
+            5_000,
+            10_000,
+            20_000,
+            40_000,
+            80_000,
+            160_000,
+        ]
+        self.even_half_width: float = 1.0
+        self.even_scored_half_width: float = 0.6
+        self.even_color: str = "orangered"
+        ## binning in log10 resolution
+        self.resolution_num_neighbors: int = 32
+        self.log10_resolution_bounds = bounds_types.StrictlyIncreasingBounds(
+            lower=0.2,
+            upper=1.8,
+        )
+        self.num_resolution_bins: int = 16
+        self.min_points_per_bin: int = 200
+        ## data panel: a thin slab through the cloud centre
+        self.slab_half_width: float = 0.1
+        ## pass criteria: the error shrinks as the local resolution grows, and at the resolution
+        ## of every even cloud the uneven cloud is no worse than it
+        self.slope_bounds = bounds_types.StrictlyIncreasingBounds(
+            lower=-3.0,
+            upper=-0.3,
+        )
+        self.max_error_ratio_to_even: float = 1.5
+
+    def run(
+        self,
+    ) -> None:
+        random_generator = numpy.random.default_rng(seed=self.seed)
+        bin_edges = numpy.linspace(
+            start=self.log10_resolution_bounds.lower,
+            stop=self.log10_resolution_bounds.upper,
+            num=self.num_resolution_bins + 1,
+        )
+        even_volume = (2.0 * self.even_half_width)**3
+        even_references: list[EvenReference] = []
+        for num_points in self.even_num_points_to_test:
+            even_positions = random_generator.uniform(
+                low=-self.even_half_width,
+                high=self.even_half_width,
+                size=(3, num_points),
+            )
+            even_cloud = self._measure_cloud(
+                positions=even_positions,
+                padded_half_width=self.even_half_width,
+                scored_half_width=self.even_scored_half_width,
+            )
+            rms_error = compute_norms.compute_rms(even_cloud.scored_grad_f_error_magnitudes)
+            even_reference = EvenReference(
+                log10_resolution=float(numpy.log10((num_points / even_volume)**(1.0 / 3.0))),
+                log10_rms_error=float(numpy.log10(rms_error)),
+            )
+            even_references.append(even_reference)
+        uneven_positions = sample_uneven_positions(
+            random_generator=random_generator,
+            num_points=self.num_points,
+            core_radius=self.core_radius,
+            outer_radius=self.outer_radius,
+            density_slope=self.density_slope,
+        )
+        uneven_cloud = self._measure_cloud(
+            positions=uneven_positions,
+            padded_half_width=self.outer_radius,
+            scored_half_width=self.scored_half_width,
+        )
+        uneven_errors = bin_errors(
+            grad_f_error_magnitudes=uneven_cloud.scored_grad_f_error_magnitudes,
+            log10_resolutions=uneven_cloud.scored_log10_resolutions,
+            bin_edges=bin_edges,
+            min_points_per_bin=self.min_points_per_bin,
+        )
+        fit_summary = fit_series.fit_line(uneven_errors)
+        log10_error_ratios: list[float] = []
+        for even_reference in even_references:
+            uneven_log10_rms_error = look_up_binned_error(
+                binned_errors=uneven_errors,
+                bin_edges=bin_edges,
+                log10_resolution=even_reference.log10_resolution,
+            )
+            log10_error_ratio = uneven_log10_rms_error - even_reference.log10_rms_error
+            log10_error_ratios.append(log10_error_ratio)
+        figure, panel_grid = manage_figure.create_figure(
+            num_panel_rows=1,
+            num_panel_cols=2,
+            panel_aspect_ratio=1.0,
+        )
+        self._plot_cloud_slab(
+            panel=panel_grid[0, 0],
+            uneven_cloud=uneven_cloud,
+        )
+        self._plot_error_scaling(
+            panel=panel_grid[0, 1],
+            uneven_errors=uneven_errors,
+            fit_summary=fit_summary,
+            even_references=even_references,
+        )
+        file_path = Path(__file__).parent / "gradient_wls_uneven_cloud.png"
+        manage_figure.save_and_close_figure(
+            figure=figure,
+            figure_path=file_path,
+        )
+        self._check_results(
+            fit_summary=fit_summary,
+            log10_error_ratios=log10_error_ratios,
+        )
+
+    def _measure_cloud(
+        self,
+        *,
+        positions: NDArray[Any],
+        padded_half_width: float,
+        scored_half_width: float,
+    ) -> MeasuredCloud:
+        """Estimate the gradient at every point, and mark the points inside the scored cube."""
+        point_cloud_domain_3d = make_open_domain(
+            positions=positions,
+            half_width=padded_half_width,
+        )
+        f_vfield = generate_quadratic_vfield(point_cloud_domain_3d)
+        estimated_grad_f_r2tfield = field_operators.compute_vfield_gradient(
+            f_vfield,
+            field_name="estimated_grad_f",
+            latex_label=r"\nabla \vec{f}^*",
+            k_neighbors=self.k_neighbors,
+        )
+        true_grad_f_r2tfield = generate_true_grad_r2tfield(point_cloud_domain_3d)
+        estimated_grad_f_r2tarray = field_models.extract_pointcloud_r2tarray(estimated_grad_f_r2tfield)
+        true_grad_f_r2tarray = field_models.extract_pointcloud_r2tarray(true_grad_f_r2tfield)
+        grad_f_error_r2tarray = estimated_grad_f_r2tarray - true_grad_f_r2tarray
+        grad_f_error_magnitude_sarray = tensor_operators.compute_r2tarray_magnitude(grad_f_error_r2tarray)
+        grad_f_error_magnitude_sfield = field_models.ScalarField_PointCloud.from_pointcloud_sarray(
+            sarray_pointcloud=grad_f_error_magnitude_sarray,
+            point_cloud_domain=point_cloud_domain_3d,
+            field_name="grad_f_error_magnitude",
+            latex_label=r"|\nabla \vec{f} - \nabla \vec{f}^*|",
+        )
+        log10_resolution_sfield = compute_log10_resolution_sfield(
+            point_cloud_domain_3d=point_cloud_domain_3d,
+            num_neighbors=self.resolution_num_neighbors,
+        )
+        is_scored = numpy.all(
+            numpy.abs(positions) < scored_half_width,
+            axis=0,
+        )
+        return MeasuredCloud(
+            log10_resolution_sfield=log10_resolution_sfield,
+            grad_f_error_magnitude_sfield=grad_f_error_magnitude_sfield,
+            is_scored=is_scored,
+        )
+
+    def _plot_cloud_slab(
+        self,
+        *,
+        panel: manage_figure.Panel,
+        uneven_cloud: MeasuredCloud,
+    ) -> None:
+        """The scored cube of the uneven cloud, in a thin slab through its centre, coloured by local resolution."""
+        x0_positions, x1_positions, x2_positions = uneven_cloud.log10_resolution_sfield.domain.positions
+        log10_resolution_sarray = field_models.extract_pointcloud_sarray(uneven_cloud.log10_resolution_sfield)
+        is_in_slab = (numpy.abs(x2_positions) < self.slab_half_width)
+        is_in_view = (numpy.abs(x0_positions) < self.scored_half_width) & (numpy.abs(x1_positions) < self.scored_half_width)
+        is_shown = is_in_slab & is_in_view
+        shown_log10_resolutions = log10_resolution_sarray[is_shown]
+        ## colour across the resolutions actually shown, not the wider binning range
+        shown_resolution_bounds = bounds_types.StrictlyIncreasingBounds(
+            lower=float(numpy.min(shown_log10_resolutions)),
+            upper=float(numpy.max(shown_log10_resolutions)),
+        )
+        palette = add_color.make_palette(
+            config=add_color.SequentialPaletteConfig(
+                palette_name="cmr.arctic",
+                palette_bounds=bounds_types.IncreasingBounds(
+                    lower=0.2,
+                    upper=0.9,
+                ),
+            ),
+            value_bounds=shown_resolution_bounds,
+        )
+        panel.scatter(
+            x=x0_positions[is_shown],
+            y=x1_positions[is_shown],
+            c=shown_log10_resolutions,
+            cmap=palette.mpl_cmap,
+            norm=palette.mpl_norm,
+            s=1.0,
+            linewidths=0.0,
+        )
+        num_points_label = latex_labels.format_power_of_ten(uneven_cloud.num_points)
+        slab_label = (
+            rf"$\{{(x_0, x_1) : |x_2| < {self.slab_half_width}\}}$, $N = {num_points_label.content}$"
+            "\n"
+            rf"padded out to $\|(x_0, x_1, x_2)\| = {self.outer_radius:g}$"
+        )
+        annotate_panel.add_text(
+            panel=panel,
+            x_pos_fraction=0.5,
+            y_pos_fraction=0.95,
+            label=slab_label,
+            x_alignment=box_positions.Positions.Center.Center,
+            y_alignment=box_positions.Positions.Side.Top,
+            box_alpha=0.7,
+        )
+        add_color.add_inset_colorbar(
+            panel=panel,
+            palette=palette,
+            label=r"$\log_{10}(n^{1/3})$",
+            colorbar_corner=box_positions.Positions.Corner.BottomRight,
+            box_alpha=0.7,
+        )
+        panel.set_xlim((-self.scored_half_width, self.scored_half_width))
+        panel.set_ylim((-self.scored_half_width, self.scored_half_width))
+        panel.set_xlabel(r"$x_0$")
+        panel.set_ylabel(r"$x_1$")
+
+    def _plot_error_scaling(
+        self,
+        *,
+        panel: manage_figure.Panel,
+        uneven_errors: series_types.GaussianSeries,
+        fit_summary: fit_series.LinearFitSummary,
+        even_references: list[EvenReference],
+    ) -> None:
+        """Error against local resolution; where an even cloud sits, it should match the uneven cloud."""
+        annotate_panel.overlay_curve(
+            panel=panel,
+            x_values=uneven_errors.x_values,
+            y_values=fit_summary.evaluate_fit(uneven_errors.x_values),
+            color="black",
+            linestyle="--",
+        )
+        panel.scatter(
+            x=uneven_errors.x_values,
+            y=uneven_errors.y_values,
+            c=[self.uneven_color],
+            marker="o",
+            edgecolors="black",
+            zorder=3,
+        )
+        panel.scatter(
+            x=[_even_reference.log10_resolution for _even_reference in even_references],
+            y=[_even_reference.log10_rms_error for _even_reference in even_references],
+            c=[self.even_color],
+            marker="o",
+            edgecolors="black",
+            zorder=4,
+        )
+        panel.set_xlabel(r"$\log_{10}(n^{1/3})$")
+        panel.set_ylabel(r"$\log_{10}\big(\langle |\nabla f - \nabla f^*|^2 \rangle^{1/2}\big)$")
+        manage_figure.place_axis_labels(
+            panel=panel,
+            y_label_side=box_positions.Positions.Side.Right,
+        )
+        slope_label = rf"slope: ${fit_summary.slope.value:.2f} \pm {fit_summary.slope.sigma:.2f}$"
+        annotate_panel.add_custom_legend(
+            panel=panel,
+            artists=["o", "o"],
+            labels=["uneven distribution", "even distribution"],
+            colors=[self.uneven_color, self.even_color],
+            anchor_point_fraction=(0.0, 0.0),
+            anchor_at_corner=box_positions.Positions.Corner.BottomLeft,
+        )
+        annotate_panel.add_custom_legend(
+            panel=panel,
+            artists=["--"],
+            labels=[slope_label],
+            colors=["black"],
+        )
+
+    def _check_results(
+        self,
+        *,
+        fit_summary: fit_series.LinearFitSummary,
+        log10_error_ratios: list[float],
+    ) -> None:
+        fitted_slope = fit_summary.slope
+        slope_label = f"{fitted_slope.value:.2f} +/- {fitted_slope.sigma:.2f}"
+        slope_is_above_lower = (self.slope_bounds.lower < fitted_slope.value)
+        slope_is_below_upper = (fitted_slope.value < self.slope_bounds.upper)
+        is_converged = slope_is_above_lower and slope_is_below_upper
+        assert is_converged, (
+            f"Gradient error did not shrink as the local resolution grew; fitted slope={slope_label}."
+        )
+        error_ratios = [float(10**_log10_error_ratio) for _log10_error_ratio in log10_error_ratios]
+        ratio_label = ", ".join(f"{_error_ratio:.2f}" for _error_ratio in error_ratios)
+        ratios_are_below_threshold = all(
+            _error_ratio < self.max_error_ratio_to_even for _error_ratio in error_ratios
+        )
+        assert ratios_are_below_threshold, (
+            f"Gradient error on the uneven cloud exceeds {self.max_error_ratio_to_even:g} times"
+            f" an even cloud at the same resolution; ratios={ratio_label}."
+        )
+        manage_log.log_outcome(
+            "Gradient WLS on an uneven cloud: all checks passed.",
+            status=manage_log.OutcomeStatus.SUCCESS,
+            items={
+                "fitted slope": slope_label,
+                "uneven over even error": ratio_label,
+            },
+        )
+
+
+##
+## === ENTRY POINT
+##
+
+if __name__ == "__main__":
+    style_figure.set_figure_params()
+    test = TestGradientWLSUnevenCloud()
+    test.run()
+
+## } V-TEST
