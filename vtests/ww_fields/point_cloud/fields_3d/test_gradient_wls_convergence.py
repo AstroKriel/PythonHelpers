@@ -7,6 +7,7 @@
 ## stdlib
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 ## third-party
 import numpy
@@ -27,6 +28,7 @@ from jormi.ww_fields.point_cloud.fields_3d import (
 from jormi.ww_plots import (
     add_color,
     annotate_panel,
+    latex_labels,
     manage_figure,
     plot_data,
     style_figure,
@@ -159,7 +161,7 @@ class TestGradientWLSConvergence:
             x_values=log10_resolutions,
             y_values=log10_rms_errors,
         )
-        fit = fit_series.fit_line(log10_error_series)
+        fit_summary = fit_series.fit_line(log10_error_series)
         log10_num_points_bounds = bounds_types.StrictlyIncreasingBounds(
             lower=float(numpy.log10(self.num_points_to_test[0])),
             upper=float(numpy.log10(self.num_points_to_test[-1])),
@@ -198,7 +200,7 @@ class TestGradientWLSConvergence:
             panel=panel_grid[0, 1],
             log10_resolutions=log10_resolutions,
             log10_rms_errors=log10_rms_errors,
-            fit=fit,
+            fit_summary=fit_summary,
             num_points_to_test=self.num_points_to_test,
             series_colors=series_colors,
         )
@@ -212,12 +214,12 @@ class TestGradientWLSConvergence:
             figure=figure,
             figure_path=file_path,
         )
-        self._check_results(fit=fit)
+        self._check_results(fit_summary=fit_summary)
 
     def _sample_clouds(
         self,
     ) -> list[SampledCloud]:
-        rng = numpy.random.default_rng(seed=self.seed)
+        random_generator = numpy.random.default_rng(seed=self.seed)
         axis_bounds = bounds_types.StrictlyIncreasingBounds(
             lower=0.0,
             upper=self.domain_length,
@@ -225,9 +227,9 @@ class TestGradientWLSConvergence:
         domain_bounds = (axis_bounds, axis_bounds, axis_bounds)
         sampled_clouds: list[SampledCloud] = []
         for num_points in self.num_points_to_test:
-            positions = rng.uniform(
-                0.0,
-                self.domain_length,
+            positions = random_generator.uniform(
+                low=0.0,
+                high=self.domain_length,
                 size=(3, num_points),
             )
             point_cloud_domain_3d = domain_models.PointCloudDomain_3D(
@@ -272,7 +274,7 @@ class TestGradientWLSConvergence:
         domain_centre = 0.5 * self.domain_length
         x0_positions, x1_positions, x2_positions = sampled_cloud.f_sfield.domain.positions
         f_sarray = field_models.extract_pointcloud_sarray(sampled_cloud.f_sfield)
-        in_slab = (numpy.abs(x2_positions - domain_centre) < self.slab_half_width)
+        is_in_slab = (numpy.abs(x2_positions - domain_centre) < self.slab_half_width)
         value_bounds = bounds_types.StrictlyIncreasingBounds(
             lower=-3.0,
             upper=3.0,
@@ -282,15 +284,16 @@ class TestGradientWLSConvergence:
             value_bounds=value_bounds,
         )
         panel.scatter(
-            x0_positions[in_slab],
-            x1_positions[in_slab],
-            c=f_sarray[in_slab],
+            x=x0_positions[is_in_slab],
+            y=x1_positions[is_in_slab],
+            c=f_sarray[is_in_slab],
             cmap=palette.mpl_cmap,
             norm=palette.mpl_norm,
             s=5.0,
             linewidths=0.0,
         )
-        slab_label = rf"$\{{(x_0, x_1) : |x_2 - \pi| < {self.slab_half_width}\}}$, $N = {sampled_cloud.num_points}$"
+        num_points_label = latex_labels.format_power_of_ten(sampled_cloud.num_points)
+        slab_label = rf"$\{{(x_0, x_1) : |x_2 - \pi| < {self.slab_half_width}\}}$, $N = {num_points_label.content}$"
         annotate_panel.add_text(
             panel=panel,
             x_pos_fraction=0.5,
@@ -326,9 +329,9 @@ class TestGradientWLSConvergence:
     ) -> None:
         """The WLS estimate of `df/dx_0 = cos(x_0)` at the points in a thin tube along `x_0` through `x_1 = x_2 = pi`."""
         x_line = numpy.linspace(
-            0.0,
-            self.domain_length,
-            400,
+            start=0.0,
+            stop=self.domain_length,
+            num=400,
         )
         exact_x_gradient = numpy.cos(x_line)
         annotate_panel.overlay_curve(
@@ -351,11 +354,12 @@ class TestGradientWLSConvergence:
                 x1_positions - domain_centre,
                 x2_positions - domain_centre,
             )
-            in_tube = (distances_from_line < self.tube_radius)
-            series_labels.append(rf"$f^*(N = {sampled_cloud.num_points})$")
+            is_in_tube = (distances_from_line < self.tube_radius)
+            num_points_label = latex_labels.format_power_of_ten(sampled_cloud.num_points)
+            series_labels.append(rf"$(\partial f / \partial x_0)^*(N = {num_points_label.content})$")
             panel.plot(
-                x0_positions[in_tube],
-                estimated_grad_f_varray[0, in_tube],
+                x0_positions[is_in_tube],
+                estimated_grad_f_varray[0, is_in_tube],
                 marker="o",
                 ms=series_marker_size,
                 ls="",
@@ -377,7 +381,7 @@ class TestGradientWLSConvergence:
         annotate_panel.add_custom_legend(
             panel=panel,
             artists=["-", *(["o"] * len(series_labels))],
-            labels=[r"$f$", *series_labels],
+            labels=[r"$\partial f / \partial x_0$", *series_labels],
             colors=["black", *series_colors],
             anchor_point_fraction=(0.5, 1.0),
             anchor_at_corner=box_positions.Positions.Edge.Top,
@@ -387,15 +391,15 @@ class TestGradientWLSConvergence:
         self,
         *,
         panel: manage_figure.Panel,
-        log10_resolutions: NDArray[numpy.float64],
-        log10_rms_errors: NDArray[numpy.float64],
-        fit: fit_series.LinearFitSummary,
+        log10_resolutions: NDArray[Any],
+        log10_rms_errors: NDArray[Any],
+        fit_summary: fit_series.LinearFitSummary,
         num_points_to_test: list[int],
         series_colors: list[annotate_panel.ColorType],
     ) -> None:
         """Volume-averaged error against resolution; resolution grows to the right, as in the uniform-grid vtest."""
-        fitted_log10_rms_errors = fit.evaluate_fit(log10_resolutions)
-        fit_label = rf"slope: ${fit.slope.value:.2f} \pm {fit.slope.sigma:.2f}$"
+        fitted_log10_rms_errors = fit_summary.evaluate_fit(log10_resolutions)
+        fit_label = rf"slope: ${fit_summary.slope.value:.2f} \pm {fit_summary.slope.sigma:.2f}$"
         annotate_panel.overlay_curve(
             panel=panel,
             x_values=log10_resolutions,
@@ -404,8 +408,8 @@ class TestGradientWLSConvergence:
             linestyle="--",
         )
         panel.scatter(
-            log10_resolutions,
-            log10_rms_errors,
+            x=log10_resolutions,
+            y=log10_rms_errors,
             c=series_colors,
             marker="o",
             edgecolors="black",
@@ -427,7 +431,8 @@ class TestGradientWLSConvergence:
             labels=[fit_label],
             colors=["black"],
         )
-        series_labels = [rf"$N = {_num_points}$" for _num_points in num_points_to_test]
+        num_points_labels = [latex_labels.format_power_of_ten(_num_points) for _num_points in num_points_to_test]
+        series_labels = [rf"$N = {_num_points_label.content}$" for _num_points_label in num_points_labels]
         annotate_panel.add_custom_legend(
             panel=panel,
             artists=["o"] * len(series_labels),
@@ -472,14 +477,14 @@ class TestGradientWLSConvergence:
     def _check_results(
         self,
         *,
-        fit: fit_series.LinearFitSummary,
+        fit_summary: fit_series.LinearFitSummary,
     ) -> None:
-        fitted_slope = fit.slope
+        fitted_slope = fit_summary.slope
         slope_label = f"{fitted_slope.value:.2f} +/- {fitted_slope.sigma:.2f}"
         slope_is_above_lower = (self.slope_bounds.lower < fitted_slope.value)
         slope_is_below_upper = (fitted_slope.value < self.slope_bounds.upper)
-        converged = slope_is_above_lower and slope_is_below_upper
-        assert converged, (
+        is_converged = slope_is_above_lower and slope_is_below_upper
+        assert is_converged, (
             f"WLS gradient error did not shrink as the points got denser; fitted slope={slope_label}."
         )
         manage_log.log_outcome(
