@@ -51,11 +51,6 @@ class UniformGridDomain_3D(_domain_models.UniformGridDomain):
         bounds_types.StrictlyIncreasingBounds,
     ]
 
-    def __post_init__(
-        self,
-    ) -> None:
-        super().__post_init__()
-
     @cached_property
     def cell_widths(
         self,
