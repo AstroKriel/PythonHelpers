@@ -51,4 +51,68 @@ class Tests(unittest.TestCase):
             latex_labels.LatexLabel(content=r"\mathrm{rms")
 
 
+class TestFormatPowerOfTen(unittest.TestCase):
+
+    def test_mantissa_and_exponent(
+        self,
+    ):
+        self.assertEqual(
+            latex_labels.format_power_of_ten(200_000).content,
+            r"2 \times 10^{5}",
+        )
+
+    def test_trailing_zeros_are_dropped(
+        self,
+    ):
+        self.assertEqual(
+            latex_labels.format_power_of_ten(1_250).content,
+            r"1.25 \times 10^{3}",
+        )
+
+    def test_unit_mantissa_is_dropped(
+        self,
+    ):
+        self.assertEqual(
+            latex_labels.format_power_of_ten(10_000).content,
+            r"10^{4}",
+        )
+
+    def test_rounding_carries_into_the_exponent(
+        self,
+    ):
+        self.assertEqual(
+            latex_labels.format_power_of_ten(
+                9_996,
+                num_significant_digits=3,
+            ).content,
+            r"10^{4}",
+        )
+
+    def test_negative_and_small_values(
+        self,
+    ):
+        self.assertEqual(
+            latex_labels.format_power_of_ten(-0.00064).content,
+            r"-6.4 \times 10^{-4}",
+        )
+        self.assertEqual(
+            latex_labels.format_power_of_ten(-0.001).content,
+            r"-10^{-3}",
+        )
+
+    def test_returns_a_latex_label(
+        self,
+    ):
+        self.assertEqual(
+            latex_labels.format_power_of_ten(64_000).label,
+            r"$6.4 \times 10^{4}$",
+        )
+
+    def test_zero_raises(
+        self,
+    ):
+        with self.assertRaises(ValueError):
+            latex_labels.format_power_of_ten(0.0)
+
+
 ## } U-TEST
