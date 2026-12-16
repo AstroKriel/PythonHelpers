@@ -33,8 +33,8 @@ def _make_point_cloud_domain(
     num_cells: int,
     with_volumes: bool,
 ) -> _domain_models.PointCloudDomain:
-    rng = numpy.random.default_rng(seed=0)
-    positions = rng.uniform(
+    random_generator =numpy.random.default_rng(seed=0)
+    positions = random_generator.uniform(
         0.0,
         1.0,
         size=(3, num_cells),
@@ -105,25 +105,25 @@ class TestValidation(unittest.TestCase):
     def test_rejects_positions_with_cells_first(
         self,
     ):
-        rng = numpy.random.default_rng(seed=1)
+        random_generator =numpy.random.default_rng(seed=1)
         with self.assertRaises(ValueError):
             _domain_models.PointCloudDomain(
                 num_sdims=3,
                 periodicity=(False, False, False),
                 domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
-                positions=rng.uniform(0.0, 1.0, size=(50, 3)),
+                positions=random_generator.uniform(0.0, 1.0, size=(50, 3)),
             )
 
     def test_rejects_volumes_of_wrong_length(
         self,
     ):
-        rng = numpy.random.default_rng(seed=2)
+        random_generator =numpy.random.default_rng(seed=2)
         with self.assertRaises(ValueError):
             _domain_models.PointCloudDomain(
                 num_sdims=3,
                 periodicity=(False, False, False),
                 domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
-                positions=rng.uniform(0.0, 1.0, size=(3, 50)),
+                positions=random_generator.uniform(0.0, 1.0, size=(3, 50)),
                 volumes=numpy.ones(49),
             )
 

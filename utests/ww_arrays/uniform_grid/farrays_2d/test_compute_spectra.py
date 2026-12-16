@@ -49,8 +49,8 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
     ) -> None:
         for num_cells in (8, 16):
             resolution_2d = (num_cells, num_cells)
-            rng = numpy.random.default_rng(0)
-            comp_x = rng.standard_normal(resolution_2d)
+            random_generator =numpy.random.default_rng(0)
+            comp_x = random_generator.standard_normal(resolution_2d)
             varray_2d = numpy.zeros((2, *resolution_2d))
             varray_2d[0] = comp_x
             vector_spectrum = compute_spectra.compute_isotropic_power_spectrum_varray(
@@ -72,8 +72,8 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
     ) -> None:
         for num_cells in (8, 16):
             resolution_2d = (num_cells, num_cells)
-            rng = numpy.random.default_rng(1)
-            varray_2d = rng.standard_normal((2, *resolution_2d))
+            random_generator =numpy.random.default_rng(1)
+            varray_2d = random_generator.standard_normal((2, *resolution_2d))
             power_spectrum_2d = compute_spectra.compute_power_spectrum_farray(
                 farray_2d=varray_2d,
                 resolution_2d=resolution_2d,
@@ -93,10 +93,10 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
     ) -> None:
         num_cells = 8
         resolution_2d = (num_cells, num_cells)
-        rng = numpy.random.default_rng(2)
+        random_generator =numpy.random.default_rng(2)
         with self.assertRaises(ValueError):
             compute_spectra.compute_isotropic_power_spectrum_varray(
-                varray_2d=rng.standard_normal((3, *resolution_2d)),
+                varray_2d=random_generator.standard_normal((3, *resolution_2d)),
                 resolution_2d=resolution_2d,
             )
 

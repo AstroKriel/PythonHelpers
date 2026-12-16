@@ -48,10 +48,10 @@ class TestGenericFilterKernel(unittest.TestCase):
     def test_output_shape_matches_input_shape(
         self,
     ) -> None:
-        rng = numpy.random.default_rng(0)
+        random_generator =numpy.random.default_rng(0)
         for resolution in _RESOLUTIONS:
             for leading_shape in [(), (3,), (3, 3), (2, 4)]:
-                farray = rng.standard_normal((*leading_shape, *resolution))
+                farray = random_generator.standard_normal((*leading_shape, *resolution))
                 filtered_farray = _filter_spectra.compute_bandpass_filtered_farray(
                     farray=farray,
                     resolution=resolution,
@@ -66,9 +66,9 @@ class TestGenericFilterKernel(unittest.TestCase):
     ) -> None:
         ## a batched (leading-shape) call must equal looping the scalar kernel over
         ## each leading component: no cross-component mixing in the mask.
-        rng = numpy.random.default_rng(1)
+        random_generator =numpy.random.default_rng(1)
         resolution = (8, 8, 8)
-        varray = rng.standard_normal((3, *resolution))
+        varray = random_generator.standard_normal((3, *resolution))
         batched = _filter_spectra.compute_bandpass_filtered_farray(
             farray=varray,
             resolution=resolution,
@@ -93,9 +93,9 @@ class TestGenericFilterKernel(unittest.TestCase):
     def test_matches_naive_unshifted_implementation(
         self,
     ) -> None:
-        rng = numpy.random.default_rng(2)
+        random_generator =numpy.random.default_rng(2)
         for resolution in _RESOLUTIONS:
-            sarray = rng.standard_normal(resolution)
+            sarray = random_generator.standard_normal(resolution)
             filtered = _filter_spectra.compute_bandpass_filtered_farray(
                 farray=sarray,
                 resolution=resolution,
@@ -118,9 +118,9 @@ class TestGenericFilterKernel(unittest.TestCase):
     def test_full_range_reconstructs_original_field(
         self,
     ) -> None:
-        rng = numpy.random.default_rng(3)
+        random_generator =numpy.random.default_rng(3)
         resolution = (8, 8, 8)
-        sarray = rng.standard_normal(resolution)
+        sarray = random_generator.standard_normal(resolution)
         max_possible_k = float(numpy.sqrt(3) * (resolution[0] // 2))
         filtered = _filter_spectra.compute_bandpass_filtered_farray(
             farray=sarray,
@@ -134,9 +134,9 @@ class TestGenericFilterKernel(unittest.TestCase):
     def test_range_beyond_max_mode_gives_zero(
         self,
     ) -> None:
-        rng = numpy.random.default_rng(4)
+        random_generator =numpy.random.default_rng(4)
         resolution = (8, 8, 8)
-        sarray = rng.standard_normal(resolution)
+        sarray = random_generator.standard_normal(resolution)
         filtered = _filter_spectra.compute_bandpass_filtered_farray(
             farray=sarray,
             resolution=resolution,
@@ -149,10 +149,10 @@ class TestGenericFilterKernel(unittest.TestCase):
     def test_rejects_non_isotropic_resolution(
         self,
     ) -> None:
-        rng = numpy.random.default_rng(5)
+        random_generator =numpy.random.default_rng(5)
         with self.assertRaises(ValueError):
             _filter_spectra.compute_bandpass_filtered_farray(
-                farray=rng.standard_normal((8, 16)),
+                farray=random_generator.standard_normal((8, 16)),
                 resolution=(8, 16),
                 num_ranks=0,
                 k_min=1.0,
@@ -164,9 +164,9 @@ class TestGenericFilterKernel(unittest.TestCase):
     ) -> None:
         ## an array with the wrong number of leading axes must raise, not be silently
         ## reinterpreted as a different, valid rank
-        rng = numpy.random.default_rng(6)
+        random_generator =numpy.random.default_rng(6)
         for resolution in _RESOLUTIONS:
-            farray = rng.standard_normal((3, 4, *resolution))
+            farray = random_generator.standard_normal((3, 4, *resolution))
             with self.assertRaises(ValueError):
                 _filter_spectra.compute_bandpass_filtered_farray(
                     farray=farray,
@@ -179,10 +179,10 @@ class TestGenericFilterKernel(unittest.TestCase):
     def test_rejects_k_min_greater_than_k_max(
         self,
     ) -> None:
-        rng = numpy.random.default_rng(7)
+        random_generator =numpy.random.default_rng(7)
         with self.assertRaises(ValueError):
             _filter_spectra.compute_bandpass_filtered_farray(
-                farray=rng.standard_normal((8, 8, 8)),
+                farray=random_generator.standard_normal((8, 8, 8)),
                 resolution=(8, 8, 8),
                 num_ranks=0,
                 k_min=5.0,
@@ -192,10 +192,10 @@ class TestGenericFilterKernel(unittest.TestCase):
     def test_rejects_negative_k_min(
         self,
     ) -> None:
-        rng = numpy.random.default_rng(8)
+        random_generator =numpy.random.default_rng(8)
         with self.assertRaises(ValueError):
             _filter_spectra.compute_bandpass_filtered_farray(
-                farray=rng.standard_normal((8, 8, 8)),
+                farray=random_generator.standard_normal((8, 8, 8)),
                 resolution=(8, 8, 8),
                 num_ranks=0,
                 k_min=-1.0,

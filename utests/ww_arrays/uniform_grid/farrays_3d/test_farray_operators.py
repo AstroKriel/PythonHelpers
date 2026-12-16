@@ -926,8 +926,8 @@ class TestNormalized(unittest.TestCase):
     def test_normalized_has_unit_magnitude(
         self,
     ) -> None:
-        rng = numpy.random.default_rng(0)
-        varray = rng.standard_normal(_VSHAPE) + 1.0  ## keep well away from zero
+        random_generator =numpy.random.default_rng(0)
+        varray = random_generator.standard_normal(_VSHAPE) + 1.0  ## keep well away from zero
         result = farray_operators.compute_varray_normalized(varray)
         magnitude = farray_operators.compute_varray_magnitude(result)
         numpy.testing.assert_allclose(magnitude, 1.0, atol=1e-8)
@@ -1063,8 +1063,8 @@ class TestTracelessStrainRate(unittest.TestCase):
         ## already is; 0.5 * (A + A^T) is symmetric for any A. A field with genuinely
         ## asymmetric gradient (nonzero curl, e.g. this random one) is required to
         ## actually exercise the difference between the two.
-        rng = numpy.random.default_rng(0)
-        varray = rng.standard_normal(_VSHAPE)
+        random_generator =numpy.random.default_rng(0)
+        varray = random_generator.standard_normal(_VSHAPE)
         result = farray_operators.compute_varray_traceless_strain_rate(
             varray,
             cell_widths_3d=_CELL_WIDTHS,
@@ -1078,8 +1078,8 @@ class TestTracelessStrainRate(unittest.TestCase):
     def test_traceless_for_any_field(
         self,
     ) -> None:
-        rng = numpy.random.default_rng(1)
-        varray = rng.standard_normal(_VSHAPE)
+        random_generator =numpy.random.default_rng(1)
+        varray = random_generator.standard_normal(_VSHAPE)
         result = farray_operators.compute_varray_traceless_strain_rate(
             varray,
             cell_widths_3d=_CELL_WIDTHS,
@@ -1124,8 +1124,8 @@ class TestTracelessStrainRate(unittest.TestCase):
     ) -> None:
         ## regression guard for the refactor: the strain-rate divergence must equal the
         ## divergence of the exact strain-rate tensor this module exposes directly
-        rng = numpy.random.default_rng(2)
-        varray = rng.standard_normal(_VSHAPE)
+        random_generator =numpy.random.default_rng(2)
+        varray = random_generator.standard_normal(_VSHAPE)
         strain_rate_divergence = farray_operators.compute_varray_strain_rate_divergence(
             varray,
             cell_widths_3d=_CELL_WIDTHS,

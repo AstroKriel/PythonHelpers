@@ -37,8 +37,8 @@ def _make_point_cloud_domain(
     *,
     periodicity: tuple[bool, bool, bool],
 ) -> domain_models.PointCloudDomain_3D:
-    rng = numpy.random.default_rng(seed=0)
-    positions = rng.uniform(
+    random_generator =numpy.random.default_rng(seed=0)
+    positions = random_generator.uniform(
         0.0,
         1.0,
         size=(3, _NUM_CELLS),

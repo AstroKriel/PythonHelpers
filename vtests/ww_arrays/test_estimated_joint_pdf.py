@@ -25,7 +25,7 @@ from jormi.ww_plots import manage_figure, style_figure
 
 def sample_from_ellipse(
     num_samples: int,
-    rng: numpy.random.Generator,
+    random_generator: numpy.random.Generator,
 ) -> tuple[numpy.ndarray[Any, numpy.dtype[Any]], numpy.ndarray[Any, numpy.dtype[Any]]]:
     x_center = 30
     y_center = 100
@@ -33,8 +33,8 @@ def sample_from_ellipse(
     semi_minor_axis = 3
     angle_deg = 90 / 2
     angle_rad = angle_deg * numpy.pi / 180
-    x_samples = rng.normal(0, semi_major_axis, int(num_samples))
-    y_samples = rng.normal(0, semi_minor_axis, int(num_samples))
+    x_samples = random_generator.normal(0, semi_major_axis, int(num_samples))
+    y_samples = random_generator.normal(0, semi_minor_axis, int(num_samples))
     x_rotated = x_center + x_samples * numpy.cos(angle_rad) - y_samples * numpy.sin(angle_rad)
     y_rotated = y_center + x_samples * numpy.sin(angle_rad) + y_samples * numpy.cos(angle_rad)
     return x_rotated, y_rotated
@@ -99,10 +99,10 @@ class TestEstimatedJointPDF:
     def run(
         self,
     ) -> None:
-        rng = numpy.random.default_rng(seed=self.seed)
+        random_generator =numpy.random.default_rng(seed=self.seed)
         x_samples, y_samples = sample_from_ellipse(
             num_samples=self.num_points,
-            rng=rng,
+            random_generator=random_generator,
         )
         figure, panel = manage_figure.create_figure(
             figure_layout=style_figure.FigureLayout(

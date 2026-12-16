@@ -56,10 +56,10 @@ _UNEQUAL_DOMAIN_BOUNDS = (
 def _generate_scattered_positions(
     *,
     num_points: int,
-    rng: numpy.random.Generator,
+    random_generator: numpy.random.Generator,
     domain_size: float = 1.0,
 ) -> NDArray[numpy.float64]:
-    return rng.uniform(
+    return random_generator.uniform(
         0.0,
         domain_size,
         size=(3, num_points),
@@ -70,7 +70,7 @@ def _generate_clustered_positions(
     *,
     num_points_dense: int,
     num_points_sparse: int,
-    rng: numpy.random.Generator,
+    random_generator: numpy.random.Generator,
 ) -> NDArray[numpy.float64]:
     """
     Two length scales in one point cloud: a tight cluster plus a sparse halo.
@@ -78,12 +78,12 @@ def _generate_clustered_positions(
     Mirrors the orders-of-magnitude cell-size contrast between the dense Arepo
     disc and the diffuse CGM that motivated the WLS gradient in the first place.
     """
-    dense_positions = rng.uniform(
+    dense_positions = random_generator.uniform(
         0.0,
         0.01,
         size=(3, num_points_dense),
     )
-    sparse_positions = rng.uniform(
+    sparse_positions = random_generator.uniform(
         -5.0,
         5.0,
         size=(3, num_points_sparse),
@@ -129,10 +129,10 @@ class TestComputeSarrayGrad_LinearField(unittest.TestCase):
     def test_recovers_constant_gradient_on_scattered_points(
         self,
     ):
-        rng = numpy.random.default_rng(seed=0)
+        random_generator =numpy.random.default_rng(seed=0)
         positions = _generate_scattered_positions(
             num_points=200,
-            rng=rng,
+            random_generator=random_generator,
         )
         coeffs = numpy.array([2.0, -3.0, 0.5])
         values = _evaluate_linear_sarray(
@@ -165,11 +165,11 @@ class TestComputeSarrayGrad_LinearField(unittest.TestCase):
         self,
     ):
         """Point spacing spans orders of magnitude; WLS must stay exact regardless."""
-        rng = numpy.random.default_rng(seed=1)
+        random_generator =numpy.random.default_rng(seed=1)
         positions = _generate_clustered_positions(
             num_points_dense=100,
             num_points_sparse=100,
-            rng=rng,
+            random_generator=random_generator,
         )
         coeffs = numpy.array([1.0, 1.0, 1.0])
         values = _evaluate_linear_sarray(
@@ -203,17 +203,17 @@ class TestComputeVarrayGrad_LinearField(unittest.TestCase):
     def test_recovers_constant_jacobian_on_scattered_points(
         self,
     ):
-        rng = numpy.random.default_rng(seed=2)
+        random_generator =numpy.random.default_rng(seed=2)
         positions = _generate_scattered_positions(
             num_points=200,
-            rng=rng,
+            random_generator=random_generator,
         )
-        coeff_matrix = rng.uniform(
+        coeff_matrix = random_generator.uniform(
             -2.0,
             2.0,
             size=(3, 3),
         )
-        offset = rng.uniform(
+        offset = random_generator.uniform(
             -1.0,
             1.0,
             size=3,
@@ -257,10 +257,10 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
     def _generate_field_with_coincident_pair(
         self,
     ) -> tuple[NDArray[numpy.float64], NDArray[numpy.float64], NDArray[numpy.float64]]:
-        rng = numpy.random.default_rng(seed=42)
+        random_generator =numpy.random.default_rng(seed=42)
         positions = _generate_scattered_positions(
             num_points=200,
-            rng=rng,
+            random_generator=random_generator,
         )
         coeffs = numpy.array([2.0, -3.0, 0.5])
         values = _evaluate_linear_sarray(
@@ -374,10 +374,10 @@ class TestGradientWLS_Parameters(unittest.TestCase):
     def test_default_k_neighbors_and_weight_power(
         self,
     ):
-        rng = numpy.random.default_rng(seed=3)
+        random_generator =numpy.random.default_rng(seed=3)
         positions = _generate_scattered_positions(
             num_points=50,
-            rng=rng,
+            random_generator=random_generator,
         )
         values = _evaluate_linear_sarray(
             positions=positions,
@@ -398,10 +398,10 @@ class TestGradientWLS_Parameters(unittest.TestCase):
     def test_smaller_k_neighbors_still_exact_for_linear_field(
         self,
     ):
-        rng = numpy.random.default_rng(seed=4)
+        random_generator =numpy.random.default_rng(seed=4)
         positions = _generate_scattered_positions(
             num_points=50,
-            rng=rng,
+            random_generator=random_generator,
         )
         coeffs = numpy.array([0.0, 4.0, -1.0])
         values = _evaluate_linear_sarray(
@@ -430,10 +430,10 @@ class TestGradientWLS_Parameters(unittest.TestCase):
         self,
     ):
         """Positions must be components first; a (num_cells, 3) array is the old layout."""
-        rng = numpy.random.default_rng(seed=5)
+        random_generator =numpy.random.default_rng(seed=5)
         positions = _generate_scattered_positions(
             num_points=50,
-            rng=rng,
+            random_generator=random_generator,
         )
         values = _evaluate_linear_sarray(
             positions=positions,
@@ -461,10 +461,10 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         periodicity: tuple[bool, ...],
     ) -> tuple[float, float]:
         """RMS error of `d_x sin(2 pi x)` next to the x faces and in the middle of the domain."""
-        rng = numpy.random.default_rng(seed=7)
+        random_generator =numpy.random.default_rng(seed=7)
         positions = _generate_scattered_positions(
             num_points=4000,
-            rng=rng,
+            random_generator=random_generator,
         )
         values = numpy.sin(2.0 * numpy.pi * positions[0])
         exact_x_gradient = 2.0 * numpy.pi * numpy.cos(2.0 * numpy.pi * positions[0])
@@ -571,8 +571,8 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         self,
     ):
         """Each periodic axis repeats at its own length; z is the shortest, at 0.5."""
-        rng = numpy.random.default_rng(seed=7)
-        unit_positions = rng.uniform(
+        random_generator =numpy.random.default_rng(seed=7)
+        unit_positions = random_generator.uniform(
             0.0,
             1.0,
             size=(3, 4000),
@@ -714,10 +714,10 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
     def setUp(
         self,
     ) -> None:
-        rng = numpy.random.default_rng(seed=6)
+        random_generator =numpy.random.default_rng(seed=6)
         self.positions = _generate_scattered_positions(
             num_points=30,
-            rng=rng,
+            random_generator=random_generator,
         )
         self.sarray = _evaluate_linear_sarray(
             positions=self.positions,

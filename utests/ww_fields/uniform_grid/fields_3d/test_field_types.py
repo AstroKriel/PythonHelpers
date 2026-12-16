@@ -572,8 +572,8 @@ class TestVectorField3D_ExtractVcomp(unittest.TestCase):
         self,
     ):
         self._resolution = (4, 5, 6)
-        rng = numpy.random.default_rng(0)
-        self._varray = rng.standard_normal((3, ) + self._resolution)
+        random_generator =numpy.random.default_rng(0)
+        self._varray = random_generator.standard_normal((3, ) + self._resolution)
         self._vfield = field_models.VectorField_3D.from_3d_varray(
             varray_3d=self._varray,
             uniform_grid_domain_3d=_make_3d_uniform_grid_domain(self._resolution),

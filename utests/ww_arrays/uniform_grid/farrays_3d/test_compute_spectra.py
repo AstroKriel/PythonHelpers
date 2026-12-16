@@ -29,8 +29,8 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
     ) -> None:
         for num_cells in (8, 16):
             resolution_3d = (num_cells, num_cells, num_cells)
-            rng = numpy.random.default_rng(0)
-            comp_x = rng.standard_normal(resolution_3d)
+            random_generator =numpy.random.default_rng(0)
+            comp_x = random_generator.standard_normal(resolution_3d)
             varray_3d = numpy.zeros((3, *resolution_3d))
             varray_3d[0] = comp_x
             vector_spectrum = compute_spectra.compute_isotropic_power_spectrum_varray(
@@ -55,8 +55,8 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
         ## which FFT-ing the real-space magnitude first does not preserve per-k.
         for num_cells in (8, 16):
             resolution_3d = (num_cells, num_cells, num_cells)
-            rng = numpy.random.default_rng(1)
-            varray_3d = rng.standard_normal((3, *resolution_3d))
+            random_generator =numpy.random.default_rng(1)
+            varray_3d = random_generator.standard_normal((3, *resolution_3d))
             power_spectrum_3d = compute_spectra.compute_power_spectrum_farray(
                 farray_3d=varray_3d,
                 resolution_3d=resolution_3d,
@@ -79,8 +79,8 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
         ## the two coincide only in degenerate cases (e.g. a single nonzero component).
         num_cells = 16
         resolution_3d = (num_cells, num_cells, num_cells)
-        rng = numpy.random.default_rng(2)
-        varray_3d = rng.standard_normal((3, *resolution_3d))
+        random_generator =numpy.random.default_rng(2)
+        varray_3d = random_generator.standard_normal((3, *resolution_3d))
         vector_spectrum = compute_spectra.compute_isotropic_power_spectrum_varray(
             varray_3d=varray_3d,
             resolution_3d=resolution_3d,
@@ -108,8 +108,8 @@ class TestR2TarrayPowerSpectrum(unittest.TestCase):
     ) -> None:
         for num_cells in (8, 16):
             resolution_3d = (num_cells, num_cells, num_cells)
-            rng = numpy.random.default_rng(3)
-            comp_xy = rng.standard_normal(resolution_3d)
+            random_generator =numpy.random.default_rng(3)
+            comp_xy = random_generator.standard_normal(resolution_3d)
             r2tarray_3d = numpy.zeros((3, 3, *resolution_3d))
             r2tarray_3d[0, 1] = comp_xy
             tensor_spectrum = compute_spectra.compute_isotropic_power_spectrum_r2tarray(
@@ -131,8 +131,8 @@ class TestR2TarrayPowerSpectrum(unittest.TestCase):
     ) -> None:
         for num_cells in (8, 16):
             resolution_3d = (num_cells, num_cells, num_cells)
-            rng = numpy.random.default_rng(4)
-            r2tarray_3d = rng.standard_normal((3, 3, *resolution_3d))
+            random_generator =numpy.random.default_rng(4)
+            r2tarray_3d = random_generator.standard_normal((3, 3, *resolution_3d))
             power_spectrum_3d = compute_spectra.compute_power_spectrum_farray(
                 farray_3d=r2tarray_3d,
                 resolution_3d=resolution_3d,
@@ -154,8 +154,8 @@ class TestR2TarrayPowerSpectrum(unittest.TestCase):
         ## delegates to
         num_cells = 16
         resolution_3d = (num_cells, num_cells, num_cells)
-        rng = numpy.random.default_rng(5)
-        r2tarray_3d = rng.standard_normal((3, 3, *resolution_3d))
+        random_generator =numpy.random.default_rng(5)
+        r2tarray_3d = random_generator.standard_normal((3, 3, *resolution_3d))
         via_wrapper = compute_spectra.compute_isotropic_power_spectrum_r2tarray(
             r2tarray_3d=r2tarray_3d,
             resolution_3d=resolution_3d,
@@ -173,10 +173,10 @@ class TestR2TarrayPowerSpectrum(unittest.TestCase):
     def test_rejects_wrong_leading_shape(
         self,
     ) -> None:
-        rng = numpy.random.default_rng(6)
+        random_generator =numpy.random.default_rng(6)
         with self.assertRaises(ValueError):
             compute_spectra.compute_isotropic_power_spectrum_r2tarray(
-                r2tarray_3d=rng.standard_normal((3, 2, 8, 8, 8)),
+                r2tarray_3d=random_generator.standard_normal((3, 2, 8, 8, 8)),
                 resolution_3d=(8, 8, 8),
             )
 

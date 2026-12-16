@@ -59,8 +59,8 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
     ) -> None:
         num_cells = 16
         resolution_1d = (num_cells,)
-        rng = numpy.random.default_rng(0)
-        sarray_1d = rng.standard_normal(resolution_1d)
+        random_generator =numpy.random.default_rng(0)
+        sarray_1d = random_generator.standard_normal(resolution_1d)
         varray_1d = sarray_1d[numpy.newaxis, :]
         vector_spectrum = compute_spectra.compute_isotropic_power_spectrum_varray(
             varray_1d=varray_1d,
@@ -80,10 +80,10 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
     ) -> None:
         num_cells = 8
         resolution_1d = (num_cells,)
-        rng = numpy.random.default_rng(1)
+        random_generator =numpy.random.default_rng(1)
         with self.assertRaises(ValueError):
             compute_spectra.compute_isotropic_power_spectrum_varray(
-                varray_1d=rng.standard_normal((2, num_cells)),
+                varray_1d=random_generator.standard_normal((2, num_cells)),
                 resolution_1d=resolution_1d,
             )
 

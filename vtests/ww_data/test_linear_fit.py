@@ -160,10 +160,10 @@ class TestLinearFit:
     def _generate_gaussian_series(
         self,
     ) -> series_types.GaussianSeries:
-        rng = numpy.random.default_rng(seed=self.seed)
+        random_generator =numpy.random.default_rng(seed=self.seed)
         x_values = numpy.linspace(0.0, 10.0, self.num_points)
         y_sigmas = self.noise_sigma * numpy.ones_like(x_values)
-        y_values = self.true_slope * x_values + self.true_intercept + rng.normal(scale=y_sigmas)
+        y_values = self.true_slope * x_values + self.true_intercept + random_generator.normal(scale=y_sigmas)
         return series_types.GaussianSeries(
             x_values=x_values,
             y_values=y_values,

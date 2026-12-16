@@ -106,7 +106,7 @@ class TestEstimated1DPDFs:
     def _generate_pdf_samples(
         self,
     ) -> list[PDFScenario]:
-        rng = numpy.random.default_rng(seed=self.seed)
+        random_generator =numpy.random.default_rng(seed=self.seed)
         ## each distribution is a different shape to stress the estimator
         return [
             PDFScenario(
@@ -118,7 +118,7 @@ class TestEstimated1DPDFs:
             ),
             PDFScenario(
                 label="narrow normal",
-                samples=rng.normal(
+                samples=random_generator.normal(
                     loc=10,
                     scale=1e-9,
                     size=self.num_samples,
@@ -126,7 +126,7 @@ class TestEstimated1DPDFs:
             ),
             PDFScenario(
                 label="uniform",
-                samples=rng.uniform(
+                samples=random_generator.uniform(
                     low=0,
                     high=1,
                     size=self.num_samples,
@@ -134,7 +134,7 @@ class TestEstimated1DPDFs:
             ),
             PDFScenario(
                 label="normal",
-                samples=rng.normal(
+                samples=random_generator.normal(
                     loc=0,
                     scale=1,
                     size=self.num_samples,
@@ -142,7 +142,7 @@ class TestEstimated1DPDFs:
             ),
             PDFScenario(
                 label="exponential",
-                samples=rng.exponential(
+                samples=random_generator.exponential(
                     scale=1,
                     size=self.num_samples,
                 ),

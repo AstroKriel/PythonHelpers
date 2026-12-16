@@ -80,8 +80,8 @@ class TestFieldMatchesArrayLevelKernel(unittest.TestCase):
     ) -> None:
         num_cells = 8
         resolution_2d = (num_cells, num_cells)
-        rng = numpy.random.default_rng(0)
-        sarray_2d = rng.standard_normal(resolution_2d)
+        random_generator =numpy.random.default_rng(0)
+        sarray_2d = random_generator.standard_normal(resolution_2d)
         sfield = _make_sfield(sarray_2d)
         field_level_spectrum = compute_field_spectra.compute_isotropic_power_spectrum_field(sfield)
         array_level_spectrum = compute_farray_spectra.compute_isotropic_power_spectrum_sarray(
@@ -98,8 +98,8 @@ class TestFieldMatchesArrayLevelKernel(unittest.TestCase):
     ) -> None:
         num_cells = 8
         resolution_2d = (num_cells, num_cells)
-        rng = numpy.random.default_rng(1)
-        varray_2d = rng.standard_normal((2, *resolution_2d))
+        random_generator =numpy.random.default_rng(1)
+        varray_2d = random_generator.standard_normal((2, *resolution_2d))
         vfield = _make_vfield(varray_2d)
         field_level_spectrum = compute_field_spectra.compute_isotropic_power_spectrum_field(vfield)
         array_level_spectrum = compute_farray_spectra.compute_isotropic_power_spectrum_varray(

@@ -317,9 +317,9 @@ class TestRankTwoTensorFieldSpectrum(unittest.TestCase):
     ) -> None:
         num_cells = 8
         resolution_3d = (num_cells, num_cells, num_cells)
-        rng = numpy.random.default_rng(5)
+        random_generator =numpy.random.default_rng(5)
         vfield = field_models.VectorField_3D.from_3d_varray(
-            varray_3d=rng.standard_normal((3, *resolution_3d)),
+            varray_3d=random_generator.standard_normal((3, *resolution_3d)),
             uniform_grid_domain_3d=_make_3d_uniform_grid_domain(resolution_3d),
             field_name="v",
             latex_label="v",

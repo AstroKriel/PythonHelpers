@@ -32,8 +32,8 @@ def _generate_positions(
     *,
     num_sdims: int,
 ) -> NDArray[numpy.float64]:
-    rng = numpy.random.default_rng(seed=0)
-    return rng.uniform(
+    random_generator =numpy.random.default_rng(seed=0)
+    return random_generator.uniform(
         0.0,
         1.0,
         size=(num_sdims, _NUM_CELLS),
