@@ -11,6 +11,7 @@ import unittest
 
 ## third-party
 from matplotlib import colorbar as mpl_colorbar
+from matplotlib import image as mpl_image
 from matplotlib import pyplot as mpl_pyplot
 
 ## local
@@ -277,6 +278,65 @@ class TestAddInsetColorbar(unittest.TestCase):
                 palette=palette,
                 colorbar_length_fraction=1.2,
             )
+
+    def test_no_box_is_drawn_by_default(
+        self,
+    ):
+        panel, _ = make_panel_with_inset_colorbar(colorbar_corner=box_positions.Positions.Corner.BottomRight)
+        box_artists = [
+            _artist
+            for _artist in panel.artists
+            if isinstance(_artist, mpl_image.BboxImage)
+        ]
+        self.assertEqual(
+            len(box_artists),
+            0,
+        )
+
+    def test_box_covers_the_bar_ticks_and_label(
+        self,
+    ):
+        _, panel_grid = manage_figure.create_figure_grid(
+            num_panel_rows=1,
+            num_panel_cols=1,
+            panel_aspect_ratio=1.5,
+        )
+        panel = panel_grid[0, 0]
+        palette = add_color.make_palette(
+            config=add_color.SequentialPaletteConfig(),
+            value_bounds=_UNIT_BOUNDS,
+        )
+        colorbar = add_color.add_inset_colorbar(
+            panel=panel,
+            palette=palette,
+            label="value",
+            colorbar_corner=box_positions.Positions.Corner.BottomRight,
+            box_alpha=0.7,
+        )
+        box_artists = [
+            _artist
+            for _artist in panel.artists
+            if isinstance(_artist, mpl_image.BboxImage)
+        ]
+        self.assertEqual(
+            len(box_artists),
+            1,
+        )
+        panel.figure.canvas.draw()
+        renderer = panel.figure.canvas.get_renderer()  # pyright: ignore[reportAttributeAccessIssue]
+        bar_extent = colorbar.ax.get_window_extent(renderer)
+        tick_label_extents = [
+            _tick_label.get_window_extent(renderer)
+            for _tick_label in colorbar.ax.get_xticklabels()
+            if _tick_label.get_text()
+        ]
+        label_extent = colorbar.ax.xaxis.label.get_window_extent(renderer)
+        box_extent = box_artists[0].get_window_extent(renderer)
+        for covered_extent in [bar_extent, label_extent, *tick_label_extents]:
+            self.assertLessEqual(box_extent.x0, covered_extent.x0)
+            self.assertLessEqual(box_extent.y0, covered_extent.y0)
+            self.assertGreaterEqual(box_extent.x1, covered_extent.x1)
+            self.assertGreaterEqual(box_extent.y1, covered_extent.y1)
 
 
 class TestAddColorbarAlignment(unittest.TestCase):

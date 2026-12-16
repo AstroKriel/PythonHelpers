@@ -103,6 +103,20 @@ class TestComputeEdgeFadeAlphas(unittest.TestCase):
             large_ramp,
         )
 
+    def test_zero_edge_fade_is_solid(
+        self,
+    ):
+        alphas = annotate_panel._compute_edge_fade_alphas(
+            width_px=40,
+            height_px=20,
+            edge_fade_px=0.0,
+            alpha=0.7,
+        )
+        numpy.testing.assert_allclose(
+            alphas,
+            0.7,
+        )
+
 
 class TestAddText_FadedBox(unittest.TestCase):
 
@@ -330,6 +344,73 @@ class TestAddBox(unittest.TestCase):
                 panel=panel,
                 bounds_fraction=(0.1, 0.1, 0.5, 0.3),
                 edge_fade_em=-0.5,
+            )
+
+
+class TestAddBoxAround(unittest.TestCase):
+
+    def tearDown(
+        self,
+    ):
+        mpl_pyplot.close("all")
+
+    def test_box_wraps_the_artist_with_padding(
+        self,
+    ):
+        figure, panel = manage_figure.create_figure()
+        text = panel.text(
+            0.5,
+            0.5,
+            "some label",
+            transform=panel.transAxes,
+        )
+        box = annotate_panel.add_box_around(
+            panel=panel,
+            artist=text,
+            padding_em=1.0,
+        )
+        renderer = figure.canvas.get_renderer()  # pyright: ignore[reportAttributeAccessIssue]
+        text_extent = text.get_window_extent(renderer)
+        box_extent = box.get_window_extent(renderer)
+        self.assertLess(box_extent.x0, text_extent.x0)
+        self.assertLess(box_extent.y0, text_extent.y0)
+        self.assertGreater(box_extent.x1, text_extent.x1)
+        self.assertGreater(box_extent.y1, text_extent.y1)
+
+    def test_box_follows_the_artist_when_it_moves(
+        self,
+    ):
+        figure, panel = manage_figure.create_figure()
+        text = panel.text(
+            0.2,
+            0.2,
+            "some label",
+            transform=panel.transAxes,
+        )
+        box = annotate_panel.add_box_around(
+            panel=panel,
+            artist=text,
+        )
+        renderer = figure.canvas.get_renderer()  # pyright: ignore[reportAttributeAccessIssue]
+        initial_x_min = box.get_window_extent(renderer).x0
+        text.set_position((0.6, 0.2))
+        moved_x_min = box.get_window_extent(renderer).x0
+        self.assertGreater(moved_x_min, initial_x_min)
+
+    def test_negative_padding_raises(
+        self,
+    ):
+        _, panel = manage_figure.create_figure()
+        text = panel.text(
+            0.5,
+            0.5,
+            "some label",
+        )
+        with self.assertRaises(ValueError):
+            annotate_panel.add_box_around(
+                panel=panel,
+                artist=text,
+                padding_em=-0.5,
             )
 
 

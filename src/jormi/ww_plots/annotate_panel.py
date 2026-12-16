@@ -10,6 +10,7 @@ import typing
 ## third-party
 import numpy
 
+from matplotlib import artist as mpl_artist
 from matplotlib import collections as mpl_collections
 from matplotlib import colors as mpl_colors
 from matplotlib import image as mpl_image
@@ -72,6 +73,11 @@ def _compute_edge_fade_alphas(
     alpha: float,
 ) -> numpy_typing.NDArray[numpy.float64]:
     """Return the opacity of each pixel, rising linearly from zero at the box edge to `alpha` across a band `edge_fade_px` wide; the band also rounds the corners."""
+    if edge_fade_px == 0.0:
+        return numpy.full(
+            (height_px, width_px),
+            alpha,
+        )
     half_width = 0.5 * width_px
     half_height = 0.5 * height_px
     corner_radius = min(edge_fade_px, half_width, half_height)
@@ -105,7 +111,7 @@ class _FadedBox(mpl_image.BboxImage):
     def __init__(
         self,
         *,
-        bbox: mpl_transforms.BboxBase,
+        bbox: mpl_transforms.BboxBase | typing.Callable[[mpl_RendererBase | None], mpl_transforms.Bbox],
         color: ColorType,
         alpha: float,
         edge_fade_pt: float,
@@ -242,6 +248,79 @@ def add_box(
         )
         panel.add_artist(faded_box)
         return faded_box
+
+
+def add_box_around(
+    *,
+    panel: manage_figure.Panel,
+    artist: mpl_artist.Artist,
+    alpha: float = 0.5,
+    color: ColorType | None = None,
+    padding_em: float = 0.3,
+    edge_fade_em: float = 0.0,
+    zorder: float = _BOX_ZORDER,
+    figure_params: style_figure.FigureParams | None = None,
+) -> mpl_image.BboxImage:
+    """
+    Draw a box on `panel` around everything `artist` draws, such as an inset colorbar with its ticks and label.
+
+    The box is measured each time the figure is drawn, so it still fits after saving refits the figure.
+    It wraps the artist with `padding_em` on every side; along its edge, a band `edge_fade_em` wide
+    fades in from clear to `alpha`. Both are in multiples of the active annotation text size, and at
+    zero fade the box is solid. The colour defaults to the active theme background.
+    """
+    if figure_params is None:
+        figure_params = style_figure.get_figure_params()
+    if color is None:
+        color = figure_params.theme_params.background_color
+    validate_types.ensure_in_bounds(
+        param=alpha,
+        param_name="alpha",
+        allow_none=False,
+        min_value=0.0,
+        max_value=1.0,
+    )
+    for param_name, param_value in zip(
+        (
+            "padding_em",
+            "edge_fade_em",
+        ),
+        (
+            padding_em,
+            edge_fade_em,
+        ),
+    ):
+        validate_types.ensure_finite_float(
+            param=param_value,
+            param_name=param_name,
+            allow_none=False,
+            require_positive=True,
+            allow_zero=True,
+        )
+    annotation_size_pt = figure_params.text_size_params.annotation_size_pt
+    padding_pt = padding_em * annotation_size_pt
+    edge_fade_pt = edge_fade_em * annotation_size_pt
+
+    def measure_box_extent(
+        renderer: mpl_RendererBase | None,
+    ) -> mpl_transforms.Bbox:
+        if renderer is None:
+            renderer = panel.figure.canvas.get_renderer()  # pyright: ignore[reportAttributeAccessIssue]
+        artist_extent = artist.get_tightbbox(renderer)
+        if artist_extent is None:
+            artist_extent = mpl_transforms.Bbox.null()
+        padding_px = float(renderer.points_to_pixels(padding_pt))  # pyright: ignore[reportArgumentType, reportOptionalMemberAccess]
+        return artist_extent.padded(padding_px)
+
+    faded_box = _FadedBox(
+        bbox=measure_box_extent,
+        color=color,
+        alpha=alpha,
+        edge_fade_pt=edge_fade_pt,
+        zorder=zorder,
+    )
+    panel.add_artist(faded_box)
+    return faded_box
 
 
 def _add_faded_text_box(

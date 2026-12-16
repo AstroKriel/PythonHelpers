@@ -13,6 +13,7 @@ import matplotlib.colorbar as mpl_colorbar
 
 ## local
 from jormi.ww_plots import (
+    annotate_panel,
     color_palettes,
     manage_figure,
     style_figure,
@@ -477,6 +478,10 @@ def add_inset_colorbar(
     corner_gaps_pt: tuple[float, float] | None = None,
     label_gap_pt: float | None = None,
     text_size_pt: int | float | None = None,
+    box_alpha: float = 0.0,
+    box_color: annotate_panel.ColorType | None = None,
+    box_padding_em: float = 0.3,
+    box_edge_fade_em: float = 0.0,
     figure_params: style_figure.FigureParams | None = None,
 ) -> mpl_colorbar.Colorbar:
     """
@@ -487,7 +492,8 @@ def add_inset_colorbar(
     is a share of the panel width; `corner_gaps_pt` is the (horizontal, vertical) space between the
     bar and the panel edges at the corner, defaulting to the gaps an outside colorbar leaves. The thickness is set
     from the panel's shape when the bar is added, so it keeps its proportions as long as the
-    panel keeps its aspect ratio, as panels made with `panel_aspect_ratio` do.
+    panel keeps its aspect ratio, as panels made with `panel_aspect_ratio` do. A nonzero
+    `box_alpha` draws a box behind the bar, its ticks and its label, as `annotate_panel.add_box_around` does.
     """
     if figure_params is None:
         figure_params = style_figure.get_figure_params()
@@ -577,6 +583,16 @@ def add_inset_colorbar(
         text_size_pt=text_size_pt,
         label_gap_pt=label_gap_pt,
     )
+    if box_alpha != 0.0:
+        annotate_panel.add_box_around(
+            panel=panel,
+            artist=colorbar_panel,
+            alpha=box_alpha,
+            color=box_color,
+            padding_em=box_padding_em,
+            edge_fade_em=box_edge_fade_em,
+            figure_params=figure_params,
+        )
     return colorbar
 
 
