@@ -16,7 +16,7 @@ from jormi.ww_fields import _field_data
 from jormi.ww_validation import validate_types
 
 ##
-## === POINT-CLOUD SCALAR / VECTOR NDARRAY
+## === POINT-CLOUD SCALAR / VECTOR / RANK-2 TENSOR NDARRAY
 ##
 
 
@@ -59,6 +59,28 @@ class VectorFieldData_PointCloud(_field_data.FieldData):
             farray=farray,
             num_ranks=1,
             num_comps=3,
+            num_sdims=1,
+            param_name=param_name,
+        )
+
+
+@dataclass(
+    frozen=True,
+    init=False,
+)
+class Rank2TensorData_PointCloud(_field_data.FieldData):
+    """Point-cloud rank-2 tensor data: ndarray of shape (3, 3, num_cells)."""
+
+    def __init__(
+        self,
+        *,
+        farray: NDArray[Any],
+        param_name: str = "<r2tdata_pointcloud>",
+    ) -> None:
+        super().__init__(
+            farray=farray,
+            num_ranks=2,
+            num_comps=9,
             num_sdims=1,
             param_name=param_name,
         )
@@ -109,6 +131,26 @@ def ensure_pointcloud_vdata(
     )
 
 
+def ensure_pointcloud_r2tdata(
+    r2tdata_pointcloud: Rank2TensorData_PointCloud,
+    *,
+    param_name: str = "<r2tdata_pointcloud>",
+) -> None:
+    """Ensure `r2tdata_pointcloud` is Rank2TensorData_PointCloud with 3x3 components."""
+    validate_types.ensure_type(
+        param=r2tdata_pointcloud,
+        param_name=param_name,
+        valid_types=Rank2TensorData_PointCloud,
+    )
+    _field_data.ensure_fdata_metadata(
+        fdata=r2tdata_pointcloud,
+        num_comps=9,
+        num_sdims=1,
+        num_ranks=2,
+        param_name=param_name,
+    )
+
+
 ##
 ## === POINT-CLOUD NDARRAY NORMALISERS
 ##
@@ -138,6 +180,19 @@ def extract_pointcloud_varray_from_vdata(
         param_name=param_name,
     )
     return vdata_pointcloud.farray
+
+
+def extract_pointcloud_r2tarray_from_r2tdata(
+    r2tdata_pointcloud: Rank2TensorData_PointCloud,
+    *,
+    param_name: str = "<r2tdata_pointcloud>",
+) -> NDArray[Any]:
+    """Normalise `r2tdata_pointcloud` to a point-cloud rank-2 tensor ndarray and validate its structure."""
+    ensure_pointcloud_r2tdata(
+        r2tdata_pointcloud=r2tdata_pointcloud,
+        param_name=param_name,
+    )
+    return r2tdata_pointcloud.farray
 
 
 ## } MODULE

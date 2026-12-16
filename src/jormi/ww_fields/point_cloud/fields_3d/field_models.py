@@ -101,6 +101,46 @@ class VectorField_PointCloud(_field_models.Field):
         )
 
 
+@dataclass(frozen=True)
+class RankTwoTensorField_PointCloud(_field_models.Field):
+    """Point-cloud rank-2 tensor field: `num_ranks == 2`, `num_comps == 9`, `num_sdims == 1`."""
+
+    fdata: _field_data.Rank2TensorData_PointCloud
+    domain: domain_models.PointCloudDomain_3D
+
+    def __post_init__(
+        self,
+    ) -> None:
+        super().__post_init__()
+        _field_data.ensure_pointcloud_r2tdata(
+            r2tdata_pointcloud=self.fdata,
+            param_name="<r2tfield_pointcloud.fdata>",
+        )
+
+    @classmethod
+    def from_pointcloud_r2tarray(
+        cls,
+        *,
+        r2tarray_pointcloud: NDArray[Any],
+        point_cloud_domain: domain_models.PointCloudDomain_3D,
+        field_name: str,
+        latex_label: str,
+        sim_time: float | None = None,
+    ) -> Self:
+        """Construct a point-cloud rank-2 tensor field from a (3, 3, num_cells) ndarray."""
+        r2tdata_pointcloud = _field_data.Rank2TensorData_PointCloud(
+            farray=r2tarray_pointcloud,
+            param_name="<r2tdata_pointcloud>",
+        )
+        return cls(
+            fdata=r2tdata_pointcloud,
+            domain=point_cloud_domain,
+            field_name=field_name,
+            latex_label=latex_label,
+            sim_time=sim_time,
+        )
+
+
 ##
 ## === POINT-CLOUD FIELD VALIDATION
 ##
@@ -127,6 +167,18 @@ def ensure_pointcloud_vfield(
         param=vfield_pointcloud,
         param_name=param_name,
         valid_types=VectorField_PointCloud,
+    )
+
+
+def ensure_pointcloud_r2tfield(
+    r2tfield_pointcloud: RankTwoTensorField_PointCloud,
+    *,
+    param_name: str = "<r2tfield_pointcloud>",
+) -> None:
+    validate_types.ensure_type(
+        param=r2tfield_pointcloud,
+        param_name=param_name,
+        valid_types=RankTwoTensorField_PointCloud,
     )
 
 
@@ -159,6 +211,19 @@ def extract_pointcloud_varray(
         param_name=param_name,
     )
     return vfield_pointcloud.fdata.farray
+
+
+def extract_pointcloud_r2tarray(
+    r2tfield_pointcloud: RankTwoTensorField_PointCloud,
+    *,
+    param_name: str = "<r2tfield_pointcloud>",
+) -> NDArray[Any]:
+    """Return the underlying (3, 3, num_cells) ndarray for a point-cloud rank-2 tensor field."""
+    ensure_pointcloud_r2tfield(
+        r2tfield_pointcloud=r2tfield_pointcloud,
+        param_name=param_name,
+    )
+    return r2tfield_pointcloud.fdata.farray
 
 
 ## } MODULE
