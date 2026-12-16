@@ -267,7 +267,6 @@ def _place_colorbar_label_and_ticks(
             )
             axis.set_label_position(colorbar_side)  # pyright: ignore[reportArgumentType]
         axis.set_ticks_position(colorbar_side)  # pyright: ignore[reportArgumentType]
-        axis.label.set_verticalalignment("center")
     elif colorbar_side in (_Side.Top, _Side.Bottom):
         axis = colorbar.ax.xaxis
         if label:
@@ -277,6 +276,8 @@ def _place_colorbar_label_and_ticks(
                 labelpad=label_gap_pt,
             )
             axis.set_label_position(colorbar_side)  # pyright: ignore[reportArgumentType]
+            if colorbar_side == _Side.Top:
+                axis.label.set_verticalalignment("bottom")
         axis.set_ticks_position(colorbar_side)  # pyright: ignore[reportArgumentType]
     else:
         raise ValueError(
