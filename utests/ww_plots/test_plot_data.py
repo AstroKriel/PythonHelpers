@@ -14,6 +14,7 @@ from matplotlib import pyplot as mpl_pyplot
 from numpy.typing import NDArray
 
 ## local
+from jormi.ww_arrays import estimate_distributions
 from jormi.ww_plots import manage_figure, plot_data
 from jormi.ww_types import bounds_types
 
@@ -184,6 +185,90 @@ class TestInferredColorbarBounds(unittest.TestCase):
         min_value, max_value = self._draw_and_get_value_bounds(array_2d=array_2d)
         self.assertAlmostEqual(min_value, 0.99)
         self.assertAlmostEqual(max_value, 10.1)
+
+
+class TestPlotPDF(unittest.TestCase):
+
+    def tearDown(
+        self,
+    ):
+        mpl_pyplot.close("all")
+
+    def _draw_step_segments(
+        self,
+        *,
+        estimated_pdf: estimate_distributions.EstimatedPDF,
+    ) -> list[NDArray[numpy.float64]]:
+        _, panel = manage_figure.create_figure()
+        step_patch = plot_data.plot_pdf(
+            panel=panel,
+            estimated_pdf=estimated_pdf,
+        )
+        step_polygons = step_patch.get_path().to_polygons(closed_only=False)
+        return [numpy.asarray(_polygon, dtype=numpy.float64) for _polygon in step_polygons]
+
+    def test_outline_starts_and_ends_at_the_data(
+        self,
+    ):
+        estimated_pdf = estimate_distributions.EstimatedPDF(
+            bin_centers=numpy.array([0.0, 1.0, 2.0]),
+            densities=numpy.array([0.2, 0.5, 0.3]),
+        )
+        step_segments = self._draw_step_segments(estimated_pdf=estimated_pdf)
+        self.assertEqual(
+            len(step_segments),
+            1,
+        )
+        step_vertices = step_segments[0]
+        numpy.testing.assert_allclose(
+            step_vertices[0],
+            [-0.5, numpy.log10(0.2)],
+        )
+        numpy.testing.assert_allclose(
+            step_vertices[-1],
+            [2.5, numpy.log10(0.3)],
+        )
+
+    def test_each_step_spans_its_bin_edges(
+        self,
+    ):
+        estimated_pdf = estimate_distributions.EstimatedPDF(
+            bin_centers=numpy.array([0.0, 1.0, 2.0]),
+            densities=numpy.array([0.2, 0.5, 0.3]),
+        )
+        step_vertices = self._draw_step_segments(estimated_pdf=estimated_pdf)[0]
+        for bin_index, log10_density in enumerate(estimated_pdf.log10_densities):
+            vertex_is_on_step = numpy.isclose(step_vertices[:, 1], log10_density)
+            step_x_values = step_vertices[vertex_is_on_step, 0]
+            numpy.testing.assert_allclose(
+                [step_x_values.min(), step_x_values.max()],
+                estimated_pdf.bin_edges[bin_index:bin_index + 2],
+            )
+
+    def test_empty_bin_leaves_a_gap(
+        self,
+    ):
+        estimated_pdf = estimate_distributions.EstimatedPDF(
+            bin_centers=numpy.array([0.0, 1.0, 2.0, 3.0]),
+            densities=numpy.array([0.4, 0.0, 0.3, 0.3]),
+        )
+        step_segments = self._draw_step_segments(estimated_pdf=estimated_pdf)
+        self.assertEqual(
+            len(step_segments),
+            2,
+        )
+        for step_vertices in step_segments:
+            self.assertTrue(numpy.all(numpy.isfinite(step_vertices)))
+
+    def test_rejects_anything_but_an_estimated_pdf(
+        self,
+    ):
+        _, panel = manage_figure.create_figure()
+        with self.assertRaises(TypeError):
+            plot_data.plot_pdf(
+                panel=panel,
+                estimated_pdf=numpy.array([0.2, 0.5, 0.3]),  # pyright: ignore[reportArgumentType]
+            )
 
 
 ## } U-TEST

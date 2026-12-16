@@ -12,11 +12,14 @@ from dataclasses import dataclass
 ## third-party
 import numpy
 
+from matplotlib import patches as mpl_patches
 from numpy import typing as numpy_typing
 
 ## local
+from jormi.ww_arrays import estimate_distributions
 from jormi.ww_plots import (
     add_color,
+    annotate_panel,
     color_palettes,
     manage_figure,
     style_figure,
@@ -443,6 +446,49 @@ def plot_2d_contours(
         array_axes=array_axes,
     )
     return contour_obj
+
+
+##
+## === 1D DATA
+##
+
+
+def plot_pdf(
+    *,
+    panel: manage_figure.Panel,
+    estimated_pdf: estimate_distributions.EstimatedPDF,
+    color: annotate_panel.ColorType | None = None,
+    linewidth_pt: float | None = None,
+    linestyle: str = "-",
+    label: str | None = None,
+    figure_params: style_figure.FigureParams | None = None,
+) -> mpl_patches.StepPatch:
+    """
+    Draw the log10 density of `estimated_pdf` as one flat step across each bin, so the binning stays visible.
+
+    Each step spans its bin edges, centred on its bin centre. An empty bin leaves a gap, and the
+    curve never closes down to a baseline. `linewidth_pt` defaults to the width the active style
+    draws data at.
+    """
+    if figure_params is None:
+        figure_params = style_figure.get_figure_params()
+    if linewidth_pt is None:
+        linewidth_pt = figure_params.artist_params.line_width_pt
+    validate_types.ensure_type(
+        param=estimated_pdf,
+        valid_types=estimate_distributions.EstimatedPDF,
+        param_name="estimated_pdf",
+    )
+    step_patch = panel.stairs(
+        estimated_pdf.log10_densities,
+        estimated_pdf.bin_edges,
+        baseline=None,
+        color=color,
+        linewidth=linewidth_pt,
+        linestyle=linestyle,
+        label=label,
+    )
+    return step_patch
 
 
 ## } MODULE
