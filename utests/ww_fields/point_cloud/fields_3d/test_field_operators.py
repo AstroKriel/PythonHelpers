@@ -14,8 +14,11 @@ from numpy.typing import NDArray
 
 ## local
 from jormi.ww_arrays.point_cloud.farrays_3d import farray_operators
-from jormi.ww_fields import _domain_models
-from jormi.ww_fields.point_cloud.fields_3d import field_models, field_operators
+from jormi.ww_fields.point_cloud.fields_3d import (
+    domain_models,
+    field_models,
+    field_operators,
+)
 from jormi.ww_types import bounds_types
 
 ##
@@ -33,15 +36,14 @@ _DOMAIN_BOUNDS = (_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS)
 def _make_point_cloud_domain(
     *,
     periodicity: tuple[bool, bool, bool],
-) -> _domain_models.PointCloudDomain:
+) -> domain_models.PointCloudDomain_3D:
     rng = numpy.random.default_rng(seed=0)
     positions = rng.uniform(
         0.0,
         1.0,
         size=(3, _NUM_CELLS),
     )
-    return _domain_models.PointCloudDomain(
-        num_sdims=3,
+    return domain_models.PointCloudDomain_3D(
         periodicity=periodicity,
         domain_bounds=_DOMAIN_BOUNDS,
         positions=positions,
@@ -50,7 +52,7 @@ def _make_point_cloud_domain(
 
 def _make_sfield(
     *,
-    point_cloud_domain: _domain_models.PointCloudDomain,
+    point_cloud_domain: domain_models.PointCloudDomain_3D,
     sarray_pointcloud: NDArray[Any],
     sim_time: float | None = None,
 ) -> field_models.ScalarField_PointCloud:

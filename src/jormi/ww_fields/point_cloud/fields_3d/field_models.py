@@ -12,8 +12,8 @@ from typing import Any, Self
 from numpy.typing import NDArray
 
 ## local
-from jormi.ww_fields import _domain_models, _field_models
-from jormi.ww_fields.point_cloud.fields_3d import _field_data
+from jormi.ww_fields import _field_models
+from jormi.ww_fields.point_cloud.fields_3d import _field_data, domain_models
 from jormi.ww_validation import validate_types
 
 ##
@@ -26,7 +26,7 @@ class ScalarField_PointCloud(_field_models.Field):
     """Point-cloud scalar field: `num_ranks == 0`, `num_comps == 1`, `num_sdims == 1`."""
 
     fdata: _field_data.ScalarFieldData_PointCloud
-    domain: _domain_models.PointCloudDomain
+    domain: domain_models.PointCloudDomain_3D
 
     def __post_init__(
         self,
@@ -42,7 +42,7 @@ class ScalarField_PointCloud(_field_models.Field):
         cls,
         *,
         sarray_pointcloud: NDArray[Any],
-        point_cloud_domain: _domain_models.PointCloudDomain,
+        point_cloud_domain: domain_models.PointCloudDomain_3D,
         field_name: str,
         latex_label: str,
         sim_time: float | None = None,
@@ -66,7 +66,7 @@ class VectorField_PointCloud(_field_models.Field):
     """Point-cloud vector field: `num_ranks == 1`, `num_comps == 3`, `num_sdims == 1`."""
 
     fdata: _field_data.VectorFieldData_PointCloud
-    domain: _domain_models.PointCloudDomain
+    domain: domain_models.PointCloudDomain_3D
 
     def __post_init__(
         self,
@@ -82,7 +82,7 @@ class VectorField_PointCloud(_field_models.Field):
         cls,
         *,
         varray_pointcloud: NDArray[Any],
-        point_cloud_domain: _domain_models.PointCloudDomain,
+        point_cloud_domain: domain_models.PointCloudDomain_3D,
         field_name: str,
         latex_label: str,
         sim_time: float | None = None,
