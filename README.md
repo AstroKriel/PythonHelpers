@@ -1,4 +1,4 @@
-# PythonHelpers (Jormi; the World Serpent)
+# PythonHelpers (`jormi`; the World Serpent)
 
 `jormi` (short for Jormungandr) is a utility library for computing all kinds of MHD turbulence related statistics, including:
 - vector field decompositions (e.g., Helmholtz and Frenet-Serret basis)
@@ -8,7 +8,7 @@
 
 as well as providing general utilities for fitting data series, managing figures, type-safe I/O, and runtime type checking. It serves as a base layer for many of my simulation-specific libraries that add interfaces on top.
 
-## Getting setup
+## Getting set up
 
 `jormi` is typically used as a submodule within the [Asgard](https://github.com/AstroKriel/Asgard) project. You can, however, clone this repository directly for standalone development:
 
@@ -24,7 +24,7 @@ To make `jormi` importable from other projects, install it in editable mode:
 uv pip install -e .
 ```
 
-## Run test suites
+## Running the test suite
 
 Run the suite of unit tests:
 
@@ -38,7 +38,7 @@ Run the suite of validation tests:
 uv run vtests/run_all.py
 ```
 
-## File structure
+## Project layout
 
 ```text
 jormi/
