@@ -26,7 +26,7 @@ dependencies = [
 
 ## huginn is pinned to a commit until its first tagged release
 [tool.uv.sources]
-huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "a945ffb858b47415d7328f60ecab85616bd423a8" }
+huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "f0fdfbd84efe207372daf4c6d32b98b4e7a3e9b1" }
 
 ##
 ## === BUILD SYSTEM
