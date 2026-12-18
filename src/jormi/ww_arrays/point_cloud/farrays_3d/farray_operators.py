@@ -48,16 +48,16 @@ class WLSGradient:
         part of the linear gradient that comes from the curvature of the field; for a field with
         constant second derivatives it is the exact error.
 
-    - `unresolved_fraction`:
-        Per cell and field component, the fraction of the weighted squared differences to the
-        neighbours that the quadratic fit leaves unexplained: near 0 where the field is smooth
-        over the stencil, large where it changes within it (a jump, noise). Where it is large,
-        `estimated_error` is not reliable either.
+    - `unexplained_fraction`:
+        Per cell and field component, the share of the weighted squared differences to the
+        neighbours that the quadratic fit leaves unexplained (`1 - R^2` about the cell value):
+        near 0 where the field is smooth over the stencil, large where it changes within it
+        (a jump, noise). Where it is large, `estimated_error` is not reliable either.
     """
 
     gradient: NDArray[numpy.float64]
     estimated_error: NDArray[numpy.float64]
-    unresolved_fraction: NDArray[numpy.float64]
+    unexplained_fraction: NDArray[numpy.float64]
 
 ##
 ## === HELPER FUNCTIONS
@@ -144,6 +144,78 @@ def _compute_quadratic_basis(
     return quadratic_basis
 
 
+def _fit_linear_models(
+    *,
+    weights: NDArray[numpy.float64],
+    displacements: NDArray[numpy.float64],
+    value_differences: NDArray[numpy.float64],
+) -> NDArray[numpy.float64]:
+    """
+    Gradient `g` minimising `sum_k w_k (g . dx_k - (f_k - f_0))^2`: the plane through the cell
+    value that best matches its neighbours. Shapes as in `_fit_chunk`; returns (cells, 3, comps).
+    """
+    ## normal equations M_ij = sum_k w_k dx_ki dx_kj; shape (cells, 3, 3)
+    normal_matrix = numpy.einsum("nk,nki,nkj->nij", weights, displacements, displacements)
+    ## right-hand side sum_k w_k dx_ki (f_k - f_0); shape (cells, 3, comps)
+    right_side = numpy.einsum("nk,nki,nkm->nim", weights, displacements, value_differences)
+    linear_gradient = numpy.linalg.solve(normal_matrix, right_side)
+    return linear_gradient
+
+
+def _fit_quadratic_models(
+    *,
+    weights: NDArray[numpy.float64],
+    displacements: NDArray[numpy.float64],
+    value_differences: NDArray[numpy.float64],
+) -> tuple[NDArray[numpy.float64], NDArray[numpy.float64]]:
+    """
+    The same fit with the 6 second-derivative terms added. Shapes as in `_fit_chunk`; returns the
+    gradient (cells, 3, comps) and the value differences the fit predicts (cells, k, comps).
+    """
+    ## the fit works in units of each stencil size, so its linear and quadratic columns are of
+    ## similar size and the solve stays well conditioned
+    distances = numpy.linalg.norm(displacements, axis=-1)
+    stencil_sizes = numpy.mean(distances, axis=1)
+    scaled_displacements = displacements / stencil_sizes[:, numpy.newaxis, numpy.newaxis]
+    quadratic_basis = _compute_quadratic_basis(scaled_displacements)
+    num_terms = quadratic_basis.shape[-1]
+    normal_matrix = numpy.einsum("nk,nki,nkj->nij", weights, quadratic_basis, quadratic_basis)
+    matrix_traces = numpy.trace(normal_matrix, axis1=1, axis2=2)
+    ridges = _QUADRATIC_RIDGE * matrix_traces / num_terms
+    normal_matrix = normal_matrix + ridges[:, numpy.newaxis, numpy.newaxis] * numpy.eye(num_terms)
+    right_side = numpy.einsum("nk,nki,nkm->nim", weights, quadratic_basis, value_differences)
+    quadratic_coefficients = numpy.linalg.solve(normal_matrix, right_side)
+    quadratic_gradient = quadratic_coefficients[:, :3, :] / stencil_sizes[:, numpy.newaxis, numpy.newaxis]
+    fitted_differences = numpy.einsum("nki,nim->nkm", quadratic_basis, quadratic_coefficients)
+    return quadratic_gradient, fitted_differences
+
+
+def _compute_unexplained_fractions(
+    *,
+    weights: NDArray[numpy.float64],
+    value_differences: NDArray[numpy.float64],
+    fitted_differences: NDArray[numpy.float64],
+) -> NDArray[numpy.float64]:
+    """
+    Share of the variation across the stencil that the quadratic fit leaves unexplained,
+    `1 - R^2` measured about the cell value; shape (cells, comps). 0 when no neighbour differs
+    from the cell.
+    """
+    ## how much the neighbours differ from the cell
+    total_variations = numpy.einsum("nk,nkm->nm", weights, value_differences**2)
+    ## how much of that the fit misses
+    residuals = value_differences - fitted_differences
+    unexplained_variations = numpy.einsum("nk,nkm->nm", weights, residuals**2)
+    variations_are_nonzero = (total_variations > 0.0)
+    unexplained_fractions = numpy.divide(
+        unexplained_variations,
+        total_variations,
+        out=numpy.zeros_like(unexplained_variations),
+        where=variations_are_nonzero,
+    )
+    return unexplained_fractions
+
+
 def _fit_chunk(
     *,
     weights: NDArray[numpy.float64],
@@ -154,40 +226,27 @@ def _fit_chunk(
     Linear and quadratic WLS fits for one chunk of cells.
 
     Shapes in: weights (cells, k), displacements (cells, k, 3), value_differences (cells, k, comps).
-    Returns the linear gradient and the quadratic gradient, each (cells, 3, comps), and the
-    unresolved fraction (cells, comps).
+    Returns the linear gradient, its estimated error, each (cells, 3, comps), and the unexplained
+    fraction (cells, comps).
     """
-    ## normal equations M_ij = sum_k w_k dx_ki dx_kj; shape (cells, 3, 3)
-    linear_matrix = numpy.einsum("nk,nki,nkj->nij", weights, displacements, displacements)
-    ## right-hand side sum_k w_k dx_ki (f_k - f_0); shape (cells, 3, comps)
-    linear_right_side = numpy.einsum("nk,nki,nkm->nim", weights, displacements, value_differences)
-    linear_gradient = numpy.linalg.solve(linear_matrix, linear_right_side)
-    ## the quadratic fit works in units of each stencil size, so its linear and quadratic
-    ## columns are of similar size and the solve stays well conditioned
-    distances = numpy.linalg.norm(displacements, axis=-1)
-    stencil_sizes = numpy.mean(distances, axis=1)
-    scaled_displacements = displacements / stencil_sizes[:, numpy.newaxis, numpy.newaxis]
-    quadratic_basis = _compute_quadratic_basis(scaled_displacements)
-    quadratic_matrix = numpy.einsum("nk,nki,nkj->nij", weights, quadratic_basis, quadratic_basis)
-    matrix_traces = numpy.trace(quadratic_matrix, axis1=1, axis2=2)
-    ridge = _QUADRATIC_RIDGE * matrix_traces / quadratic_basis.shape[-1]
-    quadratic_matrix = quadratic_matrix + ridge[:, numpy.newaxis, numpy.newaxis] * numpy.eye(quadratic_basis.shape[-1])
-    quadratic_right_side = numpy.einsum("nk,nki,nkm->nim", weights, quadratic_basis, value_differences)
-    quadratic_coefficients = numpy.linalg.solve(quadratic_matrix, quadratic_right_side)
-    quadratic_gradient = quadratic_coefficients[:, :3, :] / stencil_sizes[:, numpy.newaxis, numpy.newaxis]
-    ## unresolved fraction: weighted squared residuals over weighted squared differences
-    fitted_differences = numpy.einsum("nki,nim->nkm", quadratic_basis, quadratic_coefficients)
-    residuals = value_differences - fitted_differences
-    residual_sums = numpy.einsum("nk,nkm->nm", weights, residuals**2)
-    difference_sums = numpy.einsum("nk,nkm->nm", weights, value_differences**2)
-    differences_are_nonzero = (difference_sums > 0.0)
-    unresolved_fraction = numpy.divide(
-        residual_sums,
-        difference_sums,
-        out=numpy.zeros_like(residual_sums),
-        where=differences_are_nonzero,
+    linear_gradient = _fit_linear_models(
+        weights=weights,
+        displacements=displacements,
+        value_differences=value_differences,
     )
-    return linear_gradient, quadratic_gradient, unresolved_fraction
+    quadratic_gradient, fitted_differences = _fit_quadratic_models(
+        weights=weights,
+        displacements=displacements,
+        value_differences=value_differences,
+    )
+    ## the quadratic fit absorbs the curvature that biases the linear one
+    estimated_error = linear_gradient - quadratic_gradient
+    unexplained_fractions = _compute_unexplained_fractions(
+        weights=weights,
+        value_differences=value_differences,
+        fitted_differences=fitted_differences,
+    )
+    return linear_gradient, estimated_error, unexplained_fractions
 
 
 def _solve_wls_gradients(
@@ -203,7 +262,7 @@ def _solve_wls_gradients(
 
     `farray_by_comp` has shape (num_comps, num_cells). The gradient and its estimated error have
     shape (num_comps, 3, num_cells), with `gradient[comp_j, grad_i, cell] = d_i f_j`; the
-    unresolved fraction has shape (num_comps, num_cells).
+    unexplained fraction has shape (num_comps, num_cells).
     """
     _ensure_valid_wls_inputs(
         neighbor_search=neighbor_search,
@@ -221,9 +280,9 @@ def _solve_wls_gradients(
     ## inverse-distance weights; shape (num_cells, k)
     floored_distances = numpy.maximum(neighbor_distances, _DISTANCE_EPSILON)
     weights = numpy.asarray(1.0 / floored_distances**weight_power, dtype=numpy.float64)
-    linear_gradient_by_cell = numpy.empty((num_cells, 3, num_comps))
-    quadratic_gradient_by_cell = numpy.empty((num_cells, 3, num_comps))
-    unresolved_fraction_by_cell = numpy.empty((num_cells, num_comps))
+    gradient_by_cell = numpy.empty((num_cells, 3, num_comps))
+    estimated_error_by_cell = numpy.empty((num_cells, 3, num_comps))
+    unexplained_fraction_by_cell = numpy.empty((num_cells, num_comps))
     for chunk_start in range(0, num_cells, _CELLS_PER_CHUNK):
         chunk = slice(chunk_start, min(chunk_start + _CELLS_PER_CHUNK, num_cells))
         chunk_neighbor_indices = neighbor_indices[chunk]
@@ -235,21 +294,21 @@ def _solve_wls_gradients(
         ).astype(numpy.float64)
         ## value differences to each neighbour; shape (cells, k, num_comps)
         chunk_value_differences = values_by_cell[chunk_neighbor_indices] - values_by_cell[chunk, numpy.newaxis, :]
-        chunk_linear, chunk_quadratic, chunk_unresolved = _fit_chunk(
+        chunk_gradient, chunk_estimated_error, chunk_unexplained_fraction = _fit_chunk(
             weights=weights[chunk],
             displacements=chunk_displacements,
             value_differences=chunk_value_differences,
         )
-        linear_gradient_by_cell[chunk] = chunk_linear
-        quadratic_gradient_by_cell[chunk] = chunk_quadratic
-        unresolved_fraction_by_cell[chunk] = chunk_unresolved
-    gradient = numpy.ascontiguousarray(linear_gradient_by_cell.transpose(2, 1, 0))
-    estimated_error = numpy.ascontiguousarray((linear_gradient_by_cell - quadratic_gradient_by_cell).transpose(2, 1, 0))
-    unresolved_fraction = numpy.ascontiguousarray(unresolved_fraction_by_cell.T)
+        gradient_by_cell[chunk] = chunk_gradient
+        estimated_error_by_cell[chunk] = chunk_estimated_error
+        unexplained_fraction_by_cell[chunk] = chunk_unexplained_fraction
+    gradient = numpy.ascontiguousarray(gradient_by_cell.transpose(2, 1, 0))
+    estimated_error = numpy.ascontiguousarray(estimated_error_by_cell.transpose(2, 1, 0))
+    unexplained_fraction = numpy.ascontiguousarray(unexplained_fraction_by_cell.T)
     wls_gradient = WLSGradient(
         gradient=gradient,
         estimated_error=estimated_error,
-        unresolved_fraction=unresolved_fraction,
+        unexplained_fraction=unexplained_fraction,
     )
     return wls_gradient
 
@@ -274,7 +333,7 @@ def compute_sarray_grad(
     `1 / d^weight_power`. `neighbor_search` holds the cell positions and the domain they lie in;
     neighbours along a periodic axis are found across the boundary, and displacements to them
     take the short way round. `sarray_pointcloud` has shape (num_cells,). The returned gradient
-    and estimated error have shape (3, num_cells) with `gradient[i] = d_i f`; the unresolved
+    and estimated error have shape (3, num_cells) with `gradient[i] = d_i f`; the unexplained
     fraction has shape (num_cells,). A quadratic fit over the same neighbours gives the error
     estimate (see `WLSGradient`), so `k_neighbors` must be at least 10.
 
@@ -298,7 +357,7 @@ def compute_sarray_grad(
     wls_gradient = WLSGradient(
         gradient=wls_gradient_by_comp.gradient[0],
         estimated_error=wls_gradient_by_comp.estimated_error[0],
-        unresolved_fraction=wls_gradient_by_comp.unresolved_fraction[0],
+        unexplained_fraction=wls_gradient_by_comp.unexplained_fraction[0],
     )
     return wls_gradient
 
@@ -316,7 +375,7 @@ def compute_varray_grad(
 
     `varray_pointcloud` has shape (3, num_cells). The returned gradient and estimated error have
     shape (3, 3, num_cells) with `gradient[comp_j, grad_i] = d_i v_j`, matching the uniform-grid
-    `compute_varray_grad`; the unresolved fraction has shape (3, num_cells), one per component.
+    `compute_varray_grad`; the unexplained fraction has shape (3, num_cells), one per component.
     The fit, `neighbor_search` and `min_distances` are as in `compute_sarray_grad`.
     """
     validate_arrays.ensure_dims(

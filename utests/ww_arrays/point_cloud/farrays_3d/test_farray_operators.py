@@ -944,7 +944,7 @@ class TestGradientWLS_ErrorEstimate(unittest.TestCase):
             atol=1e-8,
         )
         self.assertLess(
-            float(numpy.max(wls_gradient.unresolved_fraction)),
+            float(numpy.max(wls_gradient.unexplained_fraction)),
             1e-12,
         )
 
@@ -966,7 +966,7 @@ class TestGradientWLS_ErrorEstimate(unittest.TestCase):
             atol=1e-9,
         )
 
-    def test_noise_reads_as_unresolved_and_a_smooth_field_does_not(
+    def test_noise_reads_as_unexplained_and_a_smooth_field_does_not(
         self,
     ) -> None:
         random_generator = numpy.random.default_rng(seed=12)
@@ -981,11 +981,11 @@ class TestGradientWLS_ErrorEstimate(unittest.TestCase):
             neighbor_search=self.neighbor_search,
         )
         self.assertGreater(
-            float(numpy.median(noise_wls_gradient.unresolved_fraction)),
+            float(numpy.median(noise_wls_gradient.unexplained_fraction)),
             0.3,
         )
         self.assertLess(
-            float(numpy.median(smooth_wls_gradient.unresolved_fraction)),
+            float(numpy.median(smooth_wls_gradient.unexplained_fraction)),
             0.01,
         )
 
@@ -1006,7 +1006,7 @@ class TestGradientWLS_ErrorEstimate(unittest.TestCase):
             (3, 3, 400),
         )
         self.assertEqual(
-            wls_gradient.unresolved_fraction.shape,
+            wls_gradient.unexplained_fraction.shape,
             (3, 400),
         )
 
@@ -1032,8 +1032,8 @@ class TestGradientWLS_ErrorEstimate(unittest.TestCase):
             whole_wls_gradient.estimated_error,
         )
         numpy.testing.assert_array_equal(
-            chunked_wls_gradient.unresolved_fraction,
-            whole_wls_gradient.unresolved_fraction,
+            chunked_wls_gradient.unexplained_fraction,
+            whole_wls_gradient.unexplained_fraction,
         )
 
     def test_exactly_coincident_cells_give_finite_results(
@@ -1051,7 +1051,7 @@ class TestGradientWLS_ErrorEstimate(unittest.TestCase):
         )
         self.assertTrue(bool(numpy.all(numpy.isfinite(wls_gradient.gradient))))
         self.assertTrue(bool(numpy.all(numpy.isfinite(wls_gradient.estimated_error))))
-        self.assertTrue(bool(numpy.all(numpy.isfinite(wls_gradient.unresolved_fraction))))
+        self.assertTrue(bool(numpy.all(numpy.isfinite(wls_gradient.unexplained_fraction))))
 
 
 ##
