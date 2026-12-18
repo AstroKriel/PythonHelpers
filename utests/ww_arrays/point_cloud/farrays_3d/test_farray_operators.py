@@ -6,6 +6,7 @@
 
 ## stdlib
 import unittest
+import unittest.mock
 
 ## third-party
 import numpy
@@ -898,6 +899,159 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
                 ),
                 min_distances=numpy.ones(29),
             )
+
+
+class TestGradientWLS_ErrorEstimate(unittest.TestCase):
+    """
+    The estimated error is the linear-fit gradient minus the quadratic-fit gradient. A quadratic
+    fit is exact for a quadratic field, so there the estimate equals the true error.
+    """
+
+    def setUp(
+        self,
+    ) -> None:
+        random_generator = numpy.random.default_rng(seed=11)
+        self.positions = _generate_scattered_positions(
+            num_points=400,
+            random_generator=random_generator,
+        )
+        self.neighbor_search = search_neighbors.NeighborSearch(
+            positions=self.positions,
+            periodicity=_OPEN_PERIODICITY,
+            domain_bounds=_UNIT_CUBE_BOUNDS,
+        )
+
+    def test_estimate_equals_true_error_for_quadratic_field(
+        self,
+    ) -> None:
+        second_derivatives = numpy.array([
+            [2.0, 0.5, -1.0],
+            [0.5, -3.0, 0.7],
+            [-1.0, 0.7, 1.5],
+        ])
+        coeffs = numpy.array([1.0, -2.0, 0.5])
+        values = 0.5 * numpy.einsum("in,ij,jn->n", self.positions, second_derivatives, self.positions)
+        values = values + coeffs @ self.positions
+        true_gradient = second_derivatives @ self.positions + coeffs[:, numpy.newaxis]
+        wls_gradient = farray_operators.compute_sarray_grad(
+            values,
+            neighbor_search=self.neighbor_search,
+        )
+        true_error = wls_gradient.gradient - true_gradient
+        numpy.testing.assert_allclose(
+            wls_gradient.estimated_error,
+            true_error,
+            atol=1e-8,
+        )
+        self.assertLess(
+            float(numpy.max(wls_gradient.unresolved_fraction)),
+            1e-12,
+        )
+
+    def test_linear_field_has_no_estimated_error(
+        self,
+    ) -> None:
+        values = _evaluate_linear_sarray(
+            positions=self.positions,
+            coeffs=numpy.array([3.0, -1.0, 2.0]),
+            offset=1.0,
+        )
+        wls_gradient = farray_operators.compute_sarray_grad(
+            values,
+            neighbor_search=self.neighbor_search,
+        )
+        numpy.testing.assert_allclose(
+            wls_gradient.estimated_error,
+            0.0,
+            atol=1e-9,
+        )
+
+    def test_noise_reads_as_unresolved_and_a_smooth_field_does_not(
+        self,
+    ) -> None:
+        random_generator = numpy.random.default_rng(seed=12)
+        noise_values = random_generator.normal(size=self.positions.shape[1])
+        smooth_values = numpy.sin(2.0 * self.positions[0])
+        noise_wls_gradient = farray_operators.compute_sarray_grad(
+            noise_values,
+            neighbor_search=self.neighbor_search,
+        )
+        smooth_wls_gradient = farray_operators.compute_sarray_grad(
+            smooth_values,
+            neighbor_search=self.neighbor_search,
+        )
+        self.assertGreater(
+            float(numpy.median(noise_wls_gradient.unresolved_fraction)),
+            0.3,
+        )
+        self.assertLess(
+            float(numpy.median(smooth_wls_gradient.unresolved_fraction)),
+            0.01,
+        )
+
+    def test_vector_result_shapes(
+        self,
+    ) -> None:
+        varray = numpy.stack([self.positions[1], self.positions[2]**2, self.positions[0]])
+        wls_gradient = farray_operators.compute_varray_grad(
+            varray,
+            neighbor_search=self.neighbor_search,
+        )
+        self.assertEqual(
+            wls_gradient.gradient.shape,
+            (3, 3, 400),
+        )
+        self.assertEqual(
+            wls_gradient.estimated_error.shape,
+            (3, 3, 400),
+        )
+        self.assertEqual(
+            wls_gradient.unresolved_fraction.shape,
+            (3, 400),
+        )
+
+    def test_fitting_in_chunks_does_not_change_the_result(
+        self,
+    ) -> None:
+        values = numpy.sin(3.0 * self.positions[0]) * numpy.cos(2.0 * self.positions[1])
+        whole_wls_gradient = farray_operators.compute_sarray_grad(
+            values,
+            neighbor_search=self.neighbor_search,
+        )
+        with unittest.mock.patch.object(farray_operators, "_CELLS_PER_CHUNK", 7):
+            chunked_wls_gradient = farray_operators.compute_sarray_grad(
+                values,
+                neighbor_search=self.neighbor_search,
+            )
+        numpy.testing.assert_array_equal(
+            chunked_wls_gradient.gradient,
+            whole_wls_gradient.gradient,
+        )
+        numpy.testing.assert_array_equal(
+            chunked_wls_gradient.estimated_error,
+            whole_wls_gradient.estimated_error,
+        )
+        numpy.testing.assert_array_equal(
+            chunked_wls_gradient.unresolved_fraction,
+            whole_wls_gradient.unresolved_fraction,
+        )
+
+    def test_exactly_coincident_cells_give_finite_results(
+        self,
+    ) -> None:
+        positions = numpy.concatenate([self.positions, self.positions[:, :1]], axis=1)
+        values = numpy.sin(2.0 * positions[0])
+        wls_gradient = farray_operators.compute_sarray_grad(
+            values,
+            neighbor_search=search_neighbors.NeighborSearch(
+                positions=positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
+            ),
+        )
+        self.assertTrue(bool(numpy.all(numpy.isfinite(wls_gradient.gradient))))
+        self.assertTrue(bool(numpy.all(numpy.isfinite(wls_gradient.estimated_error))))
+        self.assertTrue(bool(numpy.all(numpy.isfinite(wls_gradient.unresolved_fraction))))
 
 
 ##

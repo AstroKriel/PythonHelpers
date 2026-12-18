@@ -79,6 +79,28 @@ class TestNeighborSearch_Periodicity(unittest.TestCase):
             atol=1e-12,
         )
 
+    def test_displacements_for_a_subset_of_points_match_the_full_rows(
+        self,
+    ):
+        random_generator = numpy.random.default_rng(seed=3)
+        positions = random_generator.uniform(0.0, 1.0, size=(3, 60))
+        neighbor_search = search_neighbors.NeighborSearch(
+            positions=positions,
+            periodicity=(True, False, True),
+            domain_bounds=_UNIT_CUBE_BOUNDS,
+        )
+        _, neighbor_indices = neighbor_search.query_own_neighbors(num_neighbors=5)
+        all_displacements = neighbor_search.compute_displacements_to_neighbors(neighbor_indices=neighbor_indices)
+        point_indices = numpy.arange(20, 35)
+        subset_displacements = neighbor_search.compute_displacements_to_neighbors(
+            neighbor_indices=neighbor_indices[point_indices],
+            point_indices=point_indices,
+        )
+        numpy.testing.assert_array_equal(
+            subset_displacements,
+            all_displacements[point_indices],
+        )
+
     def test_query_finds_the_point_across_the_face(
         self,
     ):
