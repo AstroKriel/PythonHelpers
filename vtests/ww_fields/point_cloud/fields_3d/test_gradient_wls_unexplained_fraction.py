@@ -35,14 +35,14 @@ class MeasuredCloud:
     num_points: int
     positions: NDArray[numpy.float64]
     stencil_crosses_jump: NDArray[numpy.bool_]
-    unresolved_fractions: NDArray[numpy.float64]
+    unexplained_fractions: NDArray[numpy.float64]
     true_errors: NDArray[numpy.float64]
     estimated_errors: NDArray[numpy.float64]
 
 
 @dataclass(frozen=True)
 class FlaggedFractions:
-    log10_resolution: float
+    log10_spacing: float
     crossing_flagged: float
     clear_flagged: float
 
@@ -82,13 +82,13 @@ def evaluate_jump_field(
 ##
 
 
-class TestGradientWLSUnresolvedFraction:
+class TestGradientWLSUnexplainedFraction:
     """
-    The error estimate assumes the field is smooth over each stencil. The unresolved fraction
-    says where it is not: the fraction of the weighted squared differences to the neighbours
-    that a quadratic fit leaves unexplained. This test adds jumps to a smooth field and asks
-    whether a single threshold on that fraction marks exactly the points whose neighbours span
-    a jump, at every resolution. There the error estimate fails, so those points need the flag.
+    The error estimate assumes the field is smooth over each stencil. The unexplained fraction
+    says where it is not: the share of the weighted squared differences to the neighbours that
+    a quadratic fit leaves unexplained. This test adds jumps to a smooth field and asks whether
+    a single threshold on that share marks exactly the points whose neighbours span a jump, at
+    every point spacing `h = (V / N)^(1/3)`. There the error estimate fails, so those points need the flag.
     """
 
     def __init__(
@@ -98,7 +98,7 @@ class TestGradientWLSUnresolvedFraction:
         self.k_neighbors: int = 20
         self.box_length: float = 2.0 * numpy.pi
         self.num_points_to_test: list[int] = [8_000, 32_000, 128_000]
-        self.unresolved_threshold: float = 0.01
+        self.unexplained_threshold: float = 0.01
         ## log10 of zero is undefined; fractions below this floor are drawn at it
         self.log10_fraction_floor: float = -8.0
         self.num_fraction_bins: int = 40
@@ -108,7 +108,7 @@ class TestGradientWLSUnresolvedFraction:
         self.max_shown_points: int = 5_000
         self.crossing_color: str = "orangered"
         self.clear_color: str = "#3176c6"
-        ## pass criteria at every resolution
+        ## pass criteria at every point spacing
         self.min_crossing_flagged: float = 0.99
         self.max_clear_flagged: float = 0.001
 
@@ -155,7 +155,7 @@ class TestGradientWLSUnresolvedFraction:
         )
         manage_figure.save_and_close_figure(
             figure=figure,
-            figure_path=Path(__file__).parent / "gradient_wls_unresolved_fraction.png",
+            figure_path=Path(__file__).parent / "gradient_wls_unexplained_fraction.png",
         )
         self._check_results(flagged_fractions=flagged_fractions)
 
@@ -177,7 +177,7 @@ class TestGradientWLSUnresolvedFraction:
             num_points=neighbor_search.num_points,
             positions=numpy.asarray(neighbor_search.positions, dtype=numpy.float64),
             stencil_crosses_jump=stencil_crosses_jump,
-            unresolved_fractions=wls_gradient.unresolved_fraction,
+            unexplained_fractions=wls_gradient.unexplained_fraction,
             true_errors=wls_gradient.gradient - smooth_gradient,
             estimated_errors=wls_gradient.estimated_error,
         )
@@ -187,10 +187,10 @@ class TestGradientWLSUnresolvedFraction:
         self,
         measured_cloud: MeasuredCloud,
     ) -> FlaggedFractions:
-        is_flagged = (measured_cloud.unresolved_fractions > self.unresolved_threshold)
+        is_flagged = (measured_cloud.unexplained_fractions > self.unexplained_threshold)
         crosses = measured_cloud.stencil_crosses_jump
         flagged_fractions = FlaggedFractions(
-            log10_resolution=float(numpy.log10(measured_cloud.num_points**(1.0 / 3.0) / self.box_length)),
+            log10_spacing=float(numpy.log10(self.box_length / measured_cloud.num_points**(1.0 / 3.0))),
             crossing_flagged=float(numpy.mean(is_flagged[crosses])),
             clear_flagged=float(numpy.mean(is_flagged[~crosses])),
         )
@@ -198,9 +198,9 @@ class TestGradientWLSUnresolvedFraction:
 
     def _compute_log10_fractions(
         self,
-        unresolved_fractions: NDArray[Any],
+        unexplained_fractions: NDArray[Any],
     ) -> NDArray[numpy.float64]:
-        floored_fractions = numpy.maximum(unresolved_fractions, 10.0**self.log10_fraction_floor)
+        floored_fractions = numpy.maximum(unexplained_fractions, 10.0**self.log10_fraction_floor)
         log10_fractions = numpy.log10(floored_fractions)
         return log10_fractions
 
@@ -210,10 +210,10 @@ class TestGradientWLSUnresolvedFraction:
         panel: manage_figure.Panel,
         measured_cloud: MeasuredCloud,
     ) -> None:
-        """Unresolved fraction in a thin slab; the jumps run along `x_0 = 0` and `x_0 = pi`."""
+        """Unexplained fraction in a thin slab; the jumps run along `x_0 = 0` and `x_0 = pi`."""
         x0_positions, x1_positions, x2_positions = measured_cloud.positions
         is_in_slab = (numpy.abs(x2_positions - 0.5 * self.box_length) < self.slab_half_width)
-        log10_fractions = self._compute_log10_fractions(measured_cloud.unresolved_fractions[is_in_slab])
+        log10_fractions = self._compute_log10_fractions(measured_cloud.unexplained_fractions[is_in_slab])
         palette = add_color.make_palette(
             config=add_color.SequentialPaletteConfig(palette_name="cmr.arctic"),
             value_bounds=bounds_types.StrictlyIncreasingBounds(lower=-6.0, upper=0.0),
@@ -230,7 +230,7 @@ class TestGradientWLSUnresolvedFraction:
         add_color.add_inset_colorbar(
             panel=panel,
             palette=palette,
-            label=r"$\log_{10}(\mathrm{unresolved\ fraction})$",
+            label=r"$\log_{10}(\mathrm{unexplained\ fraction})$",
             colorbar_corner=box_positions.Positions.Corner.BottomLeft,
             colorbar_length_fraction=0.75,
             box_alpha=0.8,
@@ -250,10 +250,10 @@ class TestGradientWLSUnresolvedFraction:
         panel: manage_figure.Panel,
         measured_cloud: MeasuredCloud,
     ) -> None:
-        """Distribution of the unresolved fraction for points whose stencil spans a jump and for the rest."""
+        """Distribution of the unexplained fraction for points whose stencil spans a jump and for the rest."""
         crosses = measured_cloud.stencil_crosses_jump
         for is_selected, color in [(crosses, self.crossing_color), (~crosses, self.clear_color)]:
-            log10_fractions = self._compute_log10_fractions(measured_cloud.unresolved_fractions[is_selected])
+            log10_fractions = self._compute_log10_fractions(measured_cloud.unexplained_fractions[is_selected])
             estimated_pdf = estimate_distributions.estimate_pdf(
                 values=log10_fractions,
                 num_bins=self.num_fraction_bins,
@@ -263,9 +263,9 @@ class TestGradientWLSUnresolvedFraction:
                 estimated_pdf=estimated_pdf,
                 color=color,
             )
-        panel.axvline(numpy.log10(self.unresolved_threshold), color="black", linestyle="--")
-        panel.set_xlabel(r"$\log_{10}(\mathrm{unresolved\ fraction})$")
-        panel.set_ylabel(r"$\log_{10}\big(p[\log_{10}(\mathrm{unresolved\ fraction})]\big)$")
+        panel.axvline(numpy.log10(self.unexplained_threshold), color="black", linestyle="--")
+        panel.set_xlabel(r"$\log_{10}(\mathrm{unexplained\ fraction})$")
+        panel.set_ylabel(r"$\log_{10}\big(p[\log_{10}(\mathrm{unexplained\ fraction})]\big)$")
         manage_figure.place_axis_labels(
             panel=panel,
             x_label_side=box_positions.Positions.Side.Top,
@@ -279,16 +279,16 @@ class TestGradientWLSUnresolvedFraction:
         flagged_fractions: list[FlaggedFractions],
     ) -> None:
         """Share of each group above the threshold: all of the points that span a jump, none of the rest."""
-        log10_resolutions = [_fractions.log10_resolution for _fractions in flagged_fractions]
+        log10_spacings = [_fractions.log10_spacing for _fractions in flagged_fractions]
         panel.scatter(
-            x=log10_resolutions,
+            x=log10_spacings,
             y=[_fractions.crossing_flagged for _fractions in flagged_fractions],
             c=[self.crossing_color],
             marker="o",
             edgecolors="black",
         )
         panel.scatter(
-            x=log10_resolutions,
+            x=log10_spacings,
             y=[_fractions.clear_flagged for _fractions in flagged_fractions],
             c=[self.clear_color],
             marker="s",
@@ -303,8 +303,8 @@ class TestGradientWLSUnresolvedFraction:
             anchor_point_fraction=(0.05, 0.5),
             anchor_at_corner=box_positions.Positions.Edge.Left,
         )
-        panel.set_xlabel(r"$\log_{10}(n^{1/3})$")
-        panel.set_ylabel(rf"share above ${self.unresolved_threshold:g}$")
+        panel.set_xlabel(r"$\log_{10}(h)$")
+        panel.set_ylabel(rf"share above ${self.unexplained_threshold:g}$")
 
     def _plot_point_errors(
         self,
@@ -364,7 +364,7 @@ class TestGradientWLSUnresolvedFraction:
         assert crossing_are_flagged, f"points whose stencil spans a jump are missed; {summary_items}."
         assert clear_are_not_flagged, f"points clear of jumps are flagged; {summary_items}."
         manage_log.log_outcome(
-            "Gradient WLS unresolved fraction: all checks passed.",
+            "Gradient WLS unexplained fraction: all checks passed.",
             status=manage_log.OutcomeStatus.SUCCESS,
             items=summary_items,
         )
@@ -376,7 +376,7 @@ class TestGradientWLSUnresolvedFraction:
 
 if __name__ == "__main__":
     style_figure.set_figure_params()
-    test = TestGradientWLSUnresolvedFraction()
+    test = TestGradientWLSUnexplainedFraction()
     test.run()
 
 ## } V-TEST

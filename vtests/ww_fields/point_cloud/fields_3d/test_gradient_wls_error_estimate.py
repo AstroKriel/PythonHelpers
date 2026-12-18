@@ -17,7 +17,7 @@ from numpy.typing import NDArray
 from huginn import manage_log
 
 ## local
-from jormi.ww_arrays.point_cloud import search_neighbors
+from jormi.ww_arrays.point_cloud import measure_stencils, search_neighbors
 from jormi.ww_arrays.point_cloud.farrays_3d import farray_operators
 from jormi.ww_plots import annotate_panel, manage_figure, style_figure
 from jormi.ww_types import bounds_types, box_positions
@@ -29,11 +29,11 @@ from jormi.ww_types import bounds_types, box_positions
 
 @dataclass(frozen=True)
 class ScoredErrors:
-    """True and estimated gradient errors of the scored points of one cloud, with their local resolution."""
+    """True and estimated gradient errors of the scored points of one cloud, with their local spacing."""
 
     true_errors: NDArray[numpy.float64]
     estimated_errors: NDArray[numpy.float64]
-    log10_resolutions: NDArray[numpy.float64]
+    log10_spacings: NDArray[numpy.float64]
 
     def compute_estimate_ratio(
         self,
@@ -55,8 +55,8 @@ class ScoredErrors:
 
 
 @dataclass(frozen=True)
-class ResolutionPoint:
-    log10_resolution: float
+class SpacingPoint:
+    log10_spacing: float
     estimate_ratio: float
     missed_fraction: float
 
@@ -114,7 +114,7 @@ def sample_uneven_positions(
 ) -> NDArray[numpy.float64]:
     """Points whose density is flat inside `core_radius` and falls as `r^(-density_slope)` out to `outer_radius`."""
     radius_grid = numpy.linspace(0.0, outer_radius, 4_096)
-    relative_densities = numpy.minimum(1.0, (radius_grid / core_radius)**(-density_slope))
+    relative_densities = (numpy.maximum(radius_grid, core_radius) / core_radius)**(-density_slope)
     shell_weights = relative_densities * radius_grid**2
     cumulative_weights = numpy.cumsum(shell_weights)
     cumulative_weights = cumulative_weights / cumulative_weights[-1]
@@ -123,19 +123,6 @@ def sample_uneven_positions(
     directions = directions / numpy.linalg.norm(directions, axis=0)
     positions = radii * directions
     return positions
-
-
-def compute_log10_resolutions(
-    *,
-    neighbor_search: search_neighbors.NeighborSearch,
-    num_neighbors: int,
-) -> NDArray[numpy.float64]:
-    """`log10(n^(1/3))`, with `n` the density of the `num_neighbors` nearest points."""
-    neighbor_distances, _ = neighbor_search.query_own_neighbors(num_neighbors=num_neighbors)
-    enclosing_radii = neighbor_distances[:, -1]
-    number_densities = num_neighbors / (4.0 / 3.0 * numpy.pi * enclosing_radii**3)
-    log10_resolutions = numpy.log10(number_densities) / 3.0
-    return log10_resolutions
 
 
 ##
@@ -149,7 +136,7 @@ class TestGradientWLSErrorEstimate:
     gradient over the same neighbours. This test asks whether that estimate can be trusted on a
     smooth field: does it have the size of the true error, and does what it misses shrink as the
     points get denser? Even clouds fill a periodic box; an uneven cloud, densest at its centre,
-    is scored inside a padded cube and binned by local resolution.
+    is scored inside a padded cube and binned by the local spacing `h` between points.
 
     Symbols: `epsilon = grad f* - grad f` is the true error of the estimated gradient `grad f*`,
     and `delta` is its estimated error. Where the estimate is exact, `delta = epsilon`.
@@ -169,8 +156,8 @@ class TestGradientWLSErrorEstimate:
         self.outer_radius: float = 8.0
         self.density_slope: float = 3.0
         self.scored_half_width: float = 3.5
-        self.resolution_num_neighbors: int = 32
-        self.log10_resolution_bin_edges = numpy.linspace(0.2, 1.8, 9)
+        self.spacing_num_neighbors: int = 32
+        self.log10_spacing_bin_edges = numpy.linspace(-1.8, -0.2, 9)
         self.min_points_per_bin: int = 500
         ## panel of per-point errors: the even cloud with this many points
         self.shown_num_points: int = 32_000
@@ -178,7 +165,7 @@ class TestGradientWLSErrorEstimate:
         self.even_color: str = "orangered"
         self.uneven_color: str = "#3176c6"
         ## pass criteria: the estimate has the size of the true error to within 30 percent, and
-        ## what it misses shrinks with resolution, to below 30 percent at the finest even cloud
+        ## what it misses shrinks with the spacing, to below 30 percent at the finest even cloud
         self.estimate_ratio_bounds = bounds_types.StrictlyIncreasingBounds(
             lower=0.7,
             upper=1.3,
@@ -191,7 +178,7 @@ class TestGradientWLSErrorEstimate:
     ) -> None:
         random_generator = numpy.random.default_rng(seed=self.seed)
         box_bounds = bounds_types.StrictlyIncreasingBounds(lower=0.0, upper=self.box_length)
-        even_points: list[ResolutionPoint] = []
+        even_points: list[SpacingPoint] = []
         shown_even_errors: ScoredErrors | None = None
         quadratic_mismatches: list[float] = []
         for num_points in self.even_num_points_to_test:
@@ -206,9 +193,9 @@ class TestGradientWLSErrorEstimate:
                 is_scored=numpy.ones(num_points, dtype=bool),
             )
             is_all = numpy.ones(num_points, dtype=bool)
-            log10_resolution = float(numpy.log10(num_points**(1.0 / 3.0) / self.box_length))
-            even_point = ResolutionPoint(
-                log10_resolution=log10_resolution,
+            log10_spacing = float(numpy.log10(self.box_length / num_points**(1.0 / 3.0)))
+            even_point = SpacingPoint(
+                log10_spacing=log10_spacing,
                 estimate_ratio=scored_errors.compute_estimate_ratio(is_all),
                 missed_fraction=scored_errors.compute_missed_fraction(is_all),
             )
@@ -240,7 +227,7 @@ class TestGradientWLSErrorEstimate:
             neighbor_search=uneven_neighbor_search,
             is_scored=is_scored,
         )
-        uneven_points = self._bin_by_resolution(uneven_errors)
+        uneven_points = self._bin_by_spacing(uneven_errors)
         quadratic_mismatches.append(self._measure_quadratic_mismatch(neighbor_search=uneven_neighbor_search))
         if shown_even_errors is None:
             raise ValueError("`shown_num_points` must be one of `even_num_points_to_test`.")
@@ -303,14 +290,15 @@ class TestGradientWLSErrorEstimate:
             k_neighbors=self.k_neighbors,
         )
         true_errors = wls_gradient.gradient - true_gradient
-        log10_resolutions = compute_log10_resolutions(
+        local_spacings = measure_stencils.compute_local_spacings(
             neighbor_search=neighbor_search,
-            num_neighbors=self.resolution_num_neighbors,
+            num_neighbors=self.spacing_num_neighbors,
         )
+        log10_spacings = numpy.log10(local_spacings)
         scored_errors = ScoredErrors(
             true_errors=true_errors[:, is_scored],
             estimated_errors=wls_gradient.estimated_error[:, is_scored],
-            log10_resolutions=log10_resolutions[is_scored],
+            log10_spacings=log10_spacings[is_scored],
         )
         return scored_errors
 
@@ -331,23 +319,23 @@ class TestGradientWLSErrorEstimate:
         relative_mismatch = float(mismatch / numpy.max(numpy.abs(true_errors)))
         return relative_mismatch
 
-    def _bin_by_resolution(
+    def _bin_by_spacing(
         self,
         scored_errors: ScoredErrors,
-    ) -> list[ResolutionPoint]:
-        resolution_points: list[ResolutionPoint] = []
-        bin_edges = self.log10_resolution_bin_edges
+    ) -> list[SpacingPoint]:
+        spacing_points: list[SpacingPoint] = []
+        bin_edges = self.log10_spacing_bin_edges
         for bin_lower, bin_upper in zip(bin_edges[:-1], bin_edges[1:]):
-            is_in_bin = (scored_errors.log10_resolutions >= bin_lower) & (scored_errors.log10_resolutions < bin_upper)
+            is_in_bin = (scored_errors.log10_spacings >= bin_lower) & (scored_errors.log10_spacings < bin_upper)
             if int(numpy.sum(is_in_bin)) < self.min_points_per_bin:
                 continue
-            resolution_point = ResolutionPoint(
-                log10_resolution=float(0.5 * (bin_lower + bin_upper)),
+            spacing_point = SpacingPoint(
+                log10_spacing=float(0.5 * (bin_lower + bin_upper)),
                 estimate_ratio=scored_errors.compute_estimate_ratio(is_in_bin),
                 missed_fraction=scored_errors.compute_missed_fraction(is_in_bin),
             )
-            resolution_points.append(resolution_point)
-        return resolution_points
+            spacing_points.append(spacing_point)
+        return spacing_points
 
     def _plot_point_errors(
         self,
@@ -394,13 +382,13 @@ class TestGradientWLSErrorEstimate:
         self,
         *,
         panel: manage_figure.Panel,
-        even_points: list[ResolutionPoint],
-        uneven_points: list[ResolutionPoint],
+        even_points: list[SpacingPoint],
+        uneven_points: list[SpacingPoint],
     ) -> None:
         """RMS of the estimated error over RMS of the true error; 1 where the estimate has the right size."""
         panel.axhline(1.0, color="black", linestyle="--")
         panel.scatter(
-            x=[_point.log10_resolution for _point in uneven_points],
+            x=[_point.log10_spacing for _point in uneven_points],
             y=[_point.estimate_ratio for _point in uneven_points],
             c=[self.uneven_color],
             marker="s",
@@ -408,14 +396,14 @@ class TestGradientWLSErrorEstimate:
             zorder=3,
         )
         panel.scatter(
-            x=[_point.log10_resolution for _point in even_points],
+            x=[_point.log10_spacing for _point in even_points],
             y=[_point.estimate_ratio for _point in even_points],
             c=[self.even_color],
             marker="o",
             edgecolors="black",
             zorder=4,
         )
-        panel.set_xlabel(r"$\log_{10}(n^{1/3})$")
+        panel.set_xlabel(r"$\log_{10}(h)$")
         panel.set_ylabel(r"$\langle |\vec{\delta}|^2 \rangle^{1/2} / \langle |\vec{\varepsilon}|^2 \rangle^{1/2}$")
         annotate_panel.add_custom_legend(
             panel=panel,
@@ -430,12 +418,12 @@ class TestGradientWLSErrorEstimate:
         self,
         *,
         panel: manage_figure.Panel,
-        even_points: list[ResolutionPoint],
-        uneven_points: list[ResolutionPoint],
+        even_points: list[SpacingPoint],
+        uneven_points: list[SpacingPoint],
     ) -> None:
         """What the estimate misses, relative to the true error; it falls as the points get denser."""
         panel.scatter(
-            x=[_point.log10_resolution for _point in uneven_points],
+            x=[_point.log10_spacing for _point in uneven_points],
             y=[numpy.log10(_point.missed_fraction) for _point in uneven_points],
             c=[self.uneven_color],
             marker="s",
@@ -443,14 +431,14 @@ class TestGradientWLSErrorEstimate:
             zorder=3,
         )
         panel.scatter(
-            x=[_point.log10_resolution for _point in even_points],
+            x=[_point.log10_spacing for _point in even_points],
             y=[numpy.log10(_point.missed_fraction) for _point in even_points],
             c=[self.even_color],
             marker="o",
             edgecolors="black",
             zorder=4,
         )
-        panel.set_xlabel(r"$\log_{10}(n^{1/3})$")
+        panel.set_xlabel(r"$\log_{10}(h)$")
         panel.set_ylabel(
             r"$\log_{10}\big(\langle |\vec{\varepsilon} - \vec{\delta}|^2 \rangle^{1/2} / \langle |\vec{\varepsilon}|^2 \rangle^{1/2}\big)$",
         )
@@ -462,8 +450,8 @@ class TestGradientWLSErrorEstimate:
     def _check_results(
         self,
         *,
-        even_points: list[ResolutionPoint],
-        uneven_points: list[ResolutionPoint],
+        even_points: list[SpacingPoint],
+        uneven_points: list[SpacingPoint],
         quadratic_mismatches: list[float],
     ) -> None:
         all_points = even_points + uneven_points
@@ -487,7 +475,7 @@ class TestGradientWLSErrorEstimate:
             "quadratic field, largest relative mismatch": ", ".join(f"{_mismatch:.1e}" for _mismatch in quadratic_mismatches),
         }
         assert ratios_are_in_bounds, f"estimated error is not the size of the true error; {summary_items}."
-        assert missed_fractions_fall, f"what the estimate misses does not shrink with resolution; {summary_items}."
+        assert missed_fractions_fall, f"what the estimate misses does not shrink with the spacing; {summary_items}."
         assert (finest_missed_fraction < self.max_finest_missed_fraction), (
             f"the estimate misses {finest_missed_fraction:.2f} of the true error at the finest even cloud."
         )
