@@ -132,8 +132,8 @@ class TestGradientWLSConvergence:
         ## pass criterion on the slope of log10 error against log10 resolution: above the upper
         ## bound is no real convergence, below the lower suggests an overfit rather than real convergence
         self.slope_bounds = bounds_types.StrictlyIncreasingBounds(
-            lower=-3.0,
-            upper=-0.3,
+            lower=-1.5,
+            upper=-0.8,
         )
 
     def run(

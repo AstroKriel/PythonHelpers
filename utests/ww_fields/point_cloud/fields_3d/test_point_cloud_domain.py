@@ -95,6 +95,35 @@ class TestPointCloudDomain3D(unittest.TestCase):
                 positions=_generate_positions(num_sdims=3),
             )
 
+    def test_position_outside_the_bounds_raises(
+        self,
+    ):
+        positions = _generate_positions(num_sdims=3)
+        positions[1, 0] = 1.5
+        with self.assertRaises(ValueError):
+            domain_models.PointCloudDomain_3D(
+                periodicity=(False, False, False),
+                domain_bounds=_DOMAIN_BOUNDS,
+                positions=positions,
+            )
+
+    def test_position_on_the_upper_bound_needs_an_open_axis(
+        self,
+    ):
+        positions = _generate_positions(num_sdims=3)
+        positions[0, 0] = 1.0
+        domain_models.PointCloudDomain_3D(
+            periodicity=(False, True, True),
+            domain_bounds=_DOMAIN_BOUNDS,
+            positions=positions,
+        )
+        with self.assertRaises(ValueError):
+            domain_models.PointCloudDomain_3D(
+                periodicity=(True, True, True),
+                domain_bounds=_DOMAIN_BOUNDS,
+                positions=positions,
+            )
+
 
 class TestEnsure3DPointCloudDomain(unittest.TestCase):
 

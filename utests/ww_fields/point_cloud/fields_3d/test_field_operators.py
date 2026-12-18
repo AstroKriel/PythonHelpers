@@ -13,6 +13,7 @@ import numpy
 from numpy.typing import NDArray
 
 ## local
+from jormi.ww_arrays.point_cloud import search_neighbors
 from jormi.ww_arrays.point_cloud.farrays_3d import farray_operators
 from jormi.ww_fields.point_cloud.fields_3d import (
     domain_models,
@@ -176,9 +177,11 @@ class TestScalarFieldGradient(unittest.TestCase):
         )
         expected_grad_varray = farray_operators.compute_sarray_grad(
             sarray_pointcloud,
-            positions=positions,
-            periodicity=periodicity,
-            domain_bounds=_DOMAIN_BOUNDS,
+            neighbor_search=search_neighbors.NeighborSearch(
+                positions=positions,
+                periodicity=periodicity,
+                domain_bounds=_DOMAIN_BOUNDS,
+            ),
             k_neighbors=12,
         )
         numpy.testing.assert_array_equal(
@@ -283,9 +286,11 @@ class TestVectorFieldGradient(unittest.TestCase):
         )
         expected_grad_r2tarray = farray_operators.compute_varray_grad(
             varray_pointcloud,
-            positions=positions,
-            periodicity=periodicity,
-            domain_bounds=_DOMAIN_BOUNDS,
+            neighbor_search=search_neighbors.NeighborSearch(
+                positions=positions,
+                periodicity=periodicity,
+                domain_bounds=_DOMAIN_BOUNDS,
+            ),
             k_neighbors=12,
         )
         numpy.testing.assert_array_equal(

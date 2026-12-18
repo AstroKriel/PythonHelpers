@@ -86,16 +86,19 @@ class TestConstruction(unittest.TestCase):
             1.0,
         )
 
-    def test_kdtree_indexes_cells(
+    def test_neighbor_search_indexes_cells(
         self,
     ):
         point_cloud_domain = _make_point_cloud_domain(
             num_cells=50,
             with_volumes=False,
         )
-        _distance, nearest_index = point_cloud_domain.kdtree.query(point_cloud_domain.positions[:, 7])
+        _distances, nearest_indices = point_cloud_domain.neighbor_search.query_nearest(
+            query_positions=point_cloud_domain.positions[:, 7:8],
+            num_neighbors=1,
+        )
         self.assertEqual(
-            nearest_index,
+            int(nearest_indices[0, 0]),
             7,
         )
 

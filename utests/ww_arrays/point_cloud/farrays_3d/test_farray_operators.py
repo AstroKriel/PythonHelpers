@@ -12,6 +12,7 @@ import numpy
 from numpy.typing import NDArray
 
 ## local
+from jormi.ww_arrays.point_cloud import search_neighbors
 from jormi.ww_arrays.point_cloud.farrays_3d import farray_operators
 from jormi.ww_types import bounds_types
 
@@ -142,9 +143,11 @@ class TestComputeSarrayGrad_LinearField(unittest.TestCase):
         )
         gradient = farray_operators.compute_sarray_grad(
             values,
-            positions=positions,
-            periodicity=_OPEN_PERIODICITY,
-            domain_bounds=_UNIT_CUBE_BOUNDS,
+            neighbor_search=search_neighbors.NeighborSearch(
+                positions=positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
+            ),
             k_neighbors=20,
         )
         self.assertEqual(
@@ -179,11 +182,13 @@ class TestComputeSarrayGrad_LinearField(unittest.TestCase):
         )
         gradient = farray_operators.compute_sarray_grad(
             values,
-            positions=positions,
-            periodicity=_OPEN_PERIODICITY,
-            domain_bounds=_make_cube_bounds(
-                lower=-5.0,
-                upper=5.0,
+            neighbor_search=search_neighbors.NeighborSearch(
+                positions=positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_make_cube_bounds(
+                    lower=-5.0,
+                    upper=5.0,
+            ),
             ),
             k_neighbors=20,
         )
@@ -225,9 +230,11 @@ class TestComputeVarrayGrad_LinearField(unittest.TestCase):
         )
         gradient = farray_operators.compute_varray_grad(
             values,
-            positions=positions,
-            periodicity=_OPEN_PERIODICITY,
-            domain_bounds=_UNIT_CUBE_BOUNDS,
+            neighbor_search=search_neighbors.NeighborSearch(
+                positions=positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
+            ),
             k_neighbors=20,
         )
         self.assertEqual(
@@ -287,9 +294,11 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
         positions, values, _coeffs = self._generate_field_with_coincident_pair()
         gradient = farray_operators.compute_sarray_grad(
             values,
-            positions=positions,
-            periodicity=_OPEN_PERIODICITY,
-            domain_bounds=_UNIT_CUBE_BOUNDS,
+            neighbor_search=search_neighbors.NeighborSearch(
+                positions=positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
+            ),
             k_neighbors=20,
         )
         self.assertGreater(
@@ -305,9 +314,11 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
         min_distances = numpy.full(positions.shape[1], 0.01)
         gradient = farray_operators.compute_sarray_grad(
             values,
-            positions=positions,
-            periodicity=_OPEN_PERIODICITY,
-            domain_bounds=_UNIT_CUBE_BOUNDS,
+            neighbor_search=search_neighbors.NeighborSearch(
+                positions=positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
+            ),
             k_neighbors=20,
             min_distances=min_distances,
         )
@@ -329,9 +340,11 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
         positions, _values, _coeffs = self._generate_field_with_coincident_pair()
         min_distances = numpy.full(positions.shape[1], 0.01)
         floor_mask = farray_operators.find_floored_cells(
-            positions=positions,
-            periodicity=_OPEN_PERIODICITY,
-            domain_bounds=_UNIT_CUBE_BOUNDS,
+            neighbor_search=search_neighbors.NeighborSearch(
+                positions=positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
+            ),
             min_distances=min_distances,
         )
         self.assertEqual(
@@ -350,16 +363,20 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
         positions, values, _coeffs = self._generate_field_with_coincident_pair()
         gradient_omitted = farray_operators.compute_sarray_grad(
             values,
-            positions=positions,
-            periodicity=_OPEN_PERIODICITY,
-            domain_bounds=_UNIT_CUBE_BOUNDS,
+            neighbor_search=search_neighbors.NeighborSearch(
+                positions=positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
+            ),
             k_neighbors=20,
         )
         gradient_explicit_none = farray_operators.compute_sarray_grad(
             values,
-            positions=positions,
-            periodicity=_OPEN_PERIODICITY,
-            domain_bounds=_UNIT_CUBE_BOUNDS,
+            neighbor_search=search_neighbors.NeighborSearch(
+                positions=positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
+            ),
             k_neighbors=20,
             min_distances=None,
         )
@@ -386,9 +403,11 @@ class TestGradientWLS_Parameters(unittest.TestCase):
         )
         gradient = farray_operators.compute_sarray_grad(
             values,
-            positions=positions,
-            periodicity=_OPEN_PERIODICITY,
-            domain_bounds=_UNIT_CUBE_BOUNDS,
+            neighbor_search=search_neighbors.NeighborSearch(
+                positions=positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
+            ),
         )
         self.assertEqual(
             gradient.shape,
@@ -411,9 +430,11 @@ class TestGradientWLS_Parameters(unittest.TestCase):
         )
         gradient = farray_operators.compute_sarray_grad(
             values,
-            positions=positions,
-            periodicity=_OPEN_PERIODICITY,
-            domain_bounds=_UNIT_CUBE_BOUNDS,
+            neighbor_search=search_neighbors.NeighborSearch(
+                positions=positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
+            ),
             k_neighbors=4,
         )
         expected = numpy.tile(
@@ -443,9 +464,11 @@ class TestGradientWLS_Parameters(unittest.TestCase):
         with self.assertRaises(ValueError):
             farray_operators.compute_sarray_grad(
                 values,
-                positions=positions.T,
-                periodicity=_OPEN_PERIODICITY,
-                domain_bounds=_UNIT_CUBE_BOUNDS,
+                neighbor_search=search_neighbors.NeighborSearch(
+                    positions=positions.T,
+                    periodicity=_OPEN_PERIODICITY,
+                    domain_bounds=_UNIT_CUBE_BOUNDS,
+                ),
             )
 
 
@@ -470,9 +493,11 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         exact_x_gradient = 2.0 * numpy.pi * numpy.cos(2.0 * numpy.pi * positions[0])
         gradient = farray_operators.compute_sarray_grad(
             values,
-            positions=positions,
-            periodicity=periodicity,
-            domain_bounds=_UNIT_CUBE_BOUNDS,
+            neighbor_search=search_neighbors.NeighborSearch(
+                positions=positions,
+                periodicity=periodicity,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
+            ),
             k_neighbors=20,
         )
         squared_errors = (gradient[0] - exact_x_gradient)**2
@@ -536,9 +561,11 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
             ),
         )
         floor_mask = farray_operators.find_floored_cells(
-            positions=positions,
-            periodicity=(True, False, False),
-            domain_bounds=_UNIT_CUBE_BOUNDS,
+            neighbor_search=search_neighbors.NeighborSearch(
+                positions=positions,
+                periodicity=(True, False, False),
+                domain_bounds=_UNIT_CUBE_BOUNDS,
+            ),
             min_distances=numpy.full(positions.shape[1], 0.01),
         )
         numpy.testing.assert_array_equal(
@@ -560,9 +587,11 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
             ),
         )
         floor_mask = farray_operators.find_floored_cells(
-            positions=positions,
-            periodicity=(True, False, False),
-            domain_bounds=_UNIT_CUBE_BOUNDS,
+            neighbor_search=search_neighbors.NeighborSearch(
+                positions=positions,
+                periodicity=(True, False, False),
+                domain_bounds=_UNIT_CUBE_BOUNDS,
+            ),
             min_distances=numpy.full(positions.shape[1], 0.01),
         )
         self.assertFalse(numpy.any(floor_mask))
@@ -584,9 +613,11 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         exact_z_gradient = wavenumber * numpy.cos(wavenumber * positions[2])
         gradient = farray_operators.compute_sarray_grad(
             values,
-            positions=positions,
-            periodicity=(True, True, True),
-            domain_bounds=_UNEQUAL_DOMAIN_BOUNDS,
+            neighbor_search=search_neighbors.NeighborSearch(
+                positions=positions,
+                periodicity=(True, True, True),
+                domain_bounds=_UNEQUAL_DOMAIN_BOUNDS,
+            ),
             k_neighbors=20,
         )
         squared_errors = (gradient[2] - exact_z_gradient)**2
@@ -615,9 +646,11 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         )
         min_distances = numpy.array([0.03, 0.03, 0.35, 0.35, 0.01])
         floor_mask = farray_operators.find_floored_cells(
-            positions=positions,
-            periodicity=(True, True, True),
-            domain_bounds=_UNEQUAL_DOMAIN_BOUNDS,
+            neighbor_search=search_neighbors.NeighborSearch(
+                positions=positions,
+                periodicity=(True, True, True),
+                domain_bounds=_UNEQUAL_DOMAIN_BOUNDS,
+            ),
             min_distances=min_distances,
         )
         floored_indices = numpy.where(floor_mask)[0]
@@ -642,9 +675,11 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             farray_operators.find_floored_cells(
-                positions=positions,
-                periodicity=(True, False, False),
-                domain_bounds=_UNIT_CUBE_BOUNDS,
+                neighbor_search=search_neighbors.NeighborSearch(
+                    positions=positions,
+                    periodicity=(True, False, False),
+                    domain_bounds=_UNIT_CUBE_BOUNDS,
+                ),
                 min_distances=numpy.full(positions.shape[1], 0.01),
             )
 
@@ -661,9 +696,11 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
             ),
         )
         floor_mask = farray_operators.find_floored_cells(
-            positions=positions,
-            periodicity=_OPEN_PERIODICITY,
-            domain_bounds=_UNIT_CUBE_BOUNDS,
+            neighbor_search=search_neighbors.NeighborSearch(
+                positions=positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
+            ),
             min_distances=numpy.full(positions.shape[1], 0.01),
         )
         self.assertFalse(numpy.any(floor_mask))
@@ -682,9 +719,11 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             farray_operators.find_floored_cells(
-                positions=positions,
-                periodicity=_OPEN_PERIODICITY,
-                domain_bounds=_UNIT_CUBE_BOUNDS,
+                neighbor_search=search_neighbors.NeighborSearch(
+                    positions=positions,
+                    periodicity=_OPEN_PERIODICITY,
+                    domain_bounds=_UNIT_CUBE_BOUNDS,
+                ),
                 min_distances=numpy.full(positions.shape[1], 0.01),
             )
 
@@ -702,9 +741,11 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             farray_operators.find_floored_cells(
-                positions=positions,
-                periodicity=(True, True),
-                domain_bounds=_UNIT_CUBE_BOUNDS,
+                neighbor_search=search_neighbors.NeighborSearch(
+                    positions=positions,
+                    periodicity=(True, True),
+                    domain_bounds=_UNIT_CUBE_BOUNDS,
+                ),
                 min_distances=numpy.full(positions.shape[1], 0.01),
             )
 
@@ -731,9 +772,11 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             farray_operators.compute_sarray_grad(
                 numpy.concatenate([self.sarray, self.sarray]),
-                positions=self.positions,
-                periodicity=_OPEN_PERIODICITY,
-                domain_bounds=_UNIT_CUBE_BOUNDS,
+                neighbor_search=search_neighbors.NeighborSearch(
+                    positions=self.positions,
+                    periodicity=_OPEN_PERIODICITY,
+                    domain_bounds=_UNIT_CUBE_BOUNDS,
+                ),
             )
 
     def test_varray_with_extra_cells_is_rejected(
@@ -743,9 +786,11 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             farray_operators.compute_varray_grad(
                 varray,
-                positions=self.positions,
-                periodicity=_OPEN_PERIODICITY,
-                domain_bounds=_UNIT_CUBE_BOUNDS,
+                neighbor_search=search_neighbors.NeighborSearch(
+                    positions=self.positions,
+                    periodicity=_OPEN_PERIODICITY,
+                    domain_bounds=_UNIT_CUBE_BOUNDS,
+                ),
             )
 
     def test_varray_with_two_components_is_rejected(
@@ -754,9 +799,11 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             farray_operators.compute_varray_grad(
                 self.positions[:2],
-                positions=self.positions,
-                periodicity=_OPEN_PERIODICITY,
-                domain_bounds=_UNIT_CUBE_BOUNDS,
+                neighbor_search=search_neighbors.NeighborSearch(
+                    positions=self.positions,
+                    periodicity=_OPEN_PERIODICITY,
+                    domain_bounds=_UNIT_CUBE_BOUNDS,
+                ),
             )
 
     def test_2d_sarray_is_rejected(
@@ -765,9 +812,11 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             farray_operators.compute_sarray_grad(
                 self.positions,
-                positions=self.positions,
-                periodicity=_OPEN_PERIODICITY,
-                domain_bounds=_UNIT_CUBE_BOUNDS,
+                neighbor_search=search_neighbors.NeighborSearch(
+                    positions=self.positions,
+                    periodicity=_OPEN_PERIODICITY,
+                    domain_bounds=_UNIT_CUBE_BOUNDS,
+                ),
             )
 
     def test_too_few_neighbours_is_rejected(
@@ -776,9 +825,11 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             farray_operators.compute_sarray_grad(
                 self.sarray,
-                positions=self.positions,
-                periodicity=_OPEN_PERIODICITY,
-                domain_bounds=_UNIT_CUBE_BOUNDS,
+                neighbor_search=search_neighbors.NeighborSearch(
+                    positions=self.positions,
+                    periodicity=_OPEN_PERIODICITY,
+                    domain_bounds=_UNIT_CUBE_BOUNDS,
+                ),
                 k_neighbors=2,
             )
 
@@ -788,9 +839,11 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             farray_operators.compute_sarray_grad(
                 self.sarray,
-                positions=self.positions,
-                periodicity=_OPEN_PERIODICITY,
-                domain_bounds=_UNIT_CUBE_BOUNDS,
+                neighbor_search=search_neighbors.NeighborSearch(
+                    positions=self.positions,
+                    periodicity=_OPEN_PERIODICITY,
+                    domain_bounds=_UNIT_CUBE_BOUNDS,
+                ),
                 k_neighbors=30,
             )
 
@@ -800,9 +853,11 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             farray_operators.compute_sarray_grad(
                 self.sarray,
-                positions=self.positions,
-                periodicity=_OPEN_PERIODICITY,
-                domain_bounds=_UNIT_CUBE_BOUNDS,
+                neighbor_search=search_neighbors.NeighborSearch(
+                    positions=self.positions,
+                    periodicity=_OPEN_PERIODICITY,
+                    domain_bounds=_UNIT_CUBE_BOUNDS,
+                ),
                 weight_power=numpy.inf,
             )
 
@@ -812,9 +867,11 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             farray_operators.compute_sarray_grad(
                 self.sarray,
-                positions=self.positions,
-                periodicity=_OPEN_PERIODICITY,
-                domain_bounds=_UNIT_CUBE_BOUNDS,
+                neighbor_search=search_neighbors.NeighborSearch(
+                    positions=self.positions,
+                    periodicity=_OPEN_PERIODICITY,
+                    domain_bounds=_UNIT_CUBE_BOUNDS,
+                ),
                 min_distances=numpy.ones(29),
             )
 
@@ -823,9 +880,11 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
     ) -> None:
         with self.assertRaises(ValueError):
             farray_operators.find_floored_cells(
-                positions=self.positions,
-                periodicity=_OPEN_PERIODICITY,
-                domain_bounds=_UNIT_CUBE_BOUNDS,
+                neighbor_search=search_neighbors.NeighborSearch(
+                    positions=self.positions,
+                    periodicity=_OPEN_PERIODICITY,
+                    domain_bounds=_UNIT_CUBE_BOUNDS,
+                ),
                 min_distances=numpy.ones(29),
             )
 

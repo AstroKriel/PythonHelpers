@@ -13,9 +13,9 @@ from typing import Any
 ## third-party
 import numpy
 from numpy.typing import NDArray
-from scipy.spatial import KDTree as scipy_KDTree
 
 ## local
+from jormi.ww_arrays.point_cloud import search_neighbors
 from jormi.ww_fields import cartesian_axes
 from jormi.ww_types import bounds_types
 from jormi.ww_validation import validate_arrays, validate_types
@@ -274,6 +274,8 @@ class PointCloudDomain(Domain):
     ) -> None:
         super().__post_init__()
         self._ensure_positions_shape()
+        ## building the search checks the positions lie in `domain_bounds`
+        _ = self.neighbor_search
         self._ensure_volumes_shape()
 
     def _ensure_positions_shape(
@@ -323,11 +325,15 @@ class PointCloudDomain(Domain):
         return float(self.volumes.sum())
 
     @cached_property
-    def kdtree(
+    def neighbor_search(
         self,
-    ) -> scipy_KDTree:
-        """Spatial index on `positions`, built once and reused by point-cloud operators."""
-        return scipy_KDTree(self.positions.T)
+    ) -> search_neighbors.NeighborSearch:
+        """Neighbour search over `positions` across each periodic face, built once and reused by point-cloud operators."""
+        return search_neighbors.NeighborSearch(
+            positions=self.positions,
+            periodicity=self.periodicity,
+            domain_bounds=self.domain_bounds,
+        )
 
 
 ##

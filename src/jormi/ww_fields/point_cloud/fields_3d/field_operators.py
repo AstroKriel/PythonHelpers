@@ -31,7 +31,7 @@ def compute_sfield_gradient(
     """
     Compute the gradient d_i f of a point-cloud scalar field at the positions of its domain.
 
-    The positions, periodicity and bounds come from the domain; the fit and `min_distances`
+    The neighbour search comes from the domain; the fit and `min_distances`
     are as in the array-level `compute_sarray_grad`.
     """
     sarray_pointcloud = field_models.extract_pointcloud_sarray(
@@ -42,9 +42,7 @@ def compute_sfield_gradient(
     sim_time = sfield_pointcloud.sim_time
     grad_f_varray_pointcloud = farray_operators.compute_sarray_grad(
         sarray_pointcloud,
-        positions=point_cloud_domain.positions,
-        periodicity=point_cloud_domain.periodicity,
-        domain_bounds=point_cloud_domain.domain_bounds,
+        neighbor_search=point_cloud_domain.neighbor_search,
         k_neighbors=k_neighbors,
         weight_power=weight_power,
         min_distances=min_distances,
@@ -75,8 +73,8 @@ def compute_vfield_gradient(
     """
     Compute the gradient d_i f_j of a point-cloud vector field at the positions of its domain.
 
-    The result is indexed `[j, i]`, as on the uniform grid. The positions, periodicity and
-    bounds come from the domain; the fit and `min_distances` are as in the array-level
+    The result is indexed `[j, i]`, as on the uniform grid. The neighbour search comes from
+    the domain; the fit and `min_distances` are as in the array-level
     `compute_varray_grad`.
     """
     varray_pointcloud = field_models.extract_pointcloud_varray(
@@ -87,9 +85,7 @@ def compute_vfield_gradient(
     sim_time = vfield_pointcloud.sim_time
     grad_f_r2tarray_pointcloud = farray_operators.compute_varray_grad(
         varray_pointcloud,
-        positions=point_cloud_domain.positions,
-        periodicity=point_cloud_domain.periodicity,
-        domain_bounds=point_cloud_domain.domain_bounds,
+        neighbor_search=point_cloud_domain.neighbor_search,
         k_neighbors=k_neighbors,
         weight_power=weight_power,
         min_distances=min_distances,
