@@ -46,10 +46,11 @@ class ArrayAxes:
         where rows run along y and cols along x.
 
     - `axis0_bounds`:
-        Physical bounds spanned by the first array axis.
+        Physical bounds spanned by the first array axis: the outer edges of its first and last
+        cells, so each value sits at the centre of its cell.
 
     - `axis1_bounds`:
-        Physical bounds spanned by the second array axis.
+        Physical bounds spanned by the second array axis, as for `axis0_bounds`.
     """
 
     data_format: DataFormat
@@ -371,21 +372,31 @@ def plot_2d_rgb_image(
     )
 
 
+def _compute_cell_centers(
+    *,
+    axis_bounds: bounds_types.StrictlyIncreasingBounds,
+    num_cells: int,
+) -> numpy_typing.NDArray[typing.Any]:
+    """Centres of `num_cells` equal cells filling `axis_bounds`, where `plot_2d_array` draws each value."""
+    cell_width = (axis_bounds.upper - axis_bounds.lower) / num_cells
+    cell_indices = numpy.arange(num_cells, dtype=numpy.float64)
+    return axis_bounds.lower + (cell_indices + 0.5) * cell_width
+
+
 def _generate_grid(
     *,
     field_shape: tuple[int, int],
     array_axes: ArrayAxes,
 ) -> tuple[numpy_typing.NDArray[typing.Any], numpy_typing.NDArray[typing.Any]]:
+    """Cell-centre coordinates of a plot view, so an overlay lines up with the image `plot_2d_array` draws."""
     num_rows, num_cols = field_shape
-    coords_x = numpy.linspace(
-        array_axes.x_bounds.lower,
-        array_axes.x_bounds.upper,
-        num_cols,
+    coords_x = _compute_cell_centers(
+        axis_bounds=array_axes.x_bounds,
+        num_cells=num_cols,
     )
-    coords_y = numpy.linspace(
-        array_axes.y_bounds.lower,
-        array_axes.y_bounds.upper,
-        num_rows,
+    coords_y = _compute_cell_centers(
+        axis_bounds=array_axes.y_bounds,
+        num_cells=num_rows,
     )
     grid_x, grid_y = numpy.meshgrid(
         coords_x,

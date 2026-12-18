@@ -176,6 +176,60 @@ class TestPlot2DArrayAxisLimits(unittest.TestCase):
         )
 
 
+class TestOverlayGrid(unittest.TestCase):
+    """An overlay drawn with the same `ArrayAxes` as `plot_2d_array` puts each value on the image cell holding it."""
+
+    def _draw_marked_cell(
+        self,
+        *,
+        data_format: plot_data.DataFormat,
+    ) -> tuple[tuple[float, float], float]:
+        """Draw a (4, 8) array, one at index [3, 0] and zero elsewhere, as an image and as quivers; return the arrow position and the image value under it."""
+        array_2d = numpy.zeros((4, 8))
+        array_2d[3, 0] = 1.0
+        array_axes = _make_array_axes(data_format=data_format)
+        figure, panel = manage_figure.create_figure()
+        plot_data.plot_2d_array(
+            panel=panel,
+            array_2d=array_2d,
+            array_axes=array_axes,
+            add_colorbar=False,
+        )
+        quiver = plot_data.plot_2d_quiver(
+            panel=panel,
+            array_2d_rows=array_2d,
+            array_2d_cols=array_2d,
+            array_axes=array_axes,
+            num_quivers=100,
+        )
+        arrow_index = int(numpy.flatnonzero(numpy.asarray(quiver.U))[0])
+        arrow_x = float(numpy.asarray(quiver.X).ravel()[arrow_index])
+        arrow_y = float(numpy.asarray(quiver.Y).ravel()[arrow_index])
+        image = panel.get_images()[0]
+        image_array = numpy.asarray(image.get_array())
+        x_min, x_max, y_min, y_max = image.get_extent()
+        num_rows, num_cols = image_array.shape
+        col_index = int((arrow_x - x_min) / (x_max - x_min) * num_cols)
+        row_index = int((arrow_y - y_min) / (y_max - y_min) * num_rows)
+        image_value = float(image_array[row_index, col_index])
+        mpl_pyplot.close(figure)
+        return (arrow_x, arrow_y), image_value
+
+    def test_xy_overlay_sits_on_the_cell_centre(
+        self,
+    ):
+        arrow_position, image_value = self._draw_marked_cell(data_format="xy")
+        self.assertEqual(arrow_position, (0.875, -1.75))
+        self.assertEqual(image_value, 1.0)
+
+    def test_ij_overlay_sits_on_the_cell_centre(
+        self,
+    ):
+        arrow_position, image_value = self._draw_marked_cell(data_format="ij")
+        self.assertEqual(arrow_position, (-1.75, 0.875))
+        self.assertEqual(image_value, 1.0)
+
+
 class TestInferredColorbarBounds(unittest.TestCase):
 
     def _draw_and_get_value_bounds(
