@@ -27,6 +27,9 @@ _MIN_K_NEIGHBORS: int = 10
 _CELLS_PER_CHUNK: int = 100_000
 ## relative ridge on the quadratic normal matrix, so a degenerate stencil cannot make the solve fail
 _QUADRATIC_RIDGE: float = 1e-12
+## `chi` above which `estimated_error` stops tracking the true error; on a smooth field with jumps,
+## stencils clear of a jump sit near 1e-4 and stencils across one near 0.1
+DEFAULT_MAX_UNEXPLAINED_FRACTION: float = 0.01
 
 ##
 ## === RESULT TYPES
@@ -417,6 +420,20 @@ def find_floored_cells(
     float_min_distances = numpy.asarray(min_distances, dtype=numpy.float64)
     cell_is_floored = (nearest_distances < float_min_distances)
     return cell_is_floored
+
+
+def find_unexplained_cells(
+    wls_gradient: WLSGradient,
+    *,
+    max_unexplained_fraction: float = DEFAULT_MAX_UNEXPLAINED_FRACTION,
+) -> NDArray[numpy.bool_]:
+    """Mask of cells, per field component, whose `unexplained_fraction` exceeds `max_unexplained_fraction`; there `estimated_error` is not reliable."""
+    validate_types.ensure_finite_scalar(
+        param=max_unexplained_fraction,
+        param_name="max_unexplained_fraction",
+    )
+    cell_is_unexplained = (wls_gradient.unexplained_fraction > max_unexplained_fraction)
+    return cell_is_unexplained
 
 
 ## } MODULE

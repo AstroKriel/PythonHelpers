@@ -1001,6 +1001,25 @@ class TestGradientWLS_ErrorEstimate(unittest.TestCase):
         self.assertGreaterEqual(float(numpy.min(wls_gradient.unexplained_fraction)), 0.0)
         self.assertLessEqual(float(numpy.max(wls_gradient.unexplained_fraction)), 1.0)
 
+    def test_find_unexplained_cells_flags_noise_and_not_a_smooth_field(
+        self,
+    ) -> None:
+        random_generator = numpy.random.default_rng(seed=14)
+        noise_values = random_generator.normal(size=self.positions.shape[1])
+        smooth_values = numpy.sin(2.0 * self.positions[0])
+        noise_wls_gradient = farray_operators.compute_sarray_grad(
+            noise_values,
+            neighbor_search=self.neighbor_search,
+        )
+        smooth_wls_gradient = farray_operators.compute_sarray_grad(
+            smooth_values,
+            neighbor_search=self.neighbor_search,
+        )
+        noise_cell_is_unexplained = farray_operators.find_unexplained_cells(noise_wls_gradient)
+        smooth_cell_is_unexplained = farray_operators.find_unexplained_cells(smooth_wls_gradient)
+        self.assertGreater(float(numpy.mean(noise_cell_is_unexplained)), 0.9)
+        self.assertFalse(bool(numpy.any(smooth_cell_is_unexplained)))
+
     def test_vector_result_shapes(
         self,
     ) -> None:
