@@ -282,6 +282,24 @@ class TestEstimatePDF_Delta(unittest.TestCase):
             delta_value=10.0,
         )
 
+    def test_values_within_the_tolerance_all_fall_inside_the_bins(
+        self,
+    ) -> None:
+        values_and_tolerances = [
+            (numpy.array([-1e-9, 0.0, 1e-9]), validate_tolerances.Tolerance(absolute=1e-8)),
+            (numpy.array([-1e-9, 1e-9]), validate_tolerances.Tolerance(absolute=1e-8)),
+            (numpy.array([1.0, 1.001]), validate_tolerances.Tolerance(relative=1e-2)),
+        ]
+        for values, value_tolerance in values_and_tolerances:
+            for num_bins in (2, 3, 4, 5):
+                with self.subTest(values=values, num_bins=num_bins):
+                    pdf = estimate_distributions.estimate_pdf(
+                        values=values,
+                        num_bins=num_bins,
+                        value_tolerance=value_tolerance,
+                    )
+                    self.assertEqual(pdf.get_probability_outside_bounds(), 0.0)
+
     def test_zero_values_give_a_delta(
         self,
     ) -> None:
@@ -425,9 +443,9 @@ class TestEstimatePDF_OutsideBounds(unittest.TestCase):
             estimate_distributions.EstimatedPDF(
                 bin_centers=_PDF_BIN_CENTERS,
                 densities=_PDF_DENSITIES,
-                _probabilities_outside_bounds=estimate_distributions._ProbabilitiesOutsideBounds(
-                    lower=0.1,
-                    upper=0.0,
+                probabilities_outside_bounds=estimate_distributions.ProbabilitiesOutsideBounds(
+                    below=0.1,
+                    above=0.0,
                 ),
             )
 
@@ -438,31 +456,19 @@ class TestEstimatePDF_OutsideBounds(unittest.TestCase):
             estimate_distributions.EstimatedPDF(
                 bin_centers=_PDF_BIN_CENTERS,
                 densities=_PDF_DENSITIES * 1.1,
-                _probabilities_outside_bounds=estimate_distributions._ProbabilitiesOutsideBounds(
-                    lower=0.0,
-                    upper=-0.1,
+                probabilities_outside_bounds=estimate_distributions.ProbabilitiesOutsideBounds(
+                    below=0.0,
+                    above=-0.1,
                 ),
             )
-
-    def test_probabilities_outside_need_no_order(
-        self,
-    ) -> None:
-        probabilities_outside_bounds = estimate_distributions._ProbabilitiesOutsideBounds(
-            lower=0.3,
-            upper=0.1,
-        )
-        self.assertGreater(
-            probabilities_outside_bounds.lower,
-            probabilities_outside_bounds.upper,
-        )
 
     def test_probabilities_outside_reject_values_above_one(
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            estimate_distributions._ProbabilitiesOutsideBounds(
-                lower=1.5,
-                upper=0.0,
+            estimate_distributions.ProbabilitiesOutsideBounds(
+                below=1.5,
+                above=0.0,
             )
 
     def test_construction_rejects_probabilities_of_the_wrong_type(
@@ -472,7 +478,7 @@ class TestEstimatePDF_OutsideBounds(unittest.TestCase):
             estimate_distributions.EstimatedPDF(
                 bin_centers=_PDF_BIN_CENTERS,
                 densities=_PDF_DENSITIES,
-                _probabilities_outside_bounds={_REGIONS.BELOW: 0.0},  # pyright: ignore[reportArgumentType]
+                probabilities_outside_bounds={_REGIONS.BELOW: 0.0},  # pyright: ignore[reportArgumentType]
             )
 
 
@@ -671,6 +677,18 @@ class TestEstimateJointPDF_Inputs(unittest.TestCase):
                 row_centers=_JOINT_PDF_ROW_CENTERS,
             )
 
+    def test_rejects_a_zero_smoothing_length(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError):
+            estimate_distributions.estimate_joint_pdf(
+                row_values=numpy.array([0.0, 1.0, 2.0]),
+                col_values=numpy.array([0.0, 1.0, 2.0]),
+                num_row_bins=3,
+                num_col_bins=3,
+                smoothing_length=0.0,
+            )
+
 
 class TestEstimateJointPDF_OutsideBounds(unittest.TestCase):
 
@@ -820,17 +838,17 @@ class TestEstimateJointPDF_OutsideBounds(unittest.TestCase):
         self,
         *,
         probability_below_row_bounds_only: float,
-    ) -> estimate_distributions._ProbabilitiesOutsideJointBounds:
+    ) -> estimate_distributions.ProbabilitiesOutsideJointBounds:
         probabilities = {
             _joint_region: 0.0
-            for _joint_region in estimate_distributions._RegionRelativeToJointBounds.get_regions_outside_bounds()
+            for _joint_region in estimate_distributions.RegionRelativeToJointBounds.get_regions_outside_bounds()
         }
-        region_below_row_bounds_only = estimate_distributions._RegionRelativeToJointBounds(
+        region_below_row_bounds_only = estimate_distributions.RegionRelativeToJointBounds(
             row_region=_REGIONS.BELOW,
             col_region=_REGIONS.INSIDE,
         )
         probabilities[region_below_row_bounds_only] = probability_below_row_bounds_only
-        return estimate_distributions._ProbabilitiesOutsideJointBounds(probabilities=probabilities)
+        return estimate_distributions.ProbabilitiesOutsideJointBounds(probabilities=probabilities)
 
     def test_construction_rejects_probabilities_that_break_normalisation(
         self,
@@ -840,7 +858,7 @@ class TestEstimateJointPDF_OutsideBounds(unittest.TestCase):
                 row_centers=_JOINT_PDF_ROW_CENTERS,
                 col_centers=_JOINT_PDF_COL_CENTERS,
                 densities=_JOINT_PDF_DENSITIES,
-                _probabilities_outside_joint_bounds=self._make_probabilities_outside_joint_bounds(
+                probabilities_outside_joint_bounds=self._make_probabilities_outside_joint_bounds(
                     probability_below_row_bounds_only=0.5,
                 ),
             )
@@ -853,7 +871,7 @@ class TestEstimateJointPDF_OutsideBounds(unittest.TestCase):
                 row_centers=_JOINT_PDF_ROW_CENTERS,
                 col_centers=_JOINT_PDF_COL_CENTERS,
                 densities=_JOINT_PDF_DENSITIES * 1.1,
-                _probabilities_outside_joint_bounds=self._make_probabilities_outside_joint_bounds(
+                probabilities_outside_joint_bounds=self._make_probabilities_outside_joint_bounds(
                     probability_below_row_bounds_only=-0.1,
                 ),
             )
@@ -861,12 +879,12 @@ class TestEstimateJointPDF_OutsideBounds(unittest.TestCase):
     def test_construction_rejects_missing_regions(
         self,
     ) -> None:
-        region_below_both_bounds = estimate_distributions._RegionRelativeToJointBounds(
+        region_below_both_bounds = estimate_distributions.RegionRelativeToJointBounds(
             row_region=_REGIONS.BELOW,
             col_region=_REGIONS.BELOW,
         )
         with self.assertRaises(ValueError):
-            estimate_distributions._ProbabilitiesOutsideJointBounds(
+            estimate_distributions.ProbabilitiesOutsideJointBounds(
                 probabilities={region_below_both_bounds: 0.0},
             )
 
@@ -876,7 +894,7 @@ class TestEstimateJointPDF_OutsideBounds(unittest.TestCase):
         probabilities_outside_joint_bounds = self._make_probabilities_outside_joint_bounds(
             probability_below_row_bounds_only=0.0,
         )
-        region_below_both_bounds = estimate_distributions._RegionRelativeToJointBounds(
+        region_below_both_bounds = estimate_distributions.RegionRelativeToJointBounds(
             row_region=_REGIONS.BELOW,
             col_region=_REGIONS.BELOW,
         )

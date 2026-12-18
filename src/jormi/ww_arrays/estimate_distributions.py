@@ -47,7 +47,8 @@ def _create_bins_spanning_full_value_range(
     Create `num_bins` uniformly spaced bin centers from `min(values)` to `max(values)`.
 
     When `values` are all equal within `value_tolerance`, they are treated as one value (a delta): the value sits
-    at the center of one bin and the bin centers span `_DELTA_WIDTH` around it.
+    at the center of one bin and the bin centers span `_DELTA_WIDTH` around it, or twice the allowed difference of
+    `value_tolerance` if that is wider.
     """
     ## validate and canonicalise input values and bin configuration
     values = validate_arrays.as_1d_float64_array(
@@ -85,9 +86,11 @@ def _create_bins_spanning_full_value_range(
     if value_spread <= allowed_difference:
         delta_value = 0.5 * (start_value + stop_value)
         if value_scale > 0:
-            delta_width = _DELTA_WIDTH * value_scale
+            default_delta_width = _DELTA_WIDTH * value_scale
         else:
-            delta_width = _DELTA_WIDTH
+            default_delta_width = _DELTA_WIDTH
+        ## bins span at least twice the allowed difference, so every value counted as the delta falls inside them
+        delta_width = max(default_delta_width, 2.0 * allowed_difference)
         bin_width = delta_width / (num_bins - 1)
         bin_offsets = numpy.arange(
             start=0,
@@ -208,14 +211,14 @@ class RegionsRelativeToBounds(enum.Enum):
 
 
 @dataclass(frozen=True)
-class _RegionRelativeToJointBounds:
+class RegionRelativeToJointBounds:
     row_region: RegionsRelativeToBounds
     col_region: RegionsRelativeToBounds
 
     @classmethod
     def get_regions_outside_bounds(
         cls,
-    ) -> frozenset["_RegionRelativeToJointBounds"]:
+    ) -> frozenset["RegionRelativeToJointBounds"]:
         return frozenset(
             cls(
                 row_region=_row_region,
@@ -249,7 +252,7 @@ def _get_mask_in_joint_region(
     col_values: NDArray[Any],
     row_edges: NDArray[Any],
     col_edges: NDArray[Any],
-    joint_region: _RegionRelativeToJointBounds,
+    joint_region: RegionRelativeToJointBounds,
 ) -> NDArray[numpy.bool_]:
     value_is_in_row_region = _get_mask_in_region(
         values=row_values,
@@ -284,37 +287,40 @@ def _compute_probability_of_selected_values(
 
 
 @dataclass(frozen=True)
-class _ProbabilitiesOutsideBounds(bounds_types.Bounds):
+class ProbabilitiesOutsideBounds:
+    """The probability below and above the bounds of a 1D PDF."""
+
+    below: float = 0.0
+    above: float = 0.0
 
     def __post_init__(
         self,
     ) -> None:
-        super().__post_init__()
         validate_types.ensure_in_bounds(
-            param=self.lower,
+            param=self.below,
             min_value=0.0,
             max_value=1.0,
-            param_name="lower",
+            param_name="below",
         )
         validate_types.ensure_in_bounds(
-            param=self.upper,
+            param=self.above,
             min_value=0.0,
             max_value=1.0,
-            param_name="upper",
+            param_name="above",
         )
 
 
 @dataclass(frozen=True)
-class _ProbabilitiesOutsideJointBounds:
+class ProbabilitiesOutsideJointBounds:
     """A probability measured in every direction around the joint PDF (each joint region outside the bounds)."""
 
-    probabilities: Mapping[_RegionRelativeToJointBounds, float]
+    probabilities: Mapping[RegionRelativeToJointBounds, float]
 
     def __post_init__(
         self,
     ) -> None:
         regions_provided = frozenset(self.probabilities.keys())
-        regions_outside_bounds = _RegionRelativeToJointBounds.get_regions_outside_bounds()
+        regions_outside_bounds = RegionRelativeToJointBounds.get_regions_outside_bounds()
         if regions_provided != regions_outside_bounds:
             raise ValueError("`probabilities` must hold every joint region outside the bounds.")
         for _joint_region, _probability in self.probabilities.items():
@@ -328,9 +334,9 @@ class _ProbabilitiesOutsideJointBounds:
         object.__setattr__(self, "probabilities", types.MappingProxyType(dict(self.probabilities)))
 
 
-def _create_zero_probabilities_outside_joint_bounds() -> _ProbabilitiesOutsideJointBounds:
-    probabilities = {_joint_region: 0.0 for _joint_region in _RegionRelativeToJointBounds.get_regions_outside_bounds()}
-    return _ProbabilitiesOutsideJointBounds(probabilities=probabilities)
+def _create_zero_probabilities_outside_joint_bounds() -> ProbabilitiesOutsideJointBounds:
+    probabilities = {_joint_region: 0.0 for _joint_region in RegionRelativeToJointBounds.get_regions_outside_bounds()}
+    return ProbabilitiesOutsideJointBounds(probabilities=probabilities)
 
 
 ##
@@ -406,25 +412,22 @@ class EstimatedPDF:
         same length as `bin_centers`, and normalised so the probability inside
         plus the probability outside `bounds` equals 1.
 
-    - `_probabilities_outside_bounds`:
+    - `probabilities_outside_bounds`:
         Probability below and above `bounds`; zero for both when not given.
     """
 
     bin_centers: NDArray[Any]
     densities: NDArray[Any]
-    _probabilities_outside_bounds: _ProbabilitiesOutsideBounds = _ProbabilitiesOutsideBounds(
-        lower=0.0,
-        upper=0.0,
-    )
+    probabilities_outside_bounds: ProbabilitiesOutsideBounds = ProbabilitiesOutsideBounds()
 
     def __post_init__(
         self,
     ) -> None:
         ## validate the probability outside the bounds
         validate_types.ensure_type(
-            param=self._probabilities_outside_bounds,
-            valid_types=_ProbabilitiesOutsideBounds,
-            param_name="_probabilities_outside_bounds",
+            param=self.probabilities_outside_bounds,
+            valid_types=ProbabilitiesOutsideBounds,
+            param_name="probabilities_outside_bounds",
         )
         ## validate input arrays and shapes
         validate_arrays.ensure_1d(
@@ -502,13 +505,13 @@ class EstimatedPDF:
         )
         if region == RegionsRelativeToBounds.INSIDE:
             raise ValueError("`region` must lie outside the bounds; the inside is `densities`.")
-        probabilities_outside_bounds = self._probabilities_outside_bounds
+        probabilities_outside_bounds = self.probabilities_outside_bounds
         if region is None:
-            return probabilities_outside_bounds.lower + probabilities_outside_bounds.upper
+            return probabilities_outside_bounds.below + probabilities_outside_bounds.above
         elif region == RegionsRelativeToBounds.BELOW:
-            return probabilities_outside_bounds.lower
+            return probabilities_outside_bounds.below
         else:
-            return probabilities_outside_bounds.upper
+            return probabilities_outside_bounds.above
 
 
 def estimate_pdf(
@@ -606,8 +609,8 @@ def estimate_pdf(
         raise ValueError("none of the `values` fell into any bins.")
     densities = bin_weights / (total_weight * bin_widths)
     ## values outside the bounds are recorded by the probability below and above them
-    probabilities_outside_bounds = _ProbabilitiesOutsideBounds(
-        lower=_compute_probability_of_selected_values(
+    probabilities_outside_bounds = ProbabilitiesOutsideBounds(
+        below=_compute_probability_of_selected_values(
             weights=weights,
             total_weight=total_weight,
             value_is_selected=_get_mask_in_region(
@@ -616,7 +619,7 @@ def estimate_pdf(
                 region=RegionsRelativeToBounds.BELOW,
             ),
         ),
-        upper=_compute_probability_of_selected_values(
+        above=_compute_probability_of_selected_values(
             weights=weights,
             total_weight=total_weight,
             value_is_selected=_get_mask_in_region(
@@ -630,7 +633,7 @@ def estimate_pdf(
     return EstimatedPDF(
         bin_centers=bin_centers,
         densities=densities,
-        _probabilities_outside_bounds=probabilities_outside_bounds,
+        probabilities_outside_bounds=probabilities_outside_bounds,
     )
 
 
@@ -657,7 +660,7 @@ class EstimatedJointPDF:
         must be finite, non-negative, and normalised so the probability inside plus the
         probability outside `row_bounds` and `col_bounds` equals 1.
 
-    - `_probabilities_outside_joint_bounds`:
+    - `probabilities_outside_joint_bounds`:
         Probability in each joint region outside `row_bounds` and `col_bounds`; zero in
         every region when not given.
     """
@@ -665,7 +668,7 @@ class EstimatedJointPDF:
     row_centers: NDArray[Any]
     col_centers: NDArray[Any]
     densities: NDArray[Any]
-    _probabilities_outside_joint_bounds: _ProbabilitiesOutsideJointBounds = (
+    probabilities_outside_joint_bounds: ProbabilitiesOutsideJointBounds = (
         _create_zero_probabilities_outside_joint_bounds()
     )
 
@@ -674,9 +677,9 @@ class EstimatedJointPDF:
     ) -> None:
         ## validate the probability outside the bounds
         validate_types.ensure_type(
-            param=self._probabilities_outside_joint_bounds,
-            valid_types=_ProbabilitiesOutsideJointBounds,
-            param_name="_probabilities_outside_joint_bounds",
+            param=self.probabilities_outside_joint_bounds,
+            valid_types=ProbabilitiesOutsideJointBounds,
+            param_name="probabilities_outside_joint_bounds",
         )
         ## validate row centers
         validate_arrays.ensure_1d(
@@ -795,7 +798,7 @@ class EstimatedJointPDF:
         if (row_region == RegionsRelativeToBounds.INSIDE) and (col_region == RegionsRelativeToBounds.INSIDE):
             raise ValueError("inside both bounds is not outside them; the inside is `densities`.")
         probability_outside_bounds = 0.0
-        for _joint_region, _probability in self._probabilities_outside_joint_bounds.probabilities.items():
+        for _joint_region, _probability in self.probabilities_outside_joint_bounds.probabilities.items():
             row_region_matches = (row_region is None) or (_joint_region.row_region == row_region)
             col_region_matches = (col_region is None) or (_joint_region.col_region == col_region)
             if row_region_matches and col_region_matches:
@@ -838,8 +841,8 @@ def estimate_joint_pdf(
         As for the rows, along the columns.
 
     - `smoothing_length`:
-        Width of the Gaussian smoothing applied to `densities`, in bins; the smoothed densities are rescaled to
-        keep the probability inside the bounds.
+        Positive width of the Gaussian smoothing applied to `densities`, in bins; `None` skips it. The smoothed
+        densities are rescaled to keep the probability inside the bounds.
 
     - `value_tolerance`:
         Values equal within it are treated as one value and binned as a delta along that axis; used only along an
@@ -921,7 +924,7 @@ def estimate_joint_pdf(
         col_values=col_values,
         row_edges=row_edges,
         col_edges=col_edges,
-        joint_region=_RegionRelativeToJointBounds(
+        joint_region=RegionRelativeToJointBounds(
             row_region=RegionsRelativeToBounds.INSIDE,
             col_region=RegionsRelativeToBounds.INSIDE,
         ),
@@ -956,7 +959,7 @@ def estimate_joint_pdf(
             param_name="smoothing_length",
             allow_none=False,
             require_positive=True,
-            allow_zero=True,
+            allow_zero=False,
         )
         densities = smooth_2d_arrays.smooth_2d_array(
             densities,
@@ -976,7 +979,7 @@ def estimate_joint_pdf(
         if smoothed_probability_inside_bounds > 0:
             densities *= probability_inside_bounds / smoothed_probability_inside_bounds
     ## values outside the bounds are recorded by the probability in each joint region
-    probabilities_outside_joint_bounds = _ProbabilitiesOutsideJointBounds(
+    probabilities_outside_joint_bounds = ProbabilitiesOutsideJointBounds(
         probabilities={
             _joint_region:
             _compute_probability_of_selected_values(
@@ -990,7 +993,7 @@ def estimate_joint_pdf(
                     joint_region=_joint_region,
                 ),
             )
-            for _joint_region in _RegionRelativeToJointBounds.get_regions_outside_bounds()
+            for _joint_region in RegionRelativeToJointBounds.get_regions_outside_bounds()
         },
     )
     ## return validated joint PDF object (normalisation checked in __post_init__)
@@ -998,7 +1001,7 @@ def estimate_joint_pdf(
         row_centers=row_centers,
         col_centers=col_centers,
         densities=densities,
-        _probabilities_outside_joint_bounds=probabilities_outside_joint_bounds,
+        probabilities_outside_joint_bounds=probabilities_outside_joint_bounds,
     )
 
 
