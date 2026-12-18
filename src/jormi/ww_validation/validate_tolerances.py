@@ -51,10 +51,13 @@ class Tolerance:
 ## === CONSTANTS
 ##
 
-_DEFAULT_TOLERANCE: Tolerance = Tolerance(
+DEFAULT_TOLERANCE: Tolerance = Tolerance(
     absolute=1e-12,
     relative=1e-6,
 )
+
+## values whose spread is within this tolerance count as one value
+DEFAULT_VALUE_TOLERANCE: Tolerance = Tolerance(relative=1e-12)
 
 ##
 ## === CLOSENESS CHECKS
@@ -66,7 +69,7 @@ def ensure_close_to(
     *,
     target_value: float,
     param_name: str = "<param>",
-    tolerance: Tolerance = _DEFAULT_TOLERANCE,
+    tolerance: Tolerance = DEFAULT_TOLERANCE,
 ) -> None:
     """Ensure `param` is a finite scalar within the difference `tolerance` allows around `target_value`."""
     validate_types.ensure_type(

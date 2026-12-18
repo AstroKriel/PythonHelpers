@@ -29,8 +29,6 @@ from jormi.ww_validation import (
 ## === CONSTANTS
 ##
 
-_DEFAULT_VALUE_TOLERANCE: validate_tolerances.Tolerance = validate_tolerances.Tolerance(relative=1e-12)
-
 ## width spanned by the bin centers around a delta, relative to its magnitude (absolute when the delta is zero)
 _DELTA_WIDTH: float = 2e-4
 
@@ -519,7 +517,7 @@ def estimate_pdf(
     weights: NDArray[Any] | None = None,
     num_bins: int | None = None,
     bin_centers: NDArray[Any] | None = None,
-    value_tolerance: validate_tolerances.Tolerance = _DEFAULT_VALUE_TOLERANCE,
+    value_tolerance: validate_tolerances.Tolerance = validate_tolerances.DEFAULT_VALUE_TOLERANCE,
 ) -> EstimatedPDF:
     """
     Estimate the 1D probability density function (PDF) of `values`, weighting each by `weights` when given.
@@ -815,7 +813,7 @@ def estimate_joint_pdf(
     col_centers: NDArray[Any] | None = None,
     num_col_bins: int | None = None,
     smoothing_length: float | None = None,
-    value_tolerance: validate_tolerances.Tolerance = _DEFAULT_VALUE_TOLERANCE,
+    value_tolerance: validate_tolerances.Tolerance = validate_tolerances.DEFAULT_VALUE_TOLERANCE,
 ) -> EstimatedJointPDF:
     """
     Estimate the joint probability density function (PDF) of paired `row_values` and `col_values`, weighting each

@@ -12,7 +12,11 @@ import numpy
 from numpy.typing import NDArray
 
 ## local
-from jormi.ww_validation import validate_arrays
+from jormi.ww_validation import (
+    validate_arrays,
+    validate_tolerances,
+    validate_types,
+)
 
 ##
 ## === TYPE ALIASES
@@ -86,14 +90,20 @@ def ensure_matching_varray_r2tarray_shapes(
 def ensure_unit_magnitude_varray(
     varray: NDArray[Any],
     *,
-    tol: float = 1e-6,
+    tolerance: validate_tolerances.Tolerance = validate_tolerances.DEFAULT_TOLERANCE,
     param_name: str = "<varray>",
 ) -> None:
     """
     Ensure every vector in `varray` has unit magnitude.
 
-    Raises `ValueError` if any magnitude is non-finite or deviates from 1 by more than `tol`.
+    Raises `ValueError` if any magnitude is non-finite or deviates from 1 by more than
+    `tolerance` allows.
     """
+    validate_types.ensure_type(
+        param=tolerance,
+        valid_types=validate_tolerances.Tolerance,
+        param_name="tolerance",
+    )
     ensure_varray(
         varray=varray,
         param_name=param_name,
@@ -110,10 +120,11 @@ def ensure_unit_magnitude_varray(
             ),
         ),
     )
-    if max_error > tol:
+    allowed_difference = tolerance.get_allowed_difference(reference_value=1.0)
+    if max_error > allowed_difference:
         raise ValueError(
             f"`{param_name}` magnitude deviates from unit-magnitude=1.0 by"
-            f" max(error)={max_error:.3e} (tol={tol}).",
+            f" max(error)={max_error:.3e} (allowed difference={allowed_difference:.3e}).",
         )
 
 

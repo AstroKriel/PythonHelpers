@@ -16,7 +16,7 @@ from jormi.ww_arrays.farray_algebra import farray_types
 from jormi.ww_fields import _field_models, cartesian_axes
 from jormi.ww_fields.uniform_grid.fields_3d import _field_data, domain_models
 from jormi.ww_plots import latex_labels
-from jormi.ww_validation import validate_types
+from jormi.ww_validation import validate_tolerances, validate_types
 
 ##
 ## === 3D FIELD TYPES
@@ -132,7 +132,7 @@ class VectorField_3D(_field_models.Field):
 class UnitVectorField_3D(VectorField_3D):
     """3D vector field with unit-magnitude vectors at each cell."""
 
-    tol: float = 1e-6
+    tolerance: validate_tolerances.Tolerance = validate_tolerances.DEFAULT_TOLERANCE
 
     def __post_init__(
         self,
@@ -149,7 +149,7 @@ class UnitVectorField_3D(VectorField_3D):
         )
         farray_types.ensure_unit_magnitude_varray(
             varray=varray_3d,
-            tol=self.tol,
+            tolerance=self.tolerance,
             param_name="<uvfield_3d>",
         )
 
@@ -158,7 +158,7 @@ class UnitVectorField_3D(VectorField_3D):
         cls,
         vfield_3d: VectorField_3D,
         *,
-        tol: float = 1e-6,
+        tolerance: validate_tolerances.Tolerance = validate_tolerances.DEFAULT_TOLERANCE,
     ) -> Self:
         return cls(
             fdata=vfield_3d.fdata,
@@ -167,7 +167,7 @@ class UnitVectorField_3D(VectorField_3D):
             latex_label=vfield_3d.latex_label,
             comp_axes=vfield_3d.comp_axes,
             sim_time=vfield_3d.sim_time,
-            tol=tol,
+            tolerance=tolerance,
         )
 
 
@@ -216,12 +216,12 @@ AnyField_3D = ScalarField_3D | VectorField_3D | RankTwoTensorField_3D
 def as_3d_uvfield(
     vfield_3d: VectorField_3D,
     *,
-    tol: float = 1e-6,
+    tolerance: validate_tolerances.Tolerance = validate_tolerances.DEFAULT_TOLERANCE,
 ) -> UnitVectorField_3D:
     """Zero-copy rewrap of a 3D VectorField_3D into a UnitVectorField_3D with validation."""
     return UnitVectorField_3D.from_3d_vfield(
         vfield_3d=vfield_3d,
-        tol=tol,
+        tolerance=tolerance,
     )
 
 

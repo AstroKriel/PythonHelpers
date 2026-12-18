@@ -79,6 +79,7 @@ def interpolate_data_series(
     return DataSeries(
         x_values=x_interp_in_bounds,
         y_values=interpolator(x_interp_in_bounds),
+        value_tolerance=data_series.value_tolerance,
     )
 
 

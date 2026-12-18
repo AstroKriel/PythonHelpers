@@ -5,7 +5,7 @@
 ##
 
 ## stdlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import cached_property
 
 ## third-party
@@ -20,12 +20,6 @@ from jormi.ww_validation import (
     validate_tolerances,
     validate_types,
 )
-
-##
-## === CONSTANTS
-##
-
-_DEFAULT_VALUE_TOLERANCE: validate_tolerances.Tolerance = validate_tolerances.Tolerance(relative=1e-12)
 
 ##
 ## === DATA SERIES
@@ -46,13 +40,16 @@ class DataSeries:
         1D array of y-values; must be finite, non-constant, and same length as `x_values`.
 
     - `value_tolerance`:
-        Values whose spread is within this tolerance (relative to their largest magnitude)
-        count as constant.
+        Values count as constant when their spread is within the allowed difference of this
+        tolerance, taken at their largest magnitude; keyword only.
     """
 
     x_values: NDArray[Any]
     y_values: NDArray[Any]
-    value_tolerance: validate_tolerances.Tolerance = _DEFAULT_VALUE_TOLERANCE
+    value_tolerance: validate_tolerances.Tolerance = field(
+        default=validate_tolerances.DEFAULT_VALUE_TOLERANCE,
+        kw_only=True,
+    )
 
     def __post_init__(
         self,

@@ -16,6 +16,7 @@ import numpy
 from jormi.ww_fields import cartesian_axes
 from jormi.ww_fields.uniform_grid.fields_3d import domain_models, field_models
 from jormi.ww_types import bounds_types
+from jormi.ww_validation import validate_tolerances
 
 ##
 ## === CONSTANTS
@@ -765,7 +766,7 @@ class TestUnitVectorField3D(unittest.TestCase):
         )
         uvfield = field_models.UnitVectorField_3D.from_3d_vfield(
             vfield,
-            tol=1e-2,
+            tolerance=validate_tolerances.Tolerance(absolute=1e-2),
         )
         self.assertIsInstance(
             uvfield,
@@ -786,7 +787,7 @@ class TestUnitVectorField3D(unittest.TestCase):
         with self.assertRaises(ValueError):
             field_models.UnitVectorField_3D.from_3d_vfield(
                 vfield,
-                tol=1e-6,
+                tolerance=validate_tolerances.Tolerance(absolute=1e-6),
             )
 
 
