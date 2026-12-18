@@ -35,6 +35,14 @@ class TestEnsureNonnegativeArray(unittest.TestCase):
                 array=numpy.array([0.0, -1e-12, 2.0]),
             )
 
+    def test_rejects_nan(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError):
+            validate_arrays.ensure_nonnegative_array(
+                array=numpy.array([0.0, numpy.nan, 2.0]),
+            )
+
 
 class TestEnsureInBoundsArray(unittest.TestCase):
 
@@ -67,6 +75,16 @@ class TestEnsureInBoundsArray(unittest.TestCase):
                 max_value=1.0,
             )
 
+    def test_rejects_nan(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError):
+            validate_arrays.ensure_in_bounds_array(
+                array=numpy.array([0.0, numpy.nan, 1.0]),
+                min_value=0.0,
+                max_value=1.0,
+            )
+
 
 class TestEnsureStrictlyIncreasingArray(unittest.TestCase):
 
@@ -91,6 +109,14 @@ class TestEnsureStrictlyIncreasingArray(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_arrays.ensure_strictly_increasing_array(
                 array=numpy.array([0.0, 2.0, 1.0]),
+            )
+
+    def test_rejects_nan(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError):
+            validate_arrays.ensure_strictly_increasing_array(
+                array=numpy.array([0.0, numpy.nan, 1.0]),
             )
 
     def test_rejects_a_non_1d_array(

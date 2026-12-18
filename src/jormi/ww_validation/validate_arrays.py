@@ -70,7 +70,8 @@ def ensure_nonnegative_array(
         array=array,
         param_name=param_name,
     )
-    if (array < 0).any():
+    is_nonnegative = (array >= 0)
+    if not is_nonnegative.all():
         raise ValueError(f"`{param_name}` must be non-negative; got a minimum of `{array.min()}`.")
 
 
@@ -86,7 +87,8 @@ def ensure_in_bounds_array(
         array=array,
         param_name=param_name,
     )
-    if (array < min_value).any() or (array > max_value).any():
+    is_in_bounds = (array >= min_value) & (array <= max_value)
+    if not is_in_bounds.all():
         raise ValueError(
             f"`{param_name}` must lie in [{min_value}, {max_value}];"
             f" got a range of [{array.min()}, {array.max()}].",
@@ -104,7 +106,8 @@ def ensure_strictly_increasing_array(
         param_name=param_name,
     )
     steps = numpy.diff(array)
-    if (steps <= 0).any():
+    step_is_positive = (steps > 0)
+    if not step_is_positive.all():
         raise ValueError(f"`{param_name}` must strictly increase; got a smallest step of `{steps.min()}`.")
 
 

@@ -223,7 +223,7 @@ def add_box(
         figure_params = style_figure.get_figure_params()
     if color is None:
         color = figure_params.theme_params.background_color
-    validate_types.ensure_tuple_of_numbers(
+    validate_types.ensure_tuple_of_floats(
         param=bounds_fraction,
         param_name="bounds_fraction",
         seq_length=4,

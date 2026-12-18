@@ -47,7 +47,7 @@ class DiscretePalette(ColorPalette):
     def __post_init__(
         self,
     ) -> None:
-        validate_types.ensure_tuple_of_numbers(
+        validate_types.ensure_tuple_of_floats(
             param=self.bin_edges,
             param_name="bin_edges",
         )

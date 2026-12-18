@@ -51,4 +51,26 @@ class TestGetColor(unittest.TestCase):
             self.assertLessEqual(channel, 1.0)
 
 
+class TestDiscretePaletteBinEdges(unittest.TestCase):
+
+    def test_value_bounds_span_the_bin_edges(
+        self,
+    ):
+        palette = color_palettes.DiscretePalette.from_name(bin_edges=(0.0, 1.0, 2.0))
+        self.assertEqual(palette.value_bounds.lower, 0.0)
+        self.assertEqual(palette.value_bounds.upper, 2.0)
+
+    def test_rejects_int_bin_edges(
+        self,
+    ):
+        with self.assertRaises(TypeError):
+            color_palettes.DiscretePalette.from_name(bin_edges=(0, 1, 2))  # pyright: ignore[reportArgumentType]
+
+    def test_rejects_nan_bin_edges(
+        self,
+    ):
+        with self.assertRaises(ValueError):
+            color_palettes.DiscretePalette.from_name(bin_edges=(0.0, float("nan"), 1.0))
+
+
 ## } U-TEST
