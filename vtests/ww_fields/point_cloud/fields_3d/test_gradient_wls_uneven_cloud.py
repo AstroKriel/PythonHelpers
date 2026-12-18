@@ -19,7 +19,6 @@ from huginn import manage_log
 ## local
 from jormi.ww_arrays import compute_norms
 from jormi.ww_arrays.farray_algebra import tensor_operators
-from jormi.ww_arrays.point_cloud import measure_stencils
 from jormi.ww_data import fit_series, series_types
 from jormi.ww_fields.point_cloud.fields_3d import (
     domain_models,
@@ -54,10 +53,9 @@ class UnevenProfile:
 
 @dataclass(frozen=True)
 class MeasuredCloud:
-    """One cloud: the local spacing, the stencil offset and the gradient error at each of its points, and which points are scored."""
+    """One cloud: the local resolution and the gradient error at each of its points, and which points are scored."""
 
-    log10_spacing_sfield: field_models.ScalarField_PointCloud
-    stencil_offset_sfield: field_models.ScalarField_PointCloud
+    log10_resolution_sfield: field_models.ScalarField_PointCloud
     grad_f_error_magnitude_sfield: field_models.ScalarField_PointCloud
     is_scored: NDArray[numpy.bool_]
 
@@ -65,21 +63,14 @@ class MeasuredCloud:
     def num_points(
         self,
     ) -> int:
-        return self.log10_spacing_sfield.domain.num_cells
+        return self.log10_resolution_sfield.domain.num_cells
 
     @property
-    def scored_log10_spacings(
+    def scored_log10_resolutions(
         self,
     ) -> NDArray[Any]:
-        log10_spacing_sarray = field_models.extract_pointcloud_sarray(self.log10_spacing_sfield)
-        return log10_spacing_sarray[self.is_scored]
-
-    @property
-    def scored_stencil_offsets(
-        self,
-    ) -> NDArray[Any]:
-        stencil_offset_sarray = field_models.extract_pointcloud_sarray(self.stencil_offset_sfield)
-        return stencil_offset_sarray[self.is_scored]
+        log10_resolution_sarray = field_models.extract_pointcloud_sarray(self.log10_resolution_sfield)
+        return log10_resolution_sarray[self.is_scored]
 
     @property
     def scored_grad_f_error_magnitudes(
@@ -88,18 +79,10 @@ class MeasuredCloud:
         grad_f_error_magnitude_sarray = field_models.extract_pointcloud_sarray(self.grad_f_error_magnitude_sfield)
         return grad_f_error_magnitude_sarray[self.is_scored]
 
-    @property
-    def scored_grad_f_errors_per_spacing(
-        self,
-    ) -> NDArray[Any]:
-        """The error divided by the local spacing `h`, which removes the first-order shrinking with spacing."""
-        local_spacings = 10.0**self.scored_log10_spacings
-        return self.scored_grad_f_error_magnitudes / local_spacings
-
 
 @dataclass(frozen=True)
 class MeasuredProfile:
-    """An uneven cloud measured: its binned error against spacing, the fitted slope, and its error over each even cloud."""
+    """An uneven cloud measured: its binned error against resolution, the fitted slope, and its error over each even cloud."""
 
     uneven_profile: UnevenProfile
     measured_cloud: MeasuredCloud
@@ -110,9 +93,9 @@ class MeasuredProfile:
 
 @dataclass(frozen=True)
 class EvenReference:
-    """An evenly distributed cloud reduced to one point: its spacing `log10((V / N)^(1/3))` and its error over the scored cube."""
+    """An evenly distributed cloud reduced to one point: its resolution `log10(1 / Delta x)`, with `Delta x = (V / N)^(1/3)`, and its error over the scored cube."""
 
-    log10_spacing: float
+    log10_resolution: float
     log10_rms_error: float
 
 
@@ -218,42 +201,19 @@ def generate_true_grad_r2tfield(
     )
 
 
-def compute_log10_spacing_sfield(
+def compute_log10_resolution_sfield(
     *,
     point_cloud_domain_3d: domain_models.PointCloudDomain_3D,
     num_neighbors: int,
 ) -> field_models.ScalarField_PointCloud:
-    """`log10(h)`, with `h` the local spacing between points (see `measure_stencils.compute_local_spacings`)."""
-    local_spacings = measure_stencils.compute_local_spacings(
-        neighbor_search=point_cloud_domain_3d.neighbor_search,
-        num_neighbors=num_neighbors,
-    )
-    log10_spacing_sarray = numpy.log10(local_spacings)
+    """`log10(1 / Delta x_i)`, with `Delta x_i` the local spacing between points (see `NeighborSearch.compute_local_spacings`)."""
+    local_spacings = point_cloud_domain_3d.neighbor_search.compute_local_spacings(num_neighbors=num_neighbors)
+    log10_resolution_sarray = -numpy.log10(local_spacings)
     return field_models.ScalarField_PointCloud.from_pointcloud_sarray(
-        sarray_pointcloud=log10_spacing_sarray,
+        sarray_pointcloud=log10_resolution_sarray,
         point_cloud_domain=point_cloud_domain_3d,
-        field_name="log10_spacing",
-        latex_label=r"\log_{10}(h)",
-    )
-
-
-def compute_stencil_offset_sfield(
-    *,
-    point_cloud_domain_3d: domain_models.PointCloudDomain_3D,
-    k_neighbors: int,
-    weight_power: float,
-) -> field_models.ScalarField_PointCloud:
-    """How far the WLS stencil of each point sits to one side of it (see `measure_stencils.compute_stencil_offsets`)."""
-    stencil_offset_sarray = measure_stencils.compute_stencil_offsets(
-        neighbor_search=point_cloud_domain_3d.neighbor_search,
-        k_neighbors=k_neighbors,
-        weight_power=weight_power,
-    )
-    return field_models.ScalarField_PointCloud.from_pointcloud_sarray(
-        sarray_pointcloud=stencil_offset_sarray,
-        point_cloud_domain=point_cloud_domain_3d,
-        field_name="stencil_offset",
-        latex_label=r"s_\mathrm{stencil}",
+        field_name="log10_resolution",
+        latex_label=r"\log_{10}(1 / \Delta x)",
     )
 
 
@@ -285,49 +245,22 @@ def bin_log10_rms(
     )
 
 
-def bin_medians(
-    *,
-    values: NDArray[Any],
-    binned_values: NDArray[Any],
-    bin_edges: NDArray[Any],
-    min_points_per_bin: int,
-) -> series_types.GaussianSeries:
-    """The median of `values`, binned in `binned_values`; bins with too few points are left out."""
-    bin_indices = numpy.digitize(
-        x=binned_values,
-        bins=bin_edges,
-    ) - 1
-    bin_centres: list[float] = []
-    median_values: list[float] = []
-    for bin_index in range(len(bin_edges) - 1):
-        is_in_bin = (bin_indices == bin_index)
-        if (numpy.count_nonzero(is_in_bin) < min_points_per_bin):
-            continue
-        bin_centre = 0.5 * (bin_edges[bin_index] + bin_edges[bin_index + 1])
-        bin_centres.append(bin_centre)
-        median_values.append(float(numpy.median(values[is_in_bin])))
-    return series_types.GaussianSeries(
-        x_values=numpy.array(bin_centres),
-        y_values=numpy.array(median_values),
-    )
-
-
 def look_up_binned_error(
     *,
     binned_errors: series_types.GaussianSeries,
     bin_edges: NDArray[Any],
-    log10_spacing: float,
+    log10_resolution: float,
 ) -> float:
-    """The binned error in the bin that `log10_spacing` falls in."""
-    is_inside_bins = (bin_edges[0] <= log10_spacing) and (log10_spacing < bin_edges[-1])
+    """The binned error in the bin that `log10_resolution` falls in."""
+    is_inside_bins = (bin_edges[0] <= log10_resolution) and (log10_resolution < bin_edges[-1])
     if not is_inside_bins:
         raise ValueError(
-            f"log10 spacing {log10_spacing:.2f} lies outside the bin edges"
+            f"log10 resolution {log10_resolution:.2f} lies outside the bin edges"
             f" [{bin_edges[0]:.2f}, {bin_edges[-1]:.2f}].",
         )
     bin_index = int(
         numpy.digitize(
-            x=log10_spacing,
+            x=log10_resolution,
             bins=bin_edges,
         ),
     ) - 1
@@ -337,7 +270,7 @@ def look_up_binned_error(
         bin_centre,
     )
     if not numpy.any(is_matching_bin):
-        raise ValueError(f"an uneven cloud has too few points at log10 spacing {log10_spacing:.2f}.")
+        raise ValueError(f"an uneven cloud has too few points at log10 resolution {log10_resolution:.2f}.")
     return float(binned_errors.y_values[is_matching_bin][0])
 
 
@@ -350,17 +283,18 @@ class TestGradientWLSUnevenCloud:
     """
     Codes like Arepo hand over clouds whose point spacing varies by orders of magnitude,
     so the `k` nearest neighbours of a point lean towards the denser side. This test asks
-    whether that costs accuracy: at the same local spacing, is the gradient estimated
+    whether that costs accuracy: at the same local resolution, is the gradient estimated
     on an unevenly distributed cloud, densest at its centre, as accurate as on an even one?
     Each cloud is padded beyond the cube it is scored in, so no scored point sits at an outer edge.
 
-    Two profiles are measured. The pass criteria apply to the shallow one. The steep one shows
-    where the criteria stop holding, and the stencil offset `s_stencil` shows why: the error per
-    spacing follows the offset of each stencil alone, whatever cloud it sits in.
+    Two profiles are measured. The pass criteria apply to the shallow one; the steep one shows
+    where they stop holding.
 
-    `s_stencil` measures how lopsided the neighbours of a point are (see `compute_stencil_offset_sfield`):
-    zero when they sit symmetrically around it, larger the more they bunch to one side.
-    An even random cloud has a median near 0.65.
+    Notation: `n` is the number density of points and `Delta x_i = n_i^(-1/3)` the local spacing
+    around point `i` (on an even cloud of `N` points in a volume `V`, `(V / N)^(1/3)`), so
+    `1 / Delta x` is the resolution. `grad f*` is the WLS gradient, `epsilon = grad f* - grad f`
+    its error at each point, and `<.>_i` the mean over the scored points, or over those in one
+    resolution bin.
     """
 
     def __init__(
@@ -393,7 +327,7 @@ class TestGradientWLSUnevenCloud:
             ),
         ]
         ## even reference clouds: filling `|x_i| < even_half_width`, scored in `|x_i| < even_scored_half_width`
-        ## doubling `N` steps the spacing by `log10(2) / 3`, about 0.1, across the range the uneven clouds cover
+        ## doubling `N` steps the resolution by `log10(2) / 3`, about 0.1, across the range the uneven clouds cover
         self.even_num_points_to_test: list[int] = [
             625,
             1_250,
@@ -410,27 +344,22 @@ class TestGradientWLSUnevenCloud:
         self.even_label: str = "even"
         self.even_color: str = "orangered"
         self.even_marker: str = "o"
-        ## binning in log10 spacing and in stencil offset
-        self.spacing_num_neighbors: int = 32
-        self.log10_spacing_bounds = bounds_types.StrictlyIncreasingBounds(
-            lower=-1.8,
-            upper=-0.2,
+        ## binning in log10 resolution
+        self.resolution_num_neighbors: int = 32
+        self.log10_resolution_bounds = bounds_types.StrictlyIncreasingBounds(
+            lower=0.2,
+            upper=1.8,
         )
-        self.num_spacing_bins: int = 16
-        self.stencil_offset_bounds = bounds_types.StrictlyIncreasingBounds(
-            lower=0.0,
-            upper=1.6,
-        )
-        self.num_stencil_offset_bins: int = 16
+        self.num_resolution_bins: int = 16
         self.min_points_per_bin: int = 200
         ## data panel: a thin slab through the cloud centre
         self.slab_half_width: float = 0.1
         ## pass criteria for each checked profile: the error shrinks at first order as the local
-        ## spacing shrinks, and at the spacing of every even cloud the uneven cloud is within
+        ## resolution grows, and at the resolution of every even cloud the uneven cloud is within
         ## 15 percent of it
         self.slope_bounds = bounds_types.StrictlyIncreasingBounds(
-            lower=0.8,
-            upper=1.2,
+            lower=-1.2,
+            upper=-0.8,
         )
         self.max_error_ratio_to_even: float = 1.15
 
@@ -438,14 +367,13 @@ class TestGradientWLSUnevenCloud:
         self,
     ) -> None:
         random_generator = numpy.random.default_rng(seed=self.seed)
-        spacing_bin_edges = numpy.linspace(
-            start=self.log10_spacing_bounds.lower,
-            stop=self.log10_spacing_bounds.upper,
-            num=self.num_spacing_bins + 1,
+        resolution_bin_edges = numpy.linspace(
+            start=self.log10_resolution_bounds.lower,
+            stop=self.log10_resolution_bounds.upper,
+            num=self.num_resolution_bins + 1,
         )
         even_volume = (2.0 * self.even_half_width)**3
         even_references: list[EvenReference] = []
-        even_clouds: list[MeasuredCloud] = []
         for num_points in self.even_num_points_to_test:
             even_positions = random_generator.uniform(
                 low=-self.even_half_width,
@@ -459,22 +387,21 @@ class TestGradientWLSUnevenCloud:
             )
             rms_error = compute_norms.compute_rms(even_cloud.scored_grad_f_error_magnitudes)
             even_reference = EvenReference(
-                log10_spacing=float(numpy.log10((even_volume / num_points)**(1.0 / 3.0))),
+                log10_resolution=float(numpy.log10((num_points / even_volume)**(1.0 / 3.0))),
                 log10_rms_error=float(numpy.log10(rms_error)),
             )
             even_references.append(even_reference)
-            even_clouds.append(even_cloud)
         measured_profiles: list[MeasuredProfile] = []
         for uneven_profile in self.uneven_profiles:
             measured_profile = self._measure_profile(
                 random_generator=random_generator,
                 uneven_profile=uneven_profile,
-                spacing_bin_edges=spacing_bin_edges,
+                resolution_bin_edges=resolution_bin_edges,
                 even_references=even_references,
             )
             measured_profiles.append(measured_profile)
         figure, panel_grid = manage_figure.create_figure(
-            num_panel_rows=2,
+            num_panel_rows=1,
             num_panel_cols=2,
             panel_aspect_ratio=1.0,
         )
@@ -486,17 +413,6 @@ class TestGradientWLSUnevenCloud:
             panel=panel_grid[0, 1],
             measured_profiles=measured_profiles,
             even_references=even_references,
-        )
-        self._plot_error_against_stencil_offset(
-            panel=panel_grid[1, 0],
-            measured_profiles=measured_profiles,
-            even_clouds=even_clouds,
-        )
-        self._plot_stencil_offset_against_spacing(
-            panel=panel_grid[1, 1],
-            measured_profiles=measured_profiles,
-            even_clouds=even_clouds,
-            spacing_bin_edges=spacing_bin_edges,
         )
         file_path = Path(__file__).parent / "gradient_wls_uneven_cloud.png"
         manage_figure.save_and_close_figure(
@@ -510,10 +426,10 @@ class TestGradientWLSUnevenCloud:
         *,
         random_generator: numpy.random.Generator,
         uneven_profile: UnevenProfile,
-        spacing_bin_edges: NDArray[Any],
+        resolution_bin_edges: NDArray[Any],
         even_references: list[EvenReference],
     ) -> MeasuredProfile:
-        """Sample and measure one uneven cloud, and compare it with each even cloud at the same spacing."""
+        """Sample and measure one uneven cloud, and compare it with each even cloud at the same resolution."""
         uneven_positions = sample_uneven_positions(
             random_generator=random_generator,
             num_points=self.num_points,
@@ -528,8 +444,8 @@ class TestGradientWLSUnevenCloud:
         )
         binned_errors = bin_log10_rms(
             magnitudes=uneven_cloud.scored_grad_f_error_magnitudes,
-            binned_values=uneven_cloud.scored_log10_spacings,
-            bin_edges=spacing_bin_edges,
+            binned_values=uneven_cloud.scored_log10_resolutions,
+            bin_edges=resolution_bin_edges,
             min_points_per_bin=self.min_points_per_bin,
         )
         fit_summary = fit_series.fit_line(binned_errors)
@@ -537,8 +453,8 @@ class TestGradientWLSUnevenCloud:
         for even_reference in even_references:
             uneven_log10_rms_error = look_up_binned_error(
                 binned_errors=binned_errors,
-                bin_edges=spacing_bin_edges,
-                log10_spacing=even_reference.log10_spacing,
+                bin_edges=resolution_bin_edges,
+                log10_resolution=even_reference.log10_resolution,
             )
             log10_error_ratio = uneven_log10_rms_error - even_reference.log10_rms_error
             error_ratios.append(float(10**log10_error_ratio))
@@ -579,24 +495,18 @@ class TestGradientWLSUnevenCloud:
             sarray_pointcloud=grad_f_error_magnitude_sarray,
             point_cloud_domain=point_cloud_domain_3d,
             field_name="grad_f_error_magnitude",
-            latex_label=r"|\nabla \vec{f} - \nabla \vec{f}^*|",
+            latex_label=r"|\vec{\varepsilon}|",
         )
-        log10_spacing_sfield = compute_log10_spacing_sfield(
+        log10_resolution_sfield = compute_log10_resolution_sfield(
             point_cloud_domain_3d=point_cloud_domain_3d,
-            num_neighbors=self.spacing_num_neighbors,
-        )
-        stencil_offset_sfield = compute_stencil_offset_sfield(
-            point_cloud_domain_3d=point_cloud_domain_3d,
-            k_neighbors=self.k_neighbors,
-            weight_power=self.weight_power,
+            num_neighbors=self.resolution_num_neighbors,
         )
         is_scored = numpy.all(
             numpy.abs(positions) < scored_half_width,
             axis=0,
         )
         return MeasuredCloud(
-            log10_spacing_sfield=log10_spacing_sfield,
-            stencil_offset_sfield=stencil_offset_sfield,
+            log10_resolution_sfield=log10_resolution_sfield,
             grad_f_error_magnitude_sfield=grad_f_error_magnitude_sfield,
             is_scored=is_scored,
         )
@@ -607,19 +517,19 @@ class TestGradientWLSUnevenCloud:
         panel: manage_figure.Panel,
         measured_profile: MeasuredProfile,
     ) -> None:
-        """The scored cube of an uneven cloud, in a thin slab through its centre, coloured by local spacing."""
+        """The scored cube of an uneven cloud, in a thin slab through its centre, coloured by local resolution."""
         uneven_cloud = measured_profile.measured_cloud
         scored_half_width = measured_profile.uneven_profile.scored_half_width
-        x0_positions, x1_positions, x2_positions = uneven_cloud.log10_spacing_sfield.domain.positions
-        log10_spacing_sarray = field_models.extract_pointcloud_sarray(uneven_cloud.log10_spacing_sfield)
+        x0_positions, x1_positions, x2_positions = uneven_cloud.log10_resolution_sfield.domain.positions
+        log10_resolution_sarray = field_models.extract_pointcloud_sarray(uneven_cloud.log10_resolution_sfield)
         is_in_slab = (numpy.abs(x2_positions) < self.slab_half_width)
         is_in_view = (numpy.abs(x0_positions) < scored_half_width) & (numpy.abs(x1_positions) < scored_half_width)
         is_shown = is_in_slab & is_in_view
-        shown_log10_spacings = log10_spacing_sarray[is_shown]
-        ## colour across the spacings actually shown, not the wider binning range
-        shown_spacing_bounds = bounds_types.StrictlyIncreasingBounds(
-            lower=float(numpy.min(shown_log10_spacings)),
-            upper=float(numpy.max(shown_log10_spacings)),
+        shown_log10_resolutions = log10_resolution_sarray[is_shown]
+        ## colour across the resolutions actually shown, not the wider binning range
+        shown_resolution_bounds = bounds_types.StrictlyIncreasingBounds(
+            lower=float(numpy.min(shown_log10_resolutions)),
+            upper=float(numpy.max(shown_log10_resolutions)),
         )
         palette = add_color.make_palette(
             config=add_color.SequentialPaletteConfig(
@@ -629,12 +539,12 @@ class TestGradientWLSUnevenCloud:
                     upper=0.9,
                 ),
             ),
-            value_bounds=shown_spacing_bounds,
+            value_bounds=shown_resolution_bounds,
         )
         panel.scatter(
             x=x0_positions[is_shown],
             y=x1_positions[is_shown],
-            c=shown_log10_spacings,
+            c=shown_log10_resolutions,
             cmap=palette.mpl_cmap,
             norm=palette.mpl_norm,
             s=1.0,
@@ -658,7 +568,7 @@ class TestGradientWLSUnevenCloud:
         add_color.add_inset_colorbar(
             panel=panel,
             palette=palette,
-            label=r"$\log_{10}(h)$",
+            label=r"$\log_{10}(1 / \Delta x)$",
             colorbar_corner=box_positions.Positions.Corner.BottomRight,
             box_alpha=0.7,
         )
@@ -674,7 +584,7 @@ class TestGradientWLSUnevenCloud:
         measured_profiles: list[MeasuredProfile],
         even_references: list[EvenReference],
     ) -> None:
-        """Error against local spacing; where an even cloud sits, it should match each uneven cloud."""
+        """Error against local resolution; where an even cloud sits, it should match each uneven cloud."""
         for measured_profile in measured_profiles:
             binned_errors = measured_profile.binned_errors
             panel.scatter(
@@ -686,15 +596,15 @@ class TestGradientWLSUnevenCloud:
                 zorder=3,
             )
         panel.scatter(
-            x=[_even_reference.log10_spacing for _even_reference in even_references],
+            x=[_even_reference.log10_resolution for _even_reference in even_references],
             y=[_even_reference.log10_rms_error for _even_reference in even_references],
             c=[self.even_color],
             marker=self.even_marker,
             edgecolors="black",
             zorder=4,
         )
-        panel.set_xlabel(r"$\log_{10}(h)$")
-        panel.set_ylabel(r"$\log_{10}\big(\langle |\nabla \vec{f} - \nabla \vec{f}^*|^2 \rangle^{1/2}\big)$")
+        panel.set_xlabel(r"$\log_{10}(1 / \Delta x)$")
+        panel.set_ylabel(r"$\log_{10}\big(\langle |\vec{\varepsilon}|^2 \rangle_i^{1/2}\big)$")
         manage_figure.place_axis_labels(
             panel=panel,
             y_label_side=box_positions.Positions.Side.Right,
@@ -702,98 +612,6 @@ class TestGradientWLSUnevenCloud:
         self._add_cloud_legend(
             panel=panel,
             measured_profiles=measured_profiles,
-        )
-
-    def _plot_error_against_stencil_offset(
-        self,
-        *,
-        panel: manage_figure.Panel,
-        measured_profiles: list[MeasuredProfile],
-        even_clouds: list[MeasuredCloud],
-    ) -> None:
-        """Error per spacing against stencil offset; one curve for every cloud means the offset alone sets the error."""
-        stencil_offset_bin_edges = numpy.linspace(
-            start=self.stencil_offset_bounds.lower,
-            stop=self.stencil_offset_bounds.upper,
-            num=self.num_stencil_offset_bins + 1,
-        )
-        even_binned_errors = bin_log10_rms(
-            magnitudes=numpy.concatenate([_even_cloud.scored_grad_f_errors_per_spacing for _even_cloud in even_clouds]),
-            binned_values=numpy.concatenate([_even_cloud.scored_stencil_offsets for _even_cloud in even_clouds]),
-            bin_edges=stencil_offset_bin_edges,
-            min_points_per_bin=self.min_points_per_bin,
-        )
-        panel.scatter(
-            x=even_binned_errors.x_values,
-            y=even_binned_errors.y_values,
-            c=[self.even_color],
-            marker=self.even_marker,
-            edgecolors="black",
-            zorder=4,
-        )
-        for measured_profile in measured_profiles:
-            uneven_cloud = measured_profile.measured_cloud
-            binned_errors = bin_log10_rms(
-                magnitudes=uneven_cloud.scored_grad_f_errors_per_spacing,
-                binned_values=uneven_cloud.scored_stencil_offsets,
-                bin_edges=stencil_offset_bin_edges,
-                min_points_per_bin=self.min_points_per_bin,
-            )
-            panel.scatter(
-                x=binned_errors.x_values,
-                y=binned_errors.y_values,
-                c=[measured_profile.uneven_profile.color],
-                marker=measured_profile.uneven_profile.marker,
-                edgecolors="black",
-                zorder=3,
-            )
-        panel.set_xlabel(r"$s_\mathrm{stencil}$")
-        panel.set_ylabel(r"$\log_{10}\big(\langle (|\nabla \vec{f} - \nabla \vec{f}^*| / h)^2 \rangle^{1/2}\big)$")
-
-    def _plot_stencil_offset_against_spacing(
-        self,
-        *,
-        panel: manage_figure.Panel,
-        measured_profiles: list[MeasuredProfile],
-        even_clouds: list[MeasuredCloud],
-        spacing_bin_edges: NDArray[Any],
-    ) -> None:
-        """Median stencil offset against local spacing: where the steep cloud is coarse, its stencils sit more to one side."""
-        even_median_offsets = bin_medians(
-            values=numpy.concatenate([_even_cloud.scored_stencil_offsets for _even_cloud in even_clouds]),
-            binned_values=numpy.concatenate([_even_cloud.scored_log10_spacings for _even_cloud in even_clouds]),
-            bin_edges=spacing_bin_edges,
-            min_points_per_bin=self.min_points_per_bin,
-        )
-        panel.scatter(
-            x=even_median_offsets.x_values,
-            y=even_median_offsets.y_values,
-            c=[self.even_color],
-            marker=self.even_marker,
-            edgecolors="black",
-            zorder=4,
-        )
-        for measured_profile in measured_profiles:
-            uneven_cloud = measured_profile.measured_cloud
-            median_offsets = bin_medians(
-                values=uneven_cloud.scored_stencil_offsets,
-                binned_values=uneven_cloud.scored_log10_spacings,
-                bin_edges=spacing_bin_edges,
-                min_points_per_bin=self.min_points_per_bin,
-            )
-            panel.scatter(
-                x=median_offsets.x_values,
-                y=median_offsets.y_values,
-                c=[measured_profile.uneven_profile.color],
-                marker=measured_profile.uneven_profile.marker,
-                edgecolors="black",
-                zorder=3,
-            )
-        panel.set_xlabel(r"$\log_{10}(h)$")
-        panel.set_ylabel(r"$\mathrm{median}(s_\mathrm{stencil})$")
-        manage_figure.place_axis_labels(
-            panel=panel,
-            y_label_side=box_positions.Positions.Side.Right,
         )
 
     def _add_cloud_legend(
@@ -813,8 +631,8 @@ class TestGradientWLSUnevenCloud:
             artists=markers,
             labels=labels,
             colors=colors,
-            anchor_point_fraction=(0.0, 1.0),
-            anchor_at_corner=box_positions.Positions.Corner.TopLeft,
+            anchor_point_fraction=(1.0, 1.0),
+            anchor_at_corner=box_positions.Positions.Corner.TopRight,
         )
 
     def _check_results(
@@ -828,11 +646,9 @@ class TestGradientWLSUnevenCloud:
             fitted_slope = measured_profile.fit_summary.slope
             slope_label = f"{fitted_slope.value:.2f} +/- {fitted_slope.sigma:.2f}"
             ratio_label = ", ".join(f"{_error_ratio:.2f}" for _error_ratio in measured_profile.error_ratios)
-            median_offset = float(numpy.median(measured_profile.measured_cloud.scored_stencil_offsets))
             profile_name = f"density slope {uneven_profile.density_slope:g}"
             summary_items[f"{profile_name}, fitted slope"] = slope_label
             summary_items[f"{profile_name}, uneven over even error"] = ratio_label
-            summary_items[f"{profile_name}, median stencil offset"] = f"{median_offset:.2f}"
             if not uneven_profile.is_checked:
                 continue
             slope_is_above_lower = (self.slope_bounds.lower < fitted_slope.value)
@@ -846,7 +662,7 @@ class TestGradientWLSUnevenCloud:
             )
             assert ratios_are_below_threshold, (
                 f"gradient error on {profile_name} exceeds {self.max_error_ratio_to_even:g} times"
-                f" an even cloud at the same spacing; ratios={ratio_label}."
+                f" an even cloud at the same resolution; ratios={ratio_label}."
             )
         manage_log.log_outcome(
             "Gradient WLS on uneven clouds: all checks passed.",
