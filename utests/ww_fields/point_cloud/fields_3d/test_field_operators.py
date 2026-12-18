@@ -175,7 +175,7 @@ class TestScalarFieldGradient(unittest.TestCase):
             latex_label=r"\nabla q",
             k_neighbors=12,
         )
-        expected_grad_varray = farray_operators.compute_sarray_grad(
+        expected_wls_gradient = farray_operators.compute_sarray_grad(
             sarray_pointcloud,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -184,6 +184,7 @@ class TestScalarFieldGradient(unittest.TestCase):
             ),
             k_neighbors=12,
         )
+        expected_grad_varray = expected_wls_gradient.gradient
         numpy.testing.assert_array_equal(
             vfield_grad.fdata.farray,
             expected_grad_varray,
@@ -284,7 +285,7 @@ class TestVectorFieldGradient(unittest.TestCase):
             latex_label=r"\nabla \vec{v}",
             k_neighbors=12,
         )
-        expected_grad_r2tarray = farray_operators.compute_varray_grad(
+        expected_wls_gradient = farray_operators.compute_varray_grad(
             varray_pointcloud,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -293,6 +294,7 @@ class TestVectorFieldGradient(unittest.TestCase):
             ),
             k_neighbors=12,
         )
+        expected_grad_r2tarray = expected_wls_gradient.gradient
         numpy.testing.assert_array_equal(
             r2tfield_grad.fdata.farray,
             expected_grad_r2tarray,

@@ -40,13 +40,14 @@ def compute_sfield_gradient(
     )
     point_cloud_domain = sfield_pointcloud.domain
     sim_time = sfield_pointcloud.sim_time
-    grad_f_varray_pointcloud = farray_operators.compute_sarray_grad(
+    wls_gradient = farray_operators.compute_sarray_grad(
         sarray_pointcloud,
         neighbor_search=point_cloud_domain.neighbor_search,
         k_neighbors=k_neighbors,
         weight_power=weight_power,
         min_distances=min_distances,
     )
+    grad_f_varray_pointcloud = wls_gradient.gradient
     return field_models.VectorField_PointCloud.from_pointcloud_varray(
         varray_pointcloud=grad_f_varray_pointcloud,
         point_cloud_domain=point_cloud_domain,
@@ -83,13 +84,14 @@ def compute_vfield_gradient(
     )
     point_cloud_domain = vfield_pointcloud.domain
     sim_time = vfield_pointcloud.sim_time
-    grad_f_r2tarray_pointcloud = farray_operators.compute_varray_grad(
+    wls_gradient = farray_operators.compute_varray_grad(
         varray_pointcloud,
         neighbor_search=point_cloud_domain.neighbor_search,
         k_neighbors=k_neighbors,
         weight_power=weight_power,
         min_distances=min_distances,
     )
+    grad_f_r2tarray_pointcloud = wls_gradient.gradient
     return field_models.RankTwoTensorField_PointCloud.from_pointcloud_r2tarray(
         r2tarray_pointcloud=grad_f_r2tarray_pointcloud,
         point_cloud_domain=point_cloud_domain,

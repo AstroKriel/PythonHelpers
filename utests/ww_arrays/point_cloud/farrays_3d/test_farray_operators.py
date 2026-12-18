@@ -141,7 +141,7 @@ class TestComputeSarrayGrad_LinearField(unittest.TestCase):
             coeffs=coeffs,
             offset=7.0,
         )
-        gradient = farray_operators.compute_sarray_grad(
+        wls_gradient = farray_operators.compute_sarray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -150,6 +150,7 @@ class TestComputeSarrayGrad_LinearField(unittest.TestCase):
             ),
             k_neighbors=20,
         )
+        gradient = wls_gradient.gradient
         self.assertEqual(
             gradient.shape,
             (3, 200),
@@ -180,7 +181,7 @@ class TestComputeSarrayGrad_LinearField(unittest.TestCase):
             coeffs=coeffs,
             offset=0.0,
         )
-        gradient = farray_operators.compute_sarray_grad(
+        wls_gradient = farray_operators.compute_sarray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -192,6 +193,7 @@ class TestComputeSarrayGrad_LinearField(unittest.TestCase):
             ),
             k_neighbors=20,
         )
+        gradient = wls_gradient.gradient
         expected = numpy.tile(
             coeffs[:, numpy.newaxis],
             (1, positions.shape[1]),
@@ -228,7 +230,7 @@ class TestComputeVarrayGrad_LinearField(unittest.TestCase):
             coeff_matrix=coeff_matrix,
             offset=offset,
         )
-        gradient = farray_operators.compute_varray_grad(
+        wls_gradient = farray_operators.compute_varray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -237,6 +239,7 @@ class TestComputeVarrayGrad_LinearField(unittest.TestCase):
             ),
             k_neighbors=20,
         )
+        gradient = wls_gradient.gradient
         self.assertEqual(
             gradient.shape,
             (3, 3, 200),
@@ -292,7 +295,7 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
         self,
     ):
         positions, values, _coeffs = self._generate_field_with_coincident_pair()
-        gradient = farray_operators.compute_sarray_grad(
+        wls_gradient = farray_operators.compute_sarray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -301,6 +304,7 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
             ),
             k_neighbors=20,
         )
+        gradient = wls_gradient.gradient
         self.assertGreater(
             numpy.linalg.norm(gradient[:, 5]),
             1e6,
@@ -312,7 +316,7 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
         """The floor should let cell 5, whose own data is clean, recover its true gradient."""
         positions, values, coeffs = self._generate_field_with_coincident_pair()
         min_distances = numpy.full(positions.shape[1], 0.01)
-        gradient = farray_operators.compute_sarray_grad(
+        wls_gradient = farray_operators.compute_sarray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -322,6 +326,7 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
             k_neighbors=20,
             min_distances=min_distances,
         )
+        gradient = wls_gradient.gradient
         numpy.testing.assert_allclose(
             gradient[:, 5],
             coeffs,
@@ -361,7 +366,7 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
     ):
         """Passing `min_distances=None` explicitly must be identical to omitting it."""
         positions, values, _coeffs = self._generate_field_with_coincident_pair()
-        gradient_omitted = farray_operators.compute_sarray_grad(
+        wls_gradient_omitted = farray_operators.compute_sarray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -370,7 +375,8 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
             ),
             k_neighbors=20,
         )
-        gradient_explicit_none = farray_operators.compute_sarray_grad(
+        gradient_omitted = wls_gradient_omitted.gradient
+        wls_gradient_explicit_none = farray_operators.compute_sarray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -380,6 +386,7 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
             k_neighbors=20,
             min_distances=None,
         )
+        gradient_explicit_none = wls_gradient_explicit_none.gradient
         numpy.testing.assert_array_equal(
             gradient_omitted,
             gradient_explicit_none,
@@ -401,7 +408,7 @@ class TestGradientWLS_Parameters(unittest.TestCase):
             coeffs=numpy.array([1.0, 0.0, 0.0]),
             offset=0.0,
         )
-        gradient = farray_operators.compute_sarray_grad(
+        wls_gradient = farray_operators.compute_sarray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -409,6 +416,7 @@ class TestGradientWLS_Parameters(unittest.TestCase):
                 domain_bounds=_UNIT_CUBE_BOUNDS,
             ),
         )
+        gradient = wls_gradient.gradient
         self.assertEqual(
             gradient.shape,
             (3, 50),
@@ -428,15 +436,16 @@ class TestGradientWLS_Parameters(unittest.TestCase):
             coeffs=coeffs,
             offset=0.0,
         )
-        gradient = farray_operators.compute_sarray_grad(
+        wls_gradient = farray_operators.compute_sarray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
                 periodicity=_OPEN_PERIODICITY,
                 domain_bounds=_UNIT_CUBE_BOUNDS,
             ),
-            k_neighbors=4,
+            k_neighbors=10,
         )
+        gradient = wls_gradient.gradient
         expected = numpy.tile(
             coeffs[:, numpy.newaxis],
             (1, 50),
@@ -491,7 +500,7 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         )
         values = numpy.sin(2.0 * numpy.pi * positions[0])
         exact_x_gradient = 2.0 * numpy.pi * numpy.cos(2.0 * numpy.pi * positions[0])
-        gradient = farray_operators.compute_sarray_grad(
+        wls_gradient = farray_operators.compute_sarray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -500,6 +509,7 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
             ),
             k_neighbors=20,
         )
+        gradient = wls_gradient.gradient
         squared_errors = (gradient[0] - exact_x_gradient)**2
         is_near_face = (positions[0] < 0.05) | (positions[0] > 0.95)
         is_interior = (positions[0] > 0.4) & (positions[0] < 0.6)
@@ -611,7 +621,7 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         wavenumber = 2.0 * numpy.pi / 0.5
         values = numpy.sin(wavenumber * positions[2])
         exact_z_gradient = wavenumber * numpy.cos(wavenumber * positions[2])
-        gradient = farray_operators.compute_sarray_grad(
+        wls_gradient = farray_operators.compute_sarray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -620,6 +630,7 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
             ),
             k_neighbors=20,
         )
+        gradient = wls_gradient.gradient
         squared_errors = (gradient[2] - exact_z_gradient)**2
         is_near_face = (positions[2] < 0.025) | (positions[2] > 0.475)
         is_interior = (positions[2] > 0.2) & (positions[2] < 0.3)
@@ -830,7 +841,7 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
                     periodicity=_OPEN_PERIODICITY,
                     domain_bounds=_UNIT_CUBE_BOUNDS,
                 ),
-                k_neighbors=2,
+                k_neighbors=9,
             )
 
     def test_neighbours_at_or_above_num_cells_is_rejected(

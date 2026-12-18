@@ -172,23 +172,32 @@ class NeighborSearch:
         self,
         *,
         neighbor_indices: NDArray[numpy.intp],
+        point_indices: NDArray[numpy.intp] | None = None,
     ) -> NDArray[numpy.float64]:
         """
         Displacement from each point to each of its neighbours, the short way round any periodic
-        axis. `neighbor_indices` has shape (num_points, num_neighbors); the result has shape
-        (num_points, num_neighbors, num_sdims).
+        axis. Row `n` of `neighbor_indices` (shape (num_rows, num_neighbors)) holds the neighbours
+        of point `point_indices[n]`; without `point_indices`, row `n` belongs to point `n` and
+        there is one row per point. The result has shape (num_rows, num_neighbors, num_sdims).
         """
         validate_arrays.ensure_dims(
             array=neighbor_indices,
             num_dims=2,
             param_name="neighbor_indices",
         )
-        if neighbor_indices.shape[0] != self.num_points:
-            raise ValueError(
-                f"`neighbor_indices` must have one row per point ({self.num_points}); got {neighbor_indices.shape[0]}.",
-            )
+        if point_indices is None:
+            if neighbor_indices.shape[0] != self.num_points:
+                raise ValueError(
+                    f"`neighbor_indices` must have one row per point ({self.num_points}); got {neighbor_indices.shape[0]}.",
+                )
+            point_indices = numpy.arange(self.num_points)
+        validate_arrays.ensure_shape(
+            point_indices,
+            expected_shape=(neighbor_indices.shape[0], ),
+            param_name="point_indices",
+        )
         positions_by_point = numpy.asarray(self.positions, dtype=numpy.float64).T
-        displacements = positions_by_point[neighbor_indices] - positions_by_point[:, numpy.newaxis, :]
+        displacements = positions_by_point[neighbor_indices] - positions_by_point[point_indices, numpy.newaxis, :]
         for axis_index in range(self.num_sdims):
             if self.periodicity[axis_index]:
                 axis_period = self._axis_periods[axis_index]
