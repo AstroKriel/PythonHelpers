@@ -479,14 +479,14 @@ class TestGradientWLSUnevenCloud:
             half_width=outer_half_width,
         )
         f_vfield = generate_quadratic_vfield(point_cloud_domain_3d)
-        vfield_gradient = field_operators.compute_vfield_gradient(
+        wls_gradient_fields = field_operators.compute_vfield_gradient(
             f_vfield,
             field_name="estimated_grad_f",
             latex_label=r"\nabla \vec{f}^*",
             k_neighbors=self.k_neighbors,
             weight_power=self.weight_power,
         )
-        estimated_grad_f_r2tfield = vfield_gradient.gradient
+        estimated_grad_f_r2tfield = wls_gradient_fields.grad_r2tfield
         true_grad_f_r2tfield = generate_true_grad_r2tfield(point_cloud_domain_3d)
         estimated_grad_f_r2tarray = field_models.extract_pointcloud_r2tarray(estimated_grad_f_r2tfield)
         true_grad_f_r2tarray = field_models.extract_pointcloud_r2tarray(true_grad_f_r2tfield)

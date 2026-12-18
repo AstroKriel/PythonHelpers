@@ -218,7 +218,7 @@ class TestGradientWLSErrorEstimate:
     Notation
     ---
     - `grad f*`: the WLS gradient; `epsilon = grad f* - grad f` its true error, and `epsilon*` its estimated error.
-    - `chi`: the unexplained fraction (see `WLSGradient`).
+    - `chi`: the unexplained fraction (see `WLSGradientFArrays`).
     - `Delta x`: the local spacing between points (see `NeighborSearch.compute_local_spacings`); `1 / Delta x` is the resolution.
     - `<.>_i`: the mean over the checked points `i`, or over those in one resolution bin.
     """
@@ -428,16 +428,16 @@ class TestGradientWLSErrorEstimate:
         is_checked: NDArray[numpy.bool_],
     ) -> PointErrors:
         f_values, true_gradient = evaluate_smooth_field(neighbor_search.positions)
-        wls_gradient = farray_operators.compute_sarray_grad(
+        wls_gradient_farrays = farray_operators.compute_sarray_grad(
             f_values,
             neighbor_search=neighbor_search,
             k_neighbors=self.k_neighbors,
         )
         local_spacings = neighbor_search.compute_local_spacings(num_neighbors=self.resolution_num_neighbors)
-        true_errors = wls_gradient.gradient - true_gradient
+        true_errors = wls_gradient_farrays.grad_farray - true_gradient
         point_errors = PointErrors(
             true_errors=true_errors[:, is_checked],
-            estimated_errors=wls_gradient.estimated_error[:, is_checked],
+            estimated_errors=wls_gradient_farrays.estimated_error_farray[:, is_checked],
             log10_resolutions=-numpy.log10(local_spacings[is_checked]),
         )
         return point_errors
@@ -449,13 +449,13 @@ class TestGradientWLSErrorEstimate:
     ) -> float:
         """Compute `max |epsilon* - epsilon| / max |epsilon|` on the quadratic field."""
         f_values, true_gradient = evaluate_quadratic_field(neighbor_search.positions)
-        wls_gradient = farray_operators.compute_sarray_grad(
+        wls_gradient_farrays = farray_operators.compute_sarray_grad(
             f_values,
             neighbor_search=neighbor_search,
             k_neighbors=self.k_neighbors,
         )
-        true_errors = wls_gradient.gradient - true_gradient
-        max_mismatch = numpy.max(numpy.abs(wls_gradient.estimated_error - true_errors))
+        true_errors = wls_gradient_farrays.grad_farray - true_gradient
+        max_mismatch = numpy.max(numpy.abs(wls_gradient_farrays.estimated_error_farray - true_errors))
         max_true_error = numpy.max(numpy.abs(true_errors))
         return float(max_mismatch / max_true_error)
 
@@ -467,7 +467,7 @@ class TestGradientWLSErrorEstimate:
         """Fit the smooth field plus `sign(sin(x_0))`; a stencil crosses a jump when one of its neighbours sits on the other side."""
         smooth_values, _ = evaluate_smooth_field(neighbor_search.positions)
         jump_sides = compute_jump_sides(neighbor_search.positions)
-        wls_gradient = farray_operators.compute_sarray_grad(
+        wls_gradient_farrays = farray_operators.compute_sarray_grad(
             smooth_values + jump_sides,
             neighbor_search=neighbor_search,
             k_neighbors=self.k_neighbors,
@@ -482,8 +482,8 @@ class TestGradientWLSErrorEstimate:
             num_points=neighbor_search.num_points,
             positions=numpy.asarray(neighbor_search.positions, dtype=numpy.float64),
             stencil_crosses_jump=stencil_crosses_jump,
-            unexplained_fractions=wls_gradient.unexplained_fraction,
-            cell_is_unexplained=farray_operators.find_unexplained_cells(wls_gradient),
+            unexplained_fractions=wls_gradient_farrays.unexplained_fraction_farray,
+            cell_is_unexplained=farray_operators.find_unexplained_cells(wls_gradient_farrays),
         )
         return jump_cloud
 

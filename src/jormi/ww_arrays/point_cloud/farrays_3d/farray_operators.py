@@ -37,32 +37,51 @@ DEFAULT_MAX_UNEXPLAINED_FRACTION: float = 0.01
 
 
 @dataclass(frozen=True)
-class WLSGradient:
+class WLSGradientFArrays:
     """
     A WLS gradient with its estimated error.
 
     Fields
     ---
-    - `gradient`:
+    - `grad_farray`:
         The gradient from the linear fit.
 
-    - `estimated_error`:
-        Linear-fit gradient minus quadratic-fit gradient, same shape as `gradient`. It is the
+    - `estimated_error_farray`:
+        Linear-fit gradient minus quadratic-fit gradient, same shape as `grad_farray`. It is the
         part of the linear gradient that comes from the curvature of the field; for a field with
         constant second derivatives it is the exact error.
 
-    - `unexplained_fraction`:
+    - `unexplained_fraction_farray`:
         Per cell `i` and field component, `chi_i = sum_j w_j (f_j - g_j)^2 / sum_j w_j (f_j - f_i)^2`
         over the neighbours `j`, with `g_j` the quadratic fit at neighbour `j`: the share of the
         variation across the stencil that the fit misses. It lies in [0, 1], since the fit passes
         through `f_i` and can always fall back to the flat model `g_j = f_i`. Near 0 where the
         field is smooth over the stencil, large where it changes within it (a jump, noise);
-        where it is large, `estimated_error` is not reliable either.
+        where it is large, `estimated_error_farray` is not reliable either. Shape of `grad_farray`
+        without its derivative axis.
     """
 
-    gradient: NDArray[numpy.float64]
-    estimated_error: NDArray[numpy.float64]
-    unexplained_fraction: NDArray[numpy.float64]
+    grad_farray: NDArray[numpy.float64]
+    estimated_error_farray: NDArray[numpy.float64]
+    unexplained_fraction_farray: NDArray[numpy.float64]
+
+    def __post_init__(
+        self,
+    ) -> None:
+        validate_arrays.ensure_same_shape(
+            array_a=self.grad_farray,
+            array_b=self.estimated_error_farray,
+            param_name_a="<grad_farray>",
+            param_name_b="<estimated_error_farray>",
+        )
+        ## drop the derivative axis, second from last: (3, n) -> (n,) and (3, 3, n) -> (3, n)
+        grad_shape = self.grad_farray.shape
+        expected_fraction_shape = grad_shape[:-2] + grad_shape[-1:]
+        validate_arrays.ensure_shape(
+            self.unexplained_fraction_farray,
+            expected_shape=expected_fraction_shape,
+            param_name="<unexplained_fraction_farray>",
+        )
 
 ##
 ## === HELPER FUNCTIONS
@@ -203,7 +222,7 @@ def _compute_unexplained_fractions(
 ) -> NDArray[numpy.float64]:
     """
     Share of the variation across the stencil that the quadratic fit leaves unexplained, `chi`
-    in `WLSGradient`; shape (cells, comps). 0 when no neighbour differs from the cell.
+    in `WLSGradientFArrays`; shape (cells, comps). 0 when no neighbour differs from the cell.
     """
     ## how much the neighbours differ from the cell
     total_variations = numpy.einsum("nk,nkm->nm", weights, value_differences**2)
@@ -260,12 +279,12 @@ def _solve_wls_gradients(
     k_neighbors: int,
     weight_power: float,
     min_distances: NDArray[Any] | None,
-) -> WLSGradient:
+) -> WLSGradientFArrays:
     """
     Fit local linear and quadratic models to each component over the `k_neighbors` nearest neighbours.
 
     `farray_by_comp` has shape (num_comps, num_cells). The gradient and its estimated error have
-    shape (num_comps, 3, num_cells), with `gradient[comp_j, grad_i, cell] = d_i f_j`; the
+    shape (num_comps, 3, num_cells), with `grad_farray[comp_j, grad_i, cell] = d_i f_j`; the
     unexplained fraction has shape (num_comps, num_cells).
     """
     _ensure_valid_wls_inputs(
@@ -306,15 +325,15 @@ def _solve_wls_gradients(
         gradient_by_cell[chunk] = chunk_gradient
         estimated_error_by_cell[chunk] = chunk_estimated_error
         unexplained_fraction_by_cell[chunk] = chunk_unexplained_fraction
-    gradient = numpy.ascontiguousarray(gradient_by_cell.transpose(2, 1, 0))
-    estimated_error = numpy.ascontiguousarray(estimated_error_by_cell.transpose(2, 1, 0))
-    unexplained_fraction = numpy.ascontiguousarray(unexplained_fraction_by_cell.T)
-    wls_gradient = WLSGradient(
-        gradient=gradient,
-        estimated_error=estimated_error,
-        unexplained_fraction=unexplained_fraction,
+    grad_farray = numpy.ascontiguousarray(gradient_by_cell.transpose(2, 1, 0))
+    estimated_error_farray = numpy.ascontiguousarray(estimated_error_by_cell.transpose(2, 1, 0))
+    unexplained_fraction_farray = numpy.ascontiguousarray(unexplained_fraction_by_cell.T)
+    wls_gradient_farrays = WLSGradientFArrays(
+        grad_farray=grad_farray,
+        estimated_error_farray=estimated_error_farray,
+        unexplained_fraction_farray=unexplained_fraction_farray,
     )
-    return wls_gradient
+    return wls_gradient_farrays
 
 
 ##
@@ -329,7 +348,7 @@ def compute_sarray_grad(
     k_neighbors: int = 20,
     weight_power: float = 2,
     min_distances: NDArray[Any] | None = None,
-) -> WLSGradient:
+) -> WLSGradientFArrays:
     """
     Gradient of a point-cloud scalar array by weighted least squares (WLS), with its estimated error.
 
@@ -337,9 +356,9 @@ def compute_sarray_grad(
     `1 / d^weight_power`. `neighbor_search` holds the cell positions and the domain they lie in;
     neighbours along a periodic axis are found across the boundary, and displacements to them
     take the short way round. `sarray_pointcloud` has shape (num_cells,). The returned gradient
-    and estimated error have shape (3, num_cells) with `gradient[i] = d_i f`; the unexplained
+    and estimated error have shape (3, num_cells) with `grad_farray[i] = d_i f`; the unexplained
     fraction has shape (num_cells,). A quadratic fit over the same neighbours gives the error
-    estimate (see `WLSGradient`), so `k_neighbors` must be at least 10.
+    estimate (see `WLSGradientFArrays`), so `k_neighbors` must be at least 10.
 
     `min_distances` (shape (num_cells,)) floors each neighbour distance used in the weights.
     It guards against near-coincident cells, where a modest value difference over a
@@ -351,19 +370,19 @@ def compute_sarray_grad(
         param_name="sarray_pointcloud",
     )
     farray_by_comp = sarray_pointcloud[numpy.newaxis, :]
-    wls_gradient_by_comp = _solve_wls_gradients(
+    wls_gradient_farrays_by_comp = _solve_wls_gradients(
         neighbor_search=neighbor_search,
         farray_by_comp=farray_by_comp,
         k_neighbors=k_neighbors,
         weight_power=weight_power,
         min_distances=min_distances,
     )
-    wls_gradient = WLSGradient(
-        gradient=wls_gradient_by_comp.gradient[0],
-        estimated_error=wls_gradient_by_comp.estimated_error[0],
-        unexplained_fraction=wls_gradient_by_comp.unexplained_fraction[0],
+    wls_gradient_farrays = WLSGradientFArrays(
+        grad_farray=wls_gradient_farrays_by_comp.grad_farray[0],
+        estimated_error_farray=wls_gradient_farrays_by_comp.estimated_error_farray[0],
+        unexplained_fraction_farray=wls_gradient_farrays_by_comp.unexplained_fraction_farray[0],
     )
-    return wls_gradient
+    return wls_gradient_farrays
 
 
 def compute_varray_grad(
@@ -373,12 +392,12 @@ def compute_varray_grad(
     k_neighbors: int = 20,
     weight_power: float = 2,
     min_distances: NDArray[Any] | None = None,
-) -> WLSGradient:
+) -> WLSGradientFArrays:
     """
     Gradient of a point-cloud vector array by weighted least squares (WLS), with its estimated error.
 
     `varray_pointcloud` has shape (3, num_cells). The returned gradient and estimated error have
-    shape (3, 3, num_cells) with `gradient[comp_j, grad_i] = d_i v_j`, matching the uniform-grid
+    shape (3, 3, num_cells) with `grad_farray[comp_j, grad_i] = d_i v_j`, matching the uniform-grid
     `compute_varray_grad`; the unexplained fraction has shape (3, num_cells), one per component.
     The fit, `neighbor_search` and `min_distances` are as in `compute_sarray_grad`.
     """
@@ -423,16 +442,16 @@ def find_floored_cells(
 
 
 def find_unexplained_cells(
-    wls_gradient: WLSGradient,
+    wls_gradient_farrays: WLSGradientFArrays,
     *,
     max_unexplained_fraction: float = DEFAULT_MAX_UNEXPLAINED_FRACTION,
 ) -> NDArray[numpy.bool_]:
-    """Mask of cells, per field component, whose `unexplained_fraction` exceeds `max_unexplained_fraction`; there `estimated_error` is not reliable."""
+    """Mask of cells, per field component, whose `unexplained_fraction_farray` exceeds `max_unexplained_fraction`; there `estimated_error_farray` is not reliable."""
     validate_types.ensure_finite_scalar(
         param=max_unexplained_fraction,
         param_name="max_unexplained_fraction",
     )
-    cell_is_unexplained = (wls_gradient.unexplained_fraction > max_unexplained_fraction)
+    cell_is_unexplained = (wls_gradient_farrays.unexplained_fraction_farray > max_unexplained_fraction)
     return cell_is_unexplained
 
 

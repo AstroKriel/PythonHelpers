@@ -97,37 +97,37 @@ class TestScalarFieldGradient(unittest.TestCase):
             point_cloud_domain=point_cloud_domain,
             sarray_pointcloud=numpy.ones(_NUM_CELLS),
         )
-        sfield_gradient = field_operators.compute_sfield_gradient(
+        wls_gradient_fields = field_operators.compute_sfield_gradient(
             sfield,
             field_name="grad_q",
             latex_label=r"\nabla q",
         )
         self.assertIsInstance(
-            sfield_gradient.gradient,
+            wls_gradient_fields.grad_vfield,
             field_models.VectorField_PointCloud,
         )
         self.assertIsInstance(
-            sfield_gradient.estimated_error,
+            wls_gradient_fields.estimated_error_vfield,
             field_models.VectorField_PointCloud,
         )
         self.assertIsInstance(
-            sfield_gradient.unexplained_fraction,
+            wls_gradient_fields.unexplained_fraction_sfield,
             field_models.ScalarField_PointCloud,
         )
         self.assertIs(
-            sfield_gradient.gradient.domain,
+            wls_gradient_fields.grad_vfield.domain,
             point_cloud_domain,
         )
         self.assertEqual(
-            sfield_gradient.gradient.fdata.farray.shape,
+            wls_gradient_fields.grad_vfield.fdata.farray.shape,
             (3, _NUM_CELLS),
         )
         self.assertEqual(
-            sfield_gradient.estimated_error.fdata.farray.shape,
+            wls_gradient_fields.estimated_error_vfield.fdata.farray.shape,
             (3, _NUM_CELLS),
         )
         self.assertEqual(
-            sfield_gradient.unexplained_fraction.fdata.farray.shape,
+            wls_gradient_fields.unexplained_fraction_sfield.fdata.farray.shape,
             (_NUM_CELLS, ),
         )
 
@@ -139,15 +139,15 @@ class TestScalarFieldGradient(unittest.TestCase):
             sarray_pointcloud=numpy.ones(_NUM_CELLS),
             sim_time=2.5,
         )
-        sfield_gradient = field_operators.compute_sfield_gradient(
+        wls_gradient_fields = field_operators.compute_sfield_gradient(
             sfield,
             field_name="grad_q",
             latex_label=r"\nabla q",
         )
         sim_times = [
-            sfield_gradient.gradient.sim_time,
-            sfield_gradient.estimated_error.sim_time,
-            sfield_gradient.unexplained_fraction.sim_time,
+            wls_gradient_fields.grad_vfield.sim_time,
+            wls_gradient_fields.estimated_error_vfield.sim_time,
+            wls_gradient_fields.unexplained_fraction_sfield.sim_time,
         ]
         self.assertEqual(
             sim_times,
@@ -161,25 +161,25 @@ class TestScalarFieldGradient(unittest.TestCase):
             point_cloud_domain=_make_point_cloud_domain(periodicity=(False, False, False)),
             sarray_pointcloud=numpy.ones(_NUM_CELLS),
         )
-        sfield_gradient = field_operators.compute_sfield_gradient(
+        wls_gradient_fields = field_operators.compute_sfield_gradient(
             sfield,
             field_name="grad_q",
             latex_label=r"\nabla q",
         )
         self.assertEqual(
-            sfield_gradient.estimated_error.field_name,
+            wls_gradient_fields.estimated_error_vfield.field_name,
             "estimated_error_grad_q",
         )
         self.assertEqual(
-            sfield_gradient.estimated_error.latex_label,
+            wls_gradient_fields.estimated_error_vfield.latex_label,
             r"\varepsilon^*\big[\nabla q\big]",
         )
         self.assertEqual(
-            sfield_gradient.unexplained_fraction.field_name,
+            wls_gradient_fields.unexplained_fraction_sfield.field_name,
             "unexplained_fraction_grad_q",
         )
         self.assertEqual(
-            sfield_gradient.unexplained_fraction.latex_label,
+            wls_gradient_fields.unexplained_fraction_sfield.latex_label,
             r"\chi\big[\nabla q\big]",
         )
 
@@ -193,7 +193,7 @@ class TestScalarFieldGradient(unittest.TestCase):
             point_cloud_domain=point_cloud_domain,
             sarray_pointcloud=sarray_pointcloud,
         )
-        sfield_gradient = field_operators.compute_sfield_gradient(
+        wls_gradient_fields = field_operators.compute_sfield_gradient(
             sfield,
             field_name="grad_q",
             latex_label=r"\nabla q",
@@ -203,7 +203,7 @@ class TestScalarFieldGradient(unittest.TestCase):
             (3, _NUM_CELLS),
         )
         numpy.testing.assert_allclose(
-            sfield_gradient.gradient.fdata.farray,
+            wls_gradient_fields.grad_vfield.fdata.farray,
             expected_grad_varray,
             atol=1e-10,
         )
@@ -219,13 +219,13 @@ class TestScalarFieldGradient(unittest.TestCase):
             point_cloud_domain=point_cloud_domain,
             sarray_pointcloud=sarray_pointcloud,
         )
-        sfield_gradient = field_operators.compute_sfield_gradient(
+        wls_gradient_fields = field_operators.compute_sfield_gradient(
             sfield,
             field_name="grad_q",
             latex_label=r"\nabla q",
             k_neighbors=12,
         )
-        expected_wls_gradient = farray_operators.compute_sarray_grad(
+        expected_wls_gradient_farrays = farray_operators.compute_sarray_grad(
             sarray_pointcloud,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -235,16 +235,16 @@ class TestScalarFieldGradient(unittest.TestCase):
             k_neighbors=12,
         )
         numpy.testing.assert_array_equal(
-            sfield_gradient.gradient.fdata.farray,
-            expected_wls_gradient.gradient,
+            wls_gradient_fields.grad_vfield.fdata.farray,
+            expected_wls_gradient_farrays.grad_farray,
         )
         numpy.testing.assert_array_equal(
-            sfield_gradient.estimated_error.fdata.farray,
-            expected_wls_gradient.estimated_error,
+            wls_gradient_fields.estimated_error_vfield.fdata.farray,
+            expected_wls_gradient_farrays.estimated_error_farray,
         )
         numpy.testing.assert_array_equal(
-            sfield_gradient.unexplained_fraction.fdata.farray,
-            expected_wls_gradient.unexplained_fraction,
+            wls_gradient_fields.unexplained_fraction_sfield.fdata.farray,
+            expected_wls_gradient_farrays.unexplained_fraction_farray,
         )
 
     def test_non_field_input_raises(
@@ -255,6 +255,29 @@ class TestScalarFieldGradient(unittest.TestCase):
                 numpy.ones(_NUM_CELLS),  # pyright: ignore[reportArgumentType]
                 field_name="grad_q",
                 latex_label=r"\nabla q",
+            )
+
+    def test_fields_on_another_domain_raise(
+        self,
+    ):
+        sfield = _make_sfield(
+            point_cloud_domain=_make_point_cloud_domain(periodicity=(False, False, False)),
+            sarray_pointcloud=numpy.ones(_NUM_CELLS),
+        )
+        wls_gradient_fields = field_operators.compute_sfield_gradient(
+            sfield,
+            field_name="grad_q",
+            latex_label=r"\nabla q",
+        )
+        other_sfield = _make_sfield(
+            point_cloud_domain=_make_point_cloud_domain(periodicity=(False, False, False)),
+            sarray_pointcloud=numpy.ones(_NUM_CELLS),
+        )
+        with self.assertRaises(ValueError):
+            field_operators.ScalarWLSGradientFields_PointCloud(
+                grad_vfield=wls_gradient_fields.grad_vfield,
+                estimated_error_vfield=wls_gradient_fields.estimated_error_vfield,
+                unexplained_fraction_sfield=other_sfield,
             )
 
 
@@ -269,43 +292,43 @@ class TestVectorFieldGradient(unittest.TestCase):
             varray_pointcloud=numpy.ones((3, _NUM_CELLS)),
             sim_time=2.5,
         )
-        vfield_gradient = field_operators.compute_vfield_gradient(
+        wls_gradient_fields = field_operators.compute_vfield_gradient(
             vfield,
             field_name="grad_v",
             latex_label=r"\nabla \vec{v}",
         )
         self.assertIsInstance(
-            vfield_gradient.gradient,
+            wls_gradient_fields.grad_r2tfield,
             field_models.RankTwoTensorField_PointCloud,
         )
         self.assertIsInstance(
-            vfield_gradient.estimated_error,
+            wls_gradient_fields.estimated_error_r2tfield,
             field_models.RankTwoTensorField_PointCloud,
         )
         self.assertIsInstance(
-            vfield_gradient.unexplained_fraction,
+            wls_gradient_fields.unexplained_fraction_vfield,
             field_models.VectorField_PointCloud,
         )
         self.assertIs(
-            vfield_gradient.gradient.domain,
+            wls_gradient_fields.grad_r2tfield.domain,
             point_cloud_domain,
         )
         self.assertEqual(
-            vfield_gradient.gradient.fdata.farray.shape,
+            wls_gradient_fields.grad_r2tfield.fdata.farray.shape,
             (3, 3, _NUM_CELLS),
         )
         self.assertEqual(
-            vfield_gradient.estimated_error.fdata.farray.shape,
+            wls_gradient_fields.estimated_error_r2tfield.fdata.farray.shape,
             (3, 3, _NUM_CELLS),
         )
         self.assertEqual(
-            vfield_gradient.unexplained_fraction.fdata.farray.shape,
+            wls_gradient_fields.unexplained_fraction_vfield.fdata.farray.shape,
             (3, _NUM_CELLS),
         )
         sim_times = [
-            vfield_gradient.gradient.sim_time,
-            vfield_gradient.estimated_error.sim_time,
-            vfield_gradient.unexplained_fraction.sim_time,
+            wls_gradient_fields.grad_r2tfield.sim_time,
+            wls_gradient_fields.estimated_error_r2tfield.sim_time,
+            wls_gradient_fields.unexplained_fraction_vfield.sim_time,
         ]
         self.assertEqual(
             sim_times,
@@ -330,7 +353,7 @@ class TestVectorFieldGradient(unittest.TestCase):
             point_cloud_domain=point_cloud_domain,
             varray_pointcloud=varray_pointcloud,
         )
-        vfield_gradient = field_operators.compute_vfield_gradient(
+        wls_gradient_fields = field_operators.compute_vfield_gradient(
             vfield,
             field_name="grad_v",
             latex_label=r"\nabla \vec{v}",
@@ -340,7 +363,7 @@ class TestVectorFieldGradient(unittest.TestCase):
             (3, 3, _NUM_CELLS),
         )
         numpy.testing.assert_allclose(
-            vfield_gradient.gradient.fdata.farray,
+            wls_gradient_fields.grad_r2tfield.fdata.farray,
             expected_grad_r2tarray,
             atol=1e-10,
         )
@@ -356,13 +379,13 @@ class TestVectorFieldGradient(unittest.TestCase):
             point_cloud_domain=point_cloud_domain,
             varray_pointcloud=varray_pointcloud,
         )
-        vfield_gradient = field_operators.compute_vfield_gradient(
+        wls_gradient_fields = field_operators.compute_vfield_gradient(
             vfield,
             field_name="grad_v",
             latex_label=r"\nabla \vec{v}",
             k_neighbors=12,
         )
-        expected_wls_gradient = farray_operators.compute_varray_grad(
+        expected_wls_gradient_farrays = farray_operators.compute_varray_grad(
             varray_pointcloud,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -372,16 +395,16 @@ class TestVectorFieldGradient(unittest.TestCase):
             k_neighbors=12,
         )
         numpy.testing.assert_array_equal(
-            vfield_gradient.gradient.fdata.farray,
-            expected_wls_gradient.gradient,
+            wls_gradient_fields.grad_r2tfield.fdata.farray,
+            expected_wls_gradient_farrays.grad_farray,
         )
         numpy.testing.assert_array_equal(
-            vfield_gradient.estimated_error.fdata.farray,
-            expected_wls_gradient.estimated_error,
+            wls_gradient_fields.estimated_error_r2tfield.fdata.farray,
+            expected_wls_gradient_farrays.estimated_error_farray,
         )
         numpy.testing.assert_array_equal(
-            vfield_gradient.unexplained_fraction.fdata.farray,
-            expected_wls_gradient.unexplained_fraction,
+            wls_gradient_fields.unexplained_fraction_vfield.fdata.farray,
+            expected_wls_gradient_farrays.unexplained_fraction_farray,
         )
 
     def test_non_field_input_raises(
