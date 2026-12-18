@@ -45,7 +45,7 @@ class UnevenProfile:
 
     label: str
     density_slope: float
-    scored_half_width: float
+    inner_half_width: float
     color: str
     marker: str
     is_checked: bool
@@ -53,11 +53,11 @@ class UnevenProfile:
 
 @dataclass(frozen=True)
 class MeasuredCloud:
-    """One cloud: the local resolution and the gradient error at each of its points, and which points are scored."""
+    """One cloud: the local resolution and the gradient error at each of its points, and which points lie in the inner cube."""
 
     log10_resolution_sfield: field_models.ScalarField_PointCloud
     grad_f_error_magnitude_sfield: field_models.ScalarField_PointCloud
-    is_scored: NDArray[numpy.bool_]
+    is_inner: NDArray[numpy.bool_]
 
     @property
     def num_points(
@@ -66,18 +66,18 @@ class MeasuredCloud:
         return self.log10_resolution_sfield.domain.num_cells
 
     @property
-    def scored_log10_resolutions(
+    def inner_log10_resolutions(
         self,
     ) -> NDArray[Any]:
         log10_resolution_sarray = field_models.extract_pointcloud_sarray(self.log10_resolution_sfield)
-        return log10_resolution_sarray[self.is_scored]
+        return log10_resolution_sarray[self.is_inner]
 
     @property
-    def scored_grad_f_error_magnitudes(
+    def inner_grad_f_error_magnitudes(
         self,
     ) -> NDArray[Any]:
         grad_f_error_magnitude_sarray = field_models.extract_pointcloud_sarray(self.grad_f_error_magnitude_sfield)
-        return grad_f_error_magnitude_sarray[self.is_scored]
+        return grad_f_error_magnitude_sarray[self.is_inner]
 
 
 @dataclass(frozen=True)
@@ -93,7 +93,7 @@ class MeasuredProfile:
 
 @dataclass(frozen=True)
 class EvenReference:
-    """An evenly distributed cloud reduced to one point: its resolution `log10(1 / Delta x)`, with `Delta x = (V / N)^(1/3)`, and its error over the scored cube."""
+    """An evenly distributed cloud reduced to one point: its resolution `log10(1 / Delta x)`, with `Delta x = (V / N)^(1/3)`, and its error over the inner cube."""
 
     log10_resolution: float
     log10_rms_error: float
@@ -285,16 +285,16 @@ class TestGradientWLSUnevenCloud:
     so the `k` nearest neighbours of a point lean towards the denser side. This test asks
     whether that costs accuracy: at the same local resolution, is the gradient estimated
     on an unevenly distributed cloud, densest at its centre, as accurate as on an even one?
-    Each cloud is padded beyond the cube it is scored in, so no scored point sits at an outer edge.
+    Each cloud extends beyond the inner cube it is checked in, so no checked point sits at an outer edge.
 
     Two profiles are measured. The pass criteria apply to the shallow one; the steep one shows
     where they stop holding.
 
-    Notation: `n` is the number density of points and `Delta x_i = n_i^(-1/3)` the local spacing
-    around point `i` (on an even cloud of `N` points in a volume `V`, `(V / N)^(1/3)`), so
-    `1 / Delta x` is the resolution. `grad f*` is the WLS gradient, `epsilon = grad f* - grad f`
-    its error at each point, and `<.>_i` the mean over the scored points, or over those in one
-    resolution bin.
+    Notation
+    ---
+    - `n`: the number density of points; `Delta x = n^(-1/3)` the local spacing (see `NeighborSearch.compute_local_spacings`), and `1 / Delta x` the resolution.
+    - `grad f*`: the WLS gradient; `epsilon = grad f* - grad f` its error.
+    - `<.>_i`: the mean over the points `i` in the inner cube, or over those in one resolution bin.
     """
 
     def __init__(
@@ -303,7 +303,7 @@ class TestGradientWLSUnevenCloud:
         self.seed: int = 42
         self.k_neighbors: int = 20
         self.weight_power: float = 2.0
-        ## uneven clouds: padded out to `outer_radius`, each scored in the cube `|x_i| < scored_half_width`
+        ## uneven clouds: extend to `outer_radius`, each checked in the inner cube `|x_0|, |x_1|, |x_2| < inner_half_width`
         self.num_points: int = 200_000
         self.core_radius: float = 0.5
         self.outer_radius: float = 8.0
@@ -311,7 +311,7 @@ class TestGradientWLSUnevenCloud:
             UnevenProfile(
                 label=r"uneven, $n \propto r^{-3}$",
                 density_slope=3.0,
-                scored_half_width=3.5,
+                inner_half_width=3.5,
                 ## the middle of `cmr.arctic`, the palette of the cloud panel
                 color="#3176c6",
                 marker="s",
@@ -320,13 +320,13 @@ class TestGradientWLSUnevenCloud:
             UnevenProfile(
                 label=r"uneven, $n \propto r^{-6}$",
                 density_slope=6.0,
-                scored_half_width=1.6,
+                inner_half_width=1.6,
                 color="mediumseagreen",
                 marker="D",
                 is_checked=False,
             ),
         ]
-        ## even reference clouds: filling `|x_i| < even_half_width`, scored in `|x_i| < even_scored_half_width`
+        ## even reference clouds: fill `|x_0|, |x_1|, |x_2| < even_half_width`, checked in the inner cube of `even_inner_half_width`
         ## doubling `N` steps the resolution by `log10(2) / 3`, about 0.1, across the range the uneven clouds cover
         self.even_num_points_to_test: list[int] = [
             625,
@@ -340,7 +340,7 @@ class TestGradientWLSUnevenCloud:
             160_000,
         ]
         self.even_half_width: float = 1.0
-        self.even_scored_half_width: float = 0.6
+        self.even_inner_half_width: float = 0.6
         self.even_label: str = "even"
         self.even_color: str = "orangered"
         self.even_marker: str = "o"
@@ -352,8 +352,8 @@ class TestGradientWLSUnevenCloud:
         )
         self.num_resolution_bins: int = 16
         self.min_points_per_bin: int = 200
-        ## data panel: a thin slab through the cloud centre
-        self.slab_half_width: float = 0.1
+        ## data panel: a thin slice through the cloud centre
+        self.slice_half_width: float = 0.1
         ## pass criteria for each checked profile: the error shrinks at first order as the local
         ## resolution grows, and at the resolution of every even cloud the uneven cloud is within
         ## 15 percent of it
@@ -382,10 +382,10 @@ class TestGradientWLSUnevenCloud:
             )
             even_cloud = self._measure_cloud(
                 positions=even_positions,
-                padded_half_width=self.even_half_width,
-                scored_half_width=self.even_scored_half_width,
+                outer_half_width=self.even_half_width,
+                inner_half_width=self.even_inner_half_width,
             )
-            rms_error = compute_norms.compute_rms(even_cloud.scored_grad_f_error_magnitudes)
+            rms_error = compute_norms.compute_rms(even_cloud.inner_grad_f_error_magnitudes)
             even_reference = EvenReference(
                 log10_resolution=float(numpy.log10((num_points / even_volume)**(1.0 / 3.0))),
                 log10_rms_error=float(numpy.log10(rms_error)),
@@ -405,7 +405,7 @@ class TestGradientWLSUnevenCloud:
             num_panel_cols=2,
             panel_aspect_ratio=1.0,
         )
-        self._plot_cloud_slab(
+        self._plot_cloud_slice(
             panel=panel_grid[0, 0],
             measured_profile=measured_profiles[0],
         )
@@ -439,12 +439,12 @@ class TestGradientWLSUnevenCloud:
         )
         uneven_cloud = self._measure_cloud(
             positions=uneven_positions,
-            padded_half_width=self.outer_radius,
-            scored_half_width=uneven_profile.scored_half_width,
+            outer_half_width=self.outer_radius,
+            inner_half_width=uneven_profile.inner_half_width,
         )
         binned_errors = bin_log10_rms(
-            magnitudes=uneven_cloud.scored_grad_f_error_magnitudes,
-            binned_values=uneven_cloud.scored_log10_resolutions,
+            magnitudes=uneven_cloud.inner_grad_f_error_magnitudes,
+            binned_values=uneven_cloud.inner_log10_resolutions,
             bin_edges=resolution_bin_edges,
             min_points_per_bin=self.min_points_per_bin,
         )
@@ -470,13 +470,13 @@ class TestGradientWLSUnevenCloud:
         self,
         *,
         positions: NDArray[Any],
-        padded_half_width: float,
-        scored_half_width: float,
+        outer_half_width: float,
+        inner_half_width: float,
     ) -> MeasuredCloud:
-        """Estimate the gradient at every point, and mark the points inside the scored cube."""
+        """Estimate the gradient at every point, and mark the points inside the inner cube."""
         point_cloud_domain_3d = make_open_domain(
             positions=positions,
-            half_width=padded_half_width,
+            half_width=outer_half_width,
         )
         f_vfield = generate_quadratic_vfield(point_cloud_domain_3d)
         estimated_grad_f_r2tfield = field_operators.compute_vfield_gradient(
@@ -501,30 +501,30 @@ class TestGradientWLSUnevenCloud:
             point_cloud_domain_3d=point_cloud_domain_3d,
             num_neighbors=self.resolution_num_neighbors,
         )
-        is_scored = numpy.all(
-            numpy.abs(positions) < scored_half_width,
+        is_inner = numpy.all(
+            numpy.abs(positions) < inner_half_width,
             axis=0,
         )
         return MeasuredCloud(
             log10_resolution_sfield=log10_resolution_sfield,
             grad_f_error_magnitude_sfield=grad_f_error_magnitude_sfield,
-            is_scored=is_scored,
+            is_inner=is_inner,
         )
 
-    def _plot_cloud_slab(
+    def _plot_cloud_slice(
         self,
         *,
         panel: manage_figure.Panel,
         measured_profile: MeasuredProfile,
     ) -> None:
-        """The scored cube of an uneven cloud, in a thin slab through its centre, coloured by local resolution."""
+        """The inner cube of an uneven cloud, in a thin slice through its centre, coloured by local resolution."""
         uneven_cloud = measured_profile.measured_cloud
-        scored_half_width = measured_profile.uneven_profile.scored_half_width
+        inner_half_width = measured_profile.uneven_profile.inner_half_width
         x0_positions, x1_positions, x2_positions = uneven_cloud.log10_resolution_sfield.domain.positions
         log10_resolution_sarray = field_models.extract_pointcloud_sarray(uneven_cloud.log10_resolution_sfield)
-        is_in_slab = (numpy.abs(x2_positions) < self.slab_half_width)
-        is_in_view = (numpy.abs(x0_positions) < scored_half_width) & (numpy.abs(x1_positions) < scored_half_width)
-        is_shown = is_in_slab & is_in_view
+        is_in_slice = (numpy.abs(x2_positions) < self.slice_half_width)
+        is_in_view = (numpy.abs(x0_positions) < inner_half_width) & (numpy.abs(x1_positions) < inner_half_width)
+        is_shown = is_in_slice & is_in_view
         shown_log10_resolutions = log10_resolution_sarray[is_shown]
         ## colour across the resolutions actually shown, not the wider binning range
         shown_resolution_bounds = bounds_types.StrictlyIncreasingBounds(
@@ -551,16 +551,16 @@ class TestGradientWLSUnevenCloud:
             linewidths=0.0,
         )
         num_points_label = latex_labels.format_power_of_ten(uneven_cloud.num_points)
-        slab_label = (
-            rf"$\{{(x_0, x_1) : |x_2| < {self.slab_half_width}\}}$, $N = {num_points_label.content}$"
+        slice_label = (
+            rf"$\{{(x_0, x_1) : |x_2| < {self.slice_half_width}\}}$, $N = {num_points_label.content}$"
             "\n"
-            rf"padded out to $\|(x_0, x_1, x_2)\| = {self.outer_radius:g}$"
+            rf"extends to $\|(x_0, x_1, x_2)\| = {self.outer_radius:g}$"
         )
         annotate_panel.add_text(
             panel=panel,
             x_pos_fraction=0.5,
             y_pos_fraction=0.95,
-            label=slab_label,
+            label=slice_label,
             x_alignment=box_positions.Positions.Center.Center,
             y_alignment=box_positions.Positions.Side.Top,
             box_alpha=0.7,
@@ -572,8 +572,8 @@ class TestGradientWLSUnevenCloud:
             colorbar_corner=box_positions.Positions.Corner.BottomRight,
             box_alpha=0.7,
         )
-        panel.set_xlim((-scored_half_width, scored_half_width))
-        panel.set_ylim((-scored_half_width, scored_half_width))
+        panel.set_xlim((-inner_half_width, inner_half_width))
+        panel.set_ylim((-inner_half_width, inner_half_width))
         panel.set_xlabel(r"$x_0$")
         panel.set_ylabel(r"$x_1$")
 
