@@ -181,6 +181,99 @@ class TestGenericPowerSpectrumKernel(unittest.TestCase):
                 )
 
 
+class TestIntegrateOverShells(unittest.TestCase):
+    """A mode at index-space distance |k| from the centre lands in the shell of the nearest integer k."""
+
+    def _integrate_single_mode(
+        self,
+        *,
+        k_offset: tuple[int, int, int],
+    ) -> IsotropicPowerSpectrum:
+        resolution = (_N, _N, _N)
+        power_spectrum = numpy.zeros(resolution)
+        mode_index = tuple(_N // 2 + _offset for _offset in k_offset)
+        power_spectrum[mode_index] = 1.0
+        return _compute_spectra._integrate_over_shells(
+            power_spectrum=power_spectrum,
+            resolution=resolution,
+        )
+
+    def _assert_mode_lands_in_shell(
+        self,
+        *,
+        k_offset: tuple[int, int, int],
+        expected_shell: int,
+    ) -> None:
+        spectrum = self._integrate_single_mode(k_offset=k_offset)
+        shell_is_expected = spectrum.k_bin_centers_1d == expected_shell
+        numpy.testing.assert_array_equal(
+            spectrum.power_spectrum_1d,
+            numpy.where(shell_is_expected, 1.0, 0.0),
+            err_msg=f"the mode at k_offset={k_offset} should land only in shell k={expected_shell}",
+        )
+
+    def test_bin_centers_are_the_integer_shells(
+        self,
+    ) -> None:
+        spectrum = self._integrate_single_mode(k_offset=(1, 0, 0))
+        numpy.testing.assert_array_equal(
+            spectrum.k_bin_centers_1d,
+            numpy.arange(1, _N // 2 + 1),
+        )
+
+    def test_axis_mode_lands_in_its_shell(
+        self,
+    ) -> None:
+        self._assert_mode_lands_in_shell(
+            k_offset=(2, 0, 0),
+            expected_shell=2,
+        )
+
+    def test_diagonal_mode_rounds_down_to_the_nearest_shell(
+        self,
+    ) -> None:
+        ## |k| = sqrt(2) ~ 1.41
+        self._assert_mode_lands_in_shell(
+            k_offset=(1, 1, 0),
+            expected_shell=1,
+        )
+
+    def test_off_axis_mode_rounds_down_to_the_nearest_shell(
+        self,
+    ) -> None:
+        ## |k| = sqrt(6) ~ 2.45
+        self._assert_mode_lands_in_shell(
+            k_offset=(2, 1, 1),
+            expected_shell=2,
+        )
+
+    def test_nyquist_mode_lands_in_the_last_shell(
+        self,
+    ) -> None:
+        self._assert_mode_lands_in_shell(
+            k_offset=(-_N // 2, 0, 0),
+            expected_shell=_N // 2,
+        )
+
+    def test_shells_hold_every_mode_from_half_to_nyquist_plus_half(
+        self,
+    ) -> None:
+        resolution = (_N, _N, _N)
+        random_generator = numpy.random.default_rng(7)
+        power_spectrum = random_generator.random(resolution)
+        spectrum = _compute_spectra._integrate_over_shells(
+            power_spectrum=power_spectrum,
+            resolution=resolution,
+        )
+        k_magnitude = _compute_spectra.compute_radial_k_magnitude(num_cells_per_dim=resolution)
+        mode_is_in_a_shell = (k_magnitude >= 0.5) & (k_magnitude < _N // 2 + 0.5)
+        numpy.testing.assert_allclose(
+            numpy.sum(spectrum.power_spectrum_1d),
+            numpy.sum(power_spectrum[mode_is_in_a_shell]),
+            rtol=1e-12,
+        )
+
+
 ##
 ## === ENTRY POINT
 ##

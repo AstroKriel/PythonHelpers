@@ -121,7 +121,10 @@ def _integrate_over_shells(
     power_spectrum: NDArray[Any],
     resolution: tuple[int, ...],
 ) -> IsotropicPowerSpectrum:
-    """Integrate an N-dimensional power spectrum over radial shells in index-space."""
+    """
+    Integrate an N-dimensional power spectrum over radial shells in index-space. Shell k holds every mode with
+    `k - 1/2 <= |k| < k + 1/2`, for k = 1 to N/2; the k = 0 mean and the corner modes beyond N/2 + 1/2 are left out.
+    """
     validate_arrays.ensure_shape(
         array=power_spectrum,
         expected_shape=resolution,
@@ -132,8 +135,8 @@ def _integrate_over_shells(
         param_name="_integrate_over_shells",
     )
     num_modes = resolution[0] // 2
-    k_bin_edges_1d = numpy.linspace(0.5, num_modes, num_modes + 1)
-    k_bin_centers_1d = numpy.ceil((k_bin_edges_1d[:-1] + k_bin_edges_1d[1:]) / 2.0)
+    k_bin_edges_1d = 0.5 + numpy.arange(num_modes + 1)
+    k_bin_centers_1d = numpy.arange(1, num_modes + 1, dtype=float)
     k_magnitude = compute_radial_k_magnitude(num_cells_per_dim=resolution)
     k_bin_mapping = numpy.digitize(
         x=k_magnitude,
@@ -143,7 +146,7 @@ def _integrate_over_shells(
         k_bin_mapping.ravel(),
         weights=power_spectrum.ravel(),
         minlength=num_modes + 1,
-    )[1:-1]
+    )[1 : num_modes + 1]
     return IsotropicPowerSpectrum(
         k_bin_centers_1d=k_bin_centers_1d,
         power_spectrum_1d=power_spectrum_1d,
