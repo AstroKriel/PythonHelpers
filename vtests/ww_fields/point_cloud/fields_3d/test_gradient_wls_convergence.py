@@ -244,12 +244,13 @@ class TestGradientWLSConvergence:
                 positions=positions,
             )
             f_sfield = generate_periodic_sfield(point_cloud_domain_3d)
-            estimated_grad_f_vfield = field_operators.compute_sfield_gradient(
+            sfield_gradient = field_operators.compute_sfield_gradient(
                 f_sfield,
                 field_name="estimated_grad_f",
                 latex_label=r"\nabla f^*",
                 k_neighbors=self.k_neighbors,
             )
+            estimated_grad_f_vfield = sfield_gradient.gradient
             true_grad_f_vfield = generate_true_grad_vfield(point_cloud_domain_3d)
             estimated_grad_f_varray = field_models.extract_pointcloud_varray(estimated_grad_f_vfield)
             true_grad_f_varray = field_models.extract_pointcloud_varray(true_grad_f_vfield)
