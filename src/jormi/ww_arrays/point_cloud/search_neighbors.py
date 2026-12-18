@@ -168,6 +168,24 @@ class NeighborSearch:
         neighbor_indices = numpy.asarray(query_indices, dtype=numpy.intp)[:, 1:]
         return neighbor_distances, neighbor_indices
 
+    def compute_local_spacings(
+        self,
+        *,
+        num_neighbors: int = 32,
+    ) -> NDArray[numpy.float64]:
+        """
+        Spacing `Delta x_i` between points around each point, the point-cloud form of a grid
+        spacing; shape (num_points,). It is `n_i^(-1/3)`, with the number density `n_i` counted in
+        the sphere that reaches the `num_neighbors`-th nearest neighbour, so on an even cloud of
+        `N` points in a volume `V` it is close to `(V / N)^(1/3)`.
+        """
+        neighbor_distances, _ = self.query_own_neighbors(num_neighbors=num_neighbors)
+        enclosing_radii = neighbor_distances[:, -1]
+        enclosing_volumes = (4.0 / 3.0) * numpy.pi * enclosing_radii**3
+        number_densities = num_neighbors / enclosing_volumes
+        local_spacings = number_densities**(-1.0 / 3.0)
+        return local_spacings
+
     def compute_displacements_to_neighbors(
         self,
         *,

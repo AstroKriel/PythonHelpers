@@ -190,4 +190,27 @@ class TestNeighborSearch_Validation(unittest.TestCase):
             neighbor_search.query_own_neighbors(num_neighbors=3)
 
 
+class TestNeighborSearch_LocalSpacings(unittest.TestCase):
+
+    def test_even_cloud_spacing_matches_volume_per_point(
+        self,
+    ):
+        num_points = 20_000
+        random_generator = numpy.random.default_rng(seed=0)
+        neighbor_search = search_neighbors.NeighborSearch(
+            positions=random_generator.uniform(
+                low=0.0,
+                high=1.0,
+                size=(3, num_points),
+            ),
+            periodicity=(True, True, True),
+            domain_bounds=_UNIT_CUBE_BOUNDS,
+        )
+        local_spacings = neighbor_search.compute_local_spacings()
+        expected_spacing = (1.0 / num_points)**(1.0 / 3.0)
+        median_ratio = float(numpy.median(local_spacings)) / expected_spacing
+        self.assertGreater(median_ratio, 0.95)
+        self.assertLess(median_ratio, 1.05)
+
+
 ## } U-TEST

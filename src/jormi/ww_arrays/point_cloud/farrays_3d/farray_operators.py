@@ -49,10 +49,12 @@ class WLSGradient:
         constant second derivatives it is the exact error.
 
     - `unexplained_fraction`:
-        Per cell and field component, the share of the weighted squared differences to the
-        neighbours that the quadratic fit leaves unexplained (`1 - R^2` about the cell value):
-        near 0 where the field is smooth over the stencil, large where it changes within it
-        (a jump, noise). Where it is large, `estimated_error` is not reliable either.
+        Per cell `i` and field component, `chi_i = sum_j w_j (f_j - g_j)^2 / sum_j w_j (f_j - f_i)^2`
+        over the neighbours `j`, with `g_j` the quadratic fit at neighbour `j`: the share of the
+        variation across the stencil that the fit misses. It lies in [0, 1], since the fit passes
+        through `f_i` and can always fall back to the flat model `g_j = f_i`. Near 0 where the
+        field is smooth over the stencil, large where it changes within it (a jump, noise);
+        where it is large, `estimated_error` is not reliable either.
     """
 
     gradient: NDArray[numpy.float64]
@@ -197,9 +199,8 @@ def _compute_unexplained_fractions(
     fitted_differences: NDArray[numpy.float64],
 ) -> NDArray[numpy.float64]:
     """
-    Share of the variation across the stencil that the quadratic fit leaves unexplained,
-    `1 - R^2` measured about the cell value; shape (cells, comps). 0 when no neighbour differs
-    from the cell.
+    Share of the variation across the stencil that the quadratic fit leaves unexplained, `chi`
+    in `WLSGradient`; shape (cells, comps). 0 when no neighbour differs from the cell.
     """
     ## how much the neighbours differ from the cell
     total_variations = numpy.einsum("nk,nkm->nm", weights, value_differences**2)

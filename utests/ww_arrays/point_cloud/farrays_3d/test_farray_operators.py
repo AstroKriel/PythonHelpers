@@ -989,6 +989,18 @@ class TestGradientWLS_ErrorEstimate(unittest.TestCase):
             0.01,
         )
 
+    def test_unexplained_fraction_lies_between_zero_and_one(
+        self,
+    ) -> None:
+        random_generator = numpy.random.default_rng(seed=13)
+        noise_values = random_generator.normal(size=self.positions.shape[1])
+        wls_gradient = farray_operators.compute_sarray_grad(
+            noise_values,
+            neighbor_search=self.neighbor_search,
+        )
+        self.assertGreaterEqual(float(numpy.min(wls_gradient.unexplained_fraction)), 0.0)
+        self.assertLessEqual(float(numpy.max(wls_gradient.unexplained_fraction)), 1.0)
+
     def test_vector_result_shapes(
         self,
     ) -> None:
