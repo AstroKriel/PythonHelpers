@@ -6,6 +6,7 @@
 
 ## stdlib
 import unittest
+import unittest.mock
 
 ## third-party
 import numpy
@@ -141,7 +142,7 @@ class TestComputeSarrayGrad_LinearField(unittest.TestCase):
             coeffs=coeffs,
             offset=7.0,
         )
-        gradient = farray_operators.compute_sarray_grad(
+        wls_gradient_farrays = farray_operators.compute_sarray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -150,8 +151,9 @@ class TestComputeSarrayGrad_LinearField(unittest.TestCase):
             ),
             k_neighbors=20,
         )
+        grad_farray = wls_gradient_farrays.grad_farray
         self.assertEqual(
-            gradient.shape,
+            grad_farray.shape,
             (3, 200),
         )
         expected = numpy.tile(
@@ -159,7 +161,7 @@ class TestComputeSarrayGrad_LinearField(unittest.TestCase):
             (1, 200),
         )
         numpy.testing.assert_allclose(
-            gradient,
+            grad_farray,
             expected,
             atol=1e-8,
         )
@@ -180,7 +182,7 @@ class TestComputeSarrayGrad_LinearField(unittest.TestCase):
             coeffs=coeffs,
             offset=0.0,
         )
-        gradient = farray_operators.compute_sarray_grad(
+        wls_gradient_farrays = farray_operators.compute_sarray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -192,12 +194,13 @@ class TestComputeSarrayGrad_LinearField(unittest.TestCase):
             ),
             k_neighbors=20,
         )
+        grad_farray = wls_gradient_farrays.grad_farray
         expected = numpy.tile(
             coeffs[:, numpy.newaxis],
             (1, positions.shape[1]),
         )
         numpy.testing.assert_allclose(
-            gradient,
+            grad_farray,
             expected,
             atol=1e-6,
         )
@@ -228,7 +231,7 @@ class TestComputeVarrayGrad_LinearField(unittest.TestCase):
             coeff_matrix=coeff_matrix,
             offset=offset,
         )
-        gradient = farray_operators.compute_varray_grad(
+        wls_gradient_farrays = farray_operators.compute_varray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -237,8 +240,9 @@ class TestComputeVarrayGrad_LinearField(unittest.TestCase):
             ),
             k_neighbors=20,
         )
+        grad_farray = wls_gradient_farrays.grad_farray
         self.assertEqual(
-            gradient.shape,
+            grad_farray.shape,
             (3, 3, 200),
         )
         expected = numpy.tile(
@@ -246,7 +250,7 @@ class TestComputeVarrayGrad_LinearField(unittest.TestCase):
             (1, 1, 200),
         )
         numpy.testing.assert_allclose(
-            gradient,
+            grad_farray,
             expected,
             atol=1e-8,
         )
@@ -292,7 +296,7 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
         self,
     ):
         positions, values, _coeffs = self._generate_field_with_coincident_pair()
-        gradient = farray_operators.compute_sarray_grad(
+        wls_gradient_farrays = farray_operators.compute_sarray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -301,8 +305,9 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
             ),
             k_neighbors=20,
         )
+        grad_farray = wls_gradient_farrays.grad_farray
         self.assertGreater(
-            numpy.linalg.norm(gradient[:, 5]),
+            numpy.linalg.norm(grad_farray[:, 5]),
             1e6,
         )
 
@@ -312,7 +317,7 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
         """The floor should let cell 5, whose own data is clean, recover its true gradient."""
         positions, values, coeffs = self._generate_field_with_coincident_pair()
         min_distances = numpy.full(positions.shape[1], 0.01)
-        gradient = farray_operators.compute_sarray_grad(
+        wls_gradient_farrays = farray_operators.compute_sarray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -322,15 +327,16 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
             k_neighbors=20,
             min_distances=min_distances,
         )
+        grad_farray = wls_gradient_farrays.grad_farray
         numpy.testing.assert_allclose(
-            gradient[:, 5],
+            grad_farray[:, 5],
             coeffs,
             atol=1e-2,
         )
         ## the duplicate's own gradient is not required to recover `coeffs` (its own value
         ## really is anomalous relative to its neighbours), but must stay bounded, not explode
         self.assertLess(
-            numpy.linalg.norm(gradient[:, -1]),
+            numpy.linalg.norm(grad_farray[:, -1]),
             1e4,
         )
 
@@ -361,7 +367,7 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
     ):
         """Passing `min_distances=None` explicitly must be identical to omitting it."""
         positions, values, _coeffs = self._generate_field_with_coincident_pair()
-        gradient_omitted = farray_operators.compute_sarray_grad(
+        omitted_wls_gradient_farrays = farray_operators.compute_sarray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -370,7 +376,8 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
             ),
             k_neighbors=20,
         )
-        gradient_explicit_none = farray_operators.compute_sarray_grad(
+        omitted_grad_farray = omitted_wls_gradient_farrays.grad_farray
+        explicit_none_wls_gradient_farrays = farray_operators.compute_sarray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -380,9 +387,10 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
             k_neighbors=20,
             min_distances=None,
         )
+        explicit_none_grad_farray = explicit_none_wls_gradient_farrays.grad_farray
         numpy.testing.assert_array_equal(
-            gradient_omitted,
-            gradient_explicit_none,
+            omitted_grad_farray,
+            explicit_none_grad_farray,
         )
 
 
@@ -401,7 +409,7 @@ class TestGradientWLS_Parameters(unittest.TestCase):
             coeffs=numpy.array([1.0, 0.0, 0.0]),
             offset=0.0,
         )
-        gradient = farray_operators.compute_sarray_grad(
+        wls_gradient_farrays = farray_operators.compute_sarray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -409,8 +417,9 @@ class TestGradientWLS_Parameters(unittest.TestCase):
                 domain_bounds=_UNIT_CUBE_BOUNDS,
             ),
         )
+        grad_farray = wls_gradient_farrays.grad_farray
         self.assertEqual(
-            gradient.shape,
+            grad_farray.shape,
             (3, 50),
         )
 
@@ -428,21 +437,22 @@ class TestGradientWLS_Parameters(unittest.TestCase):
             coeffs=coeffs,
             offset=0.0,
         )
-        gradient = farray_operators.compute_sarray_grad(
+        wls_gradient_farrays = farray_operators.compute_sarray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
                 periodicity=_OPEN_PERIODICITY,
                 domain_bounds=_UNIT_CUBE_BOUNDS,
             ),
-            k_neighbors=4,
+            k_neighbors=10,
         )
+        grad_farray = wls_gradient_farrays.grad_farray
         expected = numpy.tile(
             coeffs[:, numpy.newaxis],
             (1, 50),
         )
         numpy.testing.assert_allclose(
-            gradient,
+            grad_farray,
             expected,
             atol=1e-6,
         )
@@ -491,7 +501,7 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         )
         values = numpy.sin(2.0 * numpy.pi * positions[0])
         exact_x_gradient = 2.0 * numpy.pi * numpy.cos(2.0 * numpy.pi * positions[0])
-        gradient = farray_operators.compute_sarray_grad(
+        wls_gradient_farrays = farray_operators.compute_sarray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -500,7 +510,8 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
             ),
             k_neighbors=20,
         )
-        squared_errors = (gradient[0] - exact_x_gradient)**2
+        grad_farray = wls_gradient_farrays.grad_farray
+        squared_errors = (grad_farray[0] - exact_x_gradient)**2
         is_near_face = (positions[0] < 0.05) | (positions[0] > 0.95)
         is_interior = (positions[0] > 0.4) & (positions[0] < 0.6)
         face_rms_error = float(numpy.sqrt(numpy.mean(squared_errors[is_near_face])))
@@ -611,7 +622,7 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         wavenumber = 2.0 * numpy.pi / 0.5
         values = numpy.sin(wavenumber * positions[2])
         exact_z_gradient = wavenumber * numpy.cos(wavenumber * positions[2])
-        gradient = farray_operators.compute_sarray_grad(
+        wls_gradient_farrays = farray_operators.compute_sarray_grad(
             values,
             neighbor_search=search_neighbors.NeighborSearch(
                 positions=positions,
@@ -620,7 +631,8 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
             ),
             k_neighbors=20,
         )
-        squared_errors = (gradient[2] - exact_z_gradient)**2
+        grad_farray = wls_gradient_farrays.grad_farray
+        squared_errors = (grad_farray[2] - exact_z_gradient)**2
         is_near_face = (positions[2] < 0.025) | (positions[2] > 0.475)
         is_interior = (positions[2] > 0.2) & (positions[2] < 0.3)
         face_rms_error = float(numpy.sqrt(numpy.mean(squared_errors[is_near_face])))
@@ -830,7 +842,7 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
                     periodicity=_OPEN_PERIODICITY,
                     domain_bounds=_UNIT_CUBE_BOUNDS,
                 ),
-                k_neighbors=2,
+                k_neighbors=9,
             )
 
     def test_neighbours_at_or_above_num_cells_is_rejected(
@@ -887,6 +899,207 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
                 ),
                 min_distances=numpy.ones(29),
             )
+
+
+class TestGradientWLS_ErrorEstimate(unittest.TestCase):
+    """
+    The estimated error is the linear-fit gradient minus the quadratic-fit gradient. A quadratic
+    fit is exact for a quadratic field, so there the estimate equals the true error.
+    """
+
+    def setUp(
+        self,
+    ) -> None:
+        random_generator = numpy.random.default_rng(seed=11)
+        self.positions = _generate_scattered_positions(
+            num_points=400,
+            random_generator=random_generator,
+        )
+        self.neighbor_search = search_neighbors.NeighborSearch(
+            positions=self.positions,
+            periodicity=_OPEN_PERIODICITY,
+            domain_bounds=_UNIT_CUBE_BOUNDS,
+        )
+
+    def test_estimate_equals_true_error_for_quadratic_field(
+        self,
+    ) -> None:
+        second_derivatives = numpy.array([
+            [2.0, 0.5, -1.0],
+            [0.5, -3.0, 0.7],
+            [-1.0, 0.7, 1.5],
+        ])
+        coeffs = numpy.array([1.0, -2.0, 0.5])
+        values = 0.5 * numpy.einsum("in,ij,jn->n", self.positions, second_derivatives, self.positions)
+        values = values + coeffs @ self.positions
+        true_gradient = second_derivatives @ self.positions + coeffs[:, numpy.newaxis]
+        wls_gradient_farrays = farray_operators.compute_sarray_grad(
+            values,
+            neighbor_search=self.neighbor_search,
+        )
+        true_error = wls_gradient_farrays.grad_farray - true_gradient
+        numpy.testing.assert_allclose(
+            wls_gradient_farrays.estimated_error_farray,
+            true_error,
+            atol=1e-8,
+        )
+        self.assertLess(
+            float(numpy.max(wls_gradient_farrays.unexplained_fraction_farray)),
+            1e-12,
+        )
+
+    def test_linear_field_has_no_estimated_error(
+        self,
+    ) -> None:
+        values = _evaluate_linear_sarray(
+            positions=self.positions,
+            coeffs=numpy.array([3.0, -1.0, 2.0]),
+            offset=1.0,
+        )
+        wls_gradient_farrays = farray_operators.compute_sarray_grad(
+            values,
+            neighbor_search=self.neighbor_search,
+        )
+        numpy.testing.assert_allclose(
+            wls_gradient_farrays.estimated_error_farray,
+            0.0,
+            atol=1e-9,
+        )
+
+    def test_noise_reads_as_unexplained_and_a_smooth_field_does_not(
+        self,
+    ) -> None:
+        random_generator = numpy.random.default_rng(seed=12)
+        noise_values = random_generator.normal(size=self.positions.shape[1])
+        smooth_values = numpy.sin(2.0 * self.positions[0])
+        noise_wls_gradient_farrays = farray_operators.compute_sarray_grad(
+            noise_values,
+            neighbor_search=self.neighbor_search,
+        )
+        smooth_wls_gradient_farrays = farray_operators.compute_sarray_grad(
+            smooth_values,
+            neighbor_search=self.neighbor_search,
+        )
+        self.assertGreater(
+            float(numpy.median(noise_wls_gradient_farrays.unexplained_fraction_farray)),
+            0.3,
+        )
+        self.assertLess(
+            float(numpy.median(smooth_wls_gradient_farrays.unexplained_fraction_farray)),
+            0.01,
+        )
+
+    def test_unexplained_fraction_lies_between_zero_and_one(
+        self,
+    ) -> None:
+        random_generator = numpy.random.default_rng(seed=13)
+        noise_values = random_generator.normal(size=self.positions.shape[1])
+        wls_gradient_farrays = farray_operators.compute_sarray_grad(
+            noise_values,
+            neighbor_search=self.neighbor_search,
+        )
+        self.assertGreaterEqual(float(numpy.min(wls_gradient_farrays.unexplained_fraction_farray)), 0.0)
+        self.assertLessEqual(float(numpy.max(wls_gradient_farrays.unexplained_fraction_farray)), 1.0)
+
+    def test_find_unexplained_cells_flags_noise_and_not_a_smooth_field(
+        self,
+    ) -> None:
+        random_generator = numpy.random.default_rng(seed=14)
+        noise_values = random_generator.normal(size=self.positions.shape[1])
+        smooth_values = numpy.sin(2.0 * self.positions[0])
+        noise_wls_gradient_farrays = farray_operators.compute_sarray_grad(
+            noise_values,
+            neighbor_search=self.neighbor_search,
+        )
+        smooth_wls_gradient_farrays = farray_operators.compute_sarray_grad(
+            smooth_values,
+            neighbor_search=self.neighbor_search,
+        )
+        noise_cell_is_unexplained = farray_operators.find_unexplained_cells(noise_wls_gradient_farrays)
+        smooth_cell_is_unexplained = farray_operators.find_unexplained_cells(smooth_wls_gradient_farrays)
+        self.assertGreater(float(numpy.mean(noise_cell_is_unexplained)), 0.9)
+        self.assertFalse(bool(numpy.any(smooth_cell_is_unexplained)))
+
+    def test_vector_result_shapes(
+        self,
+    ) -> None:
+        varray = numpy.stack([self.positions[1], self.positions[2]**2, self.positions[0]])
+        wls_gradient_farrays = farray_operators.compute_varray_grad(
+            varray,
+            neighbor_search=self.neighbor_search,
+        )
+        self.assertEqual(
+            wls_gradient_farrays.grad_farray.shape,
+            (3, 3, 400),
+        )
+        self.assertEqual(
+            wls_gradient_farrays.estimated_error_farray.shape,
+            (3, 3, 400),
+        )
+        self.assertEqual(
+            wls_gradient_farrays.unexplained_fraction_farray.shape,
+            (3, 400),
+        )
+
+    def test_mismatched_shapes_raise(
+        self,
+    ) -> None:
+        grad_farray = numpy.zeros((3, 3, 400))
+        with self.assertRaises(ValueError):
+            farray_operators.WLSGradientFArrays(
+                grad_farray=grad_farray,
+                estimated_error_farray=numpy.zeros((3, 400)),
+                unexplained_fraction_farray=numpy.zeros((3, 400)),
+            )
+        with self.assertRaises(ValueError):
+            farray_operators.WLSGradientFArrays(
+                grad_farray=grad_farray,
+                estimated_error_farray=numpy.zeros((3, 3, 400)),
+                unexplained_fraction_farray=numpy.zeros((400, )),
+            )
+
+    def test_fitting_in_chunks_does_not_change_the_result(
+        self,
+    ) -> None:
+        values = numpy.sin(3.0 * self.positions[0]) * numpy.cos(2.0 * self.positions[1])
+        whole_wls_gradient_farrays = farray_operators.compute_sarray_grad(
+            values,
+            neighbor_search=self.neighbor_search,
+        )
+        with unittest.mock.patch.object(farray_operators, "_CELLS_PER_CHUNK", 7):
+            chunked_wls_gradient_farrays = farray_operators.compute_sarray_grad(
+                values,
+                neighbor_search=self.neighbor_search,
+            )
+        numpy.testing.assert_array_equal(
+            chunked_wls_gradient_farrays.grad_farray,
+            whole_wls_gradient_farrays.grad_farray,
+        )
+        numpy.testing.assert_array_equal(
+            chunked_wls_gradient_farrays.estimated_error_farray,
+            whole_wls_gradient_farrays.estimated_error_farray,
+        )
+        numpy.testing.assert_array_equal(
+            chunked_wls_gradient_farrays.unexplained_fraction_farray,
+            whole_wls_gradient_farrays.unexplained_fraction_farray,
+        )
+
+    def test_exactly_coincident_cells_give_finite_results(
+        self,
+    ) -> None:
+        positions = numpy.concatenate([self.positions, self.positions[:, :1]], axis=1)
+        values = numpy.sin(2.0 * positions[0])
+        wls_gradient_farrays = farray_operators.compute_sarray_grad(
+            values,
+            neighbor_search=search_neighbors.NeighborSearch(
+                positions=positions,
+                periodicity=_OPEN_PERIODICITY,
+                domain_bounds=_UNIT_CUBE_BOUNDS,
+            ),
+        )
+        self.assertTrue(bool(numpy.all(numpy.isfinite(wls_gradient_farrays.grad_farray))))
+        self.assertTrue(bool(numpy.all(numpy.isfinite(wls_gradient_farrays.estimated_error_farray))))
+        self.assertTrue(bool(numpy.all(numpy.isfinite(wls_gradient_farrays.unexplained_fraction_farray))))
 
 
 ##

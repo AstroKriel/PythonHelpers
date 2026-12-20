@@ -168,27 +168,54 @@ class NeighborSearch:
         neighbor_indices = numpy.asarray(query_indices, dtype=numpy.intp)[:, 1:]
         return neighbor_distances, neighbor_indices
 
+    def compute_local_spacings(
+        self,
+        *,
+        num_neighbors: int = 32,
+    ) -> NDArray[numpy.float64]:
+        """
+        Spacing `Delta x_i` between points around each point, the point-cloud form of a grid
+        spacing; shape (num_points,). It is `n_i^(-1/3)`, with the number density `n_i` counted in
+        the sphere that reaches the `num_neighbors`-th nearest neighbour, so on an even cloud of
+        `N` points in a volume `V` it is close to `(V / N)^(1/3)`.
+        """
+        neighbor_distances, _ = self.query_own_neighbors(num_neighbors=num_neighbors)
+        enclosing_radii = neighbor_distances[:, -1]
+        enclosing_volumes = (4.0 / 3.0) * numpy.pi * enclosing_radii**3
+        number_densities = num_neighbors / enclosing_volumes
+        local_spacings = number_densities**(-1.0 / 3.0)
+        return local_spacings
+
     def compute_displacements_to_neighbors(
         self,
         *,
         neighbor_indices: NDArray[numpy.intp],
+        point_indices: NDArray[numpy.intp] | None = None,
     ) -> NDArray[numpy.float64]:
         """
         Displacement from each point to each of its neighbours, the short way round any periodic
-        axis. `neighbor_indices` has shape (num_points, num_neighbors); the result has shape
-        (num_points, num_neighbors, num_sdims).
+        axis. Row `n` of `neighbor_indices` (shape (num_rows, num_neighbors)) holds the neighbours
+        of point `point_indices[n]`; without `point_indices`, row `n` belongs to point `n` and
+        there is one row per point. The result has shape (num_rows, num_neighbors, num_sdims).
         """
         validate_arrays.ensure_dims(
             array=neighbor_indices,
             num_dims=2,
             param_name="neighbor_indices",
         )
-        if neighbor_indices.shape[0] != self.num_points:
-            raise ValueError(
-                f"`neighbor_indices` must have one row per point ({self.num_points}); got {neighbor_indices.shape[0]}.",
-            )
+        if point_indices is None:
+            if neighbor_indices.shape[0] != self.num_points:
+                raise ValueError(
+                    f"`neighbor_indices` must have one row per point ({self.num_points}); got {neighbor_indices.shape[0]}.",
+                )
+            point_indices = numpy.arange(self.num_points)
+        validate_arrays.ensure_shape(
+            point_indices,
+            expected_shape=(neighbor_indices.shape[0], ),
+            param_name="point_indices",
+        )
         positions_by_point = numpy.asarray(self.positions, dtype=numpy.float64).T
-        displacements = positions_by_point[neighbor_indices] - positions_by_point[:, numpy.newaxis, :]
+        displacements = positions_by_point[neighbor_indices] - positions_by_point[point_indices, numpy.newaxis, :]
         for axis_index in range(self.num_sdims):
             if self.periodicity[axis_index]:
                 axis_period = self._axis_periods[axis_index]

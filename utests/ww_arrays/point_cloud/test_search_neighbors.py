@@ -79,6 +79,28 @@ class TestNeighborSearch_Periodicity(unittest.TestCase):
             atol=1e-12,
         )
 
+    def test_displacements_for_a_subset_of_points_match_the_full_rows(
+        self,
+    ):
+        random_generator = numpy.random.default_rng(seed=3)
+        positions = random_generator.uniform(0.0, 1.0, size=(3, 60))
+        neighbor_search = search_neighbors.NeighborSearch(
+            positions=positions,
+            periodicity=(True, False, True),
+            domain_bounds=_UNIT_CUBE_BOUNDS,
+        )
+        _, neighbor_indices = neighbor_search.query_own_neighbors(num_neighbors=5)
+        all_displacements = neighbor_search.compute_displacements_to_neighbors(neighbor_indices=neighbor_indices)
+        point_indices = numpy.arange(20, 35)
+        subset_displacements = neighbor_search.compute_displacements_to_neighbors(
+            neighbor_indices=neighbor_indices[point_indices],
+            point_indices=point_indices,
+        )
+        numpy.testing.assert_array_equal(
+            subset_displacements,
+            all_displacements[point_indices],
+        )
+
     def test_query_finds_the_point_across_the_face(
         self,
     ):
@@ -166,6 +188,29 @@ class TestNeighborSearch_Validation(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             neighbor_search.query_own_neighbors(num_neighbors=3)
+
+
+class TestNeighborSearch_LocalSpacings(unittest.TestCase):
+
+    def test_even_cloud_spacing_matches_volume_per_point(
+        self,
+    ):
+        num_points = 20_000
+        random_generator = numpy.random.default_rng(seed=0)
+        neighbor_search = search_neighbors.NeighborSearch(
+            positions=random_generator.uniform(
+                low=0.0,
+                high=1.0,
+                size=(3, num_points),
+            ),
+            periodicity=(True, True, True),
+            domain_bounds=_UNIT_CUBE_BOUNDS,
+        )
+        local_spacings = neighbor_search.compute_local_spacings()
+        expected_spacing = (1.0 / num_points)**(1.0 / 3.0)
+        median_ratio = float(numpy.median(local_spacings)) / expected_spacing
+        self.assertGreater(median_ratio, 0.95)
+        self.assertLess(median_ratio, 1.05)
 
 
 ## } U-TEST

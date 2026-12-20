@@ -99,7 +99,7 @@ def compute_typical_spacing(
     num_points: int,
     domain_volume: float,
 ) -> float:
-    """Characteristic point spacing `(V / N)^(1/3)` for `N` points scattered in volume `V`."""
+    """Spacing `Delta x = (V / N)^(1/3)` between `N` points scattered evenly in a volume `V`."""
     return float((domain_volume / num_points)**(1.0 / 3.0))
 
 
@@ -113,7 +113,13 @@ class TestGradientWLSConvergence:
     WLS fits a local linear model, so it recovers a linear field exactly at any resolution
     (covered by the utest); a curved field is needed to see the estimate improve as the
     points get denser. The domain is periodic, so every point has neighbours on all sides
-    and every point is scored.
+    and every point is checked.
+
+    Notation
+    ---
+    - `grad f*`: the WLS gradient; `epsilon = grad f* - grad f` its error.
+    - `Delta x = (V / N)^(1/3)`: the spacing between `N` points in a volume `V`; `1 / Delta x` is the resolution.
+    - `<.>_i`: the mean over the points `i`.
     """
 
     def __init__(
@@ -124,9 +130,9 @@ class TestGradientWLSConvergence:
         self.domain_length: float = 2.0 * numpy.pi
         self.k_neighbors: int = 20
         self.num_points_to_test: list[int] = [2_000, 4_000, 8_000, 16_000, 32_000, 64_000]
-        ## data panels: a thin slab through the domain centre, and a thin tube along x_0 inside it
-        self.slab_half_width: float = 0.15
-        self.tube_radius: float = 0.25
+        ## data panels: a thin slice through the domain centre, and the points near a line along `x_0` inside it
+        self.slice_half_width: float = 0.15
+        self.line_radius: float = 0.25
         ## error distributions
         self.num_error_bins: int = 25
         ## pass criterion on the slope of log10 error against log10 resolution: above the upper
@@ -186,7 +192,7 @@ class TestGradientWLSConvergence:
             num_panel_cols=2,
             panel_aspect_ratio=1.0,
         )
-        self._plot_field_slab(
+        self._plot_field_slice(
             panel=panel_grid[0, 0],
             sampled_cloud=sampled_clouds[-1],
         )
@@ -238,12 +244,13 @@ class TestGradientWLSConvergence:
                 positions=positions,
             )
             f_sfield = generate_periodic_sfield(point_cloud_domain_3d)
-            estimated_grad_f_vfield = field_operators.compute_sfield_gradient(
+            wls_gradient_fields = field_operators.compute_sfield_gradient(
                 f_sfield,
                 field_name="estimated_grad_f",
                 latex_label=r"\nabla f^*",
                 k_neighbors=self.k_neighbors,
             )
+            estimated_grad_f_vfield = wls_gradient_fields.grad_vfield
             true_grad_f_vfield = generate_true_grad_vfield(point_cloud_domain_3d)
             estimated_grad_f_varray = field_models.extract_pointcloud_varray(estimated_grad_f_vfield)
             true_grad_f_varray = field_models.extract_pointcloud_varray(true_grad_f_vfield)
@@ -254,7 +261,7 @@ class TestGradientWLSConvergence:
                 sarray_pointcloud=grad_f_error_magnitude_sarray,
                 point_cloud_domain=point_cloud_domain_3d,
                 field_name="grad_f_error_magnitude",
-                latex_label=r"|\nabla f - \nabla f^*|",
+                latex_label=r"|\vec{\varepsilon}|",
             )
             sampled_cloud = SampledCloud(
                 f_sfield=f_sfield,
@@ -264,17 +271,17 @@ class TestGradientWLSConvergence:
             sampled_clouds.append(sampled_cloud)
         return sampled_clouds
 
-    def _plot_field_slab(
+    def _plot_field_slice(
         self,
         *,
         panel: manage_figure.Panel,
         sampled_cloud: SampledCloud,
     ) -> None:
-        """The densest cloud in a thin slab through the domain centre, coloured by `f`."""
+        """The densest cloud in a thin slice through the domain centre, coloured by `f`."""
         domain_centre = 0.5 * self.domain_length
         x0_positions, x1_positions, x2_positions = sampled_cloud.f_sfield.domain.positions
         f_sarray = field_models.extract_pointcloud_sarray(sampled_cloud.f_sfield)
-        is_in_slab = (numpy.abs(x2_positions - domain_centre) < self.slab_half_width)
+        is_in_slice = (numpy.abs(x2_positions - domain_centre) < self.slice_half_width)
         value_bounds = bounds_types.StrictlyIncreasingBounds(
             lower=-3.0,
             upper=3.0,
@@ -284,21 +291,21 @@ class TestGradientWLSConvergence:
             value_bounds=value_bounds,
         )
         panel.scatter(
-            x=x0_positions[is_in_slab],
-            y=x1_positions[is_in_slab],
-            c=f_sarray[is_in_slab],
+            x=x0_positions[is_in_slice],
+            y=x1_positions[is_in_slice],
+            c=f_sarray[is_in_slice],
             cmap=palette.mpl_cmap,
             norm=palette.mpl_norm,
             s=5.0,
             linewidths=0.0,
         )
         num_points_label = latex_labels.format_power_of_ten(sampled_cloud.num_points)
-        slab_label = rf"$\{{(x_0, x_1) : |x_2 - \pi| < {self.slab_half_width}\}}$, $N = {num_points_label.content}$"
+        slice_label = rf"$\{{(x_0, x_1) : |x_2 - \pi| < {self.slice_half_width}\}}$, $N = {num_points_label.content}$"
         annotate_panel.add_text(
             panel=panel,
             x_pos_fraction=0.5,
             y_pos_fraction=0.95,
-            label=slab_label,
+            label=slice_label,
             x_alignment=box_positions.Positions.Center.Center,
             y_alignment=box_positions.Positions.Side.Top,
             box_alpha=0.7,
@@ -327,7 +334,7 @@ class TestGradientWLSConvergence:
         series_colors: list[annotate_panel.ColorType],
         series_marker_sizes: list[float],
     ) -> None:
-        """The WLS estimate of `df/dx_0 = cos(x_0)` at the points in a thin tube along `x_0` through `x_1 = x_2 = pi`."""
+        """The WLS estimate of `df/dx_0 = cos(x_0)` at the points within `line_radius` of the line `x_1 = x_2 = pi`."""
         x_line = numpy.linspace(
             start=0.0,
             stop=self.domain_length,
@@ -354,23 +361,23 @@ class TestGradientWLSConvergence:
                 x1_positions - domain_centre,
                 x2_positions - domain_centre,
             )
-            is_in_tube = (distances_from_line < self.tube_radius)
+            is_near_line = (distances_from_line < self.line_radius)
             num_points_label = latex_labels.format_power_of_ten(sampled_cloud.num_points)
             series_labels.append(rf"$(\partial f / \partial x_0)^*(N = {num_points_label.content})$")
             panel.plot(
-                x0_positions[is_in_tube],
-                estimated_grad_f_varray[0, is_in_tube],
+                x0_positions[is_near_line],
+                estimated_grad_f_varray[0, is_near_line],
                 marker="o",
                 ms=series_marker_size,
                 ls="",
                 color=series_color,
             )
-        tube_label = rf"$\{{x_0 : \|(x_1, x_2) - (\pi, \pi)\| < {self.tube_radius}\}}$"
+        line_label = rf"$\{{x_0 : \|(x_1, x_2) - (\pi, \pi)\| < {self.line_radius}\}}$"
         annotate_panel.add_text(
             panel=panel,
             x_pos_fraction=0.5,
             y_pos_fraction=0.05,
-            label=tube_label,
+            label=line_label,
             x_alignment=box_positions.Positions.Center.Center,
             y_alignment=box_positions.Positions.Side.Bottom,
             box_alpha=0.7,
@@ -397,7 +404,7 @@ class TestGradientWLSConvergence:
         num_points_to_test: list[int],
         series_colors: list[annotate_panel.ColorType],
     ) -> None:
-        """Volume-averaged error against resolution; resolution grows to the right, as in the uniform-grid vtest."""
+        """Error averaged over the points against `1 / Delta x`, which grows to the right as in the uniform-grid vtest."""
         fitted_log10_rms_errors = fit_summary.evaluate_fit(log10_resolutions)
         fit_label = rf"slope: ${fit_summary.slope.value:.2f} \pm {fit_summary.slope.sigma:.2f}$"
         annotate_panel.overlay_curve(
@@ -416,10 +423,10 @@ class TestGradientWLSConvergence:
             zorder=3,
         )
         panel.set_xlabel(
-            r"$\log_{10}\big[(N / V)^{1/3}\big]$",
+            r"$\log_{10}(1 / \Delta x)$",
             labelpad=8.0,
         )
-        panel.set_ylabel(r"$\log_{10}\big(\langle |\nabla f - \nabla f^*|^2 \rangle_{\mathcal{V}}^{1/2}\big)$")
+        panel.set_ylabel(r"$\log_{10}\big(\langle |\vec{\varepsilon}|^2 \rangle_i^{1/2}\big)$")
         manage_figure.place_axis_labels(
             panel=panel,
             x_label_side=box_positions.Positions.Side.Top,
@@ -467,8 +474,8 @@ class TestGradientWLSConvergence:
                 estimated_pdf=estimated_pdf,
                 color=series_color,
             )
-        panel.set_xlabel(r"$\log_{10}(|\nabla f - \nabla f^*|)$")
-        panel.set_ylabel(r"$\log_{10}\Big[p\big[\log_{10}(|\nabla f - \nabla f^*|)\big]\Big]$")
+        panel.set_xlabel(r"$\log_{10}(|\vec{\varepsilon}|)$")
+        panel.set_ylabel(r"$\log_{10}\Big[p\big[\log_{10}(|\vec{\varepsilon}|)\big]\Big]$")
         manage_figure.place_axis_labels(
             panel=panel,
             y_label_side=box_positions.Positions.Side.Right,
