@@ -99,7 +99,7 @@ def compute_typical_spacing(
     num_points: int,
     domain_volume: float,
 ) -> float:
-    """Spacing `Delta x = (V / N)^(1/3)` between `N` points scattered evenly in a volume `V`."""
+    """Spacing between `num_points` points scattered evenly in `domain_volume`: `(domain_volume / num_points)^(1/3)`."""
     return float((domain_volume / num_points)**(1.0 / 3.0))
 
 
@@ -113,13 +113,8 @@ class TestGradientWLSConvergence:
     WLS fits a local linear model, so it recovers a linear field exactly at any resolution
     (covered by the utest); a curved field is needed to see the estimate improve as the
     points get denser. The domain is periodic, so every point has neighbours on all sides
-    and every point is checked.
-
-    Notation
-    ---
-    - `grad f*`: the WLS gradient; `epsilon = grad f* - grad f` its error.
-    - `Delta x = (V / N)^(1/3)`: the spacing between `N` points in a volume `V`; `1 / Delta x` is the resolution.
-    - `<.>_i`: the mean over the points `i`.
+    and every point is checked. The error is the WLS gradient minus the true gradient, and the
+    resolution is one over the typical spacing between points.
     """
 
     def __init__(
@@ -261,7 +256,7 @@ class TestGradientWLSConvergence:
                 sarray_pointcloud=grad_f_error_magnitude_sarray,
                 point_cloud_domain=point_cloud_domain_3d,
                 field_name="grad_f_error_magnitude",
-                latex_label=r"|\vec{\varepsilon}|",
+                latex_label=r"|\nabla f^* - \nabla f|",
             )
             sampled_cloud = SampledCloud(
                 f_sfield=f_sfield,
@@ -404,7 +399,7 @@ class TestGradientWLSConvergence:
         num_points_to_test: list[int],
         series_colors: list[annotate_panel.ColorType],
     ) -> None:
-        """Error averaged over the points against `1 / Delta x`, which grows to the right as in the uniform-grid vtest."""
+        """Error averaged over the points against the resolution, which grows to the right as in the uniform-grid vtest."""
         fitted_log10_rms_errors = fit_summary.evaluate_fit(log10_resolutions)
         fit_label = rf"slope: ${fit_summary.slope.value:.2f} \pm {fit_summary.slope.sigma:.2f}$"
         annotate_panel.overlay_curve(
@@ -426,7 +421,7 @@ class TestGradientWLSConvergence:
             r"$\log_{10}(1 / \Delta x)$",
             labelpad=8.0,
         )
-        panel.set_ylabel(r"$\log_{10}\big(\langle |\vec{\varepsilon}|^2 \rangle_i^{1/2}\big)$")
+        panel.set_ylabel(r"$\log_{10}\big(\langle |\nabla f^* - \nabla f|^2 \rangle_i^{1/2}\big)$")
         manage_figure.place_axis_labels(
             panel=panel,
             x_label_side=box_positions.Positions.Side.Top,
@@ -474,8 +469,8 @@ class TestGradientWLSConvergence:
                 estimated_pdf=estimated_pdf,
                 color=series_color,
             )
-        panel.set_xlabel(r"$\log_{10}(|\vec{\varepsilon}|)$")
-        panel.set_ylabel(r"$\log_{10}\Big[p\big[\log_{10}(|\vec{\varepsilon}|)\big]\Big]$")
+        panel.set_xlabel(r"$\log_{10}(|\nabla f^* - \nabla f|)$")
+        panel.set_ylabel(r"$\log_{10}\Big[p\big[\log_{10}(|\nabla f^* - \nabla f|)\big]\Big]$")
         manage_figure.place_axis_labels(
             panel=panel,
             y_label_side=box_positions.Positions.Side.Right,

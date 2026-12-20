@@ -27,8 +27,8 @@ _MIN_K_NEIGHBORS: int = 10
 _CELLS_PER_CHUNK: int = 100_000
 ## relative ridge on the quadratic normal matrix, so a degenerate stencil cannot make the solve fail
 _QUADRATIC_RIDGE: float = 1e-12
-## `chi` above which `estimated_error` stops tracking the true error; on a smooth field with jumps,
-## stencils clear of a jump sit near 1e-4 and stencils across one near 0.1
+## unexplained fraction of a plane wave sampled at about 5 points per wavelength, where the estimated
+## error starts under-reporting the true error (see the WLS resolution vtest)
 DEFAULT_MAX_UNEXPLAINED_FRACTION: float = 0.01
 
 ##
@@ -52,9 +52,9 @@ class WLSGradientFArrays:
         constant second derivatives it is the exact error.
 
     - `unexplained_fraction_farray`:
-        Per cell `i` and field component, `chi_i = sum_j w_j (f_j - g_j)^2 / sum_j w_j (f_j - f_i)^2`
-        over the neighbours `j`, with `g_j` the quadratic fit at neighbour `j`: the share of the
-        variation across the stencil that the fit misses. It lies in [0, 1], since the fit passes
+        Per cell `i` and field component, the share of the variation across the stencil that the
+        quadratic fit misses, `sum_j w_j (f_j - g_j)^2 / sum_j w_j (f_j - f_i)^2` over the
+        neighbours `j`, with `g_j` the quadratic fit at neighbour `j`. It lies in [0, 1], since the fit passes
         through `f_i` and can always fall back to the flat model `g_j = f_i`. Near 0 where the
         field is smooth over the stencil, large where it changes within it (a jump, noise);
         where it is large, `estimated_error_farray` is not reliable either. Shape of `grad_farray`
@@ -221,8 +221,8 @@ def _compute_unexplained_fractions(
     fitted_differences: NDArray[numpy.float64],
 ) -> NDArray[numpy.float64]:
     """
-    Share of the variation across the stencil that the quadratic fit leaves unexplained, `chi`
-    in `WLSGradientFArrays`; shape (cells, comps). 0 when no neighbour differs from the cell.
+    Share of the variation across the stencil that the quadratic fit leaves unexplained (see
+    `WLSGradientFArrays`); shape (cells, comps). 0 when no neighbour differs from the cell.
     """
     ## how much the neighbours differ from the cell
     total_variations = numpy.einsum("nk,nkm->nm", weights, value_differences**2)

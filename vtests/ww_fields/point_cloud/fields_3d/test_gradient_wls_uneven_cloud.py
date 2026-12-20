@@ -93,7 +93,7 @@ class MeasuredProfile:
 
 @dataclass(frozen=True)
 class EvenReference:
-    """An evenly distributed cloud reduced to one point: its resolution `log10(1 / Delta x)`, with `Delta x = (V / N)^(1/3)`, and its error over the inner cube."""
+    """An evenly distributed cloud reduced to one point: its `log10` resolution, one over its typical spacing between points, and its error over the inner cube."""
 
     log10_resolution: float
     log10_rms_error: float
@@ -206,7 +206,7 @@ def compute_log10_resolution_sfield(
     point_cloud_domain_3d: domain_models.PointCloudDomain_3D,
     num_neighbors: int,
 ) -> field_models.ScalarField_PointCloud:
-    """`log10(1 / Delta x_i)`, with `Delta x_i` the local spacing between points (see `NeighborSearch.compute_local_spacings`)."""
+    """`log10` of one over the local spacing between points (see `NeighborSearch.compute_local_spacings`)."""
     local_spacings = point_cloud_domain_3d.neighbor_search.compute_local_spacings(num_neighbors=num_neighbors)
     log10_resolution_sarray = -numpy.log10(local_spacings)
     return field_models.ScalarField_PointCloud.from_pointcloud_sarray(
@@ -288,13 +288,8 @@ class TestGradientWLSUnevenCloud:
     Each cloud extends beyond the inner cube it is checked in, so no checked point sits at an outer edge.
 
     Two profiles are measured. The pass criteria apply to the shallow one; the steep one shows
-    where they stop holding.
-
-    Notation
-    ---
-    - `n`: the number density of points; `Delta x = n^(-1/3)` the local spacing (see `NeighborSearch.compute_local_spacings`), and `1 / Delta x` the resolution.
-    - `grad f*`: the WLS gradient; `epsilon = grad f* - grad f` its error.
-    - `<.>_i`: the mean over the points `i` in the inner cube, or over those in one resolution bin.
+    where they stop holding. The error is the WLS gradient minus the true gradient, and the local
+    resolution is one over the local spacing between points.
     """
 
     def __init__(
@@ -496,7 +491,7 @@ class TestGradientWLSUnevenCloud:
             sarray_pointcloud=grad_f_error_magnitude_sarray,
             point_cloud_domain=point_cloud_domain_3d,
             field_name="grad_f_error_magnitude",
-            latex_label=r"|\vec{\varepsilon}|",
+            latex_label=r"|\nabla \vec{f}^* - \nabla \vec{f}|",
         )
         log10_resolution_sfield = compute_log10_resolution_sfield(
             point_cloud_domain_3d=point_cloud_domain_3d,
@@ -605,7 +600,7 @@ class TestGradientWLSUnevenCloud:
             zorder=4,
         )
         panel.set_xlabel(r"$\log_{10}(1 / \Delta x)$")
-        panel.set_ylabel(r"$\log_{10}\big(\langle |\vec{\varepsilon}|^2 \rangle_i^{1/2}\big)$")
+        panel.set_ylabel(r"$\log_{10}\big(\langle |\nabla \vec{f}^* - \nabla \vec{f}|^2 \rangle_i^{1/2}\big)$")
         manage_figure.place_axis_labels(
             panel=panel,
             y_label_side=box_positions.Positions.Side.Right,

@@ -172,7 +172,7 @@ class TestScalarFieldGradient(unittest.TestCase):
         )
         self.assertEqual(
             wls_gradient_fields.estimated_error_vfield.latex_label,
-            r"\varepsilon^*\big[\nabla q\big]",
+            r"\mathrm{estimated\ error}\big[\nabla q\big]",
         )
         self.assertEqual(
             wls_gradient_fields.unexplained_fraction_sfield.field_name,
@@ -180,7 +180,7 @@ class TestScalarFieldGradient(unittest.TestCase):
         )
         self.assertEqual(
             wls_gradient_fields.unexplained_fraction_sfield.latex_label,
-            r"\chi\big[\nabla q\big]",
+            r"\mathrm{unexplained\ fraction}\big[\nabla q\big]",
         )
 
     def test_gradient_of_linear_field_is_recovered(

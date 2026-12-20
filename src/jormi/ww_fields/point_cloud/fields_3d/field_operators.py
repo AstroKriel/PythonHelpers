@@ -32,10 +32,10 @@ class ScalarWLSGradientFields_PointCloud:
         `d_i f`.
 
     - `estimated_error_vfield`:
-        `epsilon*_i`, the estimated error of `grad_vfield` (see `farray_operators.WLSGradientFArrays`).
+        The estimated error of `grad_vfield` (see `farray_operators.WLSGradientFArrays`).
 
     - `unexplained_fraction_sfield`:
-        `chi`, the share of the variation across each stencil that the quadratic fit misses; in [0, 1].
+        The share of the variation across each stencil that the quadratic fit misses; in [0, 1].
     """
 
     grad_vfield: field_models.VectorField_PointCloud
@@ -77,10 +77,10 @@ class VectorWLSGradientFields_PointCloud:
         `d_i f_j`, indexed `[j, i]` as on the uniform grid.
 
     - `estimated_error_r2tfield`:
-        `epsilon*_ji`, the estimated error of `grad_r2tfield`, indexed the same way.
+        The estimated error of `grad_r2tfield`, indexed the same way.
 
     - `unexplained_fraction_vfield`:
-        `chi_j`, one per component `f_j` (see `farray_operators.WLSGradientFArrays`).
+        The unexplained fraction of each component `f_j` (see `farray_operators.WLSGradientFArrays`).
     """
 
     grad_r2tfield: field_models.RankTwoTensorField_PointCloud
@@ -137,9 +137,9 @@ def _make_error_labels(
 ) -> tuple[str, str, str, str]:
     """Field names and labels of the estimated error and unexplained fraction of a gradient named `field_name`."""
     error_field_name = f"estimated_error_{field_name}"
-    error_latex_label = rf"\varepsilon^*\big[{latex_label}\big]"
+    error_latex_label = rf"\mathrm{{estimated\ error}}\big[{latex_label}\big]"
     fraction_field_name = f"unexplained_fraction_{field_name}"
-    fraction_latex_label = rf"\chi\big[{latex_label}\big]"
+    fraction_latex_label = rf"\mathrm{{unexplained\ fraction}}\big[{latex_label}\big]"
     return error_field_name, error_latex_label, fraction_field_name, fraction_latex_label
 
 

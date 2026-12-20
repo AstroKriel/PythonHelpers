@@ -174,7 +174,7 @@ class NeighborSearch:
         num_neighbors: int = 32,
     ) -> NDArray[numpy.float64]:
         """
-        Spacing `Delta x_i` between points around each point, the point-cloud form of a grid
+        Spacing between points around each point, the point-cloud form of a grid
         spacing; shape (num_points,). It is `n_i^(-1/3)`, with the number density `n_i` counted in
         the sphere that reaches the `num_neighbors`-th nearest neighbour, so on an even cloud of
         `N` points in a volume `V` it is close to `(V / N)^(1/3)`.

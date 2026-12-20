@@ -40,7 +40,7 @@ class PointErrors:
         self,
         is_selected: NDArray[numpy.bool_],
     ) -> float:
-        """Compute `<|epsilon*|^2>_i^(1/2) / <|epsilon|^2>_i^(1/2)`; 1 when the estimate has the right size."""
+        """Compute the RMS estimated error over the RMS true error; 1 when the estimate has the right size."""
         estimated_rms = compute_rms_magnitude(self.estimated_errors[:, is_selected])
         true_rms = compute_rms_magnitude(self.true_errors[:, is_selected])
         return estimated_rms / true_rms
@@ -49,7 +49,7 @@ class PointErrors:
         self,
         is_selected: NDArray[numpy.bool_],
     ) -> float:
-        """Compute `<|epsilon - epsilon*|^2>_i^(1/2) / <|epsilon|^2>_i^(1/2)`; 0 when the estimate is exact."""
+        """Compute the RMS of the true minus the estimated error over the RMS true error; 0 when the estimate is exact."""
         missed_rms = compute_rms_magnitude(self.true_errors[:, is_selected] - self.estimated_errors[:, is_selected])
         true_rms = compute_rms_magnitude(self.true_errors[:, is_selected])
         return missed_rms / true_rms
@@ -64,7 +64,7 @@ class ResolutionPoint:
 
 @dataclass(frozen=True)
 class JumpCloud:
-    """A cloud sampling a field with jumps: which stencils cross a jump, and `chi` at each point."""
+    """A cloud sampling a field with jumps: which stencils cross a jump, and the unexplained fraction at each point."""
 
     num_points: int
     positions: NDArray[numpy.float64]
@@ -196,7 +196,7 @@ def compute_log10_fractions(
     unexplained_fractions: NDArray[Any],
     log10_fraction_floor: float,
 ) -> NDArray[numpy.float64]:
-    """Compute `log10(chi)`, with `chi = 0` drawn at `log10_fraction_floor`."""
+    """Compute `log10` of the unexplained fractions, with a fraction of 0 drawn at `log10_fraction_floor`."""
     floored_fractions = numpy.maximum(
         unexplained_fractions,
         10.0**log10_fraction_floor,
@@ -211,16 +211,9 @@ def compute_log10_fractions(
 
 class TestGradientWLSErrorEstimate:
     """
-    Check that the estimated error of the WLS gradient matches its true error on smooth fields, and that `chi` flags the stencils where it cannot.
+    Check that the estimated error of the WLS gradient matches its true error on smooth fields, and that the unexplained fraction flags the stencils where it cannot.
 
-    The fields have exact gradients, so the true error can be measured. On a smooth field, `epsilon*` should match `epsilon` and miss less as the resolution grows, on even clouds and on an uneven one; on a quadratic it should be exact. On a field with jumps, `find_unexplained_cells` should flag every point with neighbours across a jump and none of the others.
-
-    Notation
-    ---
-    - `grad f*`: the WLS gradient; `epsilon = grad f* - grad f` its true error, and `epsilon*` its estimated error.
-    - `chi`: the unexplained fraction (see `WLSGradientFArrays`).
-    - `Delta x`: the local spacing between points (see `NeighborSearch.compute_local_spacings`); `1 / Delta x` is the resolution.
-    - `<.>_i`: the mean over the checked points `i`, or over those in one resolution bin.
+    The fields have exact gradients, so the true error, the WLS gradient minus the true gradient, can be measured. On a smooth field, the estimated error should match the true error and miss less as the resolution grows, on even clouds and on an uneven one; on a quadratic it should be exact. The local resolution is one over the local spacing between points (see `NeighborSearch.compute_local_spacings`). On a field with jumps, `find_unexplained_cells` should flag every point with neighbours across a jump and none of the others.
     """
 
     def __init__(
@@ -246,7 +239,7 @@ class TestGradientWLSErrorEstimate:
         self.min_points_per_bin: int = 500
         ## clouds sampling the field with jumps
         self.jump_num_points_to_test: list[int] = [8_000, 32_000, 128_000]
-        ## `log10(0)` is undefined, so `chi = 0` is drawn at this floor
+        ## `log10(0)` is undefined, so an unexplained fraction of 0 is drawn at this floor
         self.log10_fraction_floor: float = -8.0
         self.num_fraction_bins: int = 40
         ## data panels: the clouds with this many points; the jump cloud in a thin slice through the box centre
@@ -371,12 +364,14 @@ class TestGradientWLSErrorEstimate:
             point_errors=shown_even_errors,
             color=self.even_color,
             label=rf"even, $N = {self.shown_num_points}$",
+            symbols_are_named=True,
         )
         self._plot_point_errors(
             panel=panel_grid[0, 1],
             point_errors=uneven_errors,
             color=self.uneven_color,
             label=rf"uneven, $n \propto r^{{-{self.density_slope:g}}}$",
+            symbols_are_named=False,
         )
         self._plot_estimate_ratios(
             panel=panel_grid[1, 0],
@@ -447,7 +442,7 @@ class TestGradientWLSErrorEstimate:
         *,
         neighbor_search: search_neighbors.NeighborSearch,
     ) -> float:
-        """Compute `max |epsilon* - epsilon| / max |epsilon|` on the quadratic field."""
+        """Compute the largest miss of the estimated error over the largest true error, on the quadratic field."""
         f_values, true_gradient = evaluate_quadratic_field(neighbor_search.positions)
         wls_gradient_farrays = farray_operators.compute_sarray_grad(
             f_values,
@@ -530,8 +525,9 @@ class TestGradientWLSErrorEstimate:
         point_errors: PointErrors,
         color: str,
         label: str,
+        symbols_are_named: bool,
     ) -> None:
-        """Plot `|epsilon*|` against `|epsilon|` at each point; on the dashed line the estimate is exact."""
+        """Plot the estimated against the true error size at each point; on the dashed line the estimate is exact."""
         num_shown_points = min(self.max_shown_points, point_errors.true_errors.shape[1])
         log10_true = numpy.log10(
             numpy.linalg.norm(
@@ -569,8 +565,14 @@ class TestGradientWLSErrorEstimate:
             x_alignment=box_positions.Positions.Side.Left,
             y_alignment=box_positions.Positions.Side.Top,
         )
-        panel.set_xlabel(r"$\log_{10}(|\vec{\varepsilon}|)$")
-        panel.set_ylabel(r"$\log_{10}(|\vec{\varepsilon}^*|)$")
+        if symbols_are_named:
+            x_label = r"$\log_{10}(|\vec{\varepsilon}|)$, with $\vec{\varepsilon} \equiv \nabla f^* - \nabla f$"
+            y_label = r"$\log_{10}(|\vec{\varepsilon}^*|)$, with $\vec{\varepsilon}^* \equiv \nabla f^* - \nabla f^*_\text{quadratic}$"
+        else:
+            x_label = r"$\log_{10}(|\vec{\varepsilon}|)$"
+            y_label = r"$\log_{10}(|\vec{\varepsilon}^*|)$"
+        panel.set_xlabel(x_label)
+        panel.set_ylabel(y_label)
 
     def _plot_estimate_ratios(
         self,
@@ -645,7 +647,7 @@ class TestGradientWLSErrorEstimate:
         panel: manage_figure.Panel,
         jump_cloud: JumpCloud,
     ) -> None:
-        """Plot `chi` in a thin slice through the box centre; the jumps run along `x_0 = 0` and `x_0 = pi`."""
+        """Plot the unexplained fraction in a thin slice through the box centre; the jumps run along `x_0 = 0` and `x_0 = pi`."""
         x0_positions, x1_positions, x2_positions = jump_cloud.positions
         is_in_slice = (numpy.abs(x2_positions - 0.5 * self.box_length) < self.slice_half_width)
         log10_fractions = compute_log10_fractions(
@@ -671,7 +673,7 @@ class TestGradientWLSErrorEstimate:
         add_color.add_inset_colorbar(
             panel=panel,
             palette=palette,
-            label=r"$\log_{10}(\chi)$",
+            label=r"$\log_{10}(\text{unexplained} / \text{total variation})$",
             colorbar_corner=box_positions.Positions.Corner.BottomLeft,
             colorbar_length_fraction=0.75,
             box_alpha=0.8,
@@ -687,7 +689,7 @@ class TestGradientWLSErrorEstimate:
         panel: manage_figure.Panel,
         jump_cloud: JumpCloud,
     ) -> None:
-        """Plot the PDF of `chi` for stencils that cross a jump and for the rest, with the default threshold dashed."""
+        """Plot the PDF of the unexplained fraction for stencils that cross a jump and for the rest, with the default threshold dashed."""
         crosses_jump = jump_cloud.stencil_crosses_jump
         for is_selected, color in [(crosses_jump, self.crossing_color), (~crosses_jump, self.one_sided_color)]:
             log10_fractions = compute_log10_fractions(
@@ -722,8 +724,8 @@ class TestGradientWLSErrorEstimate:
             anchor_point_fraction=(0.0, 1.0),
             anchor_at_corner=box_positions.Positions.Corner.TopLeft,
         )
-        panel.set_xlabel(r"$\log_{10}(\chi)$")
-        panel.set_ylabel(r"$\log_{10}\Big[p\big[\log_{10}(\chi)\big]\Big]$")
+        panel.set_xlabel(r"$\log_{10}(\text{unexplained} / \text{total variation})$")
+        panel.set_ylabel(r"$\log_{10}\big[p(\cdot)\big]$")
 
     def _check_results(
         self,
