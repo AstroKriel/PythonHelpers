@@ -569,6 +569,7 @@ def add_custom_legend(
     frame_alpha: float = 0.0,
     num_legend_columns: int = 1,
     entry_col_gap_em: float | None = None,
+    edge_gap_em: float | None = None,
     marker_first: bool = True,
     figure_params: style_figure.FigureParams | None = None,
 ) -> mpl_legend.Legend:
@@ -584,8 +585,9 @@ def add_custom_legend(
     `frame_alpha > 0`.
 
     Everything left unset is taken from the active style: the text size, the colours, the
-    gap between columns, and the marker and line sizes the data is drawn with, so a swatch
-    matches what it stands for. How tightly the legend packs is left to Matplotlib to read
+    gap between columns, the gap between the legend and the panel edges at its anchor, and
+    the marker and line sizes the data is drawn with, so a swatch matches what it stands
+    for. How tightly the legend packs is left to Matplotlib to read
     from the rcParams the style sets, except that a legend whose swatches are all markers
     gets a swatch column as wide as one marker.
     """
@@ -604,6 +606,8 @@ def add_custom_legend(
         line_width_pt = artist_params.line_width_pt
     if entry_col_gap_em is None:
         entry_col_gap_em = figure_params.legend_params.entry_col_gap_em
+    if edge_gap_em is None:
+        edge_gap_em = figure_params.legend_params.edge_gap_em
     ## validate parallel lists; an artist may be None, for an entry that is text alone
     validate_types.ensure_sequence(
         param=artists,
@@ -735,6 +739,7 @@ def add_custom_legend(
         edgecolor=theme_params.foreground_color,
         ncol=num_legend_columns,
         columnspacing=entry_col_gap_em,
+        borderaxespad=edge_gap_em,
         markerfirst=marker_first,
         handlelength=handle_length,
         handletextpad=handle_gap,

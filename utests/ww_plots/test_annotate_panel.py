@@ -132,6 +132,33 @@ class TestAddCustomLegend(unittest.TestCase):
         )
         self.assertAlmostEqual(set_legend.columnspacing, 0.5)
 
+    def test_edge_gap_defaults_to_the_style_and_can_be_set(
+        self,
+    ):
+        _, panel_grid = manage_figure.create_figure_grid(
+            num_panel_rows=1,
+            num_panel_cols=1,
+        )
+        panel = panel_grid[0, 0]
+        style_legend = annotate_panel.add_custom_legend(
+            panel=panel,
+            artists=["-"],
+            labels=["line"],
+            colors=["red"],
+        )
+        set_legend = annotate_panel.add_custom_legend(
+            panel=panel,
+            artists=["-"],
+            labels=["line"],
+            colors=["red"],
+            edge_gap_em=0.2,
+        )
+        self.assertAlmostEqual(
+            style_legend.borderaxespad,
+            style_figure.get_figure_params().legend_params.edge_gap_em,
+        )
+        self.assertAlmostEqual(set_legend.borderaxespad, 0.2)
+
 
 class TestComputeEdgeFadeAlphas(unittest.TestCase):
 

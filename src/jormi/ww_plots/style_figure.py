@@ -504,7 +504,7 @@ class LegendParams:
     """
     Where a legend sits and how tightly it is packed.
 
-    The four spacings are each measured in em, a multiple of the text size the legend
+    The five spacings are each measured in em, a multiple of the text size the legend
     uses, as Matplotlib measures them, so they hold their proportions as the text size
     changes.
     """
@@ -513,6 +513,7 @@ class LegendParams:
     entry_col_gap_em: float = 2.0
     entry_text_gap_em: float = 0.8
     frame_margin_em: float = 0.4
+    edge_gap_em: float = 0.5
     position: box_positions.Positions.PositionLike = box_positions.Positions.Corner.BottomRight
     show_frame: bool = False
 
@@ -525,6 +526,7 @@ class LegendParams:
                 "entry_col_gap_em",
                 "entry_text_gap_em",
                 "frame_margin_em",
+                "edge_gap_em",
         ):
             validate_types.ensure_finite_scalar(
                 param=getattr(self, param_name),
@@ -547,6 +549,7 @@ class LegendParams:
             "legend.columnspacing": self.entry_col_gap_em,
             "legend.handletextpad": self.entry_text_gap_em,
             "legend.borderpad": self.frame_margin_em,
+            "legend.borderaxespad": self.edge_gap_em,
             "legend.loc": validate_box_positions.as_mpl_anchor(position=self.position).value,
             "legend.frameon": self.show_frame,
         }
