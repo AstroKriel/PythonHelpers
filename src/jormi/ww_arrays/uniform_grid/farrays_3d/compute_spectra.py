@@ -12,7 +12,7 @@ import numpy
 from numpy.typing import NDArray
 
 ## local
-from jormi.ww_arrays.uniform_grid import _compute_spectra
+from jormi.ww_arrays.uniform_grid import _compute_mode_numbers, _compute_spectra
 from jormi.ww_arrays.uniform_grid._compute_spectra import IsotropicPowerSpectrum as IsotropicPowerSpectrum
 from jormi.ww_arrays.uniform_grid.farrays_3d import farray_types
 
@@ -114,11 +114,7 @@ def compute_helical_power_spectrum_varray(
         ),
         axes=spatial_axes,
     )
-    k_center = numpy.array(
-        [_num_cells // 2 for _num_cells in resolution_3d],
-        dtype=float,
-    ).reshape((3, 1, 1, 1))
-    wavevector_3d = numpy.indices(resolution_3d) - k_center
+    wavevector_3d = numpy.stack(_compute_mode_numbers.compute_centered_mode_number_grids(resolution_3d))
     k_magnitude = numpy.linalg.norm(wavevector_3d, axis=0)
     unit_wavevector_3d = numpy.divide(
         wavevector_3d,
@@ -127,7 +123,12 @@ def compute_helical_power_spectrum_varray(
         where=(k_magnitude > 0.0),
     )
     rotated_fft_varray = numpy.cross(unit_wavevector_3d, shifted_fft_varray, axis=0)
-    return numpy.real(numpy.sum(numpy.conj(shifted_fft_varray) * 1j * rotated_fft_varray, axis=0))
+    return numpy.real(
+        numpy.sum(
+            numpy.conj(shifted_fft_varray) * 1j * rotated_fft_varray,
+            axis=0,
+        ),
+    )
 
 
 def compute_isotropic_helical_power_spectrum_varray(
