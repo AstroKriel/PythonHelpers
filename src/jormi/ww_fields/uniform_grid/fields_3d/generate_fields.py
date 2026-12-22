@@ -17,25 +17,29 @@ from jormi.ww_validation import validate_types
 def generate_gaussian_random_3d_sfield(
     *,
     uniform_grid_domain_3d: domain_models.UniformGridDomain_3D,
-    correlation_length: float,
+    filter_length: float,
     field_name: str,
     latex_label: str,
     sim_time: float | None = None,
 ) -> field_models.ScalarField_3D:
-    """Generate a 3D scalar field with a Gaussian correlation length."""
+    """
+    Generate a 3D Gaussian random scalar field by filtering white noise with exp(-(f L)^2 / 2),
+    where f is in cycles per cell and L is `filter_length` in cells; the correlation length is
+    ell = L / (2 pi) cells, as in `generate_farrays.generate_gaussian_random_3d_sarray`.
+    """
     domain_models.ensure_3d_uniform_grid_domain(
         uniform_grid_domain_3d=uniform_grid_domain_3d,
         param_name="<uniform_grid_domain_3d>",
     )
     validate_types.ensure_finite_float(
-        param=correlation_length,
-        param_name="<correlation_length>",
+        param=filter_length,
+        param_name="<filter_length>",
         allow_none=False,
         require_positive=True,
     )
     sarray_3d = generate_farrays.generate_gaussian_random_3d_sarray(
         resolution=uniform_grid_domain_3d.resolution,
-        correlation_length=correlation_length,
+        filter_length=filter_length,
     )
     return field_models.ScalarField_3D.from_3d_sarray(
         sarray_3d=sarray_3d,

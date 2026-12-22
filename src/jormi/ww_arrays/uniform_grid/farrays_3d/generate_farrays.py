@@ -45,13 +45,17 @@ def _ensure_positive_3d_resolution(
 def generate_gaussian_random_3d_sarray(
     *,
     resolution: tuple[int, int, int],
-    correlation_length: float,
+    filter_length: float,
 ) -> NDArray[Any]:
-    """Generate a 3D random scalar array with a Gaussian correlation length."""
+    """
+    Generate a 3D Gaussian random scalar array by filtering white noise with exp(-(f L)^2 / 2),
+    where f is in cycles per cell and L is `filter_length` in cells. The autocorrelation goes as
+    exp(-pi^2 r^2 / L^2), which is exp(-r^2 / (4 ell^2)) with correlation length ell = L / (2 pi).
+    """
     _ensure_positive_3d_resolution(resolution)
     validate_types.ensure_finite_scalar(
-        param=correlation_length,
-        param_name="correlation_length",
+        param=filter_length,
+        param_name="filter_length",
         require_positive=True,
     )
     num_cells_x, num_cells_y, num_cells_z = resolution
@@ -63,16 +67,15 @@ def generate_gaussian_random_3d_sarray(
     mode_number_x_grid, mode_number_y_grid, mode_number_z_grid = _compute_mode_numbers.compute_mode_number_grids(
         resolution,
     )
-    ## cycles per cell, so `correlation_length` is measured in cells
+    ## cycles per cell, so `filter_length` is measured in cells
     kx_grid = mode_number_x_grid / num_cells_x
     ky_grid = mode_number_y_grid / num_cells_y
     kz_grid = mode_number_z_grid / num_cells_z
     k_magn_grid = numpy.sqrt(
         kx_grid * kx_grid + ky_grid * ky_grid + kz_grid * kz_grid,
     )
-    ## Gaussian filter in k-space with lengthscale `correlation_length`
     fft_filter_sarray_3d = numpy.exp(
-        -0.5 * numpy.square(k_magn_grid * correlation_length),
+        -0.5 * numpy.square(k_magn_grid * filter_length),
     )
     fft_sarray_3d = fft_filter_sarray_3d * numpy.fft.fftn(white_noise_sarray_3d)
     sarray_3d = numpy.fft.ifftn(fft_sarray_3d).real
