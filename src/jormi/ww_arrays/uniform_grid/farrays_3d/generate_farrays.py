@@ -86,31 +86,9 @@ def generate_gaussian_random_3d_sarray(
 ##
 
 
-def generate_powerlaw_random_3d_sarray(
-    *,
+def _compute_integer_k_grids(
     resolution: tuple[int, int, int],
-    alpha_perp: float,
-    alpha_para: float | None = None,
-) -> NDArray[Any]:
-    """
-    Generate a 3D random scalar array with a power-law power spectrum.
-
-    If `alpha_para` is None, the amplitude is isotropic:
-        |k|^{-alpha_perp}
-
-    If `alpha_para` is provided, the amplitude is anisotropic:
-        |k_perp|^{-alpha_perp} |k_parallel|^{-alpha_para}
-    """
-    _ensure_positive_3d_resolution(resolution)
-    validate_types.ensure_finite_scalar(
-        param=alpha_perp,
-        param_name="alpha_perp",
-    )
-    validate_types.ensure_finite_scalar(
-        param=alpha_para,
-        param_name="alpha_para",
-        allow_none=True,
-    )
+) -> tuple[NDArray[Any], NDArray[Any], NDArray[Any]]:
     num_cells_x, num_cells_y, num_cells_z = resolution
     k_modes_x = numpy.fft.fftfreq(num_cells_x) * num_cells_x
     k_modes_y = numpy.fft.fftfreq(num_cells_y) * num_cells_y
@@ -121,32 +99,87 @@ def generate_powerlaw_random_3d_sarray(
         k_modes_z,
         indexing="ij",
     )
-    if alpha_para is None:
-        ## isotropic case
-        k_magn_grid = numpy.sqrt(
-            numpy.square(kx_grid) + numpy.square(ky_grid) + numpy.square(kz_grid),
-        )
-        k_magn_grid[0, 0, 0] = 1
-        amplitude_sarray_3d = numpy.power(
-            k_magn_grid,
-            -(alpha_perp + 2.0) / 2.0,
-        )
-    else:
-        ## anisotropic case
-        k_perp_magn_grid = numpy.sqrt(kx_grid**2 + ky_grid**2)
-        k_para_magn_grid = numpy.abs(kz_grid)
-        k_perp_magn_grid[k_perp_magn_grid == 0] = 1
-        k_para_magn_grid[k_para_magn_grid == 0] = 1
-        amplitude_sarray_3d = (
-            numpy.power(k_perp_magn_grid, -alpha_perp / 2.0) *
-            numpy.power(k_para_magn_grid, -alpha_para / 2.0)
-        )
+    return kx_grid, ky_grid, kz_grid
+
+
+def _compute_random_sarray_from_amplitudes(
+    amplitude_sarray_3d: NDArray[Any],
+) -> NDArray[Any]:
     random_complex_sarray_3d = (
-        numpy.random.randn(num_cells_x, num_cells_y, num_cells_z) +
-        1j * numpy.random.randn(num_cells_x, num_cells_y, num_cells_z)
+        numpy.random.randn(*amplitude_sarray_3d.shape) + 1j * numpy.random.randn(*amplitude_sarray_3d.shape)
     )
     fft_sarray_3d = random_complex_sarray_3d * amplitude_sarray_3d
     sarray_3d = numpy.fft.ifftn(fft_sarray_3d).real
+    return sarray_3d
+
+
+def generate_powerlaw_random_3d_sarray(
+    *,
+    resolution: tuple[int, int, int],
+    spectrum_exponent: float,
+) -> NDArray[Any]:
+    """
+    Generate a 3D Gaussian random scalar array whose shell-integrated power spectrum goes as
+    E(k) ~ k^{spectrum_exponent}, e.g. -5/3 for a Kolmogorov spectrum.
+    """
+    _ensure_positive_3d_resolution(resolution)
+    validate_types.ensure_finite_scalar(
+        param=spectrum_exponent,
+        param_name="spectrum_exponent",
+    )
+    kx_grid, ky_grid, kz_grid = _compute_integer_k_grids(resolution)
+    k_magnitude_grid = numpy.sqrt(
+        numpy.square(kx_grid) + numpy.square(ky_grid) + numpy.square(kz_grid),
+    )
+    k_magnitude_grid[0, 0, 0] = 1
+    ## a shell of radius k holds ~k^2 modes, so each mode carries power k^{spectrum_exponent - 2}
+    amplitude_sarray_3d = numpy.power(
+        k_magnitude_grid,
+        (spectrum_exponent - 2.0) / 2.0,
+    )
+    sarray_3d = _compute_random_sarray_from_amplitudes(amplitude_sarray_3d)
+    return sarray_3d
+
+
+def generate_anisotropic_powerlaw_random_3d_sarray(
+    *,
+    resolution: tuple[int, int, int],
+    spectrum_exponent_perpendicular: float,
+    spectrum_exponent_parallel: float,
+) -> NDArray[Any]:
+    """
+    Generate a 3D Gaussian random scalar array, with z as the parallel axis, whose power spectra go as
+    E(k_perpendicular) ~ k_perpendicular^{spectrum_exponent_perpendicular} and
+    E(k_parallel) ~ k_parallel^{spectrum_exponent_parallel}.
+    """
+    _ensure_positive_3d_resolution(resolution)
+    validate_types.ensure_finite_scalar(
+        param=spectrum_exponent_perpendicular,
+        param_name="spectrum_exponent_perpendicular",
+    )
+    validate_types.ensure_finite_scalar(
+        param=spectrum_exponent_parallel,
+        param_name="spectrum_exponent_parallel",
+    )
+    kx_grid, ky_grid, kz_grid = _compute_integer_k_grids(resolution)
+    k_perpendicular_magnitude_grid = numpy.sqrt(
+        numpy.square(kx_grid) + numpy.square(ky_grid),
+    )
+    k_parallel_magnitude_grid = numpy.abs(kz_grid)
+    k_perpendicular_magnitude_grid[k_perpendicular_magnitude_grid == 0] = 1
+    k_parallel_magnitude_grid[k_parallel_magnitude_grid == 0] = 1
+    ## a perpendicular ring of radius k_perpendicular holds ~k_perpendicular modes, so each mode
+    ## carries power k_perpendicular^{spectrum_exponent_perpendicular - 1}
+    amplitude_sarray_3d = (
+        numpy.power(
+            k_perpendicular_magnitude_grid,
+            (spectrum_exponent_perpendicular - 1.0) / 2.0,
+        ) * numpy.power(
+            k_parallel_magnitude_grid,
+            spectrum_exponent_parallel / 2.0,
+        )
+    )
+    sarray_3d = _compute_random_sarray_from_amplitudes(amplitude_sarray_3d)
     return sarray_3d
 
 

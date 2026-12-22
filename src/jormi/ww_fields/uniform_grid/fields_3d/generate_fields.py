@@ -54,34 +54,72 @@ def generate_gaussian_random_3d_sfield(
 def generate_powerlaw_random_3d_sfield(
     *,
     uniform_grid_domain_3d: domain_models.UniformGridDomain_3D,
-    alpha_perp: float,
-    alpha_para: float | None = None,
+    spectrum_exponent: float,
     field_name: str,
     latex_label: str,
     sim_time: float | None = None,
 ) -> field_models.ScalarField_3D:
-    """Generate a 3D scalar field with a power-law power spectrum."""
+    """
+    Generate a 3D Gaussian random scalar field whose shell-integrated power spectrum goes as
+    E(k) ~ k^{spectrum_exponent}.
+    """
     domain_models.ensure_3d_uniform_grid_domain(
         uniform_grid_domain_3d=uniform_grid_domain_3d,
         param_name="<uniform_grid_domain_3d>",
     )
     validate_types.ensure_finite_float(
-        param=alpha_perp,
-        param_name="<alpha_perp>",
+        param=spectrum_exponent,
+        param_name="<spectrum_exponent>",
         allow_none=False,
         require_positive=False,
     )
-    if alpha_para is not None:
-        validate_types.ensure_finite_float(
-            param=alpha_para,
-            param_name="<alpha_para>",
-            allow_none=False,
-            require_positive=False,
-        )
     sarray_3d = generate_farrays.generate_powerlaw_random_3d_sarray(
         resolution=uniform_grid_domain_3d.resolution,
-        alpha_perp=alpha_perp,
-        alpha_para=alpha_para,
+        spectrum_exponent=spectrum_exponent,
+    )
+    return field_models.ScalarField_3D.from_3d_sarray(
+        sarray_3d=sarray_3d,
+        uniform_grid_domain_3d=uniform_grid_domain_3d,
+        field_name=field_name,
+        latex_label=latex_label,
+        sim_time=sim_time,
+    )
+
+
+def generate_anisotropic_powerlaw_random_3d_sfield(
+    *,
+    uniform_grid_domain_3d: domain_models.UniformGridDomain_3D,
+    spectrum_exponent_perpendicular: float,
+    spectrum_exponent_parallel: float,
+    field_name: str,
+    latex_label: str,
+    sim_time: float | None = None,
+) -> field_models.ScalarField_3D:
+    """
+    Generate a 3D Gaussian random scalar field, with z as the parallel axis, whose power spectra go as
+    E(k_perpendicular) ~ k_perpendicular^{spectrum_exponent_perpendicular} and
+    E(k_parallel) ~ k_parallel^{spectrum_exponent_parallel}.
+    """
+    domain_models.ensure_3d_uniform_grid_domain(
+        uniform_grid_domain_3d=uniform_grid_domain_3d,
+        param_name="<uniform_grid_domain_3d>",
+    )
+    validate_types.ensure_finite_float(
+        param=spectrum_exponent_perpendicular,
+        param_name="<spectrum_exponent_perpendicular>",
+        allow_none=False,
+        require_positive=False,
+    )
+    validate_types.ensure_finite_float(
+        param=spectrum_exponent_parallel,
+        param_name="<spectrum_exponent_parallel>",
+        allow_none=False,
+        require_positive=False,
+    )
+    sarray_3d = generate_farrays.generate_anisotropic_powerlaw_random_3d_sarray(
+        resolution=uniform_grid_domain_3d.resolution,
+        spectrum_exponent_perpendicular=spectrum_exponent_perpendicular,
+        spectrum_exponent_parallel=spectrum_exponent_parallel,
     )
     return field_models.ScalarField_3D.from_3d_sarray(
         sarray_3d=sarray_3d,
