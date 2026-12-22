@@ -13,8 +13,8 @@ as well as providing general utilities for fitting data series, managing figures
 `jormi` is typically used as a submodule within the [Asgard](https://github.com/AstroKriel/Asgard) project. You can, however, clone this repository directly for standalone development:
 
 ```bash
-git clone git@github.com:AstroKriel/PythonHelpers.git jormi  # clone and rename
-cd jormi
+git clone git@github.com:AstroKriel/PythonHelpers.git
+cd PythonHelpers
 uv sync
 ```
 
@@ -41,7 +41,7 @@ uv run vtests/run_all.py
 ## Project layout
 
 ```text
-jormi/
+PythonHelpers/  # project root
 ├── demos/  # example scripts
 │   └── ww_plots/  # examples for the plotting helpers
 ├── src/
