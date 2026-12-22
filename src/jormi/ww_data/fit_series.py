@@ -160,31 +160,31 @@ class Model:
     def create_fit_stats(
         self,
         *,
-        values_vector: list[Any] | NDArray[Any],
-        sigmas_vector: list[Any] | NDArray[Any] | None = None,
+        value_vector: list[Any] | NDArray[Any],
+        sigma_vector: list[Any] | NDArray[Any] | None = None,
     ) -> dict[str, FitStatistic]:
-        values_array = validate_arrays.as_1d_float64_array(
-            array_like=values_vector,
+        value_array = validate_arrays.as_1d_float64_array(
+            array_like=value_vector,
             check_finite=True,
         )
-        if values_array.size != len(self.param_names):
-            raise ValueError("`values_vector` length does not match `param_names`.")
-        sigmas_array = None
-        if sigmas_vector is not None:
-            sigmas_array = validate_arrays.as_1d_float64_array(
-                array_like=sigmas_vector,
+        if value_array.size != len(self.param_names):
+            raise ValueError("`value_vector` length does not match `param_names`.")
+        sigma_array = None
+        if sigma_vector is not None:
+            sigma_array = validate_arrays.as_1d_float64_array(
+                array_like=sigma_vector,
                 check_finite=False,
             )
             validate_arrays.ensure_same_shape(
-                array_a=values_array,
-                array_b=sigmas_array,
+                array_a=value_array,
+                array_b=sigma_array,
             )
         fit_stats: dict[str, FitStatistic] = {}
         for param_index, param_name in enumerate(self.param_names):
-            value = float(values_array[param_index])
+            value = float(value_array[param_index])
             sigma = None
-            if sigmas_array is not None:
-                sigma_value = sigmas_array[param_index]
+            if sigma_array is not None:
+                sigma_value = sigma_array[param_index]
                 if numpy.isfinite(sigma_value):
                     sigma = float(sigma_value)
                 else:
@@ -425,12 +425,12 @@ def fit_line(
         raise RuntimeError("fit failed to converge.") from err
     diag_array = numpy.diag(covariance_matrix)
     if numpy.isfinite(diag_array).all():
-        sigmas_vector = numpy.sqrt(diag_array)
+        sigma_vector = numpy.sqrt(diag_array)
     else:
-        sigmas_vector = None
+        sigma_vector = None
     fit_stats = linear_model.create_fit_stats(
-        values_vector=fitted_vector,
-        sigmas_vector=sigmas_vector,  # uncertainties can be ill-conditioned
+        value_vector=fitted_vector,
+        sigma_vector=sigma_vector,  # uncertainties can be ill-conditioned
     )
     residual_array = gaussian_series.y_values - linear_model.model_fn(
         x=gaussian_series.x_values,
@@ -505,10 +505,10 @@ def fit_line_with_fixed_slope(
         ),
     )
     fitted_vector = numpy.array([intercept_value, fixed_slope], dtype=float)
-    sigmas_vector = numpy.array([intercept_std, numpy.nan], dtype=float)
+    sigma_vector = numpy.array([intercept_std, numpy.nan], dtype=float)
     fit_stats = fixed_slope_model.create_fit_stats(
-        values_vector=fitted_vector,
-        sigmas_vector=sigmas_vector,
+        value_vector=fitted_vector,
+        sigma_vector=sigma_vector,
     )
     return LinearFitSummary(
         model=fixed_slope_model,

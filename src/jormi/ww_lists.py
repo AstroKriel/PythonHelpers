@@ -83,24 +83,24 @@ def get_index_of_closest_value(
     )
     if len(values) == 0:
         raise ValueError("`values` must be non-empty.")
-    values_array = numpy.asarray(values)
+    value_array = numpy.asarray(values)
     if target == numpy.inf:
         return int(
             numpy.nanargmax(
-                values_array,
+                value_array,
             ),
         )
     elif target == -numpy.inf:
         return int(
             numpy.nanargmin(
-                values_array,
+                value_array,
             ),
         )
     else:
         return int(
             numpy.nanargmin(
                 numpy.abs(
-                    values_array - target,
+                    value_array - target,
                 ),
             ),
         )
@@ -137,11 +137,11 @@ def get_index_of_first_crossing(
         param_name="target",
         allow_none=False,
     )
-    values_array = numpy.asarray(values)
-    if values_array.size == 0:
+    value_array = numpy.asarray(values)
+    if value_array.size == 0:
         raise ValueError("`values` must be non-empty.")
-    min_value = numpy.min(values_array)
-    max_value = numpy.max(values_array)
+    min_value = numpy.min(value_array)
+    max_value = numpy.max(value_array)
     if not (min_value <= target <= max_value):
         raise ValueError(
             f"`target` ({target:.2f}) is outside the range of the input values:"
@@ -155,14 +155,14 @@ def get_index_of_first_crossing(
         )
     ## handle endpoints exactly
     if target == min_value:
-        return numpy.argmin(values_array)
+        return numpy.argmin(value_array)
     elif target == max_value:
-        return numpy.argmax(values_array)
+        return numpy.argmax(value_array)
     else:
         ## scan for first crossing interval
-        for value_index in range(len(values_array) - 1):
-            value_left = values_array[value_index]
-            value_right = values_array[value_index + 1]
+        for value_index in range(len(value_array) - 1):
+            value_left = value_array[value_index]
+            value_right = value_array[value_index + 1]
             crossed_rising = (value_left < target <= value_right)
             crossed_falling = (value_right < target <= value_left)
             if (direction == "rising") and crossed_rising:

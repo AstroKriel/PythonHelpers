@@ -24,11 +24,11 @@ _VSHAPE = (3, _N, _N, _N)
 ##
 
 
-def _zeros_varray() -> NDArray[Any]:
+def _zero_varray() -> NDArray[Any]:
     return numpy.zeros(_VSHAPE)
 
 
-def _zeros_sarray() -> NDArray[Any]:
+def _zero_sarray() -> NDArray[Any]:
     return numpy.zeros(_SSHAPE)
 
 
@@ -43,9 +43,9 @@ class TestHelmholtzDecomposedFArrays3D(unittest.TestCase):
         self,
     ) -> None:
         decompose_farrays.HelmholtzDecomposedFArrays_3D(
-            div_varray_3d=_zeros_varray(),
-            sol_varray_3d=_zeros_varray(),
-            bulk_varray_3d=_zeros_varray(),
+            div_varray_3d=_zero_varray(),
+            sol_varray_3d=_zero_varray(),
+            bulk_varray_3d=_zero_varray(),
         )
 
     def test_rejects_mismatched_shapes(
@@ -55,7 +55,7 @@ class TestHelmholtzDecomposedFArrays3D(unittest.TestCase):
             decompose_farrays.HelmholtzDecomposedFArrays_3D(
                 div_varray_3d=numpy.zeros((3, _N, _N, _N)),
                 sol_varray_3d=numpy.zeros((3, _N + 1, _N, _N)),
-                bulk_varray_3d=_zeros_varray(),
+                bulk_varray_3d=_zero_varray(),
             )
 
     def test_rejects_non_varray(
@@ -63,9 +63,9 @@ class TestHelmholtzDecomposedFArrays3D(unittest.TestCase):
     ) -> None:
         with self.assertRaises(ValueError):
             decompose_farrays.HelmholtzDecomposedFArrays_3D(
-                div_varray_3d=_zeros_sarray(),  # pyright: ignore[reportArgumentType]
-                sol_varray_3d=_zeros_varray(),
-                bulk_varray_3d=_zeros_varray(),
+                div_varray_3d=_zero_sarray(),  # pyright: ignore[reportArgumentType]
+                sol_varray_3d=_zero_varray(),
+                bulk_varray_3d=_zero_varray(),
             )
 
 
