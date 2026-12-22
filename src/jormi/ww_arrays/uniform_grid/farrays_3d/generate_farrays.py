@@ -12,6 +12,7 @@ import numpy
 from numpy.typing import NDArray
 
 ## local
+from jormi.ww_arrays.uniform_grid import _compute_mode_numbers
 from jormi.ww_validation import validate_types
 
 ##
@@ -59,16 +60,13 @@ def generate_gaussian_random_3d_sarray(
         scale=1.0,
         size=(num_cells_x, num_cells_y, num_cells_z),
     )
-    ## cycles per grid length (dimensionless)
-    ki_x = numpy.fft.fftfreq(num_cells_x)
-    ki_y = numpy.fft.fftfreq(num_cells_y)
-    ki_z = numpy.fft.fftfreq(num_cells_z)
-    kx_grid, ky_grid, kz_grid = numpy.meshgrid(
-        ki_x,
-        ki_y,
-        ki_z,
-        indexing="ij",
+    mode_number_x_grid, mode_number_y_grid, mode_number_z_grid = _compute_mode_numbers.compute_mode_number_grids(
+        resolution,
     )
+    ## cycles per cell, so `correlation_length` is measured in cells
+    kx_grid = mode_number_x_grid / num_cells_x
+    ky_grid = mode_number_y_grid / num_cells_y
+    kz_grid = mode_number_z_grid / num_cells_z
     k_magn_grid = numpy.sqrt(
         kx_grid * kx_grid + ky_grid * ky_grid + kz_grid * kz_grid,
     )
@@ -84,22 +82,6 @@ def generate_gaussian_random_3d_sarray(
 ##
 ## === POWER-LAW RANDOM SARRAYS
 ##
-
-
-def _compute_integer_k_grids(
-    resolution: tuple[int, int, int],
-) -> tuple[NDArray[Any], NDArray[Any], NDArray[Any]]:
-    num_cells_x, num_cells_y, num_cells_z = resolution
-    k_modes_x = numpy.fft.fftfreq(num_cells_x) * num_cells_x
-    k_modes_y = numpy.fft.fftfreq(num_cells_y) * num_cells_y
-    k_modes_z = numpy.fft.fftfreq(num_cells_z) * num_cells_z
-    kx_grid, ky_grid, kz_grid = numpy.meshgrid(
-        k_modes_x,
-        k_modes_y,
-        k_modes_z,
-        indexing="ij",
-    )
-    return kx_grid, ky_grid, kz_grid
 
 
 def _compute_random_sarray_from_amplitudes(
@@ -127,7 +109,7 @@ def generate_powerlaw_random_3d_sarray(
         param=spectrum_exponent,
         param_name="spectrum_exponent",
     )
-    kx_grid, ky_grid, kz_grid = _compute_integer_k_grids(resolution)
+    kx_grid, ky_grid, kz_grid = _compute_mode_numbers.compute_mode_number_grids(resolution)
     k_magnitude_grid = numpy.sqrt(
         numpy.square(kx_grid) + numpy.square(ky_grid) + numpy.square(kz_grid),
     )
@@ -161,7 +143,7 @@ def generate_anisotropic_powerlaw_random_3d_sarray(
         param=spectrum_exponent_parallel,
         param_name="spectrum_exponent_parallel",
     )
-    kx_grid, ky_grid, kz_grid = _compute_integer_k_grids(resolution)
+    kx_grid, ky_grid, kz_grid = _compute_mode_numbers.compute_mode_number_grids(resolution)
     k_perpendicular_magnitude_grid = numpy.sqrt(
         numpy.square(kx_grid) + numpy.square(ky_grid),
     )

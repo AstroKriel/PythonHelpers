@@ -14,6 +14,7 @@ import numpy
 from numpy.typing import NDArray
 
 ## local
+from jormi.ww_arrays.uniform_grid import _compute_mode_numbers
 from jormi.ww_validation import validate_arrays, validate_types
 
 ##
@@ -107,13 +108,12 @@ def compute_radial_k_magnitude(
         resolution=num_cells_per_dim,
         param_name="compute_radial_k_magnitude",
     )
-    num_spatial_dims = len(num_cells_per_dim)
-    k_center = numpy.array(
-        [num_cells // 2 for num_cells in num_cells_per_dim],
-        dtype=float,
-    ).reshape((num_spatial_dims,) + (1,) * num_spatial_dims)
-    grid_indices = numpy.indices(num_cells_per_dim)
-    return numpy.linalg.norm(grid_indices - k_center, axis=0)
+    centered_mode_number_grids = _compute_mode_numbers.compute_centered_mode_number_grids(num_cells_per_dim)
+    k_magnitude = numpy.linalg.norm(
+        numpy.stack(centered_mode_number_grids),
+        axis=0,
+    )
+    return k_magnitude
 
 
 def _integrate_over_shells(
@@ -146,7 +146,7 @@ def _integrate_over_shells(
         k_bin_mapping.ravel(),
         weights=power_spectrum.ravel(),
         minlength=num_modes + 1,
-    )[1 : num_modes + 1]
+    )[1:num_modes + 1]
     return IsotropicPowerSpectrum(
         k_bin_centers_1d=k_bin_centers_1d,
         power_spectrum_1d=power_spectrum_1d,
@@ -199,7 +199,12 @@ def compute_power_spectrum_farray(
         param_name="compute_power_spectrum_farray",
     )
     num_spatial_dims = len(resolution)
-    spatial_axes = tuple(range(-num_spatial_dims, 0))
+    spatial_axes = tuple(
+        range(
+            -num_spatial_dims,
+            0,
+        ),
+    )
     shifted_fft_farray = numpy.fft.fftshift(
         numpy.fft.fftn(
             farray,

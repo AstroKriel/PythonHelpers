@@ -14,6 +14,7 @@ from numpy.typing import NDArray
 
 ## local
 from jormi.ww_arrays.farray_algebra import decompose_gradients
+from jormi.ww_arrays.uniform_grid import _compute_mode_numbers
 from jormi.ww_arrays.uniform_grid.farrays_3d import farray_operators, farray_types
 from jormi.ww_validation import validate_types
 
@@ -96,15 +97,13 @@ def compute_helmholtz_decomposed_farrays(
     num_cells_x, num_cells_y, num_cells_z = resolution
     cell_width_x, cell_width_y, cell_width_z = cell_widths_3d
     dtype = varray_3d.dtype
-    kx_values = 2.0 * numpy.pi * numpy.fft.fftfreq(num_cells_x, d=cell_width_x)
-    ky_values = 2.0 * numpy.pi * numpy.fft.fftfreq(num_cells_y, d=cell_width_y)
-    kz_values = 2.0 * numpy.pi * numpy.fft.fftfreq(num_cells_z, d=cell_width_z)
-    kx_grid, ky_grid, kz_grid = numpy.meshgrid(
-        kx_values,
-        ky_values,
-        kz_values,
-        indexing="ij",
+    mode_number_x_grid, mode_number_y_grid, mode_number_z_grid = _compute_mode_numbers.compute_mode_number_grids(
+        resolution,
     )
+    ## mode numbers m become wavenumbers k = 2 pi m / L, with domain length L = num_cells * cell_width
+    kx_grid = 2.0 * numpy.pi * mode_number_x_grid / (num_cells_x * cell_width_x)
+    ky_grid = 2.0 * numpy.pi * mode_number_y_grid / (num_cells_y * cell_width_y)
+    kz_grid = 2.0 * numpy.pi * mode_number_z_grid / (num_cells_z * cell_width_z)
     k_magn_grid = kx_grid**2 + ky_grid**2 + kz_grid**2
     k_magn_grid[0, 0, 0] = 1.0  ## avoid division by zero at k=0
     fft_varray_3d = numpy.fft.fftn(
