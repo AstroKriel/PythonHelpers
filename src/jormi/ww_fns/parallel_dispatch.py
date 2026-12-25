@@ -7,6 +7,7 @@
 ## stdlib
 import multiprocessing
 import os
+import textwrap
 
 from collections.abc import Iterable, Mapping
 from concurrent.futures import TimeoutError
@@ -138,6 +139,13 @@ def run_in_parallel(
 
     - `use_tex`:
         Whether to enable LaTeX rendering; only used when `enable_plotting` is `True`.
+
+    Raises
+    ---
+    - `RuntimeError`:
+        Raised once every task has ended, if any failed. The message holds the full message of each failed
+        task. It is raised from the first error that a task itself raised, so the traceback also shows the
+        errors which that one was raised from.
     """
     _set_spawn_start_method()
     grouped_args = _normalise_grouped_args(grouped_args)
@@ -145,6 +153,7 @@ def run_in_parallel(
         num_workers = os.cpu_count() or 1
     task_results: list[Any] = [None] * len(grouped_args)
     failed_tasks: list[tuple[int, str]] = []
+    first_worker_error: Exception | None = None
     with ProcessPool(max_workers=num_workers) as pool:
         tasks: list[tuple[int, Any]] = []
         for task_index, (task_args, task_kwargs) in enumerate(grouped_args):
@@ -190,16 +199,19 @@ def run_in_parallel(
                 failed_tasks.append((task_index, error_message))
             except Exception as error:
                 error_message = f"{type(error).__name__}: {error}"
+                if first_worker_error is None:
+                    first_worker_error = error
                 task_results[task_index] = None
                 failed_tasks.append((task_index, error_message))
     if failed_tasks:
         error_summary = "\n".join(
             [
-                f"Task {task_index} failed: {str(error_message).splitlines()[0]}"
+                ## later lines are indented, so that each task still starts on a line of its own
+                f"Task {task_index} failed: {textwrap.indent(error_message, '    ').lstrip()}"
                 for task_index, error_message in failed_tasks
             ],
         )
-        raise RuntimeError(f"{len(failed_tasks)} tasks failed:\n{error_summary}")
+        raise RuntimeError(f"{len(failed_tasks)} tasks failed:\n{error_summary}") from first_worker_error
     return task_results
 
 

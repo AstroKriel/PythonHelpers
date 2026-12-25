@@ -70,7 +70,7 @@ class TestGenerateGaussianRandom3DSarray(unittest.TestCase):
     ) -> None:
         sarray_3d = generate_farrays.generate_gaussian_random_3d_sarray(
             resolution=(4, 5, 6),
-            correlation_length=1.0,
+            filter_length=1.0,
         )
         self.assertEqual(
             sarray_3d.shape,
@@ -83,7 +83,7 @@ class TestGenerateGaussianRandom3DSarray(unittest.TestCase):
         with self.assertRaises(ValueError):
             generate_farrays.generate_gaussian_random_3d_sarray(
                 resolution=(4, 0, 4),
-                correlation_length=1.0,
+                filter_length=1.0,
             )
 
     def test_two_axis_resolution_is_rejected(
@@ -92,17 +92,46 @@ class TestGenerateGaussianRandom3DSarray(unittest.TestCase):
         with self.assertRaises(ValueError):
             generate_farrays.generate_gaussian_random_3d_sarray(
                 resolution=(4, 4),  # type: ignore[arg-type]
-                correlation_length=1.0,
+                filter_length=1.0,
             )
 
-    def test_negative_correlation_length_is_rejected(
+    def test_negative_filter_length_is_rejected(
         self,
     ) -> None:
         with self.assertRaises(ValueError):
             generate_farrays.generate_gaussian_random_3d_sarray(
                 resolution=(4, 4, 4),
-                correlation_length=-1.0,
+                filter_length=-1.0,
             )
+
+    def test_autocorrelation_follows_correlation_length(
+        self,
+    ) -> None:
+        filter_length = 10.0
+        correlation_length = filter_length / (2.0 * numpy.pi)
+        lag = 3
+        numpy.random.seed(0)
+        sarray_3d = generate_farrays.generate_gaussian_random_3d_sarray(
+            resolution=(_NUM_CELLS_PER_AXIS, _NUM_CELLS_PER_AXIS, _NUM_CELLS_PER_AXIS),
+            filter_length=filter_length,
+        )
+        fluctuation_sarray_3d = sarray_3d - numpy.mean(sarray_3d)
+        autocorrelation_sarray_3d = numpy.fft.ifftn(
+            numpy.square(numpy.abs(numpy.fft.fftn(fluctuation_sarray_3d))),
+        ).real
+        measured_autocorrelation = numpy.mean(
+            [
+                autocorrelation_sarray_3d[lag, 0, 0],
+                autocorrelation_sarray_3d[0, lag, 0],
+                autocorrelation_sarray_3d[0, 0, lag],
+            ]
+        ) / autocorrelation_sarray_3d[0, 0, 0]
+        expected_autocorrelation = numpy.exp(-lag**2 / (4.0 * correlation_length**2))
+        self.assertAlmostEqual(
+            float(measured_autocorrelation),
+            float(expected_autocorrelation),
+            delta=0.05,
+        )
 
 
 class TestGeneratePowerlawRandom3DSarray(unittest.TestCase):
