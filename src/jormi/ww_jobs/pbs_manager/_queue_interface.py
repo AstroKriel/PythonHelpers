@@ -5,15 +5,72 @@
 ##
 
 ## stdlib
-import subprocess
+import getpass
 from pathlib import Path
 
-## personal (remote)
-from huginn import manage_log, manage_shell
+## local
+from jormi.ww_jobs import _submit_jobs
+
+##
+## === QUEUE
+##
+
+
+def load_queued_jobs() -> list[tuple[str, str]] | None:
+    """Return the (id, name) pairs of the user's own jobs in the PBS queue; `None` if it can't be read."""
+    queue_text = _submit_jobs.query_queue(cmd_parts=["qstat", "-f"])
+    if queue_text is None:
+        return None
+    ## `qstat -f` lists the jobs of every user, so each job is matched on its owner, `<user>@<host>`
+    user_name = getpass.getuser()
+    queued_jobs: list[tuple[str, str]] = []
+    for job_text in queue_text.split("Job Id:")[1:]:
+        job_id_line, *attribute_lines = job_text.splitlines()
+        attributes: dict[str, str] = {}
+        for attribute_line in attribute_lines:
+            attribute_name, _, attribute_value = attribute_line.strip().partition(" = ")
+            attributes[attribute_name] = attribute_value
+        owner_name = attributes.get("Job_Owner", "").split("@")[0]
+        if (owner_name == user_name) and ("Job_Name" in attributes):
+            job_id = job_id_line.strip().split(".")[0]
+            queued_jobs.append((job_id, attributes["Job_Name"]))
+    return queued_jobs
+
 
 ##
 ## === FUNCTIONS
 ##
+
+_SCHEDULER = _submit_jobs.Scheduler(
+    submit_program="qsub",
+    directive_prefix="#PBS",
+    short_name_option="-N",
+    long_name_option=None,
+    load_queued_jobs_fn=load_queued_jobs,
+)
+
+
+def load_job_tag_from_pbs_script(
+    file_path: str | Path,
+) -> str | None:
+    """Return the job name set in the header of a PBS job script; `None` if the header does not set one."""
+    return _submit_jobs.load_job_tag(
+        file_path=file_path,
+        scheduler=_SCHEDULER,
+    )
+
+
+def check_job_tag_in_queue(
+    *,
+    directory: str | Path,
+    file_name: str,
+) -> bool:
+    """`True` iff one of the user's own queued PBS jobs has the name that is set in the job script."""
+    return _submit_jobs.check_job_tag_in_queue(
+        directory=directory,
+        file_name=file_name,
+        scheduler=_SCHEDULER,
+    )
 
 
 def submit_job(
@@ -22,105 +79,13 @@ def submit_job(
     file_name: str,
     check_status: bool = False,
 ) -> bool:
-    directory = Path(directory).resolve()
-    if check_status and check_job_tag_in_queue(
-            directory=directory,
-            file_name=file_name,
-    ):
-        manage_log.log_outcome(
-            f"Job is already currently running: {file_name}",
-            status=manage_log.OutcomeStatus.SKIPPED,
-        )
-        return False
-    manage_log.log_task(f"Submitting job: {file_name}")
-    try:
-        manage_shell.run_cmd_and_show_output(
-            cmd_parts=["qsub", file_name],
-            working_directory=directory,
-            timeout_seconds=60,
-        )
-        return True
-    except (subprocess.SubprocessError, FileNotFoundError) as error:
-        manage_log.log_outcome(
-            f"Failed to submit job `{file_name}`: {error}",
-            status=manage_log.OutcomeStatus.FAILURE,
-        )
-        return False
-
-
-def check_job_tag_in_queue(
-    *,
-    directory: str | Path,
-    file_name: str,
-) -> bool:
-    """Checks if a job name is already in the queue."""
-    file_path = Path(directory) / file_name
-    if not file_path.is_file():
-        manage_log.log_outcome(
-            f"`{file_name}` job file does not exist in: {directory}",
-            status=manage_log.OutcomeStatus.WARNING,
-        )
-        return False
-    job_tag = load_job_tag_from_pbs_script(file_path)
-    if not job_tag:
-        manage_log.log_outcome(
-            f"`#PBS -N` not found in job file: {file_name}",
-            status=manage_log.OutcomeStatus.WARNING,
-        )
-        return False
-    queued_jobs = load_queued_jobs()
-    if not queued_jobs:
-        return False
-    queued_job_tags = [job_tag for _, job_tag in queued_jobs]
-    return job_tag in queued_job_tags
-
-
-def load_job_tag_from_pbs_script(
-    file_path: str | Path,
-) -> str | None:
-    """Gets the job name from a PBS job script."""
-    file_path = Path(file_path)
-    with file_path.open("r", encoding="utf-8") as file_pointer:
-        for line in file_pointer:
-            if "#PBS -N" in line:
-                segments = line.strip().split()
-                if len(segments) < 3:
-                    return None
-                return segments[-1]
-    return None
-
-
-def load_queued_jobs() -> list[tuple[str, str]] | None:
-    """Collects all job (id, name) pairs currently in the queue."""
-    try:
-        queue_text = manage_shell.query_cmd_and_capture_output(
-            cmd_parts=["qstat", "-f"],
-            timeout_seconds=60,
-        )
-        if not queue_text:
-            return []
-        else:
-            jobs: list[tuple[str, str]] = []
-            job_id: str | None = None
-            job_tag: str | None = None
-            for line in queue_text.splitlines():
-                stripped = line.strip()
-                if stripped.startswith("Job Id:"):
-                    if job_id and job_tag:
-                        jobs.append((job_id, job_tag))
-                    job_id = stripped.split("Job Id:")[-1].strip().split(".")[0]
-                    job_tag = None  # reset
-                elif "Job_Name =" in stripped:
-                    job_tag = stripped.split("Job_Name =")[-1].strip()
-            if job_id and job_tag:
-                jobs.append((job_id, job_tag))
-            return jobs
-    except (subprocess.SubprocessError, FileNotFoundError) as error:
-        manage_log.log_outcome(
-            f"Error retrieving job info from the queue: {error}",
-            status=manage_log.OutcomeStatus.FAILURE,
-        )
-        return None
+    """Submit a PBS job script via `qsub`; with `check_status`, skip a job that is already queued."""
+    return _submit_jobs.submit_job(
+        directory=directory,
+        file_name=file_name,
+        check_status=check_status,
+        scheduler=_SCHEDULER,
+    )
 
 
 ## } MODULE
