@@ -395,7 +395,7 @@ class Tests(unittest.TestCase):
     def test_sample_expected_elems_divisible_cases(
         self,
     ):
-        ## test: (num_elems - 1) % (max_elems - 1) == 0 -> last element included
+        ## test: (num_elems - 1) % (max_elems - 1) == 0 -> every gap is the same
         ## 20 % 4 == 0
         elems = list(
             range(
@@ -428,7 +428,7 @@ class Tests(unittest.TestCase):
     def test_sample_expected_elems_nondivisible_cases(
         self,
     ):
-        ## last element is typically NOT included with pure integer stride
+        ## gaps differ by at most one element, so that the last element is still included
         ## 19 % 4 != 0
         elems = list(
             range(
@@ -441,12 +441,8 @@ class Tests(unittest.TestCase):
         )
         self.assertEqual(
             out,
-            [0, 4, 8, 12, 16],
+            [0, 5, 10, 14, 19],
         )
-        self.assertNotEqual(
-            out[-1],
-            elems[-1],
-        )  # sanity check: last elem is not included
         ## 21 % 4 != 0
         elems = list(
             range(
@@ -459,12 +455,26 @@ class Tests(unittest.TestCase):
         )
         self.assertEqual(
             out,
-            [0, 5, 10, 15, 20],
+            [0, 5, 10, 16, 21],
         )
-        self.assertNotEqual(
-            out[-1],
-            elems[-1],
-        )
+
+    def test_samples_span_the_whole_list(
+        self,
+    ):
+        for num_elems in range(2, 60):
+            elems = list(range(num_elems))
+            for max_elems in range(2, num_elems + 1):
+                with self.subTest(num_elems=num_elems, max_elems=max_elems):
+                    out = ww_lists.sample_list(
+                        elems=elems,
+                        max_elems=max_elems,
+                    )
+                    gaps = [_next - _previous for _previous, _next in zip(out[:-1], out[1:])]
+                    self.assertEqual(len(out), max_elems)
+                    self.assertEqual(out[0], elems[0])
+                    self.assertEqual(out[-1], elems[-1])
+                    self.assertGreater(min(gaps), 0)
+                    self.assertLessEqual(max(gaps) - min(gaps), 1)
 
     def test_first_element_and_constant_stringide(
         self,
