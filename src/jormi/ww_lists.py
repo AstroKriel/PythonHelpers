@@ -27,7 +27,12 @@ def sample_list(
     elems: list[Any],
     max_elems: int,
 ) -> list[Any]:
-    """Return at most `max_elems` samples from `elems`, spread across the list."""
+    """
+    Return at most `max_elems` samples from `elems`, spread evenly across the list.
+
+    The first and last elements are always included, except when `max_elems` is 1, which returns the
+    first only. Gaps between samples differ by at most one element when the list can't be split evenly.
+    """
     validate_types.ensure_sequence(
         param=elems,
         param_name="elems",
@@ -47,7 +52,7 @@ def sample_list(
     elif num_elems <= max_elems:
         return elems
     else:
-        index_stride = (num_elems - 1) // (max_elems - 1)
+        index_stride = (num_elems - 1) / (max_elems - 1)
         indices_to_keep = [round(index * index_stride) for index in range(max_elems)]
         return [elems[elem_index] for elem_index in indices_to_keep]
 
