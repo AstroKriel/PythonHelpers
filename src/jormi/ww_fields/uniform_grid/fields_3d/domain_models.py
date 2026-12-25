@@ -92,6 +92,132 @@ class UniformGridDomain_3D(_domain_models.UniformGridDomain):
 
 
 ##
+## === PART OF A 3D DOMAIN
+##
+
+
+@dataclass(frozen=True)
+class Subdomain_3D(UniformGridDomain_3D):
+    """
+    A box of cells cut out of a larger `UniformGridDomain_3D`, such as the part that one process holds.
+
+    It is itself a domain, so fields can be sampled on it: `resolution`, `domain_bounds`, and `periodicity`
+    describe the cut-out, and are worked out from the two fields below. An axis stays periodic only if the
+    subdomain spans all of it.
+
+    > **Note:** derivative operators wrap around at the edges of the arrays they are given, so on a subdomain the
+    > values next to a cut are wrong.
+
+    Fields
+    ---
+    - `full_domain`:
+        The domain that the cells are cut out of.
+
+    - `cell_range`:
+        Which cells of `full_domain` are held along each axis; indexes an array sampled on it.
+    """
+
+    periodicity: tuple[bool, bool, bool] = field(init=False)
+    resolution: tuple[int, int, int] = field(init=False)
+    domain_bounds: tuple[
+        bounds_types.StrictlyIncreasingBounds,
+        bounds_types.StrictlyIncreasingBounds,
+        bounds_types.StrictlyIncreasingBounds,
+    ] = field(init=False)
+    full_domain: UniformGridDomain_3D
+    ## slices cannot be hashed before python 3.12; the bounds and resolution already tell subdomains apart
+    cell_range: tuple[slice, slice, slice] = field(hash=False)
+
+    def __post_init__(
+        self,
+    ) -> None:
+        self._ensure_full_domain()
+        self._ensure_cell_range()
+        ## the dataclass is frozen, so derived fields have to be set through `object`
+        object.__setattr__(
+            self,
+            "resolution",
+            tuple(_axis_range.stop - _axis_range.start for _axis_range in self.cell_range),
+        )
+        object.__setattr__(
+            self,
+            "periodicity",
+            tuple(
+                _is_periodic and (_num_cells == _num_full_cells) for _is_periodic, _num_cells, _num_full_cells in zip(
+                    self.full_domain.periodicity,
+                    self.resolution,
+                    self.full_domain.resolution,
+                    strict=True,
+                )
+            ),
+        )
+        object.__setattr__(
+            self,
+            "domain_bounds",
+            tuple(self._compute_axis_bounds(axis_index=_axis_index) for _axis_index in range(3)),
+        )
+        super().__post_init__()
+
+    def _ensure_full_domain(
+        self,
+    ) -> None:
+        ensure_3d_uniform_grid_domain(
+            uniform_grid_domain_3d=self.full_domain,
+            param_name="<full_domain>",
+        )
+        if isinstance(self.full_domain, Subdomain_3D):
+            raise ValueError("`<full_domain>` must be a whole domain; got a subdomain.")
+
+    def _ensure_cell_range(
+        self,
+    ) -> None:
+        validate_types.ensure_sequence(
+            param=self.cell_range,
+            param_name="<cell_range>",
+            seq_length=3,
+            valid_seq_types=validate_types.RuntimeTypes.Sequences.TupleLike,
+            valid_elem_types=slice,
+        )
+        for axis_index, (axis_range, num_full_cells) in enumerate(
+                zip(self.cell_range, self.full_domain.resolution, strict=True),
+        ):
+            axis_label = self._get_axis_label(axis_index=axis_index)
+            if (axis_range.start is None) or (axis_range.stop is None) or (axis_range.step not in (None, 1)):
+                raise ValueError(
+                    f"`<cell_range>[{axis_label}]` must have a start and a stop, and no step; got {axis_range}.",
+                )
+            if not (0 <= axis_range.start < axis_range.stop <= num_full_cells):
+                raise ValueError(
+                    f"`<cell_range>[{axis_label}]` must hold at least one of the {num_full_cells} cells of"
+                    f" `<full_domain>`, and none outside it; got {axis_range}.",
+                )
+
+    def _compute_axis_bounds(
+        self,
+        *,
+        axis_index: int,
+    ) -> bounds_types.StrictlyIncreasingBounds:
+        axis_range = self.cell_range[axis_index]
+        full_bounds = self.full_domain.domain_bounds[axis_index]
+        cell_width = self.full_domain.cell_widths[axis_index]
+        lower = full_bounds.lower + axis_range.start * cell_width
+        upper = full_bounds.lower + axis_range.stop * cell_width
+        ## keep the exact edge of the full domain, which the sum above can miss by rounding
+        if axis_range.stop == self.full_domain.resolution[axis_index]:
+            upper = full_bounds.upper
+        return bounds_types.StrictlyIncreasingBounds(
+            lower=lower,
+            upper=upper,
+        )
+
+    @cached_property
+    def cell_widths(
+        self,
+    ) -> tuple[float, float, float]:
+        return self.full_domain.cell_widths
+
+
+##
 ## === TYPE VALIDATION
 ##
 
