@@ -10,6 +10,7 @@ import math
 import os
 import shutil
 import time
+import traceback
 import unittest
 from pathlib import Path
 from typing import Any
@@ -63,6 +64,15 @@ def sleepy_task(
 
 def error_task() -> None:
     raise ValueError("Simulated error")
+
+
+def chained_error_task(
+    value: int,
+) -> None:
+    try:
+        raise ValueError(f"density is zero in {value} cells.")
+    except ValueError as error:
+        raise ValueError(f"cannot compute velocity for task {value}.\nrerun the simulation.") from error
 
 
 def mixed_task(
@@ -352,6 +362,27 @@ class Tests(unittest.TestCase):
         self.assertEqual(
             results,
             [3, 1, 4, 2],
+        )
+
+    def test_failures_keep_the_full_message_and_the_errors_below_it(
+        self,
+    ):
+        with self.assertRaises(RuntimeError) as context:
+            parallel_dispatch.run_in_parallel(
+                worker_fn=chained_error_task,
+                grouped_args=[7, 8],
+                num_workers=2,
+                show_progress=False,
+            )
+        for value in (7, 8):
+            self.assertIn(
+                f"cannot compute velocity for task {value}.\n    rerun the simulation.",
+                str(context.exception),
+            )
+        printed_error = "".join(traceback.format_exception(context.exception))
+        self.assertIn(
+            "density is zero in 7 cells.",
+            printed_error,
         )
 
     def test_various_data_types(
