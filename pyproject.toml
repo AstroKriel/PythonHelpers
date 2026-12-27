@@ -24,8 +24,14 @@ dependencies = [
   "tqdm>=4.67.1",
 ]
 
-## huginn is pinned to a commit until its first tagged release
+## only needed by `ww_fields/uniform_grid/fields_3d/render_fields.py`; optional, because the demos of hlidskjalf
+## need jormi, and two packages that both require each other cannot be installed
+[project.optional-dependencies]
+render = ["hlidskjalf"]
+
+## huginn and hlidskjalf are pinned to a commit until their first tagged release
 [tool.uv.sources]
+hlidskjalf = { git = "https://github.com/AstroKriel/SceneRenderer.git", rev = "0b77d48ebf241ba48349152eead3988c1a4ecddc" }
 huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "03b5b1a4bbee4771d985cd5d5de55309b5e18615" }
 
 ##
@@ -50,6 +56,7 @@ sources = ["src"]
 [dependency-groups]
 dev = [
     "basedpyright>=1.0",
+    "hlidskjalf",
     "pytest>=9.0.2",
 ]
 
