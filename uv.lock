@@ -171,11 +171,15 @@ wheels = [
 [[package]]
 name = "hlidskjalf"
 version = "0.1.0"
-source = { git = "https://github.com/AstroKriel/SceneRenderer.git?rev=0b77d48ebf241ba48349152eead3988c1a4ecddc#0b77d48ebf241ba48349152eead3988c1a4ecddc" }
+source = { git = "https://github.com/AstroKriel/SceneRenderer.git?rev=f33b79b46dfd2677768a41de020b8e0105559447#f33b79b46dfd2677768a41de020b8e0105559447" }
 dependencies = [
     { name = "matplotlib" },
     { name = "numba" },
     { name = "numpy" },
+]
+
+[package.optional-dependencies]
+interactive = [
     { name = "pygame-ce" },
 ]
 
@@ -203,6 +207,7 @@ source = { editable = "." }
 dependencies = [
     { name = "cmasher" },
     { name = "h5py" },
+    { name = "hlidskjalf" },
     { name = "huginn" },
     { name = "matplotlib" },
     { name = "memory-profiler" },
@@ -214,14 +219,13 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
-render = [
-    { name = "hlidskjalf" },
+interactive = [
+    { name = "hlidskjalf", extra = ["interactive"] },
 ]
 
 [package.dev-dependencies]
 dev = [
     { name = "basedpyright" },
-    { name = "hlidskjalf" },
     { name = "pytest" },
 ]
 
@@ -229,7 +233,8 @@ dev = [
 requires-dist = [
     { name = "cmasher", specifier = ">=1.9.2" },
     { name = "h5py", specifier = ">=3.13.0" },
-    { name = "hlidskjalf", marker = "extra == 'render'", git = "https://github.com/AstroKriel/SceneRenderer.git?rev=0b77d48ebf241ba48349152eead3988c1a4ecddc" },
+    { name = "hlidskjalf", git = "https://github.com/AstroKriel/SceneRenderer.git?rev=f33b79b46dfd2677768a41de020b8e0105559447" },
+    { name = "hlidskjalf", extras = ["interactive"], marker = "extra == 'interactive'", git = "https://github.com/AstroKriel/SceneRenderer.git?rev=f33b79b46dfd2677768a41de020b8e0105559447" },
     { name = "huginn", git = "https://github.com/AstroKriel/TerminalInterface.git?rev=03b5b1a4bbee4771d985cd5d5de55309b5e18615" },
     { name = "matplotlib", specifier = ">=3.11" },
     { name = "memory-profiler", specifier = ">=0.61.0" },
@@ -239,12 +244,11 @@ requires-dist = [
     { name = "scipy", specifier = ">=1.15.2" },
     { name = "tqdm", specifier = ">=4.67.1" },
 ]
-provides-extras = ["render"]
+provides-extras = ["interactive"]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "basedpyright", specifier = ">=1.0" },
-    { name = "hlidskjalf", git = "https://github.com/AstroKriel/SceneRenderer.git?rev=0b77d48ebf241ba48349152eead3988c1a4ecddc" },
     { name = "pytest", specifier = ">=9.0.2" },
 ]
 

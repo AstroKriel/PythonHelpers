@@ -24,7 +24,7 @@ To make `jormi` importable from other projects, install it in editable mode:
 uv pip install -e .
 ```
 
-To volume render 3D scalar fields with [`hlidskjalf`](https://github.com/AstroKriel/SceneRenderer), as in `demos/ww_fields/render_3d_fields.py`, also install the optional `render` dependencies: depend on `jormi[render]` rather than `jormi`. `uv sync` already includes them.
+3D scalar fields are volume rendered with [`hlidskjalf`](https://github.com/AstroKriel/SceneRenderer), as in `demos/ww_fields/render_3d_fields.py`. To also open them in a window, depend on `jormi[interactive]`, which adds `pygame-ce`.
 
 ## Running the test suite
 

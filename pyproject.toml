@@ -14,6 +14,7 @@ requires-python = ">=3.11"
 dependencies = [
   "cmasher>=1.9.2",
   "h5py>=3.13.0",
+  "hlidskjalf",
   "huginn",
   "matplotlib>=3.11",
   "memory-profiler>=0.61.0",
@@ -24,13 +25,13 @@ dependencies = [
   "tqdm>=4.67.1",
 ]
 
-## only needed by `ww_fields/uniform_grid/fields_3d/render_fields.py`; optional, because it brings in numba and pygame-ce
+## only needed to open a rendered field in a window; saving pictures works without it
 [project.optional-dependencies]
-render = ["hlidskjalf"]
+interactive = ["hlidskjalf[interactive]"]
 
 ## huginn and hlidskjalf are pinned to a commit until their first tagged release
 [tool.uv.sources]
-hlidskjalf = { git = "https://github.com/AstroKriel/SceneRenderer.git", rev = "0b77d48ebf241ba48349152eead3988c1a4ecddc" }
+hlidskjalf = { git = "https://github.com/AstroKriel/SceneRenderer.git", rev = "f33b79b46dfd2677768a41de020b8e0105559447" }
 huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "03b5b1a4bbee4771d985cd5d5de55309b5e18615" }
 
 ##
@@ -55,7 +56,6 @@ sources = ["src"]
 [dependency-groups]
 dev = [
     "basedpyright>=1.0",
-    "hlidskjalf",
     "pytest>=9.0.2",
 ]
 
