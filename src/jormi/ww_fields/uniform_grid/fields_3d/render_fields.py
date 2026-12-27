@@ -34,7 +34,7 @@ NUM_TABLE_ENTRIES: int = 256
 WHITE: RGBColor = (1.0, 1.0, 1.0)
 BLACK: RGBColor = (0.0, 0.0, 0.0)
 ## relative to the diagonal of the domain, so that every domain looks alike in any unit of length
-LINE_WIDTH_FRACTION: float = 0.003
+DEFAULT_LINE_WIDTH_FRACTION: float = 0.003
 CAMERA_DISTANCE_FRACTION: float = 2.5
 
 ##
@@ -124,6 +124,7 @@ def create_3d_sfield_scene(
     opacity_ramp: OpacityRamp = DEFAULT_OPACITY_RAMP,
     background_color: RGBColor = WHITE,
     wireframe_color: RGBColor | None = BLACK,
+    line_width_fraction: float = DEFAULT_LINE_WIDTH_FRACTION,
 ) -> volume_scene.VolumeScene:
     """
     Create a scene that volume renders a 3D scalar field over its own domain, to open in a window or save as a picture.
@@ -135,6 +136,9 @@ def create_3d_sfield_scene(
 
     - `wireframe_color`:
         Colour of the lines along the edges of the domain; `None` draws none.
+
+    - `line_width_fraction`:
+        Positive; width of those lines, relative to the diagonal of the domain.
     """
     sarray_3d = field_models.extract_3d_sarray(
         sfield_3d=sfield_3d,
@@ -149,7 +153,7 @@ def create_3d_sfield_scene(
         domain_wireframe = None
     else:
         domain_wireframe = wireframe.Wireframe(
-            line_width=LINE_WIDTH_FRACTION * math.hypot(*sfield_3d.domain.domain_lengths),
+            line_width=line_width_fraction * math.hypot(*sfield_3d.domain.domain_lengths),
             color=wireframe_color,
         )
     return volume_scene.VolumeScene(

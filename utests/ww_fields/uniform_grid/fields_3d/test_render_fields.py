@@ -98,6 +98,26 @@ class TestRenderFields_Scene(unittest.TestCase):
         numpy.testing.assert_allclose(scene.box.lower_corner, (0.5, -2.0, 1.0))
         numpy.testing.assert_allclose(scene.box.upper_corner, (1.0, 0.0, 3.0))
 
+    def test_wireframe_can_be_changed_and_turned_off(
+        self,
+    ) -> None:
+        sfield_3d = _make_sfield(numpy.ones(_DOMAIN.resolution))
+        scene = render_fields.create_3d_sfield_scene(
+            sfield_3d,
+            palette=_PALETTE,
+            wireframe_color=(1.0, 0.0, 0.0),
+            line_width_fraction=0.01,
+        )
+        assert scene.wireframe is not None
+        self.assertEqual(scene.wireframe.color, (1.0, 0.0, 0.0))
+        self.assertAlmostEqual(scene.wireframe.line_width, 0.01 * math.sqrt(1.0 + 4.0 + 16.0))
+        scene = render_fields.create_3d_sfield_scene(
+            sfield_3d,
+            palette=_PALETTE,
+            wireframe_color=None,
+        )
+        self.assertIsNone(scene.wireframe)
+
     def test_uniform_field_matches_beer_lambert(
         self,
     ) -> None:
