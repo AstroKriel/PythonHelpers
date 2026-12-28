@@ -1,4 +1,9 @@
 ## { SCRIPT
+"""
+Volume render a 3D scalar field over two domains, a cube and a long box: save pictures, explore them in a window, or save animations that go around them.
+
+Run it with `uv run demos/ww_fields/demo_render_3d_fields.py`; `VIEW` chooses what it does, and the files are saved next to it. The window needs `pygame-ce`, which `uv sync --extra interactive` adds. When a window closes, the script prints the view it was left at; its angles can be pasted into `AZIMUTH` and `ELEVATION`.
+"""
 
 ##
 ## === DEPENDENCIES
@@ -11,7 +16,8 @@ from pathlib import Path
 import numpy
 
 ## personal
-from hlidskjalf.views import render_pictures
+from hlidskjalf.views import camera_info, choose_view
+from hlidskjalf.views.choose_view import Views
 from huginn import manage_log
 
 ## local
@@ -28,7 +34,14 @@ from jormi.ww_types import bounds_types
 ## === CONSTANTS
 ##
 
+## pictures, a window to explore, or animations; see `Views`
+VIEW: Views = Views.SNAPSHOT
+## write the view in the top left corner
+SHOW_CAMERA_INFO = False
 OUTPUT_DIR = Path(__file__).parent
+## where to look from, in radians
+AZIMUTH = 0.6
+ELEVATION = 0.4
 SEED = 9
 NUM_CELLS = 192
 ## the largest structures fit into the domain this many times
@@ -114,27 +127,33 @@ def main() -> None:
         "long-box": cut_out_long_box(log_density),
     }
     for domain_name, sfield_3d in sfields_3d.items():
-        manage_log.log_task(f"rendering {domain_name}")
-        picture_path = OUTPUT_DIR / f"3d-field-domain={domain_name}.png"
-        render_pictures.save_picture(
-            render_pictures.render_picture(
-                render_fields.create_3d_sfield_scene(
-                    sfield_3d,
-                    palette=PALETTE,
-                ),
-                camera=render_fields.create_domain_camera(
-                    sfield_3d.domain,
-                    num_pixels_x=800,
-                    num_pixels_z=600,
-                ),
-                num_passes=NUM_PASSES,
+        manage_log.log_task(f"rendering {domain_name}; view: {VIEW.value}")
+        last_camera = choose_view.show_scene(
+            render_fields.create_3d_sfield_scene(
+                sfield_3d,
+                palette=PALETTE,
             ),
-            file_path=picture_path,
+            camera=render_fields.create_domain_camera(
+                sfield_3d.domain,
+                num_pixels_x=800,
+                num_pixels_z=600,
+                azimuth=AZIMUTH,
+                elevation=ELEVATION,
+            ),
+            view=VIEW,
+            output_dir=OUTPUT_DIR,
+            scene_name=f"3d-field-domain={domain_name}",
+            num_passes=NUM_PASSES,
+            show_camera_info=SHOW_CAMERA_INFO,
         )
-        manage_log.log_outcome(
-            f"saved {picture_path}",
-            status=manage_log.OutcomeStatus.SUCCESS,
-        )
+        if VIEW is Views.INTERACTIVE:
+            manage_log.log_note("the window was left at this view:")
+            manage_log.log_return(camera_info.format_camera_lines(last_camera))
+        else:
+            manage_log.log_outcome(
+                f"saved the {VIEW.value} in {OUTPUT_DIR}",
+                status=manage_log.OutcomeStatus.SUCCESS,
+            )
 
 
 ##
