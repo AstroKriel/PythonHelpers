@@ -1,72 +1,117 @@
 # PythonHelpers (`jormi`; the World Serpent)
 
-`jormi` (short for Jormungandr) is a utility library for computing all kinds of MHD turbulence related statistics, including:
-- vector field decompositions (e.g., Helmholtz and Frenet-Serret basis)
-- 1D and 3D power spectra
-- 1D and joint probability density functions
-- differential operators (e.g., curl, divergence)
+Analysing simulations of magnetised turbulence takes the same building blocks each time: differential operators, power spectra, probability density functions, and decompositions of vector fields, such as Helmholtz and Frenet-Serret. `jormi`, short for Jormungandr, provides these for fields on uniform grids, along with volume rendering, fits to data series, figures, file I/O, job submission, and runtime checks of types. It does not read the output of any particular code; libraries for that build on top of it.
 
-as well as providing general utilities for fitting data series, managing figures, type-safe I/O, and runtime type checking. It serves as a base layer for many of my simulation-specific libraries that add interfaces on top.
+---
 
 ## Getting set up
 
-`jormi` is typically used as a submodule within the [Asgard](https://github.com/AstroKriel/Asgard) project. You can, however, clone this repository directly for standalone development:
+`jormi` is typically used as a submodule within the [Asgard](https://github.com/AstroKriel/Asgard) project. To work on it by itself, clone the repository and install it with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-git clone git@github.com:AstroKriel/PythonHelpers.git jormi  # clone and rename
+git clone https://github.com/AstroKriel/PythonHelpers.git jormi
 cd jormi
 uv sync
 ```
 
-To make `jormi` importable from other projects, install it in editable mode:
+To also open 3D fields in a window, add `pygame-ce`:
 
 ```bash
-uv pip install -e .
+uv sync --extra interactive
 ```
 
-3D scalar fields are volume rendered with [`hlidskjalf`](https://github.com/AstroKriel/SceneRenderer), as in `demos/ww_fields/render_3d_fields.py`. To also open them in a window, depend on `jormi[interactive]`, which adds `pygame-ce`.
+To use that clone from another project, run this from the other project:
+
+```bash
+uv add --editable <path/to/jormi>
+```
+
+---
+
+## Quick start
+
+### Computing a power spectrum
+
+A field holds its values together with the domain that they cover. This makes a random field with a Kolmogorov spectrum, and measures that spectrum:
+
+```python
+from jormi.ww_arrays.uniform_grid.farrays_3d import generate_farrays
+from jormi.ww_fields.uniform_grid.fields_3d import compute_spectra, domain_models, field_models
+from jormi.ww_types import bounds_types
+
+unit_bounds = bounds_types.StrictlyIncreasingBounds(
+    lower=0.0,
+    upper=1.0,
+)
+domain = domain_models.UniformGridDomain_3D(
+    periodicity=(True, True, True),
+    resolution=(64, 64, 64),
+    domain_bounds=(unit_bounds, unit_bounds, unit_bounds),
+)
+sfield_3d = field_models.ScalarField_3D.from_3d_sarray(
+    sarray_3d=generate_farrays.generate_powerlaw_random_3d_sarray(
+        resolution=domain.resolution,
+        spectrum_exponent=-5.0 / 3.0,
+    ),
+    uniform_grid_domain_3d=domain,
+    field_name="density",
+    latex_label=r"\rho",
+)
+power_spectrum = compute_spectra.compute_isotropic_power_spectrum_field(sfield_3d)
+```
+
+### Volume rendering a 3D scalar field
+
+```bash
+uv run demos/ww_fields/demo_render_3d_fields.py
+```
+
+This saves pictures of a field over a cube and over a long box, drawn with [`hlidskjalf`](https://github.com/AstroKriel/SceneRenderer). To explore them in a window instead, change `VIEW` in the script. For a field of your own, `render_fields.create_3d_sfield_scene` makes the scene, and `render_fields.create_domain_camera` a camera that sees all of it.
+
+### Running every demo
+
+```bash
+uv run demos/run_all.py
+```
+
+---
 
 ## Running the test suite
 
-Run the suite of unit tests:
+Run the unit tests:
 
 ```bash
 uv run pytest
 ```
 
-Run the suite of validation tests:
+Run the validation tests:
 
 ```bash
 uv run vtests/run_all.py
 ```
 
+---
+
 ## Project layout
 
 ```text
 jormi/
-├── demos/  # example scripts
-│   ├── ww_fields/  # examples for the field models
-│   └── ww_plots/  # examples for the plotting helpers
-├── src/
-│   └── jormi/  # package root (ww_ = "working with")
-│       ├── ww_arrays/  # array operations (norms, masking, and PDFs) and 3D field-array operations
-│       ├── ww_data/  # fitting and interpolating data series
-│       ├── ww_fields/  # 2D/3D scalar/vector field models + operators, spectra, and decompositions (wrappers over array operations)
-│       ├── ww_fns/  # function decorators and parallel dispatch
-│       ├── ww_io/  # file I/O (CSV and JSON), logging, shell commands
-│       ├── ww_jobs/  # HPC (PBS and SLURM) job submission
-│       ├── ww_plots/  # mpl figures, styling, colormaps, annotations
-│       ├── ww_types/  # type hints, enums, and positional types
-│       ├── ww_validation/  # runtime validation for arrays, types, enums, and positions
-│       ├── ww_dicts.py  # dict helpers
-│       ├── ww_lists.py  # list helpers
-│       └── ww_stats.py  # statistics helpers
+├── src/jormi/  # ww_ stands for "working with"
+│   ├── ww_arrays/  # operations on plain arrays: norms, derivatives, spectra, and distributions
+│   ├── ww_data/  # fits and interpolation of data series
+│   ├── ww_fields/  # scalar and vector fields with their domain, and operations on them
+│   ├── ww_fns/  # function decorators, and running functions in parallel
+│   ├── ww_io/  # CSV and JSON files
+│   ├── ww_jobs/  # job submission on clusters, with PBS and SLURM
+│   ├── ww_plots/  # matplotlib figures, styling, colour palettes, and annotations
+│   ├── ww_types/  # type hints and enums
+│   └── ww_validation/  # runtime checks of arrays, types, and enums
+├── demos/  # scripts that show how to use it
 ├── utests/  # unit tests
-├── vtests/  # validation tests
-├── pyproject.toml  # project metadata and dependencies
-├── uv.lock  # pinned dependency versions
-└── README.md  # this file
+└── vtests/  # validation tests
 ```
+
+---
 
 ## License
 
