@@ -171,11 +171,12 @@ wheels = [
 [[package]]
 name = "hlidskjalf"
 version = "0.1.0"
-source = { git = "https://github.com/AstroKriel/SceneRenderer.git?rev=51943e1ee33a5666cd37b0e77b6ba80bd530f596#51943e1ee33a5666cd37b0e77b6ba80bd530f596" }
+source = { git = "https://github.com/AstroKriel/SceneRenderer.git?rev=55580a5e1325221e28258158f8027dd5221084c4#55580a5e1325221e28258158f8027dd5221084c4" }
 dependencies = [
     { name = "matplotlib" },
     { name = "numba" },
     { name = "numpy" },
+    { name = "pillow" },
 ]
 
 [package.optional-dependencies]
@@ -233,8 +234,8 @@ dev = [
 requires-dist = [
     { name = "cmasher", specifier = ">=1.9.2" },
     { name = "h5py", specifier = ">=3.13.0" },
-    { name = "hlidskjalf", git = "https://github.com/AstroKriel/SceneRenderer.git?rev=51943e1ee33a5666cd37b0e77b6ba80bd530f596" },
-    { name = "hlidskjalf", extras = ["interactive"], marker = "extra == 'interactive'", git = "https://github.com/AstroKriel/SceneRenderer.git?rev=51943e1ee33a5666cd37b0e77b6ba80bd530f596" },
+    { name = "hlidskjalf", git = "https://github.com/AstroKriel/SceneRenderer.git?rev=55580a5e1325221e28258158f8027dd5221084c4" },
+    { name = "hlidskjalf", extras = ["interactive"], marker = "extra == 'interactive'", git = "https://github.com/AstroKriel/SceneRenderer.git?rev=55580a5e1325221e28258158f8027dd5221084c4" },
     { name = "huginn", git = "https://github.com/AstroKriel/TerminalInterface.git?rev=03b5b1a4bbee4771d985cd5d5de55309b5e18615" },
     { name = "matplotlib", specifier = ">=3.11" },
     { name = "memory-profiler", specifier = ">=0.61.0" },

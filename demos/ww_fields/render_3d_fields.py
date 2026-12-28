@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy
 
 ## personal
-from hlidskjalf import render_pictures
+from hlidskjalf.views import render_pictures
 from huginn import manage_log
 
 ## local
