@@ -14,7 +14,7 @@ import numpy
 
 ## personal
 from hlidskjalf import backdrop, scene_types
-from hlidskjalf.volumes import volume_scene, wireframe
+from hlidskjalf.scenes.volumes import volume_scene, wireframe
 
 ## local
 from jormi.ww_fields.uniform_grid.fields_3d import domain_models, field_models
