@@ -228,6 +228,7 @@ dependencies = [
     { name = "numpy" },
     { name = "pebble" },
     { name = "psutil" },
+    { name = "saga" },
     { name = "scipy" },
     { name = "tqdm" },
 ]
@@ -256,6 +257,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.2.4" },
     { name = "pebble", specifier = ">=5.1.1" },
     { name = "psutil", specifier = ">=7.0.0" },
+    { name = "saga", git = "https://github.com/AstroKriel/FigureManager.git?rev=05cb2364319b5acde5e5a995b217a985f77221f5" },
     { name = "scipy", specifier = ">=1.15.2" },
     { name = "tqdm", specifier = ">=4.67.1" },
 ]
@@ -775,6 +777,19 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/fe/75/af448d8e52bf1d8fa6a9d089ca6c07ff4453d86c65c145d0a300bb073b9b/rich-14.1.0.tar.gz", hash = "sha256:e497a48b844b0320d45007cdebfeaeed8db2a4f4bcf49f15e455cfc4af11eaa8", size = 224441, upload-time = "2025-07-25T07:32:58.125Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/e3/30/3c4d035596d3cf444529e0b2953ad0466f6049528a879d27534700580395/rich-14.1.0-py3-none-any.whl", hash = "sha256:536f5f1785986d6dbdea3c75205c473f970777b4a0d6c6dd1b696aa05a3fa04f", size = 243368, upload-time = "2025-07-25T07:32:56.73Z" },
+]
+
+[[package]]
+name = "saga"
+version = "0.1.0"
+source = { git = "https://github.com/AstroKriel/FigureManager.git?rev=05cb2364319b5acde5e5a995b217a985f77221f5#05cb2364319b5acde5e5a995b217a985f77221f5" }
+dependencies = [
+    { name = "cmasher" },
+    { name = "cycler" },
+    { name = "heimdall", extra = ["arrays"] },
+    { name = "huginn" },
+    { name = "matplotlib" },
+    { name = "numpy" },
 ]
 
 [[package]]
