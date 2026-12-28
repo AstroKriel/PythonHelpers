@@ -33,8 +33,8 @@ interactive = ["hlidskjalf[interactive]"]
 ## heimdall, hlidskjalf and huginn are pinned to a commit until their first tagged release
 [tool.uv.sources]
 heimdall = { git = "https://github.com/AstroKriel/TypeValidator.git", rev = "68c0ead12ef13a93c3d694cc50b9f5a1d51d98b1" }
-hlidskjalf = { git = "https://github.com/AstroKriel/SceneRenderer.git", rev = "bd0bb0a83c859966e0e11e50c557e89b775900a5" }
-huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "03b5b1a4bbee4771d985cd5d5de55309b5e18615" }
+hlidskjalf = { git = "https://github.com/AstroKriel/SceneRenderer.git", rev = "67cbae4786c047f3cfb5e3b8d7974c9ec9da7afa" }
+huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "56da50fcf4eb080bac26e5a5e4143a3d4a4b6ee0" }
 
 ##
 ## === BUILD SYSTEM
