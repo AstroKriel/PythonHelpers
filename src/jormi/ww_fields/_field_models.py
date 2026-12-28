@@ -16,9 +16,11 @@ from typing import (
 ## third-party
 from numpy.typing import NDArray
 
+## personal
+from heimdall import validate_arrays, validate_types
+
 ## local
 from jormi.ww_fields import _domain_models, _field_data
-from jormi.ww_validation import validate_arrays, validate_types
 
 ##
 ## === BASE FIELD TYPE

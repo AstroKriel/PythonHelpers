@@ -10,9 +10,11 @@ import unittest
 ## third-party
 import numpy
 
+## personal
+from heimdall import bounds_types
+
 ## local
 from jormi.ww_fields.uniform_grid.fields_3d import domain_models, field_models
-from jormi.ww_types import bounds_types
 
 ##
 ## === HELPER FUNCTIONS

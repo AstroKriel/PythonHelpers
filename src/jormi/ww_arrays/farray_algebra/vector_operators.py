@@ -11,10 +11,12 @@ from typing import Any
 import numpy
 from numpy.typing import NDArray
 
+## personal
+from heimdall import validate_arrays
+
 ## local
 from jormi.ww_arrays import allocate_farrays, guard_nonfinite_values
 from jormi.ww_arrays.farray_algebra import farray_types
-from jormi.ww_validation import validate_arrays
 
 ##
 ## === VECTOR ARRAY OPERATORS

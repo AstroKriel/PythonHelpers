@@ -13,6 +13,7 @@ from typing import Any
 import numpy
 
 ## personal
+from heimdall import bounds_types
 from hlidskjalf import create_camera_rays
 from hlidskjalf.views import render_pictures
 
@@ -23,7 +24,6 @@ from jormi.ww_fields.uniform_grid.fields_3d import (
     render_fields,
 )
 from jormi.ww_plots import color_palettes
-from jormi.ww_types import bounds_types
 
 ##
 ## === CONSTANTS

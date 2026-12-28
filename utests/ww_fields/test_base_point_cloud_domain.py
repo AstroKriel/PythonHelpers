@@ -10,9 +10,11 @@ import unittest
 ## third-party
 import numpy
 
+## personal
+from heimdall import bounds_types
+
 ## local
 from jormi.ww_fields import _domain_models
-from jormi.ww_types import bounds_types
 
 ##
 ## === CONSTANTS

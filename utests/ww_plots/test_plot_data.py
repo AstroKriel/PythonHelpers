@@ -13,10 +13,12 @@ import numpy
 from matplotlib import pyplot as mpl_pyplot
 from numpy.typing import NDArray
 
+## personal
+from heimdall import bounds_types
+
 ## local
 from jormi.ww_arrays import estimate_distributions
 from jormi.ww_plots import manage_figure, plot_data
-from jormi.ww_types import bounds_types
 
 ##
 ## === CONSTANTS

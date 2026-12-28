@@ -7,11 +7,12 @@
 ## stdlib
 from typing import cast
 
-from jormi.ww_types import box_positions
-from jormi.ww_types.box_positions import _AlignLike, _AnchorLike
+## personal
+from heimdall import validate_enums
 
 ## local
-from jormi.ww_validation import validate_enums
+from jormi.ww_types import box_positions
+from jormi.ww_types.box_positions import _AlignLike, _AnchorLike
 
 ##
 ## === RUNTIME TYPES

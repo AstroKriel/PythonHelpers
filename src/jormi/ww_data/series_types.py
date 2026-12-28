@@ -13,11 +13,11 @@ import numpy
 from typing import Any
 from numpy.typing import NDArray
 
-## local
-from jormi.ww_types import bounds_types
-from jormi.ww_validation import (
+## personal
+from heimdall import (
+    bounds_types,
+    tolerance_types,
     validate_arrays,
-    validate_tolerances,
     validate_types,
 )
 
@@ -46,8 +46,8 @@ class DataSeries:
 
     x_values: NDArray[Any]
     y_values: NDArray[Any]
-    value_tolerance: validate_tolerances.Tolerance = field(
-        default=validate_tolerances.DEFAULT_VALUE_TOLERANCE,
+    value_tolerance: tolerance_types.Tolerance = field(
+        default=tolerance_types.DEFAULT_VALUE_TOLERANCE,
         kw_only=True,
     )
 
@@ -56,7 +56,7 @@ class DataSeries:
     ):
         validate_types.ensure_type(
             param=self.value_tolerance,
-            valid_types=validate_tolerances.Tolerance,
+            valid_types=tolerance_types.Tolerance,
             param_name="value_tolerance",
         )
         ## validate each coordinate series independently
@@ -81,7 +81,7 @@ class DataSeries:
         *,
         array: NDArray[Any],
         param_name: str,
-        value_tolerance: validate_tolerances.Tolerance,
+        value_tolerance: tolerance_types.Tolerance,
     ):
         validate_arrays.ensure_nonempty_array(array)
         validate_arrays.ensure_finite_array(array)

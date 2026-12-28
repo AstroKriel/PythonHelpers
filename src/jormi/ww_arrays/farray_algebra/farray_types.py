@@ -11,10 +11,10 @@ from typing import Any, TypeAlias
 import numpy
 from numpy.typing import NDArray
 
-## local
-from jormi.ww_validation import (
+## personal
+from heimdall import (
+    tolerance_types,
     validate_arrays,
-    validate_tolerances,
     validate_types,
 )
 
@@ -90,7 +90,7 @@ def ensure_matching_varray_r2tarray_shapes(
 def ensure_unit_magnitude_varray(
     varray: NDArray[Any],
     *,
-    tolerance: validate_tolerances.Tolerance = validate_tolerances.DEFAULT_TOLERANCE,
+    tolerance: tolerance_types.Tolerance = tolerance_types.DEFAULT_TOLERANCE,
     param_name: str = "<varray>",
 ) -> None:
     """
@@ -101,7 +101,7 @@ def ensure_unit_magnitude_varray(
     """
     validate_types.ensure_type(
         param=tolerance,
-        valid_types=validate_tolerances.Tolerance,
+        valid_types=tolerance_types.Tolerance,
         param_name="tolerance",
     )
     ensure_varray(

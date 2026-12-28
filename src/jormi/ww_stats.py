@@ -11,8 +11,8 @@ from typing import Any
 
 from scipy.special import erfinv as scipy_erfinv
 
-## local
-from jormi.ww_validation import validate_types
+## personal
+from heimdall import validate_types
 
 ##
 ## === FUNCTIONS

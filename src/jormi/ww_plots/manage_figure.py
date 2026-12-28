@@ -24,12 +24,13 @@ from matplotlib import figure as mpl_figure
 from matplotlib import pyplot as mpl_plot
 
 ## personal (remote)
+from heimdall import validate_types
 from huginn import manage_log, manage_shell
 
 ## local
 from jormi.ww_io import manage_io
 from jormi.ww_plots import _layout_figure, style_figure
-from jormi.ww_validation import validate_box_positions, validate_types
+from jormi.ww_validation import validate_box_positions
 from jormi.ww_types import box_positions
 
 ##

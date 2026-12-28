@@ -11,6 +11,9 @@ from typing import Any
 ## third-party
 import numpy
 
+## personal
+from heimdall import bounds_types
+
 ## local
 from jormi.ww_arrays.uniform_grid.farrays_2d import compute_spectra as compute_farray_spectra
 from jormi.ww_fields.uniform_grid.fields_2d import (
@@ -18,7 +21,6 @@ from jormi.ww_fields.uniform_grid.fields_2d import (
     domain_models,
     field_models,
 )
-from jormi.ww_types import bounds_types
 
 ##
 ## === CONSTANTS

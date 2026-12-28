@@ -11,9 +11,11 @@ from typing import Any
 ## third-party
 from numpy.typing import NDArray
 
+## personal
+from heimdall import validate_types
+
 ## local
 from jormi.ww_fields import _field_data
-from jormi.ww_validation import validate_types
 
 ##
 ## === POINT-CLOUD SCALAR / VECTOR / RANK-2 TENSOR NDARRAY

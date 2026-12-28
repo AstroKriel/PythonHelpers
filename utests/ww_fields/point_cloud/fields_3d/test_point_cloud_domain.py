@@ -11,10 +11,12 @@ import unittest
 import numpy
 from numpy.typing import NDArray
 
+## personal
+from heimdall import bounds_types
+
 ## local
 from jormi.ww_fields import _domain_models
 from jormi.ww_fields.point_cloud.fields_3d import domain_models
-from jormi.ww_types import bounds_types
 
 ##
 ## === HELPERS

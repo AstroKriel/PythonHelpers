@@ -11,10 +11,12 @@ from typing import Any, Self
 ## third-party
 from numpy.typing import NDArray
 
+## personal
+from heimdall import validate_types
+
 ## local
 from jormi.ww_fields import _field_models
 from jormi.ww_fields.point_cloud.fields_3d import _field_data, domain_models
-from jormi.ww_validation import validate_types
 
 ##
 ## === POINT-CLOUD FIELD TYPES

@@ -15,13 +15,16 @@ from numpy.typing import NDArray
 from scipy.optimize import curve_fit as scipy_curve_fit
 
 ## personal (remote)
+from heimdall import (
+    bounds_types,
+    validate_arrays,
+    validate_types,
+)
 from huginn import manage_log
 
 ## local
 from jormi.ww_arrays import compute_norms
 from jormi.ww_data.series_types import GaussianSeries
-from jormi.ww_types import bounds_types
-from jormi.ww_validation import validate_arrays, validate_types
 
 ##
 ## === UTILITY FUNCTIONS

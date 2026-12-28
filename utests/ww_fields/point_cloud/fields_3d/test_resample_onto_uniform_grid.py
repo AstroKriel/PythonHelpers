@@ -10,13 +10,15 @@ import unittest
 ## third-party
 import numpy
 
+## personal
+from heimdall import bounds_types
+
 ## local
 from jormi.ww_fields.point_cloud.fields_3d import domain_models as point_cloud_domain_models
 from jormi.ww_fields.point_cloud.fields_3d import field_models as point_cloud_field_models
 from jormi.ww_fields.point_cloud.fields_3d import resample_onto_uniform_grid
 from jormi.ww_fields.uniform_grid.fields_3d import domain_models as uniform_grid_domain_models
 from jormi.ww_fields.uniform_grid.fields_3d import field_models as uniform_grid_field_models
-from jormi.ww_types import bounds_types
 
 ##
 ## === HELPERS

@@ -7,10 +7,12 @@
 ## stdlib
 from dataclasses import dataclass
 
+## personal
+from heimdall import validate_types
+
 ## local
 from jormi.ww_arrays.farray_algebra import farray_types
 from jormi.ww_fields import _field_data
-from jormi.ww_validation import validate_types
 
 ##
 ## === 2D SCALAR / VECTOR NDARRAY

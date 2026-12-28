@@ -11,6 +11,9 @@ import dataclasses
 import matplotlib.cm as mpl_cm
 import matplotlib.colorbar as mpl_colorbar
 
+## personal
+from heimdall import bounds_types, validate_types
+
 ## local
 from jormi.ww_plots import (
     annotate_panel,
@@ -18,8 +21,8 @@ from jormi.ww_plots import (
     manage_figure,
     style_figure,
 )
-from jormi.ww_types import bounds_types, box_positions
-from jormi.ww_validation import validate_box_positions, validate_types
+from jormi.ww_types import box_positions
+from jormi.ww_validation import validate_box_positions
 
 ##
 ## === PALETTE CONFIGS

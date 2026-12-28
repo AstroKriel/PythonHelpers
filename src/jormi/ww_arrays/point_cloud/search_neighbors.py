@@ -14,9 +14,15 @@ import numpy
 from numpy.typing import NDArray
 from scipy.spatial import KDTree as scipy_KDTree
 
+## personal
+from heimdall import (
+    bounds_types,
+    validate_arrays,
+    validate_types,
+)
+
 ## local
-from jormi.ww_types import bounds_types
-from jormi.ww_validation import validate_arrays, validate_types
+from jormi.ww_arrays.point_cloud import validate_positions
 
 ##
 ## === NEIGHBOUR SEARCH
@@ -51,7 +57,7 @@ class NeighborSearch:
     def __post_init__(
         self,
     ) -> None:
-        validate_arrays.ensure_positions_in_domain(
+        validate_positions.ensure_positions_in_domain(
             positions=self.positions,
             periodicity=self.periodicity,
             domain_bounds=self.domain_bounds,
@@ -125,7 +131,7 @@ class NeighborSearch:
         `query_positions` has shape (num_sdims, num_queries) and lies in the domain. Both results
         have shape (num_queries, num_neighbors), nearest first.
         """
-        validate_arrays.ensure_positions_in_domain(
+        validate_positions.ensure_positions_in_domain(
             positions=query_positions,
             periodicity=self.periodicity,
             domain_bounds=self.domain_bounds,

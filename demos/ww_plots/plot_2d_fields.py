@@ -14,6 +14,9 @@ import numpy
 from matplotlib.colorbar import Colorbar as mpl_Colorbar
 from numpy.typing import NDArray
 
+## personal
+from heimdall import bounds_types
+
 ## local
 from jormi.ww_plots import (
     add_color,
@@ -21,7 +24,7 @@ from jormi.ww_plots import (
     manage_figure,
     plot_data,
 )
-from jormi.ww_types import bounds_types, box_positions
+from jormi.ww_types import box_positions
 
 ##
 ## === CONSTANTS

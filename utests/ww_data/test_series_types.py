@@ -10,9 +10,11 @@ import unittest
 ## third-party
 import numpy
 
+## personal
+from heimdall import tolerance_types
+
 ## local
 from jormi.ww_data import interpolate_series, series_types
-from jormi.ww_validation import validate_tolerances
 
 ##
 ## === TEST SUITES
@@ -45,7 +47,7 @@ class TestDataSeries_ValueTolerance(unittest.TestCase):
             series_types.DataSeries(
                 x_values=numpy.array([1.0, 2.0, 3.0]),
                 y_values=numpy.array([5.0, 5.001, 5.002]),
-                value_tolerance=validate_tolerances.Tolerance(relative=1e-3),
+                value_tolerance=tolerance_types.Tolerance(relative=1e-3),
             )
 
     def test_zero_tolerance_accepts_any_spread(
@@ -54,7 +56,7 @@ class TestDataSeries_ValueTolerance(unittest.TestCase):
         series_types.DataSeries(
             x_values=numpy.array([1.0, 2.0, 3.0]),
             y_values=numpy.array([5.0, numpy.nextafter(5.0, 6.0), 5.0]),
-            value_tolerance=validate_tolerances.Tolerance(),
+            value_tolerance=tolerance_types.Tolerance(),
         )
 
     def test_rejects_a_tolerance_of_the_wrong_type(
@@ -87,7 +89,7 @@ class TestInterpolateDataSeries_ValueTolerance(unittest.TestCase):
     def test_keeps_the_tolerance_of_its_input(
         self,
     ) -> None:
-        value_tolerance = validate_tolerances.Tolerance()
+        value_tolerance = tolerance_types.Tolerance()
         x_values = 1e6 + numpy.array([0.0, 1e-7, 2e-7, 3e-7, 4e-7])
         data_series = series_types.DataSeries(
             x_values=x_values,

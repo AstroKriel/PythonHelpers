@@ -19,11 +19,12 @@ import matplotlib
 from matplotlib import typing as mpl_typing
 
 ## personal (remote)
+from heimdall import validate_types
 from huginn import manage_log
 
 ## local
 from jormi.ww_types import box_positions
-from jormi.ww_validation import validate_box_positions, validate_types
+from jormi.ww_validation import validate_box_positions
 
 ##
 ## === UNITS

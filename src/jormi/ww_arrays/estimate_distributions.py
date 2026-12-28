@@ -16,14 +16,16 @@ from typing import Any
 import numpy
 from numpy.typing import NDArray
 
-## local
-from jormi.ww_arrays import guard_nonfinite_values, smooth_2d_arrays
-from jormi.ww_types import bounds_types
-from jormi.ww_validation import (
+## personal
+from heimdall import (
+    bounds_types,
+    tolerance_types,
     validate_arrays,
-    validate_tolerances,
     validate_types,
 )
+
+## local
+from jormi.ww_arrays import guard_nonfinite_values, smooth_2d_arrays
 
 ##
 ## === CONSTANTS
@@ -41,7 +43,7 @@ def _create_bins_spanning_full_value_range(
     *,
     values: NDArray[Any],
     num_bins: int,
-    value_tolerance: validate_tolerances.Tolerance,
+    value_tolerance: tolerance_types.Tolerance,
 ) -> NDArray[Any]:
     """
     Create `num_bins` uniformly spaced bin centers from `min(values)` to `max(values)`.
@@ -66,7 +68,7 @@ def _create_bins_spanning_full_value_range(
         raise ValueError(f"`num_bins` must be at least 2; got `{num_bins}`.")
     validate_types.ensure_type(
         param=value_tolerance,
-        valid_types=validate_tolerances.Tolerance,
+        valid_types=tolerance_types.Tolerance,
         param_name="value_tolerance",
     )
     start_value = float(
@@ -162,7 +164,7 @@ def _get_bin_centers(
     values: NDArray[Any],
     bin_centers: NDArray[Any] | None,
     num_bins: int | None,
-    value_tolerance: validate_tolerances.Tolerance,
+    value_tolerance: tolerance_types.Tolerance,
     bin_centers_name: str,
     num_bins_name: str,
 ) -> NDArray[Any]:
@@ -359,7 +361,7 @@ def _ensure_normalised_pdf(
         ),
     )
     total_probability = probability_inside_bounds + probability_outside_bounds
-    validate_tolerances.ensure_close_to(
+    tolerance_types.ensure_close_to(
         param=total_probability,
         target_value=1.0,
         param_name="total_probability",
@@ -385,7 +387,7 @@ def _ensure_normalised_joint_pdf(
         ),
     )
     total_probability = probability_inside_bounds + probability_outside_bounds
-    validate_tolerances.ensure_close_to(
+    tolerance_types.ensure_close_to(
         param=total_probability,
         target_value=1.0,
         param_name="total_probability",
@@ -520,7 +522,7 @@ def estimate_pdf(
     weights: NDArray[Any] | None = None,
     num_bins: int | None = None,
     bin_centers: NDArray[Any] | None = None,
-    value_tolerance: validate_tolerances.Tolerance = validate_tolerances.DEFAULT_VALUE_TOLERANCE,
+    value_tolerance: tolerance_types.Tolerance = tolerance_types.DEFAULT_VALUE_TOLERANCE,
 ) -> EstimatedPDF:
     """
     Estimate the 1D probability density function (PDF) of `values`, weighting each by `weights` when given.
@@ -816,7 +818,7 @@ def estimate_joint_pdf(
     col_centers: NDArray[Any] | None = None,
     num_col_bins: int | None = None,
     smoothing_length: float | None = None,
-    value_tolerance: validate_tolerances.Tolerance = validate_tolerances.DEFAULT_VALUE_TOLERANCE,
+    value_tolerance: tolerance_types.Tolerance = tolerance_types.DEFAULT_VALUE_TOLERANCE,
 ) -> EstimatedJointPDF:
     """
     Estimate the joint probability density function (PDF) of paired `row_values` and `col_values`, weighting each

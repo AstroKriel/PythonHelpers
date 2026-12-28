@@ -8,9 +8,11 @@
 import copy
 from typing import Any, cast
 
+## personal
+from heimdall import validate_types
+
 ## local
 from jormi.ww_fns import fn_decorators
-from jormi.ww_validation import validate_types
 
 ##
 ## === FUNCTIONS

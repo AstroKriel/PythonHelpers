@@ -11,9 +11,11 @@ from typing import Any
 import numpy
 from numpy.typing import NDArray
 
+## personal
+from heimdall import validate_arrays, validate_types
+
 ## local
 from jormi.ww_arrays.uniform_grid import _compute_spectra
-from jormi.ww_validation import validate_arrays, validate_types
 
 ##
 ## === PUBLIC FUNCTIONS

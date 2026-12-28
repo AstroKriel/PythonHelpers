@@ -15,12 +15,11 @@ from typing import (
 import numpy
 from numpy.typing import NDArray
 
+## personal
+from heimdall import validate_arrays, validate_types
+
 ## local
-from jormi.ww_validation import (
-    validate_arrays,
-    validate_box_positions,
-    validate_types,
-)
+from jormi.ww_validation import validate_box_positions
 from jormi.ww_types import box_positions
 
 ##

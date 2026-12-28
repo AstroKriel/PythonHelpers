@@ -10,10 +10,12 @@ import unittest
 ## third-party
 import numpy
 
+## personal
+from heimdall import bounds_types
+
 ## local
 from jormi.ww_fields import cartesian_axes
 from jormi.ww_fields.uniform_grid.fields_2d import domain_models
-from jormi.ww_types import bounds_types
 
 ##
 ## === CONSTANTS

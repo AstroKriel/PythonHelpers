@@ -12,10 +12,11 @@ from typing import Any, cast
 ## third-party
 from numpy.typing import NDArray
 
+## personal
+from heimdall import bounds_types, validate_types
+
 ## local
 from jormi.ww_fields import _domain_models, cartesian_axes
-from jormi.ww_types import bounds_types
-from jormi.ww_validation import validate_types
 
 ##
 ## === 2D DOMAIN

@@ -11,9 +11,11 @@ from typing import Any
 import numpy
 from numpy.typing import NDArray
 
+## personal
+from heimdall import validate_types
+
 ## local
 from jormi.ww_arrays.uniform_grid import _compute_mode_numbers
-from jormi.ww_validation import validate_types
 
 ##
 ## === HELPER FUNCTIONS

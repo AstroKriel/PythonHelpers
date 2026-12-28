@@ -14,13 +14,13 @@ from typing import Any
 import numpy
 
 ## personal (remote)
+from heimdall import validate_types
 from huginn import manage_log
 
 ## local
 from jormi.ww_dicts import merge_dicts
 from jormi.ww_fns import fn_decorators
 from jormi.ww_io import manage_io
-from jormi.ww_validation import validate_types
 
 ##
 ## === FUNCTIONS

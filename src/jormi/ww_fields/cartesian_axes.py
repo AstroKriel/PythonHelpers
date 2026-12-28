@@ -13,9 +13,11 @@ from typing import (
     cast,
 )
 
+## personal
+from heimdall import validate_enums, validate_types
+
 ## local
 from jormi.ww_plots import latex_labels
-from jormi.ww_validation import validate_enums, validate_types
 
 ##
 ## === DATA TYPES

@@ -11,6 +11,9 @@ from typing import Any
 ## third-party
 import numpy
 
+## personal
+from heimdall import bounds_types
+
 ## local
 from jormi.ww_arrays.uniform_grid.farrays_3d import filter_farrays
 from jormi.ww_fields.uniform_grid.fields_3d import (
@@ -18,7 +21,6 @@ from jormi.ww_fields.uniform_grid.fields_3d import (
     field_models,
     filter_fields,
 )
-from jormi.ww_types import bounds_types
 
 ##
 ## === CONSTANTS
