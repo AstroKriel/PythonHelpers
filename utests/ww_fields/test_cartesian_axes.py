@@ -7,9 +7,11 @@
 ## stdlib
 import unittest
 
+## personal (remote)
+from saga import latex_labels
+
 ## local
 from jormi.ww_fields import cartesian_axes
-from jormi.ww_plots import latex_labels
 
 ##
 ## === TEST SUITES

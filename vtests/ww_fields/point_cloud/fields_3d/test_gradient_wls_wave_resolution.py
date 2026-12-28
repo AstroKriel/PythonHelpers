@@ -16,13 +16,17 @@ from numpy.typing import NDArray
 ## personal (remote)
 from heimdall import bounds_types
 from huginn import manage_log
+from saga import (
+    annotate_panel,
+    box_positions,
+    manage_figure,
+    style_figure,
+)
 
 ## local
 from jormi.ww_arrays.point_cloud import search_neighbors
 from jormi.ww_arrays.point_cloud.farrays_3d import farray_operators
 from jormi.ww_data import fit_series, series_types
-from jormi.ww_plots import annotate_panel, manage_figure, style_figure
-from jormi.ww_types import box_positions
 
 ##
 ## === DATA TYPES

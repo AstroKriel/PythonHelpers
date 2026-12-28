@@ -18,10 +18,12 @@ from typing import Any
 ## third-party
 import numpy
 
+## personal (remote)
+from saga import annotate_panel, manage_figure
+
 ## local
 from jormi.ww_fns import parallel_dispatch
 from jormi.ww_io import manage_io
-from jormi.ww_plots import annotate_panel, manage_figure
 
 ##
 ## === WORKER FUNCTIONS

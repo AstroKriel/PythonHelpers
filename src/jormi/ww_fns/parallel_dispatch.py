@@ -75,7 +75,7 @@ def _configure_worker_matplotlib(
     import matplotlib
     matplotlib.use("Agg", force=True)
     ## imported here rather than at module scope, so it lands after the backend is set
-    from jormi.ww_plots import style_figure
+    from saga import style_figure
     style_figure.set_figure_params(
         figure_params=style_figure.FigureParams(
             theme=style_figure.Theme(theme),

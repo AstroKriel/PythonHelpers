@@ -15,6 +15,15 @@ from numpy.typing import NDArray
 ## personal (remote)
 from heimdall import bounds_types
 from huginn import manage_log
+from saga import (
+    add_color,
+    annotate_panel,
+    box_positions,
+    latex_labels,
+    manage_figure,
+    plot_data,
+    style_figure,
+)
 
 ## local
 from jormi.ww_arrays import compute_norms
@@ -24,15 +33,6 @@ from jormi.ww_fields.point_cloud.fields_3d import field_models as point_cloud_fi
 from jormi.ww_fields.point_cloud.fields_3d import resample_onto_uniform_grid
 from jormi.ww_fields.uniform_grid.fields_3d import domain_models as uniform_grid_domain_models
 from jormi.ww_fields.uniform_grid.fields_3d import field_models as uniform_grid_field_models
-from jormi.ww_plots import (
-    add_color,
-    annotate_panel,
-    latex_labels,
-    manage_figure,
-    plot_data,
-    style_figure,
-)
-from jormi.ww_types import box_positions
 
 ##
 ## === HELPER FUNCTIONS

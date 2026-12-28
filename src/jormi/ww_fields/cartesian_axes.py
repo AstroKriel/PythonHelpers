@@ -15,9 +15,8 @@ from typing import (
 
 ## personal
 from heimdall import validate_enums, validate_types
+from saga import latex_labels
 
-## local
-from jormi.ww_plots import latex_labels
 
 ##
 ## === DATA TYPES

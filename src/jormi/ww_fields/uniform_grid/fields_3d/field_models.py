@@ -13,12 +13,12 @@ from numpy.typing import NDArray
 
 ## personal
 from heimdall import tolerance_types, validate_types
+from saga import latex_labels
 
 ## local
 from jormi.ww_arrays.farray_algebra import farray_types
 from jormi.ww_fields import _field_models, cartesian_axes
 from jormi.ww_fields.uniform_grid.fields_3d import _field_data, domain_models
-from jormi.ww_plots import latex_labels
 
 ##
 ## === 3D FIELD TYPES
