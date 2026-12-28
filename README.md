@@ -24,6 +24,8 @@ To make `jormi` importable from other projects, install it in editable mode:
 uv pip install -e .
 ```
 
+3D scalar fields are volume rendered with [`hlidskjalf`](https://github.com/AstroKriel/SceneRenderer), as in `demos/ww_fields/render_3d_fields.py`. To also open them in a window, depend on `jormi[interactive]`, which adds `pygame-ce`.
+
 ## Running the test suite
 
 Run the suite of unit tests:
@@ -43,6 +45,7 @@ uv run vtests/run_all.py
 ```text
 jormi/
 ├── demos/  # example scripts
+│   ├── ww_fields/  # examples for the field models
 │   └── ww_plots/  # examples for the plotting helpers
 ├── src/
 │   └── jormi/  # package root (ww_ = "working with")

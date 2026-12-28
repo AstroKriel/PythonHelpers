@@ -14,6 +14,7 @@ requires-python = ">=3.11"
 dependencies = [
   "cmasher>=1.9.2",
   "h5py>=3.13.0",
+  "hlidskjalf",
   "huginn",
   "matplotlib>=3.11",
   "memory-profiler>=0.61.0",
@@ -24,8 +25,13 @@ dependencies = [
   "tqdm>=4.67.1",
 ]
 
-## huginn is pinned to a commit until its first tagged release
+## only needed to open a rendered field in a window; saving pictures works without it
+[project.optional-dependencies]
+interactive = ["hlidskjalf[interactive]"]
+
+## huginn and hlidskjalf are pinned to a commit until their first tagged release
 [tool.uv.sources]
+hlidskjalf = { git = "https://github.com/AstroKriel/SceneRenderer.git", rev = "51943e1ee33a5666cd37b0e77b6ba80bd530f596" }
 huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "03b5b1a4bbee4771d985cd5d5de55309b5e18615" }
 
 ##
