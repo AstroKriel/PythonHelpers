@@ -11,10 +11,12 @@ from typing import Any
 ## third-party
 from numpy.typing import NDArray
 
+## personal
+from heimdall import validate_types
+
 ## local
 from jormi.ww_arrays.farray_algebra import farray_types
 from jormi.ww_fields import _field_data
-from jormi.ww_validation import validate_types
 
 ##
 ## --- 3D SCALAR / VECTOR / RANK-2 TENSOR NDARRAY

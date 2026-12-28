@@ -35,9 +35,9 @@ uv add --editable <path/to/jormi>
 A field holds its values together with the domain that they cover. This makes a random field with a Kolmogorov spectrum, and measures that spectrum:
 
 ```python
+from heimdall import bounds_types
 from jormi.ww_arrays.uniform_grid.farrays_3d import generate_farrays
 from jormi.ww_fields.uniform_grid.fields_3d import compute_spectra, domain_models, field_models
-from jormi.ww_types import bounds_types
 
 unit_bounds = bounds_types.StrictlyIncreasingBounds(
     lower=0.0,
@@ -104,8 +104,8 @@ jormi/
 │   ├── ww_io/  # CSV and JSON files
 │   ├── ww_jobs/  # job submission on clusters, with PBS and SLURM
 │   ├── ww_plots/  # matplotlib figures, styling, colour palettes, and annotations
-│   ├── ww_types/  # type hints and enums
-│   └── ww_validation/  # runtime checks of arrays, types, and enums
+│   ├── ww_types/  # type hints for 2D arrays, and enums for positions around a box
+│   └── ww_validation/  # runtime checks of positions around a box
 ├── demos/  # scripts that show how to use it
 ├── utests/  # unit tests
 └── vtests/  # validation tests

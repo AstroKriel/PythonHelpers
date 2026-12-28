@@ -15,9 +15,12 @@ from matplotlib import image as mpl_image
 from matplotlib import patches as mpl_patches
 from matplotlib import pyplot as mpl_pyplot
 
+## personal
+from heimdall import bounds_types
+
 ## local
 from jormi.ww_plots import add_color, manage_figure
-from jormi.ww_types import bounds_types, box_positions
+from jormi.ww_types import box_positions
 
 ##
 ## === CONSTANTS

@@ -13,6 +13,7 @@ from typing import Any
 import numpy
 
 ## personal (remote)
+from heimdall import bounds_types, validate_types
 from huginn import manage_log
 
 ## local
@@ -30,8 +31,7 @@ from jormi.ww_plots import (
     plot_data,
     style_figure,
 )
-from jormi.ww_types import bounds_types, box_positions
-from jormi.ww_validation import validate_types
+from jormi.ww_types import box_positions
 
 ##
 ## === DATA TYPES

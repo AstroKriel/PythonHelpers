@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy
 
 ## personal
+from heimdall import bounds_types
 from hlidskjalf.views import camera_info, choose_view
 from hlidskjalf.views.choose_view import Views
 from huginn import manage_log
@@ -28,7 +29,6 @@ from jormi.ww_fields.uniform_grid.fields_3d import (
     render_fields,
 )
 from jormi.ww_plots import color_palettes
-from jormi.ww_types import bounds_types
 
 ##
 ## === CONSTANTS

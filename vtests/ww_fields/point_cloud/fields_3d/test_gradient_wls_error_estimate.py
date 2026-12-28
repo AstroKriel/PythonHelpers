@@ -14,6 +14,7 @@ import numpy
 from numpy.typing import NDArray
 
 ## personal (remote)
+from heimdall import bounds_types
 from huginn import manage_log
 
 ## local
@@ -21,7 +22,7 @@ from jormi.ww_arrays import estimate_distributions
 from jormi.ww_arrays.point_cloud import search_neighbors
 from jormi.ww_arrays.point_cloud.farrays_3d import farray_operators
 from jormi.ww_plots import add_color, annotate_panel, manage_figure, plot_data, style_figure
-from jormi.ww_types import bounds_types, box_positions
+from jormi.ww_types import box_positions
 
 ##
 ## === DATA TYPES

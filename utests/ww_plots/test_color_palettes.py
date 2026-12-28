@@ -7,9 +7,11 @@
 ## stdlib
 import unittest
 
+## personal
+from heimdall import bounds_types
+
 ## local
 from jormi.ww_plots import add_color, color_palettes
-from jormi.ww_types import bounds_types
 
 ##
 ## === TEST SUITE

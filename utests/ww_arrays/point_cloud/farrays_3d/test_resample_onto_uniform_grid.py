@@ -10,10 +10,12 @@ import unittest
 ## third-party
 import numpy
 
+## personal
+from heimdall import bounds_types
+
 ## local
 from jormi.ww_arrays.point_cloud import search_neighbors
 from jormi.ww_arrays.point_cloud.farrays_3d import resample_onto_uniform_grid
-from jormi.ww_types import bounds_types
 
 ##
 ## === HELPERS

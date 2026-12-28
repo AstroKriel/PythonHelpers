@@ -7,8 +7,8 @@
 ## stdlib
 import dataclasses
 
-## local
-from jormi.ww_validation import validate_types
+## personal
+from heimdall import validate_types
 
 ##
 ## === LATEX LABEL

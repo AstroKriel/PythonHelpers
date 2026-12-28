@@ -12,10 +12,12 @@ import unittest.mock
 import numpy
 from numpy.typing import NDArray
 
+## personal
+from heimdall import bounds_types
+
 ## local
 from jormi.ww_arrays.point_cloud import search_neighbors
 from jormi.ww_arrays.point_cloud.farrays_3d import farray_operators
-from jormi.ww_types import bounds_types
 
 ##
 ## === HELPERS

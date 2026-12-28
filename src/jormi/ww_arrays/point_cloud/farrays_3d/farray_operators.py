@@ -12,9 +12,11 @@ from typing import Any
 import numpy
 from numpy.typing import NDArray
 
+## personal
+from heimdall import validate_arrays, validate_types
+
 ## local
 from jormi.ww_arrays.point_cloud import search_neighbors
-from jormi.ww_validation import validate_arrays, validate_types
 
 ##
 ## === CONSTANTS

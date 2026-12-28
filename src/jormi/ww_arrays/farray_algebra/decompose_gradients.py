@@ -12,13 +12,15 @@ from typing import Any
 import numpy
 from numpy.typing import NDArray
 
+## personal
+from heimdall import validate_arrays
+
 ## local
 from jormi.ww_arrays.farray_algebra import (
     farray_types,
     tensor_operators,
     vector_operators,
 )
-from jormi.ww_validation import validate_arrays
 
 ##
 ## === INTERNAL HELPERS

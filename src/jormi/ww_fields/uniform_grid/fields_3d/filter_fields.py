@@ -7,10 +7,12 @@
 ## stdlib
 import dataclasses
 
+## personal
+from heimdall import validate_types
+
 ## local
 from jormi.ww_arrays.uniform_grid.farrays_3d import filter_farrays as filter_farrays
 from jormi.ww_fields.uniform_grid.fields_3d import field_models
-from jormi.ww_validation import validate_types
 
 ##
 ## === TYPE ALIASES

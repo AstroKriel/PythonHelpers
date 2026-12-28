@@ -23,9 +23,12 @@ from matplotlib import ticker as mpl_ticker
 from matplotlib import transforms as mpl_transforms
 from numpy import typing as numpy_typing
 
+## personal
+from heimdall import validate_types
+
 ## local
 from jormi.ww_plots import style_figure
-from jormi.ww_validation import validate_box_positions, validate_types
+from jormi.ww_validation import validate_box_positions
 from jormi.ww_types import box_positions
 
 ##

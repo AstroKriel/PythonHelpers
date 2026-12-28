@@ -10,11 +10,11 @@ from pathlib import Path
 from typing import Any
 
 ## personal (remote)
+from heimdall import validate_types
 from huginn import manage_log
 
 ## local
 from jormi.ww_io import manage_io
-from jormi.ww_validation import validate_types
 
 ##
 ## === FUNCTIONS

@@ -12,11 +12,13 @@ from typing import Any
 import numpy
 from numpy.typing import NDArray
 
+## personal
+from heimdall import validate_types
+
 ## local
 from jormi.ww_arrays.farray_algebra import decompose_gradients
 from jormi.ww_arrays.uniform_grid import _compute_mode_numbers
 from jormi.ww_arrays.uniform_grid.farrays_3d import farray_operators, farray_types
-from jormi.ww_validation import validate_types
 
 ##
 ## === HELMHOLTZ DECOMPOSITION

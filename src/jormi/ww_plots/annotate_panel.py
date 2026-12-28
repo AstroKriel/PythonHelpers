@@ -23,13 +23,12 @@ from matplotlib import typing as mpl_typing
 from matplotlib.backend_bases import RendererBase as mpl_RendererBase
 from numpy import typing as numpy_typing
 
+## personal
+from heimdall import validate_arrays, validate_types
+
 ## local
 from jormi.ww_plots import manage_figure, style_figure
-from jormi.ww_validation import (
-    validate_arrays,
-    validate_box_positions,
-    validate_types,
-)
+from jormi.ww_validation import validate_box_positions
 from jormi.ww_types import box_positions
 
 ##

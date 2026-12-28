@@ -13,6 +13,9 @@ import numpy
 
 from numpy.typing import NDArray
 
+## personal
+from heimdall import bounds_types
+
 ## local
 from jormi.ww_plots import (
     add_color,
@@ -21,7 +24,7 @@ from jormi.ww_plots import (
     manage_figure,
     style_figure,
 )
-from jormi.ww_types import bounds_types, box_positions
+from jormi.ww_types import box_positions
 
 ##
 ## === CONSTANTS

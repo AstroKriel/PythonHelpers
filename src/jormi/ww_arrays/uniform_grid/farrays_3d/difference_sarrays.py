@@ -10,9 +10,11 @@ from typing import Any
 import numpy
 from numpy.typing import NDArray
 
+## personal
+from heimdall import validate_types
+
 ## local
 from jormi.ww_arrays.uniform_grid.farrays_3d import farray_types
-from jormi.ww_validation import validate_types
 
 ##
 ## === CONSTANTS

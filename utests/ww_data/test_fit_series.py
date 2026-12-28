@@ -7,9 +7,11 @@
 ## stdlib
 import unittest
 
+## personal
+from heimdall import bounds_types
+
 ## local
 from jormi.ww_data import fit_series
-from jormi.ww_types import bounds_types
 
 ##
 ## === TEST SUITES

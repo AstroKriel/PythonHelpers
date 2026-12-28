@@ -15,6 +15,13 @@ import numpy
 from matplotlib import patches as mpl_patches
 from numpy import typing as numpy_typing
 
+## personal
+from heimdall import (
+    bounds_types,
+    validate_arrays,
+    validate_types,
+)
+
 ## local
 from jormi.ww_arrays import estimate_distributions
 from jormi.ww_plots import (
@@ -24,8 +31,7 @@ from jormi.ww_plots import (
     manage_figure,
     style_figure,
 )
-from jormi.ww_validation import validate_arrays, validate_types
-from jormi.ww_types import array_types, bounds_types, box_positions
+from jormi.ww_types import array_types, box_positions
 
 ##
 ## === DATA TYPES

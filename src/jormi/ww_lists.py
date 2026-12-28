@@ -14,8 +14,8 @@ from typing import (
 ## third-party
 import numpy
 
-## local
-from jormi.ww_validation import validate_types
+## personal
+from heimdall import validate_types
 
 ##
 ## === FUNCTIONS

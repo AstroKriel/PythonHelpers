@@ -10,10 +10,11 @@ import unittest
 ## third-party
 import numpy
 
+## personal
+from heimdall import bounds_types, tolerance_types
+
 ## local
 from jormi.ww_arrays import estimate_distributions, guard_nonfinite_values
-from jormi.ww_types import bounds_types
-from jormi.ww_validation import validate_tolerances
 
 ## simple normalised 1D PDF: 3 bins at [0, 1, 2] with uniform density 1/3
 ## edges at [-0.5, 0.5, 1.5, 2.5] -> widths all 1 -> probability inside the bounds = 1
@@ -274,7 +275,7 @@ class TestEstimatePDF_Delta(unittest.TestCase):
         pdf = estimate_distributions.estimate_pdf(
             values=numpy.full(4, 10.0),
             num_bins=5,
-            value_tolerance=validate_tolerances.Tolerance(),
+            value_tolerance=tolerance_types.Tolerance(),
         )
         self._assert_is_delta_at(
             pdf=pdf,
@@ -286,9 +287,9 @@ class TestEstimatePDF_Delta(unittest.TestCase):
         self,
     ) -> None:
         values_and_tolerances = [
-            (numpy.array([-1e-9, 0.0, 1e-9]), validate_tolerances.Tolerance(absolute=1e-8)),
-            (numpy.array([-1e-9, 1e-9]), validate_tolerances.Tolerance(absolute=1e-8)),
-            (numpy.array([1.0, 1.001]), validate_tolerances.Tolerance(relative=1e-2)),
+            (numpy.array([-1e-9, 0.0, 1e-9]), tolerance_types.Tolerance(absolute=1e-8)),
+            (numpy.array([-1e-9, 1e-9]), tolerance_types.Tolerance(absolute=1e-8)),
+            (numpy.array([1.0, 1.001]), tolerance_types.Tolerance(relative=1e-2)),
         ]
         for values, value_tolerance in values_and_tolerances:
             for num_bins in (2, 3, 4, 5):
@@ -341,7 +342,7 @@ class TestEstimatePDF_Delta(unittest.TestCase):
         pdf = estimate_distributions.estimate_pdf(
             values=10.0 + numpy.array([0.0, 1e-9, 2e-9]),
             num_bins=3,
-            value_tolerance=validate_tolerances.Tolerance(),
+            value_tolerance=tolerance_types.Tolerance(),
         )
         self.assertEqual(int(numpy.count_nonzero(pdf.densities)), 3)
 
@@ -352,7 +353,7 @@ class TestEstimatePDF_Delta(unittest.TestCase):
             estimate_distributions.estimate_pdf(
                 values=numpy.array([10.0, numpy.nextafter(10.0, 11.0)]),
                 num_bins=100,
-                value_tolerance=validate_tolerances.Tolerance(),
+                value_tolerance=tolerance_types.Tolerance(),
             )
 
     def test_joint_pdf_gives_a_delta_along_one_axis(

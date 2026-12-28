@@ -9,10 +9,12 @@ from typing import Any
 
 from numpy.typing import NDArray
 
+## personal
+from heimdall import validate_types
+
 ## local
 from jormi.ww_arrays.uniform_grid.farrays_3d import farray_operators
 from jormi.ww_fields.uniform_grid.fields_3d import field_models
-from jormi.ww_validation import validate_types
 
 ##
 ## === OPERATORS WORKING ON SCALAR FIELDS

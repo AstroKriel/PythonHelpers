@@ -10,8 +10,8 @@ from typing import Any
 ## third-party
 from numpy.typing import NDArray
 
-## local
-from jormi.ww_validation import validate_arrays
+## personal
+from heimdall import validate_arrays
 
 ##
 ## === SHAPE VALIDATION

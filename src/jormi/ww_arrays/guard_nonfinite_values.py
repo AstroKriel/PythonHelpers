@@ -12,11 +12,11 @@ import numpy
 from numpy.typing import NDArray
 
 ## personal (remote)
+from heimdall import validate_arrays
 from huginn import manage_log
 
 ## local
 from jormi import ww_lists
-from jormi.ww_validation import validate_arrays
 
 ##
 ## === ARRAY VALUE CHECKS

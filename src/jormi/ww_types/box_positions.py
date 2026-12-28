@@ -8,8 +8,8 @@
 from enum import Enum
 from typing import TypeAlias
 
-## local
-from jormi.ww_types import enum_aliases
+## personal
+from heimdall import validate_enums
 
 ##
 ## === POSITIONS
@@ -24,7 +24,7 @@ class Positions:
     parameter actually accepts.
     """
 
-    PositionLike: TypeAlias = enum_aliases.EnumMemberLike
+    PositionLike: TypeAlias = validate_enums.EnumMemberLike
 
     class Center(str, Enum):
         Center = "center"

@@ -11,11 +11,11 @@ from numpy.typing import NDArray
 from scipy.interpolate import make_interp_spline as scipy_make_interp_spline
 
 ## personal (remote)
+from heimdall import validate_arrays, validate_types
 from huginn import manage_log
 
 ## local
 from jormi.ww_data.series_types import DataSeries
-from jormi.ww_validation import validate_arrays, validate_types
 
 ##
 ## === INTERPOLATION FUNCTIONS

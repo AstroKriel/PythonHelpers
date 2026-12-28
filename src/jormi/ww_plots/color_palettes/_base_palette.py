@@ -18,10 +18,11 @@ import numpy
 ## side-effect import: registers cmasher colormaps with matplotlib
 import cmasher  # noqa: F401  # pyright: ignore[reportUnusedImport]
 
+## personal
+from heimdall import bounds_types, validate_types
+
 ## local
 from jormi.ww_plots import annotate_panel
-from jormi.ww_types import bounds_types
-from jormi.ww_validation import validate_types
 
 ##
 ## === CONSTANTS

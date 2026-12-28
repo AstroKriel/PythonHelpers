@@ -13,6 +13,13 @@ from dataclasses import dataclass
 import matplotlib.colors as mpl_colors
 import numpy
 
+## personal
+from heimdall import (
+    bounds_types,
+    validate_arrays,
+    validate_types,
+)
+
 ## local
 ## import directly from the module file (not via the package __init__) to avoid a static import cycle
 from jormi.ww_plots.color_palettes._base_palette import (
@@ -22,8 +29,6 @@ from jormi.ww_plots.color_palettes._base_palette import (
     resolve_palette_cmap,
     subset_palette,
 )
-from jormi.ww_types import bounds_types
-from jormi.ww_validation import validate_arrays, validate_types
 
 ##
 ## === DISCRETE PALETTE
