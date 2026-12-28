@@ -12,7 +12,6 @@ requires-python = ">=3.11"
 
 ## runtime dependencies (installed automatically with the package)
 dependencies = [
-  "cmasher>=1.9.2",
   "h5py>=3.13.0",
   "heimdall[arrays]",
   "hlidskjalf",
