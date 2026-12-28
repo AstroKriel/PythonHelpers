@@ -11,9 +11,11 @@ from typing import Any
 ## third-party
 import numpy
 
+## personal (remote)
+from saga import box_positions
+
 ## local
 from jormi.ww_arrays import mask_2d_arrays
-from jormi.ww_types import box_positions
 
 ##
 ## === TEST SUITES

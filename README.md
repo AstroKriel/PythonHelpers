@@ -1,6 +1,6 @@
 # PythonHelpers (`jormi`; the World Serpent)
 
-Analysing simulations of magnetised turbulence takes the same building blocks each time: differential operators, power spectra, probability density functions, and decompositions of vector fields, such as Helmholtz and Frenet-Serret. `jormi`, short for Jormungandr, provides these for fields on uniform grids, along with volume rendering, fits to data series, figures, file I/O, job submission, and runtime checks of types. It does not read the output of any particular code; libraries for that build on top of it.
+Analysing simulations of magnetised turbulence takes the same building blocks each time: differential operators, power spectra, probability density functions, and decompositions of vector fields, such as Helmholtz and Frenet-Serret. `jormi`, short for Jormungandr, provides these for fields on uniform grids, along with volume rendering, fits to data series, file I/O, and job submission. Its figures are drawn with [`saga`](https://github.com/AstroKriel/FigureManager). It does not read the output of any particular code; libraries for that build on top of it.
 
 ---
 
@@ -103,9 +103,7 @@ jormi/
 │   ├── ww_fns/  # function decorators, and running functions in parallel
 │   ├── ww_io/  # CSV and JSON files
 │   ├── ww_jobs/  # job submission on clusters, with PBS and SLURM
-│   ├── ww_plots/  # matplotlib figures, styling, colour palettes, and annotations
-│   ├── ww_types/  # type hints for 2D arrays, and enums for positions around a box
-│   └── ww_validation/  # runtime checks of positions around a box
+│   └── ww_types/  # type hints for 2D arrays
 ├── demos/  # scripts that show how to use it
 ├── utests/  # unit tests
 └── vtests/  # validation tests

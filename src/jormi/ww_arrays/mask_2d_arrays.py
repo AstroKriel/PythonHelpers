@@ -17,10 +17,8 @@ from numpy.typing import NDArray
 
 ## personal
 from heimdall import validate_arrays, validate_types
+from saga import box_positions
 
-## local
-from jormi.ww_validation import validate_box_positions
-from jormi.ww_types import box_positions
 
 ##
 ## === DATA TYPES
@@ -90,7 +88,7 @@ class HalfMasks2D:
         num_cols: int,
         anchor: box_positions.Positions.PositionLike,
     ) -> Mask2D:
-        anchor_side = validate_box_positions.as_box_side(anchor)
+        anchor_side = box_positions.as_box_side(anchor)
         BoxSide = box_positions.Positions.Side
         row_indices, col_indices = _get_grid_indices(
             num_rows=num_rows,
@@ -125,7 +123,7 @@ class QuadrantMasks2D:
         num_cols: int,
         anchor: box_positions.Positions.PositionLike,
     ) -> Mask2D:
-        anchor_corner = validate_box_positions.as_box_corner(anchor)
+        anchor_corner = box_positions.as_box_corner(anchor)
         BoxCorner = box_positions.Positions.Corner
         row_indices, col_indices = _get_grid_indices(
             num_rows=num_rows,
@@ -213,7 +211,7 @@ class WedgeMasks2D:
         num_cols: int,
         anchor: box_positions.Positions.PositionLike,
     ) -> Mask2D:
-        anchor_side = validate_box_positions.as_box_side(anchor)
+        anchor_side = box_positions.as_box_side(anchor)
         BoxSide = box_positions.Positions.Side
         row_indices, col_indices = _get_grid_indices(
             num_rows=num_rows,

@@ -13,10 +13,10 @@ import numpy
 
 ## personal (remote)
 from huginn import manage_log
+from saga import manage_figure, style_figure
 
 ## local
 from jormi.ww_arrays import estimate_distributions
-from jormi.ww_plots import manage_figure, style_figure
 
 ##
 ## === HELPER FUNCTIONS

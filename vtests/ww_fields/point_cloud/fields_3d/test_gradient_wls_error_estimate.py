@@ -16,13 +16,19 @@ from numpy.typing import NDArray
 ## personal (remote)
 from heimdall import bounds_types
 from huginn import manage_log
+from saga import (
+    add_color,
+    annotate_panel,
+    box_positions,
+    manage_figure,
+    plot_data,
+    style_figure,
+)
 
 ## local
 from jormi.ww_arrays import estimate_distributions
 from jormi.ww_arrays.point_cloud import search_neighbors
 from jormi.ww_arrays.point_cloud.farrays_3d import farray_operators
-from jormi.ww_plots import add_color, annotate_panel, manage_figure, plot_data, style_figure
-from jormi.ww_types import box_positions
 
 ##
 ## === DATA TYPES
@@ -703,7 +709,8 @@ class TestGradientWLSErrorEstimate:
             )
             plot_data.plot_pdf(
                 panel=panel,
-                estimated_pdf=estimated_pdf,
+                bin_edges=estimated_pdf.bin_edges,
+                densities=estimated_pdf.densities,
                 color=color,
             )
         ## headroom for the legend, which the threshold line stops below

@@ -16,10 +16,10 @@ import numpy
 from heimdall import validate_types
 from hlidskjalf import backdrop, scene_types
 from hlidskjalf.scenes.volumes import volume_scene, wireframe
+from saga import color_palettes
 
 ## local
 from jormi.ww_fields.uniform_grid.fields_3d import domain_models, field_models
-from jormi.ww_plots import color_palettes
 
 ##
 ## === TYPE ALIASES

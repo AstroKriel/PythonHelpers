@@ -20,6 +20,7 @@ from heimdall import bounds_types
 from hlidskjalf.views import camera_info, choose_view
 from hlidskjalf.views.choose_view import Views
 from huginn import manage_log
+from saga import color_palettes
 
 ## local
 from jormi.ww_arrays.uniform_grid.farrays_3d import filter_farrays, generate_farrays
@@ -28,7 +29,6 @@ from jormi.ww_fields.uniform_grid.fields_3d import (
     field_models,
     render_fields,
 )
-from jormi.ww_plots import color_palettes
 
 ##
 ## === CONSTANTS

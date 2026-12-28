@@ -14,18 +14,18 @@ import numpy
 
 ## personal (remote)
 from huginn import manage_log
+from saga import (
+    annotate_panel,
+    box_positions,
+    manage_figure,
+    style_figure,
+)
 
 ## local
 from jormi import ww_lists
 from jormi.ww_arrays import compute_norms
 from jormi.ww_arrays.uniform_grid.farrays_3d import difference_sarrays
 from jormi.ww_data import fit_series
-from jormi.ww_plots import (
-    annotate_panel,
-    manage_figure,
-    style_figure,
-)
-from jormi.ww_types import box_positions
 
 ##
 ## === DATA TYPES

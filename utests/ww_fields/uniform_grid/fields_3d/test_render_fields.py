@@ -16,6 +16,7 @@ import numpy
 from heimdall import bounds_types
 from hlidskjalf import create_camera_rays
 from hlidskjalf.views import render_pictures
+from saga import color_palettes
 
 ## local
 from jormi.ww_fields.uniform_grid.fields_3d import (
@@ -23,7 +24,6 @@ from jormi.ww_fields.uniform_grid.fields_3d import (
     field_models,
     render_fields,
 )
-from jormi.ww_plots import color_palettes
 
 ##
 ## === CONSTANTS

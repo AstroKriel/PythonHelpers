@@ -13,12 +13,12 @@ import numpy
 
 ## personal (remote)
 from huginn import manage_log
+from saga import manage_figure, style_figure
 
 ## local
 from jormi import ww_lists
 from jormi.ww_data import interpolate_series
 from jormi.ww_data import series_types
-from jormi.ww_plots import manage_figure, style_figure
 
 ##
 ## === HELPER FUNCTIONS
