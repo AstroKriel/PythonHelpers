@@ -13,7 +13,8 @@ from typing import Any
 import numpy
 
 ## personal
-from hlidskjalf import create_camera_rays, render_pictures
+from hlidskjalf import create_camera_rays
+from hlidskjalf.views import render_pictures
 
 ## local
 from jormi.ww_fields.uniform_grid.fields_3d import (
