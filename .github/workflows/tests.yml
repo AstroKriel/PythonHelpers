@@ -1,0 +1,24 @@
+name: tests
+
+on:
+  pull_request:  # every push to a pull request branch
+  push:
+    branches:
+      - main  # again after each merge, so `main` itself is known to pass
+
+jobs:
+  ## the locked dev environment, on the Python versions that its packages support
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false  # finish every version even when one fails
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]  # the locked h5py and pillow have no wheels for later versions
+    steps:
+      - uses: actions/checkout@v7  # copy the repo onto the runner
+      - uses: astral-sh/setup-uv@v10.4.2  # install uv; no floating major tags, so a full version
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: uv sync --locked  # install exactly what uv.lock lists; fails if the lock is out of date
+      - run: uv run pytest
+      - run: uv run basedpyright
