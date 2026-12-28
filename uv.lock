@@ -181,8 +181,9 @@ arrays = [
 [[package]]
 name = "hlidskjalf"
 version = "0.1.0"
-source = { git = "https://github.com/AstroKriel/SceneRenderer.git?rev=bd0bb0a83c859966e0e11e50c557e89b775900a5#bd0bb0a83c859966e0e11e50c557e89b775900a5" }
+source = { git = "https://github.com/AstroKriel/SceneRenderer.git?rev=67cbae4786c047f3cfb5e3b8d7974c9ec9da7afa#67cbae4786c047f3cfb5e3b8d7974c9ec9da7afa" }
 dependencies = [
+    { name = "heimdall", extra = ["arrays"] },
     { name = "matplotlib" },
     { name = "numba" },
     { name = "numpy" },
@@ -197,8 +198,9 @@ interactive = [
 [[package]]
 name = "huginn"
 version = "0.1.0"
-source = { git = "https://github.com/AstroKriel/TerminalInterface.git?rev=03b5b1a4bbee4771d985cd5d5de55309b5e18615#03b5b1a4bbee4771d985cd5d5de55309b5e18615" }
+source = { git = "https://github.com/AstroKriel/TerminalInterface.git?rev=56da50fcf4eb080bac26e5a5e4143a3d4a4b6ee0#56da50fcf4eb080bac26e5a5e4143a3d4a4b6ee0" }
 dependencies = [
+    { name = "heimdall" },
     { name = "rich" },
 ]
 
@@ -246,9 +248,9 @@ requires-dist = [
     { name = "cmasher", specifier = ">=1.9.2" },
     { name = "h5py", specifier = ">=3.13.0" },
     { name = "heimdall", extras = ["arrays"], git = "https://github.com/AstroKriel/TypeValidator.git?rev=68c0ead12ef13a93c3d694cc50b9f5a1d51d98b1" },
-    { name = "hlidskjalf", git = "https://github.com/AstroKriel/SceneRenderer.git?rev=bd0bb0a83c859966e0e11e50c557e89b775900a5" },
-    { name = "hlidskjalf", extras = ["interactive"], marker = "extra == 'interactive'", git = "https://github.com/AstroKriel/SceneRenderer.git?rev=bd0bb0a83c859966e0e11e50c557e89b775900a5" },
-    { name = "huginn", git = "https://github.com/AstroKriel/TerminalInterface.git?rev=03b5b1a4bbee4771d985cd5d5de55309b5e18615" },
+    { name = "hlidskjalf", git = "https://github.com/AstroKriel/SceneRenderer.git?rev=67cbae4786c047f3cfb5e3b8d7974c9ec9da7afa" },
+    { name = "hlidskjalf", extras = ["interactive"], marker = "extra == 'interactive'", git = "https://github.com/AstroKriel/SceneRenderer.git?rev=67cbae4786c047f3cfb5e3b8d7974c9ec9da7afa" },
+    { name = "huginn", git = "https://github.com/AstroKriel/TerminalInterface.git?rev=56da50fcf4eb080bac26e5a5e4143a3d4a4b6ee0" },
     { name = "matplotlib", specifier = ">=3.11" },
     { name = "memory-profiler", specifier = ">=0.61.0" },
     { name = "numpy", specifier = ">=2.2.4" },

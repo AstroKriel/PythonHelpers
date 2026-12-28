@@ -190,7 +190,7 @@ class TestRenderFields_Scene(unittest.TestCase):
             )
         sarray_3d = numpy.ones(_DOMAIN.resolution)
         sarray_3d[1, 2, 3] = numpy.nan
-        with self.assertRaisesRegex(ValueError, "1 of 240 are NaN"):
+        with self.assertRaisesRegex(ValueError, "found 1 of 240, first nan"):
             render_fields.create_3d_sfield_scene(
                 _make_sfield(sarray_3d),
                 palette=_PALETTE,
