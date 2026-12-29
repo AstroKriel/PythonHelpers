@@ -1,23 +1,36 @@
 # PythonHelpers (`jormi`; the World Serpent)
 
-Analysing simulations of magnetised turbulence takes the same building blocks each time: differential operators, power spectra, probability density functions, and decompositions of vector fields, such as Helmholtz and Frenet-Serret. `jormi`, short for Jormungandr, provides these for fields on uniform grids, along with volume rendering, fits to data series, file I/O, and job submission. Its figures are drawn with [`saga`](https://github.com/AstroKriel/FigureManager). It does not read the output of any particular code; libraries for that build on top of it.
+`jormi` is my toolkit for analysing data on fields. Most of what I use it for is simulations of magnetised turbulence, but nothing in it is specific to that. It keeps each field together with its domain, and wires up my other libraries, each of which also works by itself:
+
+- [`saga`](https://github.com/AstroKriel/FigureManager) draws the figures
+- [`hlidskjalf`](https://github.com/AstroKriel/SceneRenderer) renders 3D scenes
+- [`vegtamr`](https://github.com/AstroKriel/LineIntegralConvolutions) draws field lines as textures
+
+Here is what you can do with it:
+
+- Volume render a 3D field
+- Draw the lines of a vector field over its strength
+- Split a vector field into its compressive and solenoidal parts
+- Measure power spectra and correlation lengths
+- Take gradients on grids or scattered points
+
+The lines of a random magnetic field over its strength (left), and a volume render of a random density field (right):
+
+<p align="center">
+  <img src="gallery/2d-field-lic.png" width="49%" alt="The lines of a random 2D magnetic field, drawn as a texture over the strength of the field" />
+  <img src="gallery/3d-field-domain=cube.png" width="49%" alt="A cube of random density, darker where it is denser, with lines along its edges" />
+</p>
 
 ---
 
 ## Getting set up
 
-`jormi` is typically used as a submodule within the [Asgard](https://github.com/AstroKriel/Asgard) project. To work on it by itself, clone the repository and install it with [uv](https://docs.astral.sh/uv/):
+Clone the repository and install it with [uv](https://docs.astral.sh/uv/):
 
 ```bash
 git clone https://github.com/AstroKriel/PythonHelpers.git jormi
 cd jormi
 uv sync
-```
-
-To also open 3D fields in a window, add `pygame-ce`:
-
-```bash
-uv sync --extra interactive
 ```
 
 To use that clone from another project, run this from the other project:
@@ -30,14 +43,23 @@ uv add --editable <path/to/jormi>
 
 ## Quick start
 
-### Computing a power spectrum
+### Volume rendering a 3D field
 
-A field holds its values together with the domain that they cover. This makes a random field with a Kolmogorov spectrum, and measures that spectrum:
+This makes a random field with a Kolmogorov spectrum, and saves a picture of it as `density.png`:
 
 ```python
+from pathlib import Path
+
 from heimdall import bounds_types
-from jormi.ww_arrays.uniform_grid.farrays_3d import generate_farrays
-from jormi.ww_fields.uniform_grid.fields_3d import compute_spectra, domain_models, field_models
+from hlidskjalf.views import render_pictures
+from saga import color_palettes
+
+from jormi.ww_fields.uniform_grid.fields_3d import (
+    domain_models,
+    field_models,
+    generate_fields,
+    render_fields,
+)
 
 unit_bounds = bounds_types.StrictlyIncreasingBounds(
     lower=0.0,
@@ -45,42 +67,50 @@ unit_bounds = bounds_types.StrictlyIncreasingBounds(
 )
 domain = domain_models.UniformGridDomain_3D(
     periodicity=(True, True, True),
-    resolution=(64, 64, 64),
+    resolution=(128, 128, 128),
     domain_bounds=(unit_bounds, unit_bounds, unit_bounds),
 )
-sfield_3d = field_models.ScalarField_3D.from_3d_sarray(
-    sarray_3d=generate_farrays.generate_powerlaw_random_3d_sarray(
-        resolution=domain.resolution,
-        spectrum_exponent=-5.0 / 3.0,
-    ),
+sfield_3d = generate_fields.generate_powerlaw_random_3d_sfield(
     uniform_grid_domain_3d=domain,
-    field_name="density",
-    latex_label=r"\rho",
+    spectrum_exponent=-5.0 / 3.0,
+    field_name="density_fluctuation",
+    latex_label=r"\delta\rho",
 )
-power_spectrum = compute_spectra.compute_isotropic_power_spectrum_field(sfield_3d)
+palette = color_palettes.SequentialPalette.from_name(
+    palette_name="cmr.arctic_r",
+    palette_bounds=bounds_types.IncreasingBounds(
+        lower=0.1,
+        upper=1.0,
+    ),
+    value_bounds=bounds_types.IncreasingBounds(
+        lower=0.0,
+        upper=float(field_models.extract_3d_sarray(sfield_3d).max()),
+    ),
+)
+picture = render_pictures.render_picture(
+    render_fields.create_3d_sfield_scene(
+        sfield_3d,
+        palette=palette,
+    ),
+    camera=render_fields.create_domain_camera(
+        domain,
+        num_pixels_x=800,
+        num_pixels_z=600,
+    ),
+)
+render_pictures.save_picture(
+    picture,
+    file_path=Path("density.png"),
+)
 ```
 
-### Volume rendering a 3D scalar field
-
-```bash
-uv run demos/ww_fields/demo_render_3d_fields.py
-```
-
-This saves pictures of a field over a cube and over a long box, drawn with [`hlidskjalf`](https://github.com/AstroKriel/SceneRenderer). To explore them in a window instead, change `VIEW` in the script. For a field of your own, `render_fields.create_3d_sfield_scene` makes the scene, and `render_fields.create_domain_camera` a camera that sees all of it.
-
-### Drawing the lines of a 2D vector field
-
-```bash
-uv run demos/ww_fields/demo_plot_2d_lic.py
-```
-
-This draws the lines of a random magnetic field over its strength, with a line integral convolution (LIC) from [`vegtamr`](https://github.com/AstroKriel/LineIntegralConvolutions). For a field of your own, pass the output of `compute_lic.compute_lic_sfield` to `plot_fields.plot_2d_sfield` as `texture_sfield_2d`. Its one setting, `stroke_multiple`, sets the length of the strokes along the lines, as a multiple of the correlation length of the field. For any other setting, call `vegtamr` directly.
-
-### Running every demo
+### Running the demos
 
 ```bash
 uv run demos/run_all.py
 ```
+
+The demos draw the two fields at the top, and save the pictures next to their scripts.
 
 ---
 
@@ -92,33 +122,10 @@ Run the unit tests:
 uv run pytest
 ```
 
-Run the validation tests:
+Run the validation tests, which compare calculations with known answers and save figures for you to judge; some of these need LaTeX:
 
 ```bash
 uv run vtests/run_all.py
-```
-
-Each validation test compares a calculation with a known answer, and saves a figure next to its script, so that you can judge the result yourself.
-
-> **Note:** some of the figures need a LaTeX installation, and their tests fail without one.
-
----
-
-## Project layout
-
-```text
-jormi/
-├── src/jormi/  # ww_ stands for "working with"
-│   ├── ww_arrays/  # operations on plain arrays: norms, derivatives, spectra, and distributions
-│   ├── ww_data/  # fits and interpolation of data series
-│   ├── ww_fields/  # scalar and vector fields with their domain, and operations on them
-│   ├── ww_fns/  # function decorators, and running functions in parallel
-│   ├── ww_io/  # CSV and JSON files
-│   ├── ww_jobs/  # job submission on clusters, with PBS and SLURM
-│   └── ww_types/  # type hints for 2D arrays
-├── demos/  # scripts that show how to use it
-├── utests/  # unit tests
-└── vtests/  # validation tests
 ```
 
 ---
