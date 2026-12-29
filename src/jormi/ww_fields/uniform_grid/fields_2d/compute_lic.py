@@ -65,10 +65,10 @@ def _as_cell_units(
 def _compute_streamlength(
     vfield_2d: field_models.VectorField_2D,
     *,
-    correlation_length_multiple: float,
+    length_multiple: float,
 ) -> int:
     """
-    Return `correlation_length_multiple` correlation lengths as a number of cells, but never more than the shortest side
+    Return `length_multiple` correlation lengths as a number of cells, but never more than the shortest side
     of the domain, which is also used for a uniform field: its lines are straight, so any length follows them.
     """
     max_streamlength = min(vfield_2d.domain.resolution)
@@ -79,10 +79,10 @@ def _compute_streamlength(
     correlation_length = compute_spectra.compute_correlation_length(vfield_2d)
     typical_cell_width = numpy.sqrt(vfield_2d.domain.cell_area)
     num_cells_per_correlation_length = correlation_length / typical_cell_width
-    streamlength = round(correlation_length_multiple * num_cells_per_correlation_length)
+    streamlength = round(length_multiple * num_cells_per_correlation_length)
     if streamlength < _MIN_STREAMLENGTH:
         raise ValueError(
-            f"`<correlation_length_multiple>` = {correlation_length_multiple} gives lines of {streamlength} cells, and"
+            f"`<length_multiple>` = {length_multiple} gives lines of {streamlength} cells, and"
             f" they need at least {_MIN_STREAMLENGTH} to show a direction: the correlation length of `<vfield_2d>` is"
             f" {num_cells_per_correlation_length:.1f} cells. Use a larger multiple.",
         )
@@ -97,7 +97,7 @@ def _compute_streamlength(
 def compute_lic_sfield(
     vfield_2d: field_models.VectorField_2D,
     *,
-    correlation_length_multiple: float = 1.0,
+    length_multiple: float = 1.0,
 ) -> field_models.ScalarField_2D:
     """
     Compute the line integral convolution (LIC) of a 2D vector field: a texture smeared along its field lines.
@@ -107,13 +107,13 @@ def compute_lic_sfield(
 
     Parameters
     ---
-    - `correlation_length_multiple`:
-        Positive; how far the texture is smeared, in correlation lengths of the field. Larger values
-        draw longer and broader streaks, up to the shortest side of the domain.
+    - `length_multiple`:
+        Positive; how far the texture is smeared, as a multiple of the correlation length of the
+        field. Larger values draw longer and broader streaks, up to the shortest side of the domain.
     """
     validate_types.ensure_finite_scalar(
-        param=correlation_length_multiple,
-        param_name="<correlation_length_multiple>",
+        param=length_multiple,
+        param_name="<length_multiple>",
         require_positive=True,
         allow_zero=False,
     )
@@ -124,7 +124,7 @@ def compute_lic_sfield(
     _ensure_field_has_lines(varray_2d)
     streamlength = _compute_streamlength(
         vfield_2d,
-        correlation_length_multiple=correlation_length_multiple,
+        length_multiple=length_multiple,
     )
     varray_2d_in_cells = _as_cell_units(
         varray_2d,

@@ -196,7 +196,7 @@ class TestComputeLIC_Field(unittest.TestCase):
                 )
                 lic_sfield_2d = compute_lic.compute_lic_sfield(
                     vfield_2d,
-                    correlation_length_multiple=multiple,
+                    length_multiple=multiple,
                 )
                 numpy.testing.assert_array_equal(
                     field_models.extract_2d_sarray(lic_sfield_2d),
@@ -230,7 +230,7 @@ class TestComputeLIC_Field(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "larger multiple"):
             compute_lic.compute_lic_sfield(
                 _make_vfield(self.varray_2d),
-                correlation_length_multiple=0.01,
+                length_multiple=0.01,
             )
 
     def test_multiple_that_is_not_positive_is_refused(
@@ -238,10 +238,10 @@ class TestComputeLIC_Field(unittest.TestCase):
     ) -> None:
         for multiple in (0.0, -1.0):
             with self.subTest(multiple=multiple):
-                with self.assertRaisesRegex(ValueError, "<correlation_length_multiple>"):
+                with self.assertRaisesRegex(ValueError, "<length_multiple>"):
                     compute_lic.compute_lic_sfield(
                         _make_vfield(self.varray_2d),
-                        correlation_length_multiple=multiple,
+                        length_multiple=multiple,
                     )
 
     def test_field_without_lines_is_refused(
