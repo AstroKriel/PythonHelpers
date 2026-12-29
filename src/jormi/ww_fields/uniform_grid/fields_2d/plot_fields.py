@@ -120,6 +120,7 @@ def plot_2d_sfield(
             domain_name="<sfield_2d>.domain",
             field_name="<shading_sfield_2d>",
         )
+    colorbar_label = latex_labels.LatexLabel(content=sfield_2d.latex_label)
     palette = plot_data.plot_2d_array(
         panel=panel,
         array_2d=sarray_2d,
@@ -129,7 +130,7 @@ def plot_2d_sfield(
         shading_2d=shading_sarray_2d,
         shading_contrast=shading_contrast,
         add_colorbar=add_colorbar,
-        colorbar_label=latex_labels.LatexLabel(content=sfield_2d.latex_label).label,
+        colorbar_label=colorbar_label.label,
         colorbar_side=colorbar_side,
     )
     if label_axes:
