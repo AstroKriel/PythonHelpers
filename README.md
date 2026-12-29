@@ -14,11 +14,11 @@ With this toolkit you can:
 - Volume render a 3D field
 - Draw the lines of a vector field over its strength
 
-The lines of a random magnetic field over its strength (left), and a volume render of a random density field (right):
+The lines of a random vector field over its strength (left), and a volume render of a random scalar field (right):
 
 <p align="center">
-  <img src="gallery/2d-field-lic.png" width="49%" alt="The lines of a random 2D magnetic field, drawn as a texture over the strength of the field" />
-  <img src="gallery/3d-field-domain=cube.png" width="49%" alt="A cube of random density, darker where it is denser, with lines along its edges" />
+  <img src="gallery/2d-field-lic.png" width="49%" alt="The lines of a random 2D vector field, drawn as a texture over the strength of the field" />
+  <img src="gallery/3d-field-domain=cube.png" width="49%" alt="A cube filled with a random scalar field, darker where the values are higher, with a colorbar on its left" />
 </p>
 
 ---
@@ -51,8 +51,8 @@ uv run demos/run_all.py
 
 This runs both demos, which save their pictures next to their scripts:
 
-- `demos/ww_fields/demo_plot_2d_lic.py` draws the lines of a random 2D magnetic field over its strength, for three lengths of the strokes
-- `demos/ww_fields/demo_render_3d_fields.py` volume renders a random 3D density field, over a cube and over a long box
+- `demos/ww_fields/demo_plot_2d_lic.py` draws the lines of a random 2D vector field over its strength, for three lengths of the strokes
+- `demos/ww_fields/demo_render_3d_fields.py` volume renders a random 3D scalar field, over a cube and over a long box
 
 ---
 
