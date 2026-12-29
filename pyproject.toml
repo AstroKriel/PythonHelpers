@@ -37,12 +37,8 @@ interactive = ["hlidskjalf[interactive]"]
 heimdall = { git = "https://github.com/AstroKriel/TypeValidator.git", rev = "68c0ead12ef13a93c3d694cc50b9f5a1d51d98b1" }
 hlidskjalf = { git = "https://github.com/AstroKriel/SceneRenderer.git", rev = "67cbae4786c047f3cfb5e3b8d7974c9ec9da7afa" }
 huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "56da50fcf4eb080bac26e5a5e4143a3d4a4b6ee0" }
-<<<<<<< HEAD
 line-integral-convolutions = { git = "https://github.com/AstroKriel/LineIntegralConvolutions.git", rev = "b213287068598cb223c156c92457c24b5e4ff239" }
-saga = { git = "https://github.com/AstroKriel/FigureManager.git", rev = "382dee1895b85ed8a07bd0ecc5ec5d78ad933e9a" }
-=======
 saga = { git = "https://github.com/AstroKriel/FigureManager.git", rev = "dadbc52679a41ff96a11ec33829f4af01741e693" }
->>>>>>> add/field-plots
 
 ##
 ## === BUILD SYSTEM
