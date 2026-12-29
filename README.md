@@ -107,7 +107,7 @@ Each validation test compares a calculation with an answer that is known, and sa
 | `ww_arrays/uniform_grid/farrays_3d/test_finite_difference_convergence.py` | derivatives of second, fourth, and sixth order against the exact one, and how fast their errors fall with resolution |
 | `ww_data/test_linear_fit.py` | lines fitted to noisy data against the true line |
 | `ww_data/test_series_interpolation.py` | splines through a few samples of a known function against that function |
-| `ww_fields/uniform_grid/fields_2d/test_correlation_length.py` | correlation lengths measured in random fields against the length that each was made with, and how the box and the cells limit them |
+| `ww_fields/uniform_grid/fields_2d/test_correlation_length.py` | one noise field smoothed to two correlation lengths, with circles as wide as the chosen and the measured length |
 | `ww_fields/uniform_grid/fields_3d/test_plane_wave_spectrum.py` | the power spectrum of a sum of plane waves against the exact one |
 | `ww_fields/uniform_grid/fields_3d/test_powerlaw_spectrum.py` | the power spectra of random fields against the power law that each was made with |
 | `ww_fields/uniform_grid/fields_3d/test_helmholtz_decomposition.py` | vector fields split into their divergence, solenoidal, and bulk parts, where each part is known |
