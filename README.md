@@ -10,6 +10,7 @@ With this toolkit you can:
 
 - Decompose a vector field into its compressive and solenoidal parts
 - Measure power spectra and correlation lengths
+- Estimate 1D and joint distributions, and estimate fits
 - Take gradients on either grids or scattered points
 - Volume render a 3D field
 - Draw the lines of a vector field over its strength
@@ -28,15 +29,15 @@ A volume render of a random scalar field (left), and the lines of a random vecto
 Clone the repository and install it with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-git clone https://github.com/AstroKriel/PythonHelpers.git jormi
-cd jormi
+git clone https://github.com/AstroKriel/PythonHelpers.git
+cd PythonHelpers
 uv sync
 ```
 
 To use that clone from another project, run this from the other project:
 
 ```bash
-uv add --editable <path/to/jormi>
+uv add --editable <path/to/PythonHelpers>
 ```
 
 ---
