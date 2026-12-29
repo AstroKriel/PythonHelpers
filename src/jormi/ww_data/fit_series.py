@@ -531,54 +531,27 @@ def fit_line(
     gaussian_series: GaussianSeries,
 ) -> LinearFitSummary:
     """Fit a line to a 1D `gaussian_series` using least squares."""
-    validate_types.ensure_type(
-        param=gaussian_series,
-        valid_types=GaussianSeries,
-        param_name="gaussian_series",
-    )
-    if gaussian_series.num_points < 3:
-        raise ValueError("need at least 3 points to fit a line.")
     linear_model = Model(
         model_name="linear",
         param_names=("intercept", "slope"),
         model_fn=_linear_model_fn_curve_fit,
     )
-    if gaussian_series.x_sigmas is not None:
-        manage_log.log_note(
-            "SciPy `curve_fit` does not account for `x_sigmas` (it is ignored); "
-            "only `y_sigmas` is supported in the standard least-squares formalism.",
-        )
-    try:
-        fitted_vector, covariance_matrix = scipy_curve_fit(
-            f=linear_model.model_fn,
-            xdata=gaussian_series.x_values,
-            ydata=gaussian_series.y_values,
-            sigma=gaussian_series.y_sigmas,
-            absolute_sigma=gaussian_series.y_sigmas is not None,
-        )
-    except RuntimeError as err:
-        raise RuntimeError("fit failed to converge.") from err
-    diag_array = numpy.diag(covariance_matrix)
-    if numpy.isfinite(diag_array).all():
-        sigma_vector = numpy.sqrt(diag_array)
-    else:
-        sigma_vector = None
-    fit_stats = linear_model.create_fit_stats(
-        value_vector=fitted_vector,
-        sigma_vector=sigma_vector,  # uncertainties can be ill-conditioned
-    )
-    residual_array = gaussian_series.y_values - linear_model.model_fn(
-        x=gaussian_series.x_values,
-        intercept=fitted_vector[0],
-        slope=fitted_vector[1],
+    ## a line has a single best fit, so the guesses do not affect the answer
+    fit_summary = fit_model(
+        gaussian_series=gaussian_series,
+        model=linear_model,
+        param_guesses={
+            "intercept": 1.0,
+            "slope": 1.0,
+        },
     )
     return LinearFitSummary(
-        model=linear_model,
-        fit_stats=fit_stats,
-        residual_array=residual_array,
-        num_points=gaussian_series.num_points,
-        x_bounds=gaussian_series.x_bounds,
-        y_bounds=gaussian_series.y_bounds,
+        model=fit_summary.model,
+        fit_stats=fit_summary.fit_stats,
+        residual_array=fit_summary.residual_array,
+        num_points=fit_summary.num_points,
+        x_bounds=fit_summary.x_bounds,
+        y_bounds=fit_summary.y_bounds,
     )
 
 
