@@ -16,6 +16,7 @@ dependencies = [
   "heimdall[arrays]",
   "hlidskjalf",
   "huginn",
+  "line-integral-convolutions>=3.1.0",
   "matplotlib>=3.11",
   "memory-profiler>=0.61.0",
   "numpy>=2.2.4",
@@ -30,11 +31,13 @@ dependencies = [
 [project.optional-dependencies]
 interactive = ["hlidskjalf[interactive]"]
 
-## heimdall, hlidskjalf, huginn and saga are pinned to a commit until their first tagged release
+## heimdall, hlidskjalf, huginn and saga are pinned to a commit until their first tagged release,
+## and line-integral-convolutions until 3.1.0 is on PyPI
 [tool.uv.sources]
 heimdall = { git = "https://github.com/AstroKriel/TypeValidator.git", rev = "68c0ead12ef13a93c3d694cc50b9f5a1d51d98b1" }
 hlidskjalf = { git = "https://github.com/AstroKriel/SceneRenderer.git", rev = "67cbae4786c047f3cfb5e3b8d7974c9ec9da7afa" }
 huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "56da50fcf4eb080bac26e5a5e4143a3d4a4b6ee0" }
+line-integral-convolutions = { git = "https://github.com/AstroKriel/LineIntegralConvolutions.git", rev = "b213287068598cb223c156c92457c24b5e4ff239" }
 saga = { git = "https://github.com/AstroKriel/FigureManager.git", rev = "382dee1895b85ed8a07bd0ecc5ec5d78ad933e9a" }
 
 ##
