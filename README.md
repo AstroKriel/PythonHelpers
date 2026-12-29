@@ -28,15 +28,15 @@ A volume render of a random scalar field (left), and the lines of a random vecto
 Clone the repository and install it with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-git clone https://github.com/AstroKriel/PythonHelpers.git jormi
-cd jormi
+git clone https://github.com/AstroKriel/PythonHelpers.git
+cd PythonHelpers
 uv sync
 ```
 
 To use that clone from another project, run this from the other project:
 
 ```bash
-uv add --editable <path/to/jormi>
+uv add --editable <path/to/PythonHelpers>
 ```
 
 ---
