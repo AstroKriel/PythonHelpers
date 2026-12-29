@@ -98,7 +98,7 @@ Run the validation tests:
 uv run vtests/run_all.py
 ```
 
-Each validation test compares a calculation with an answer that is known, and saves a figure of the comparison next to its script, so that you can judge the result yourself. To see one figure, run its script by itself, e.g. `uv run vtests/ww_fields/uniform_grid/fields_3d/test_power_spectrum.py`.
+Each validation test compares a calculation with an answer that is known, and saves a figure of the comparison next to its script, so that you can judge the result yourself. To see one figure, run its script by itself, e.g. `uv run vtests/ww_fields/uniform_grid/fields_3d/test_powerlaw_spectrum.py`.
 
 | Script in `vtests/` | What its figure shows |
 |---|---|
@@ -108,7 +108,8 @@ Each validation test compares a calculation with an answer that is known, and sa
 | `ww_data/test_linear_fit.py` | lines fitted to noisy data against the true line |
 | `ww_data/test_series_interpolation.py` | splines through a few samples of a known function against that function |
 | `ww_fields/uniform_grid/fields_2d/test_correlation_length.py` | correlation lengths measured in random fields against the length that each was made with, and how the box and the cells limit them |
-| `ww_fields/uniform_grid/fields_3d/test_power_spectrum.py` | spectra of plane waves and of random power-law fields against their exact spectra |
+| `ww_fields/uniform_grid/fields_3d/test_plane_wave_spectrum.py` | the power spectrum of a sum of plane waves against the exact one |
+| `ww_fields/uniform_grid/fields_3d/test_powerlaw_spectrum.py` | the power spectra of random fields against the power law that each was made with |
 | `ww_fields/uniform_grid/fields_3d/test_helmholtz_decomposition.py` | vector fields split into their divergence, solenoidal, and bulk parts, where each part is known |
 | `ww_fields/point_cloud/fields_3d/test_gradient_wls_convergence.py` | gradients on scattered points against the exact gradient, and how fast their error falls with resolution |
 | `ww_fields/point_cloud/fields_3d/test_gradient_wls_error_estimate.py` | the estimated error of those gradients against the true error, and which points are flagged near a jump |
