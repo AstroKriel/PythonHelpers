@@ -268,6 +268,7 @@ class TestPowerLawSpectrum:
             scaling=scaling,
             k_bin_centers=k_bin_centers,
             measured_power=measured_power,
+            expected_total_power=float(numpy.sum(expected_spectrum.power_spectrum)),
             power_ratios=power_ratios,
             relative_scatter=expected_spectrum.relative_scatter,
         )
@@ -281,18 +282,21 @@ class TestPowerLawSpectrum:
         scaling: PowerLawScaling,
         k_bin_centers: NDArray[Any],
         measured_power: NDArray[Any],
+        expected_total_power: float,
         power_ratios: NDArray[Any],
         relative_scatter: NDArray[Any],
     ) -> None:
         """
         The smooth scaling is `4 pi k^exponent / N^6`; the ratio is to the power of the modes in each shell instead.
 
-        The two differ at small `k`, where a shell holds too few modes to fill it evenly.
+        Both the measured power and the smooth scaling are drawn as a fraction of the same expected total power. The smooth
+        scaling and the power of the modes differ at small `k`, where a shell holds too few modes to fill it evenly.
         """
         smooth_scaling = 4.0 * numpy.pi * k_bin_centers**scaling.exponent / self.num_cells**6
+        log10_k_values = numpy.log10(k_bin_centers)
         spectrum_panel.plot(
-            k_bin_centers,
-            measured_power * self.num_cells**6,
+            log10_k_values,
+            numpy.log10(measured_power / expected_total_power),
             marker="o",
             ms=3.0,
             ls="",
@@ -300,14 +304,14 @@ class TestPowerLawSpectrum:
         )
         annotate_panel.overlay_curve(
             panel=spectrum_panel,
-            x_values=k_bin_centers,
-            y_values=smooth_scaling * self.num_cells**6,
+            x_values=log10_k_values,
+            y_values=numpy.log10(smooth_scaling / expected_total_power),
             color="black",
             linestyle="--",
             zorder=3.0,
         )
         ratio_panel.plot(
-            k_bin_centers,
+            log10_k_values,
             power_ratios,
             marker="o",
             ms=3.0,
@@ -317,7 +321,7 @@ class TestPowerLawSpectrum:
         ## the band is the same for every scaling, so draw it once
         if scaling is self.scalings[0]:
             ratio_panel.fill_between(
-                x=k_bin_centers,
+                x=log10_k_values,
                 y1=1.0 - relative_scatter,
                 y2=1.0 + relative_scatter,
                 color="black",
@@ -332,11 +336,10 @@ class TestPowerLawSpectrum:
         ratio_panel: manage_figure.Panel,
     ) -> None:
         for panel in (spectrum_panel, ratio_panel):
-            panel.set_xscale("log")
-            panel.set_xlim((0.8, 80.0))
-            panel.set_xlabel(r"$k$")
-        spectrum_panel.set_yscale("log")
-        spectrum_panel.set_ylabel(r"$N^6 E(k)$")
+            panel.set_xlim((-0.1, 1.9))
+            panel.set_xlabel(r"$\log_{10}(k)$")
+        spectrum_panel.set_ylim((-5.6, 0.4))
+        spectrum_panel.set_ylabel(r"$\log_{10}(E / E_\mathrm{tot})$")
         ratio_panel.axhline(
             y=1.0,
             color="black",
