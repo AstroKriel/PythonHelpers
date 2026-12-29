@@ -86,4 +86,20 @@ def compute_isotropic_power_spectrum_varray(
     )
 
 
+def compute_correlation_length_farray(
+    *,
+    farray_2d: NDArray[Any],
+    resolution_2d: tuple[int, int],
+    domain_lengths_2d: tuple[float, float],
+    num_ranks: int,
+) -> float:
+    """Compute the correlation length (integral scale) of a 2D field array of any rank, in the units of `domain_lengths_2d`."""
+    return _compute_spectra.compute_correlation_length_farray(
+        farray=farray_2d,
+        resolution=resolution_2d,
+        domain_lengths=domain_lengths_2d,
+        num_ranks=num_ranks,
+    )
+
+
 ## } MODULE

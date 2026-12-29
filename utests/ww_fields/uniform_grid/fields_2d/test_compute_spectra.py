@@ -143,6 +143,24 @@ class TestFieldTypeValidation(unittest.TestCase):
             compute_field_spectra.compute_isotropic_power_spectrum_field(None)  # pyright: ignore[reportArgumentType]
 
 
+class TestCorrelationLengthField(unittest.TestCase):
+
+    def test_scalar_and_vector_fields_give_the_wavelength_in_domain_units(
+        self,
+    ) -> None:
+        x0_phase = 2.0 * numpy.pi * 4 * numpy.arange(32) / 32
+        wave = numpy.broadcast_to(
+            numpy.cos(x0_phase)[:, numpy.newaxis],
+            (32, 32),
+        )
+        sfield_2d = _make_sfield(wave)
+        vfield_2d = _make_vfield(numpy.stack([wave, wave]))
+        for field_2d in (sfield_2d, vfield_2d):
+            with self.subTest(field_type=type(field_2d).__name__):
+                correlation_length = compute_field_spectra.compute_correlation_length(field_2d)
+                self.assertAlmostEqual(correlation_length, 0.25)
+
+
 ##
 ## === ENTRY POINT
 ##
