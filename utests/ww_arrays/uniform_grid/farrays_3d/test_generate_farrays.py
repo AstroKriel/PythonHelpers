@@ -91,7 +91,7 @@ class TestGenerateGaussianRandom3DSarray(unittest.TestCase):
     ) -> None:
         with self.assertRaises(ValueError):
             generate_farrays.generate_gaussian_random_3d_sarray(
-                resolution=(4, 4),  # type: ignore[arg-type]
+                resolution=(4, 4),  # pyright: ignore[reportArgumentType]
                 filter_length=1.0,
             )
 

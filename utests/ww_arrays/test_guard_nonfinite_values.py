@@ -209,7 +209,7 @@ class TestZeroNonfiniteValuesInplace(unittest.TestCase):
     ) -> None:
         with self.assertRaises(TypeError):
             guard_nonfinite_values.zero_nonfinite_values_inplace(
-                [numpy.nan],  # type: ignore[arg-type]
+                [numpy.nan],  # pyright: ignore[reportArgumentType]
             )
 
 
@@ -328,7 +328,7 @@ class TestComputeSafeLog10(unittest.TestCase):
     ) -> None:
         with self.assertRaises(TypeError):
             guard_nonfinite_values.compute_safe_log10(
-                [10.0],  # type: ignore[arg-type]
+                [10.0],  # pyright: ignore[reportArgumentType]
             )
 
 
