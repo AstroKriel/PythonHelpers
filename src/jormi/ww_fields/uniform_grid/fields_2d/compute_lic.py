@@ -17,7 +17,11 @@ from heimdall import validate_arrays, validate_types
 from vegtamr import lic
 
 ## local
-from jormi.ww_fields.uniform_grid.fields_2d import compute_spectra, domain_models, field_models
+from jormi.ww_fields.uniform_grid.fields_2d import (
+    compute_spectra,
+    domain_models,
+    field_models,
+)
 
 ##
 ## === CONSTANTS
@@ -46,9 +50,9 @@ def _ensure_field_has_lines(
         )
 
 
-def _as_cell_units(
-    varray_2d: NDArray[Any],
+def _convert_to_cell_units(
     *,
+    varray_2d: NDArray[Any],
     uniform_grid_domain_2d: domain_models.UniformGridDomain_2D,
 ) -> NDArray[Any]:
     """
@@ -63,8 +67,8 @@ def _as_cell_units(
 
 
 def _compute_streamlength(
-    vfield_2d: field_models.VectorField_2D,
     *,
+    vfield_2d: field_models.VectorField_2D,
     stroke_multiple: float,
 ) -> int:
     """
@@ -74,20 +78,23 @@ def _compute_streamlength(
     """
     max_streamlength = min(vfield_2d.domain.resolution)
     varray_2d = field_models.extract_2d_varray(vfield_2d)
-    is_uniform = numpy.all(numpy.ptp(varray_2d, axis=(1, 2)) == 0.0)
+    component_ranges = numpy.ptp(varray_2d, axis=(1, 2))
+    is_uniform = numpy.all(component_ranges == 0.0)
     if is_uniform:
         return max_streamlength
-    correlation_length = compute_spectra.compute_correlation_length(vfield_2d)
-    stroke_length = stroke_multiple * correlation_length
-    typical_cell_width = numpy.sqrt(vfield_2d.domain.cell_area)
-    streamlength = round(stroke_length / typical_cell_width)
-    if streamlength < _MIN_STREAMLENGTH:
-        raise ValueError(
-            f"`<stroke_multiple>` = {stroke_multiple} gives strokes of {streamlength} cells, and they need at least"
-            f" {_MIN_STREAMLENGTH} to show a direction: the correlation length of `<vfield_2d>` is"
-            f" {correlation_length / typical_cell_width:.1f} cells. Use a larger multiple.",
-        )
-    return min(streamlength, max_streamlength)
+    else:
+        correlation_length = compute_spectra.compute_correlation_length(vfield_2d)
+        stroke_length = stroke_multiple * correlation_length
+        typical_cell_width = numpy.sqrt(vfield_2d.domain.cell_area)
+        streamlength = round(stroke_length / typical_cell_width)
+        if streamlength < _MIN_STREAMLENGTH:
+            num_cells_per_correlation_length = correlation_length / typical_cell_width
+            raise ValueError(
+                f"`<stroke_multiple>` must give strokes of at least {_MIN_STREAMLENGTH} cells to show a direction;"
+                f" got {stroke_multiple}, which gives {streamlength}. The correlation length of `<vfield_2d>` is"
+                f" {num_cells_per_correlation_length:.1f} cells; use a larger multiple.",
+            )
+        return min(streamlength, max_streamlength)
 
 
 ##
@@ -125,11 +132,11 @@ def compute_lic_sfield(
     )
     _ensure_field_has_lines(varray_2d)
     streamlength = _compute_streamlength(
-        vfield_2d,
+        vfield_2d=vfield_2d,
         stroke_multiple=stroke_multiple,
     )
-    varray_2d_in_cells = _as_cell_units(
-        varray_2d,
+    varray_2d_in_cells = _convert_to_cell_units(
+        varray_2d=varray_2d,
         uniform_grid_domain_2d=vfield_2d.domain,
     )
     lic_sarray_2d = lic.compute_lic_with_postprocessing(

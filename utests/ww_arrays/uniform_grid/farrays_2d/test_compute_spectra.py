@@ -115,12 +115,13 @@ class TestCorrelationLength(unittest.TestCase):
         num_x0_cells, num_x1_cells = resolution_2d
         x0_phase = mode_numbers[0] * numpy.arange(num_x0_cells) / num_x0_cells
         x1_phase = mode_numbers[1] * numpy.arange(num_x1_cells) / num_x1_cells
-        return numpy.cos(2.0 * numpy.pi * (x0_phase[:, numpy.newaxis] + x1_phase[numpy.newaxis, :]))
+        phase = numpy.add.outer(x0_phase, x1_phase)
+        return numpy.cos(2.0 * numpy.pi * phase)
 
     def _compute_correlation_length(
         self,
-        sarray_2d: NDArray[numpy.floating],
         *,
+        sarray_2d: NDArray[numpy.floating],
         domain_lengths_2d: tuple[float, float],
     ) -> float:
         num_x0_cells, num_x1_cells = sarray_2d.shape
@@ -135,14 +136,19 @@ class TestCorrelationLength(unittest.TestCase):
         self,
     ) -> None:
         ## the axes differ in both resolution and length
-        for mode_numbers, wavelength in (((4, 0), 0.5), ((0, 4), 1.5), ((4, 4), 1.0 / numpy.hypot(2.0, 1.0 / 1.5))):
+        wavelengths = {
+            (4, 0): 0.5,
+            (0, 4): 1.5,
+            (4, 4): 1.0 / numpy.hypot(1.0 / 0.5, 1.0 / 1.5),
+        }
+        for mode_numbers, wavelength in wavelengths.items():
             with self.subTest(mode_numbers=mode_numbers):
                 sarray_2d = self._make_wave(
                     resolution_2d=(32, 48),
                     mode_numbers=mode_numbers,
                 )
                 correlation_length = self._compute_correlation_length(
-                    sarray_2d,
+                    sarray_2d=sarray_2d,
                     domain_lengths_2d=(2.0, 6.0),
                 )
                 self.assertAlmostEqual(correlation_length, wavelength)
@@ -159,17 +165,19 @@ class TestCorrelationLength(unittest.TestCase):
             mode_numbers=(0, 4),
         )
         correlation_length = self._compute_correlation_length(
-            10.0 + long_wave + 2.0 * short_wave,
+            sarray_2d=10.0 + long_wave + 2.0 * short_wave,
             domain_lengths_2d=(1.0, 1.0),
         )
-        self.assertAlmostEqual(correlation_length, (1.0 * 1.0 + 4.0 * 0.25) / 5.0)
+        ## twice the amplitude is four times the power
+        expected_correlation_length = (1.0 * 1.0 + 4.0 * 0.25) / (1.0 + 4.0)
+        self.assertAlmostEqual(correlation_length, expected_correlation_length)
 
     def test_uniform_array_is_refused(
         self,
     ) -> None:
         with self.assertRaisesRegex(ValueError, "same value everywhere"):
             self._compute_correlation_length(
-                numpy.full((8, 8), 0.3),
+                sarray_2d=numpy.full((8, 8), 0.3),
                 domain_lengths_2d=(1.0, 1.0),
             )
 

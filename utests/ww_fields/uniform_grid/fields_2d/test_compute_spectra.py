@@ -153,9 +153,12 @@ class TestCorrelationLengthField(unittest.TestCase):
             numpy.cos(x0_phase)[:, numpy.newaxis],
             (32, 32),
         )
-        for field_2d in (_make_sfield(wave), _make_vfield(numpy.stack([wave, wave]))):
+        sfield_2d = _make_sfield(wave)
+        vfield_2d = _make_vfield(numpy.stack([wave, wave]))
+        for field_2d in (sfield_2d, vfield_2d):
             with self.subTest(field_type=type(field_2d).__name__):
-                self.assertAlmostEqual(compute_field_spectra.compute_correlation_length(field_2d), 0.25)
+                correlation_length = compute_field_spectra.compute_correlation_length(field_2d)
+                self.assertAlmostEqual(correlation_length, 0.25)
 
 
 ##

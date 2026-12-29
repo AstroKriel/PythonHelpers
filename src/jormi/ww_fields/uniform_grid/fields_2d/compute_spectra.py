@@ -45,7 +45,8 @@ def _extract_2d_farray(
     )
     if isinstance(field_2d, field_models.ScalarField_2D):
         return field_models.extract_2d_sarray(sfield_2d=field_2d)
-    return field_models.extract_2d_varray(vfield_2d=field_2d)
+    else:
+        return field_models.extract_2d_varray(vfield_2d=field_2d)
 
 
 ##

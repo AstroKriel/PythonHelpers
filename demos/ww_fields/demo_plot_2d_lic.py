@@ -67,19 +67,22 @@ def generate_magnetic_field() -> field_models.VectorField_2D:
     ## the generators draw from the shared random state of numpy
     numpy.random.seed(SEED)
     resolution_3d = (NUM_CELLS, NUM_CELLS, NUM_CELLS)
-    potential_sarray = filter_farrays.compute_bandpass_filtered_sarray(
-        sarray_3d=generate_farrays.generate_powerlaw_random_3d_sarray(
-            resolution=resolution_3d,
-            spectrum_exponent=-7.0,
-        ),
+    random_sarray_3d = generate_farrays.generate_powerlaw_random_3d_sarray(
+        resolution=resolution_3d,
+        spectrum_exponent=-7.0,
+    )
+    potential_sarray_3d = filter_farrays.compute_bandpass_filtered_sarray(
+        sarray_3d=random_sarray_3d,
         resolution_3d=resolution_3d,
         k_min=MIN_MODE_NUMBER,
         k_max=float(NUM_CELLS),  # beyond the smallest waves on the grid, so none of those are lost
-    )[:, :, 0]
-    x0_gradient = numpy.roll(potential_sarray, -1, axis=0) - numpy.roll(potential_sarray, 1, axis=0)
-    x1_gradient = numpy.roll(potential_sarray, -1, axis=1) - numpy.roll(potential_sarray, 1, axis=1)
+    )
+    potential_sarray_2d = potential_sarray_3d[:, :, 0]
+    x0_gradient = numpy.roll(potential_sarray_2d, -1, axis=0) - numpy.roll(potential_sarray_2d, 1, axis=0)
+    x1_gradient = numpy.roll(potential_sarray_2d, -1, axis=1) - numpy.roll(potential_sarray_2d, 1, axis=1)
     varray_2d = numpy.stack([x1_gradient, -x0_gradient])
-    rms_strength = numpy.sqrt(numpy.mean(numpy.sum(varray_2d**2, axis=0)))
+    squared_strength = numpy.sum(varray_2d**2, axis=0)
+    rms_strength = numpy.sqrt(numpy.mean(squared_strength))
     return field_models.VectorField_2D.from_2d_varray(
         varray_2d=varray_2d / rms_strength,
         uniform_grid_domain_2d=domain,
@@ -91,8 +94,9 @@ def generate_magnetic_field() -> field_models.VectorField_2D:
 def compute_strength(
     vfield_2d: field_models.VectorField_2D,
 ) -> field_models.ScalarField_2D:
+    varray_2d = field_models.extract_2d_varray(vfield_2d)
     return field_models.ScalarField_2D.from_2d_sarray(
-        sarray_2d=numpy.linalg.norm(field_models.extract_2d_varray(vfield_2d), axis=0),
+        sarray_2d=numpy.linalg.norm(varray_2d, axis=0),
         uniform_grid_domain_2d=vfield_2d.domain,
         field_name="magnetic_strength",
         latex_label=r"|\vec{b}| / b_\mathrm{rms}",
@@ -119,14 +123,12 @@ def main() -> None:
     for panel_index, multiple in enumerate(STROKE_MULTIPLES):
         panel = panel_grid[0, panel_index]
         is_last_panel = panel_index == num_panels - 1
+        lic_sfield = compute_lic.compute_lic_sfield(magnetic_vfield, stroke_multiple=multiple)
         plot_fields.plot_2d_sfield(
             strength_sfield,
             panel=panel,
             palette_config=PALETTE_CONFIG,
-            shading_sfield_2d=compute_lic.compute_lic_sfield(
-                magnetic_vfield,
-                stroke_multiple=multiple,
-            ),
+            shading_sfield_2d=lic_sfield,
             add_colorbar=is_last_panel,
         )
         panel.set_xticks([0.2, 0.4, 0.6, 0.8])
