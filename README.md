@@ -68,6 +68,14 @@ uv run demos/ww_fields/demo_render_3d_fields.py
 
 This saves pictures of a field over a cube and over a long box, drawn with [`hlidskjalf`](https://github.com/AstroKriel/SceneRenderer). To explore them in a window instead, change `VIEW` in the script. For a field of your own, `render_fields.create_3d_sfield_scene` makes the scene, and `render_fields.create_domain_camera` a camera that sees all of it.
 
+### Drawing the lines of a 2D vector field
+
+```bash
+uv run demos/ww_fields/demo_plot_2d_lic.py
+```
+
+This draws the lines of a random magnetic field over its strength, with a line integral convolution (LIC) from [`vegtamr`](https://github.com/AstroKriel/LineIntegralConvolutions). For a field of your own, pass the output of `compute_lic.compute_lic_sfield` to `plot_fields.plot_2d_sfield` as `shading_sfield_2d`. Its one setting, `correlation_length_multiple`, is how far the texture is smeared along the lines, in correlation lengths of the field. For any other setting, call `vegtamr` directly.
+
 ### Running every demo
 
 ```bash
