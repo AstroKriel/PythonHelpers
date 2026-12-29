@@ -128,7 +128,7 @@ def main() -> None:
             strength_sfield,
             panel=panel,
             palette_config=PALETTE_CONFIG,
-            shading_sfield_2d=lic_sfield,
+            texture_sfield_2d=lic_sfield,
             add_colorbar=is_last_panel,
         )
         panel.set_xticks([0.2, 0.4, 0.6, 0.8])

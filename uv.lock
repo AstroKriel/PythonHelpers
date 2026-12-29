@@ -284,7 +284,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.2.4" },
     { name = "pebble", specifier = ">=5.1.1" },
     { name = "psutil", specifier = ">=7.0.0" },
-    { name = "saga", git = "https://github.com/AstroKriel/FigureManager.git?rev=382dee1895b85ed8a07bd0ecc5ec5d78ad933e9a" },
+    { name = "saga", git = "https://github.com/AstroKriel/FigureManager.git?rev=dadbc52679a41ff96a11ec33829f4af01741e693" },
     { name = "scipy", specifier = ">=1.15.2" },
     { name = "tqdm", specifier = ">=4.67.1" },
 ]
@@ -849,7 +849,7 @@ wheels = [
 [[package]]
 name = "saga"
 version = "0.1.0"
-source = { git = "https://github.com/AstroKriel/FigureManager.git?rev=382dee1895b85ed8a07bd0ecc5ec5d78ad933e9a#382dee1895b85ed8a07bd0ecc5ec5d78ad933e9a" }
+source = { git = "https://github.com/AstroKriel/FigureManager.git?rev=dadbc52679a41ff96a11ec33829f4af01741e693#dadbc52679a41ff96a11ec33829f4af01741e693" }
 dependencies = [
     { name = "cmasher" },
     { name = "cycler" },

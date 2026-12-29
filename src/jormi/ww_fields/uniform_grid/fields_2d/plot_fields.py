@@ -82,8 +82,8 @@ def plot_2d_sfield(
     panel: manage_figure.Panel,
     palette_config: add_color.PaletteConfig | None = None,
     colorbar_bounds: bounds_types.IncreasingBounds | None = None,
-    shading_sfield_2d: field_models.ScalarField_2D | None = None,
-    shading_contrast: float = plot_data.DEFAULT_SHADING_CONTRAST,
+    texture_sfield_2d: field_models.ScalarField_2D | None = None,
+    texture_strength: float = plot_data.DEFAULT_TEXTURE_STRENGTH,
     add_colorbar: bool = True,
     colorbar_side: box_positions.Positions.PositionLike = box_positions.Positions.Side.Right,
     label_axes: bool = True,
@@ -96,7 +96,7 @@ def plot_2d_sfield(
 
     Parameters
     ---
-    - `shading_sfield_2d`:
+    - `texture_sfield_2d`:
         Field on the same domain to darken the image by, with values between 0 and 1; made for
         the output of `compute_lic.compute_lic_sfield`.
 
@@ -107,18 +107,18 @@ def plot_2d_sfield(
         sfield_2d=sfield_2d,
         param_name="<sfield_2d>",
     )
-    if shading_sfield_2d is None:
-        shading_sarray_2d = None
+    if texture_sfield_2d is None:
+        texture_sarray_2d = None
     else:
-        shading_sarray_2d = field_models.extract_2d_sarray(
-            sfield_2d=shading_sfield_2d,
-            param_name="<shading_sfield_2d>",
+        texture_sarray_2d = field_models.extract_2d_sarray(
+            sfield_2d=texture_sfield_2d,
+            param_name="<texture_sfield_2d>",
         )
         _field_models.ensure_domain_matches_field(
-            field=shading_sfield_2d,
+            field=texture_sfield_2d,
             domain=sfield_2d.domain,
             domain_name="<sfield_2d>.domain",
-            field_name="<shading_sfield_2d>",
+            field_name="<texture_sfield_2d>",
         )
     colorbar_label = latex_labels.LatexLabel(content=sfield_2d.latex_label)
     palette = plot_data.plot_2d_array(
@@ -127,8 +127,8 @@ def plot_2d_sfield(
         array_axes=_create_array_axes(sfield_2d.domain),
         palette_config=palette_config,
         colorbar_bounds=colorbar_bounds,
-        shading_2d=shading_sarray_2d,
-        shading_contrast=shading_contrast,
+        texture_array_2d=texture_sarray_2d,
+        texture_strength=texture_strength,
         add_colorbar=add_colorbar,
         colorbar_label=colorbar_label.label,
         colorbar_side=colorbar_side,
