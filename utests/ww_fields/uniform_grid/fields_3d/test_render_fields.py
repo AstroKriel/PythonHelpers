@@ -12,11 +12,17 @@ from typing import Any
 ## third-party
 import numpy
 
+from matplotlib import pyplot as mpl_pyplot
+
 ## personal
 from heimdall import bounds_types
 from hlidskjalf import create_camera_rays
 from hlidskjalf.views import render_pictures
-from saga import color_palettes
+from saga import (
+    add_color,
+    color_palettes,
+    manage_figure,
+)
 
 ## local
 from jormi.ww_fields.uniform_grid.fields_3d import (
@@ -225,6 +231,128 @@ class TestRenderFields_Camera(unittest.TestCase):
                     depth = offset @ forward
                     self.assertLess(abs(offset @ up) / depth, half_height)
                     self.assertLess(abs(offset @ right) / depth, half_height * num_pixels_x / num_pixels_z)
+
+
+class TestRenderFields_Plot(unittest.TestCase):
+
+    def tearDown(
+        self,
+    ) -> None:
+        mpl_pyplot.close("all")
+
+    def _make_random_sfield(
+        self,
+    ) -> field_models.ScalarField_3D:
+        random_generator = numpy.random.default_rng(seed=1)
+        sarray_3d = random_generator.random(_DOMAIN.resolution)
+        return _make_sfield(sarray_3d)
+
+    def test_colorbar_is_labelled_by_the_field_and_on_the_right(
+        self,
+    ) -> None:
+        figure, panel = manage_figure.create_figure()
+        render_fields.plot_3d_sfield(
+            self._make_random_sfield(),
+            panel=panel,
+            num_pixels=20,
+        )
+        colorbar_panel = figure.axes[1]
+        self.assertEqual(colorbar_panel.get_ylabel(), "$q$")
+        self.assertGreaterEqual(colorbar_panel.get_position().x0, panel.get_position().x1)
+
+    def test_colorbar_can_be_moved_and_turned_off(
+        self,
+    ) -> None:
+        figure, panel = manage_figure.create_figure()
+        render_fields.plot_3d_sfield(
+            self._make_random_sfield(),
+            panel=panel,
+            colorbar_side="left",
+            num_pixels=20,
+        )
+        colorbar_panel = figure.axes[1]
+        self.assertLessEqual(colorbar_panel.get_position().x1, panel.get_position().x0)
+        figure, panel = manage_figure.create_figure()
+        render_fields.plot_3d_sfield(
+            self._make_random_sfield(),
+            panel=panel,
+            add_colorbar=False,
+            num_pixels=20,
+        )
+        self.assertEqual(len(figure.axes), 1)
+
+    def test_palette_spans_the_field_or_the_given_bounds(
+        self,
+    ) -> None:
+        sfield_3d = self._make_random_sfield()
+        sarray_3d = field_models.extract_3d_sarray(sfield_3d)
+        _, panel = manage_figure.create_figure()
+        palette = render_fields.plot_3d_sfield(
+            sfield_3d,
+            panel=panel,
+            num_pixels=20,
+        )
+        self.assertEqual(palette.value_bounds.lower, numpy.min(sarray_3d))
+        self.assertEqual(palette.value_bounds.upper, numpy.max(sarray_3d))
+        colorbar_bounds = bounds_types.IncreasingBounds(
+            lower=0.2,
+            upper=3.0,
+        )
+        _, panel = manage_figure.create_figure()
+        palette = render_fields.plot_3d_sfield(
+            sfield_3d,
+            panel=panel,
+            colorbar_bounds=colorbar_bounds,
+            num_pixels=20,
+        )
+        self.assertEqual(palette.value_bounds, colorbar_bounds)
+
+    def test_picture_fills_the_panel_the_right_way_up(
+        self,
+    ) -> None:
+        ## only the upper half of the domain is opaque
+        sarray_3d = numpy.zeros(_DOMAIN.resolution)
+        sarray_3d[:, :, 5:] = 1.0
+        _, panel = manage_figure.create_figure(panel_aspect_ratio=2.0)
+        render_fields.plot_3d_sfield(
+            _make_sfield(sarray_3d),
+            panel=panel,
+            elevation=0.0,
+            num_pixels=60,
+        )
+        image = panel.get_images()[0]
+        image_array = numpy.asarray(image.get_array())
+        self.assertEqual(image_array.shape, (30, 60, 3))
+        ## the first row is drawn at the bottom
+        self.assertEqual(image.origin, "lower")
+        mean_brightness_below = numpy.mean(image_array[:15])
+        mean_brightness_above = numpy.mean(image_array[15:])
+        self.assertLess(mean_brightness_above, mean_brightness_below)
+
+    def test_undefined_colours_are_refused(
+        self,
+    ) -> None:
+        _, panel = manage_figure.create_figure()
+        with self.assertRaisesRegex(ValueError, "pass `colorbar_bounds`"):
+            render_fields.plot_3d_sfield(
+                _make_sfield(numpy.ones(_DOMAIN.resolution)),
+                panel=panel,
+            )
+        with self.assertRaisesRegex(ValueError, "does not overlap"):
+            render_fields.plot_3d_sfield(
+                self._make_random_sfield(),
+                panel=panel,
+                colorbar_bounds=bounds_types.IncreasingBounds(
+                    lower=2.0,
+                    upper=3.0,
+                ),
+            )
+        with self.assertRaisesRegex(TypeError, "palette_config"):
+            render_fields.plot_3d_sfield(
+                self._make_random_sfield(),
+                panel=panel,
+                palette_config=add_color.DivergingPaletteConfig(),  # pyright: ignore[reportArgumentType]
+            )
 
 
 ##

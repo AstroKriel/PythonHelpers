@@ -7,16 +7,28 @@
 ## stdlib
 import math
 from dataclasses import dataclass
-from typing import TypeAlias
+from typing import TypeAlias, cast
 
 ## third-party
 import numpy
 
 ## personal
-from heimdall import validate_types
+from heimdall import (
+    bounds_types,
+    validate_arrays,
+    validate_types,
+)
 from hlidskjalf import backdrop, scene_types
 from hlidskjalf.scenes.volumes import volume_scene, wireframe
-from saga import color_palettes
+from hlidskjalf.views import render_pictures
+from saga import (
+    add_color,
+    box_positions,
+    color_palettes,
+    latex_labels,
+    manage_figure,
+    plot_data,
+)
 
 ## local
 from jormi.ww_fields.uniform_grid.fields_3d import domain_models, field_models
@@ -37,6 +49,13 @@ BLACK: RGBColor = (0.0, 0.0, 0.0)
 ## relative to the diagonal of the domain, so that every domain looks alike in any unit of length
 DEFAULT_LINE_WIDTH_FRACTION: float = 0.003
 CAMERA_DISTANCE_FRACTION: float = 2.5
+## where the camera looks from, in radians
+DEFAULT_AZIMUTH: float = 0.6
+DEFAULT_ELEVATION: float = 0.4
+## the default palette of `saga` reversed, so that high values are dark and stand out from the white background
+DEFAULT_PALETTE_NAME: str = "cmr.arctic_r"
+## of the height or width of the panel; the domain does not reach the edges of the picture, so neither does the bar
+COLORBAR_LENGTH_FRACTION: float = 0.8
 
 ##
 ## === DATA TYPES
@@ -113,6 +132,104 @@ def _create_transfer_table(
     )
 
 
+def _create_palette(
+    *,
+    sfield_3d: field_models.ScalarField_3D,
+    palette_config: add_color.SequentialPaletteConfig,
+    colorbar_bounds: bounds_types.IncreasingBounds | None,
+) -> color_palettes.SequentialPalette:
+    """Create a palette that spans `colorbar_bounds`, or else the smallest and largest value of the field."""
+    sarray_3d = field_models.extract_3d_sarray(
+        sfield_3d=sfield_3d,
+        param_name="<sfield_3d>",
+    )
+    validate_arrays.ensure_finite_array(
+        array=sarray_3d,
+        param_name="<sfield_3d>",
+    )
+    min_value = float(numpy.min(sarray_3d))
+    max_value = float(numpy.max(sarray_3d))
+    if colorbar_bounds is None:
+        if min_value == max_value:
+            raise ValueError(
+                f"every value of `<sfield_3d>` is {min_value}, so its colours and opacity have no range to span;"
+                " pass `colorbar_bounds`.",
+            )
+        value_bounds = bounds_types.IncreasingBounds(
+            lower=min_value,
+            upper=max_value,
+        )
+    else:
+        validate_types.ensure_type(
+            param=colorbar_bounds,
+            param_name="<colorbar_bounds>",
+            valid_types=bounds_types.IncreasingBounds,
+        )
+        if (max_value < colorbar_bounds.lower) or (min_value > colorbar_bounds.upper):
+            raise ValueError(
+                f"`colorbar_bounds` does not overlap with the values of `<sfield_3d>`, which run from {min_value}"
+                f" to {max_value}; got `{colorbar_bounds}`.",
+            )
+        value_bounds = colorbar_bounds
+    return color_palettes.SequentialPalette.from_name(
+        palette_name=palette_config.palette_name,
+        palette_bounds=palette_config.palette_bounds,
+        value_bounds=value_bounds,
+    )
+
+
+def _compute_picture_shape(
+    *,
+    panel: manage_figure.Panel,
+    num_pixels: int,
+) -> tuple[int, int]:
+    """Return the number of pixels along the width and height of a picture that fills `panel`; the longer side has `num_pixels`."""
+    validate_types.ensure_finite_int(
+        param=num_pixels,
+        param_name="<num_pixels>",
+        allow_none=False,
+        require_positive=True,
+        allow_zero=False,
+    )
+    panel_box = panel.get_window_extent()
+    pixels_per_length = num_pixels / max(panel_box.width, panel_box.height)
+    num_pixels_x = max(1, round(pixels_per_length * panel_box.width))
+    num_pixels_z = max(1, round(pixels_per_length * panel_box.height))
+    return num_pixels_x, num_pixels_z
+
+
+def _draw_picture(
+    *,
+    panel: manage_figure.Panel,
+    picture: scene_types.FloatArray,
+) -> None:
+    """Fill `panel` with a rendered picture, and hide its axes: the edges of a picture do not measure positions in the domain."""
+    num_pixels_z, num_pixels_x, _ = picture.shape
+    ## the first row of a picture is its top, and the first row of an array is drawn at the bottom
+    flipped_picture = numpy.clip(picture[::-1], 0.0, 1.0)
+    red, green, blue = [cast(plot_data.Array2D, flipped_picture[:, :, _channel_index]) for _channel_index in range(3)]
+    plot_data.plot_2d_rgb_image(
+        panel=panel,
+        rgb_image=plot_data.RGBImage(
+            red=red,
+            green=green,
+            blue=blue,
+        ),
+        array_axes=plot_data.ArrayAxes(
+            data_format="ij",
+            axis0_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=0.0,
+                upper=float(num_pixels_z),
+            ),
+            axis1_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=0.0,
+                upper=float(num_pixels_x),
+            ),
+        ),
+    )
+    panel.set_axis_off()
+
+
 ##
 ## === SCENE AND CAMERA
 ##
@@ -175,8 +292,8 @@ def create_domain_camera(
     *,
     num_pixels_x: int,
     num_pixels_z: int,
-    azimuth: float = 0.6,
-    elevation: float = 0.4,
+    azimuth: float = DEFAULT_AZIMUTH,
+    elevation: float = DEFAULT_ELEVATION,
 ) -> scene_types.OrbitCamera:
     """Create a camera that looks at the centre of the domain, from far enough away to see all of it; angles are in radians."""
     domain_models.ensure_3d_uniform_grid_domain(
@@ -203,6 +320,100 @@ def create_domain_camera(
         num_pixels_x=num_pixels_x,
         num_pixels_z=num_pixels_z,
     )
+
+
+##
+## === PLOT SCALAR FIELDS
+##
+
+
+def plot_3d_sfield(
+    sfield_3d: field_models.ScalarField_3D,
+    *,
+    panel: manage_figure.Panel,
+    palette_config: add_color.SequentialPaletteConfig | None = None,
+    colorbar_bounds: bounds_types.IncreasingBounds | None = None,
+    opacity_ramp: OpacityRamp = DEFAULT_OPACITY_RAMP,
+    add_colorbar: bool = True,
+    colorbar_side: box_positions.Positions.PositionLike = box_positions.Positions.Side.Right,
+    azimuth: float = DEFAULT_AZIMUTH,
+    elevation: float = DEFAULT_ELEVATION,
+    num_pixels: int = 600,
+    num_passes: int = 4,
+) -> color_palettes.SequentialPalette:
+    """
+    Volume render a 3D scalar field onto a panel, with its label on the colorbar; return the palette it was drawn through.
+
+    The colorbar shows the colour of each value before opacity. Low values are nearly clear, so they
+    look paler in the picture than on the bar. For a window, an animation, or a custom view, use
+    `create_3d_sfield_scene` and `create_domain_camera`.
+
+    Parameters
+    ---
+    - `palette_config`:
+        Sequential only, since opacity rises from the lower bound to the upper one. `None` uses
+        `cmr.arctic_r`, the reverse of the default in 2D, whose high values would be white on white.
+
+    - `colorbar_bounds`:
+        The values that are clear and most opaque; a value outside them looks like the nearest bound.
+        `None` uses the smallest and largest value of the field.
+
+    - `azimuth`, `elevation`:
+        Where to look from, in radians.
+
+    - `num_pixels`:
+        Along the longer side of the picture, which has the shape of the panel.
+
+    - `num_passes`:
+        Number of renders that are averaged; more give smoother edges and take longer.
+    """
+    if palette_config is None:
+        palette_config = add_color.SequentialPaletteConfig(palette_name=DEFAULT_PALETTE_NAME)
+    validate_types.ensure_type(
+        param=palette_config,
+        param_name="<palette_config>",
+        valid_types=add_color.SequentialPaletteConfig,
+    )
+    palette = _create_palette(
+        sfield_3d=sfield_3d,
+        palette_config=palette_config,
+        colorbar_bounds=colorbar_bounds,
+    )
+    num_pixels_x, num_pixels_z = _compute_picture_shape(
+        panel=panel,
+        num_pixels=num_pixels,
+    )
+    scene = create_3d_sfield_scene(
+        sfield_3d,
+        palette=palette,
+        opacity_ramp=opacity_ramp,
+    )
+    camera = create_domain_camera(
+        sfield_3d.domain,
+        num_pixels_x=num_pixels_x,
+        num_pixels_z=num_pixels_z,
+        azimuth=azimuth,
+        elevation=elevation,
+    )
+    picture = render_pictures.render_picture(
+        scene,
+        camera=camera,
+        num_passes=num_passes,
+    )
+    _draw_picture(
+        panel=panel,
+        picture=picture,
+    )
+    if add_colorbar:
+        colorbar_label = latex_labels.LatexLabel(content=sfield_3d.latex_label)
+        add_color.add_colorbar(
+            panels=panel,
+            palette=palette,
+            label=colorbar_label.label,
+            colorbar_side=colorbar_side,
+            colorbar_length_fraction=COLORBAR_LENGTH_FRACTION,
+        )
+    return palette
 
 
 ## } MODULE
