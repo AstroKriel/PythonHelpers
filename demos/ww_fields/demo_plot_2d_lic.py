@@ -2,7 +2,7 @@
 """
 Draw the lines of a random 2D magnetic field over its strength with a line integral convolution (LIC), for three lengths.
 
-Run it with `uv run demos/ww_fields/demo_plot_2d_lic.py`; the picture is saved next to it. Each panel uses another `stroke_multiple`: the length of the strokes, as a multiple of the correlation length of the field.
+Run it with `uv run demos/ww_fields/demo_plot_2d_lic.py`; the picture is saved next to it. To make the one in `gallery/`, which shows only the longest strokes, set `SAVE_TO_GALLERY` first. Each panel uses another `stroke_multiple`: the length of the strokes, as a multiple of the correlation length of the field.
 """
 
 ##
@@ -18,7 +18,11 @@ import numpy
 ## personal
 from heimdall import bounds_types
 from huginn import manage_log
-from saga import add_color, manage_figure
+from saga import (
+    add_color,
+    manage_figure,
+    style_figure,
+)
 
 ## local
 from jormi.ww_arrays.uniform_grid.farrays_3d import filter_farrays, generate_farrays
@@ -34,12 +38,15 @@ from jormi.ww_fields.uniform_grid.fields_2d import (
 ## === CONSTANTS
 ##
 
-OUTPUT_DIR = Path(__file__).parent
+SAVE_TO_GALLERY = False  # `True` saves a single panel to `gallery/`
+OUTPUT_DIR = Path(__file__).parents[2] / "gallery" if SAVE_TO_GALLERY else Path(__file__).parent
+## the README shows the panel at half the width of the page
+FIGURE_LAYOUT = style_figure.HALF_PAGE_FIGURE_LAYOUT if SAVE_TO_GALLERY else style_figure.FULL_PAGE_FIGURE_LAYOUT
 SEED = 3
 NUM_CELLS = 256
 ## the largest structures fit into the domain this many times
 MIN_MODE_NUMBER = 2.0
-STROKE_MULTIPLES = (0.1, 0.5, 1.0)
+STROKE_MULTIPLES = (1.0,) if SAVE_TO_GALLERY else (0.1, 0.5, 1.0)
 PALETTE_CONFIG = add_color.SequentialPaletteConfig(
     palette_name="cmr.arctic",
     palette_bounds=bounds_types.IncreasingBounds(
@@ -114,9 +121,10 @@ def main() -> None:
     correlation_length = compute_spectra.compute_correlation_length(magnetic_vfield)
     manage_log.log_note(f"correlation length: {correlation_length:.3f} of the domain")
     num_panels = len(STROKE_MULTIPLES)
-    figure, panel_grid = manage_figure.create_figure(
+    figure, panel_grid = manage_figure.create_figure_grid(
         num_panel_rows=1,
         num_panel_cols=num_panels,
+        figure_layout=FIGURE_LAYOUT,
         panel_aspect_ratio=1.0,
         share_y_axis=True,
     )
@@ -132,7 +140,8 @@ def main() -> None:
             add_colorbar=is_last_panel,
         )
         panel.set_xticks([0.2, 0.4, 0.6, 0.8])
-        panel.set_title(f"multiple = {multiple}")
+        if num_panels > 1:
+            panel.set_title(f"multiple = {multiple}")
         if panel_index > 0:
             panel.set_ylabel("")
     figure_path = OUTPUT_DIR / "2d-field-lic.png"

@@ -2,7 +2,7 @@
 """
 Volume render a 3D scalar field over two domains, a cube and a long box: save pictures, explore them in a window, or save animations that go around them.
 
-Run it with `uv run demos/ww_fields/demo_render_3d_fields.py`; `VIEW` chooses what it does, and the files are saved next to it. The window needs `pygame-ce`, which `uv sync --extra interactive` adds. When a window closes, the script prints the view it was left at; its angles can be pasted into `AZIMUTH` and `ELEVATION`.
+Run it with `uv run demos/ww_fields/demo_render_3d_fields.py`; `VIEW` chooses what it does, and the files are saved next to it. To make the picture in `gallery/`, which shows only the cube, choose the snapshot and set `SAVE_TO_GALLERY`. The window needs `pygame-ce`, which `uv sync --extra interactive` adds. When a window closes, the script prints the view it was left at; its angles can be pasted into `AZIMUTH` and `ELEVATION`.
 """
 
 ##
@@ -38,7 +38,10 @@ from jormi.ww_fields.uniform_grid.fields_3d import (
 VIEW: Views = Views.SNAPSHOT
 ## write the view in the top left corner
 SHOW_CAMERA_INFO = False
-OUTPUT_DIR = Path(__file__).parent
+SAVE_TO_GALLERY = False  # `True` saves a larger version of the cube to `gallery/`
+OUTPUT_DIR = Path(__file__).parents[2] / "gallery" if SAVE_TO_GALLERY else Path(__file__).parent
+NUM_PIXELS_X = 1600 if SAVE_TO_GALLERY else 800
+DOMAIN_NAMES = ("cube",) if SAVE_TO_GALLERY else ("cube", "long-box")
 ## where to look from, in radians
 AZIMUTH = 0.6
 ELEVATION = 0.4
@@ -126,7 +129,8 @@ def main() -> None:
         "cube": log_density,
         "long-box": cut_out_long_box(log_density),
     }
-    for domain_name, sfield_3d in sfields_3d.items():
+    for domain_name in DOMAIN_NAMES:
+        sfield_3d = sfields_3d[domain_name]
         manage_log.log_task(f"rendering {domain_name}; view: {VIEW.value}")
         last_camera = choose_view.show_scene(
             render_fields.create_3d_sfield_scene(
@@ -135,8 +139,8 @@ def main() -> None:
             ),
             camera=render_fields.create_domain_camera(
                 sfield_3d.domain,
-                num_pixels_x=800,
-                num_pixels_z=600,
+                num_pixels_x=NUM_PIXELS_X,
+                num_pixels_z=3 * NUM_PIXELS_X // 4,
                 azimuth=AZIMUTH,
                 elevation=ELEVATION,
             ),

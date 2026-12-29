@@ -1,6 +1,7 @@
 .DS_Store
 **/__pycache__
 **.png
+!gallery/*.png
 **.mp4
 **.log
 tmp/
