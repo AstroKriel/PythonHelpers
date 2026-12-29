@@ -41,7 +41,7 @@ from jormi.ww_fields.uniform_grid.fields_3d import (
 
 
 @dataclass(frozen=True)
-class PowerLaw:
+class PowerLawScaling:
     exponent: float
     label: str
     color: str
@@ -102,9 +102,9 @@ def compute_powerlaw_spectrum(
 
 class TestPowerLawSpectrum:
     """
-    Measure the power spectra of random fields that were made to follow a power law.
+    Measure the power spectra of random fields that were made with a power-law scaling.
 
-    A random field only follows its law on average, so its spectrum must scatter around the law by as much as the number
+    A random field only follows its scaling on average, so its spectrum must scatter around the scaling by as much as the number
     of modes in each shell allows, and no more. The comparison has no free amplitude.
     """
 
@@ -114,12 +114,12 @@ class TestPowerLawSpectrum:
         ## sample parameters
         self.seed: int = 42
         self.num_cells: int = 128
-        self.power_laws: list[PowerLaw] = [
-            PowerLaw(exponent=-1.0, label=r"$k^{-1}$", color="royalblue"),
-            PowerLaw(exponent=-5.0 / 3.0, label=r"$k^{-5/3}$", color="forestgreen"),
-            PowerLaw(exponent=-3.0, label=r"$k^{-3}$", color="orangered"),
+        self.scalings: list[PowerLawScaling] = [
+            PowerLawScaling(exponent=-1.0, label=r"$k^{-1}$", color="royalblue"),
+            PowerLawScaling(exponent=-5.0 / 3.0, label=r"$k^{-5/3}$", color="forestgreen"),
+            PowerLawScaling(exponent=-3.0, label=r"$k^{-3}$", color="orangered"),
         ]
-        ## pass criterion: the root-mean-square deviation from each law over the expected scatter, which is 1 on average
+        ## pass criterion: the root-mean-square deviation from each scaling over the expected scatter, which is 1 on average
         self.scatter_ratio_bounds = bounds_types.StrictlyIncreasingBounds(
             lower=0.7,
             upper=1.3,
@@ -138,33 +138,33 @@ class TestPowerLawSpectrum:
         )
         spectrum_panel = panel_grid[1, 0]
         ratio_panel = panel_grid[1, 1]
-        failed_laws: list[str] = []
-        for power_law in self.power_laws:
+        failed_scalings: list[str] = []
+        for scaling in self.scalings:
             random_sfield = self._generate_random_sfield(
                 domain=domain,
-                power_law=power_law,
+                scaling=scaling,
             )
-            ## draw the fields with the shallowest and the steepest law, which look the most different
-            if power_law is self.power_laws[0]:
+            ## draw the fields with the shallowest and the steepest scaling, which look the most different
+            if scaling is self.scalings[0]:
                 self._plot_field_slice(
                     panel=panel_grid[0, 0],
                     random_sfield=random_sfield,
-                    power_law=power_law,
+                    scaling=scaling,
                 )
-            elif power_law is self.power_laws[-1]:
+            elif scaling is self.scalings[-1]:
                 self._plot_field_slice(
                     panel=panel_grid[0, 1],
                     random_sfield=random_sfield,
-                    power_law=power_law,
+                    scaling=scaling,
                 )
-            law_passed = self._test_power_law(
+            scaling_passed = self._test_scaling(
                 spectrum_panel=spectrum_panel,
                 ratio_panel=ratio_panel,
                 random_sfield=random_sfield,
-                power_law=power_law,
+                scaling=scaling,
             )
-            if not law_passed:
-                failed_laws.append(power_law.label)
+            if not scaling_passed:
+                failed_scalings.append(scaling.label)
         self._annotate_spectrum_panels(
             spectrum_panel=spectrum_panel,
             ratio_panel=ratio_panel,
@@ -175,7 +175,7 @@ class TestPowerLawSpectrum:
             figure=figure,
             figure_path=figure_path,
         )
-        assert not failed_laws, f"test failed for: {ww_lists.format_list_as_string(elems=failed_laws)}."
+        assert not failed_scalings, f"test failed for: {ww_lists.format_list_as_string(elems=failed_scalings)}."
         manage_log.log_outcome(
             "Power-law spectrum: all checks passed.",
             status=manage_log.OutcomeStatus.SUCCESS,
@@ -198,11 +198,11 @@ class TestPowerLawSpectrum:
         self,
         *,
         domain: domain_models.UniformGridDomain_3D,
-        power_law: PowerLaw,
+        scaling: PowerLawScaling,
     ) -> field_models.ScalarField_3D:
         random_sarray_3d = generate_farrays.generate_powerlaw_random_3d_sarray(
             resolution=domain.resolution,
-            spectrum_exponent=power_law.exponent,
+            spectrum_exponent=scaling.exponent,
         )
         return field_models.ScalarField_3D.from_3d_sarray(
             sarray_3d=random_sarray_3d,
@@ -216,7 +216,7 @@ class TestPowerLawSpectrum:
         *,
         panel: manage_figure.Panel,
         random_sfield: field_models.ScalarField_3D,
-        power_law: PowerLaw,
+        scaling: PowerLawScaling,
     ) -> None:
         random_slice = slice_fields.slice_3d_sfield(
             random_sfield,
@@ -236,36 +236,36 @@ class TestPowerLawSpectrum:
             panel=panel,
             x_pos_fraction=0.5,
             y_pos_fraction=0.95,
-            label=f"random field with $E(k) \\sim$ {power_law.label}",
+            label=f"random field with $E(k) \\sim$ {scaling.label}",
             y_alignment=box_positions.Positions.Side.Top,
             box_alpha=0.8,
         )
 
-    def _test_power_law(
+    def _test_scaling(
         self,
         *,
         spectrum_panel: manage_figure.Panel,
         ratio_panel: manage_figure.Panel,
         random_sfield: field_models.ScalarField_3D,
-        power_law: PowerLaw,
+        scaling: PowerLawScaling,
     ) -> bool:
         measured_spectrum = compute_spectra.compute_isotropic_power_spectrum_field(random_sfield)
         ## the grid holds only part of the last shell, at k = N/2
         k_bin_centers = measured_spectrum.k_bin_centers_1d[:-1]
         measured_power = measured_spectrum.power_spectrum_1d[:-1]
         expected_spectrum = compute_powerlaw_spectrum(
-            exponent=power_law.exponent,
+            exponent=scaling.exponent,
             k_bin_centers=k_bin_centers,
             num_cells=self.num_cells,
         )
         power_ratios = measured_power / expected_spectrum.power_spectrum
         scaled_deviations = (power_ratios - 1.0) / expected_spectrum.relative_scatter
         scatter_ratio = float(numpy.sqrt(numpy.mean(scaled_deviations**2)))
-        manage_log.log_note(f"{power_law.label}: scatter around the law = {scatter_ratio:.2f} of the expected scatter")
-        self._plot_power_law(
+        manage_log.log_note(f"{scaling.label}: scatter around the scaling = {scatter_ratio:.2f} of the expected scatter")
+        self._plot_scaling(
             spectrum_panel=spectrum_panel,
             ratio_panel=ratio_panel,
-            power_law=power_law,
+            scaling=scaling,
             k_bin_centers=k_bin_centers,
             measured_power=measured_power,
             power_ratios=power_ratios,
@@ -273,35 +273,35 @@ class TestPowerLawSpectrum:
         )
         return self.scatter_ratio_bounds.lower < scatter_ratio < self.scatter_ratio_bounds.upper
 
-    def _plot_power_law(
+    def _plot_scaling(
         self,
         *,
         spectrum_panel: manage_figure.Panel,
         ratio_panel: manage_figure.Panel,
-        power_law: PowerLaw,
+        scaling: PowerLawScaling,
         k_bin_centers: NDArray[Any],
         measured_power: NDArray[Any],
         power_ratios: NDArray[Any],
         relative_scatter: NDArray[Any],
     ) -> None:
         """
-        The smooth law is `4 pi k^exponent / N^6`; the ratio is to the power of the modes in each shell instead.
+        The smooth scaling is `4 pi k^exponent / N^6`; the ratio is to the power of the modes in each shell instead.
 
         The two differ at small `k`, where a shell holds too few modes to fill it evenly.
         """
-        smooth_law = 4.0 * numpy.pi * k_bin_centers**power_law.exponent / self.num_cells**6
+        smooth_scaling = 4.0 * numpy.pi * k_bin_centers**scaling.exponent / self.num_cells**6
         spectrum_panel.plot(
             k_bin_centers,
             measured_power * self.num_cells**6,
             marker="o",
             ms=3.0,
             ls="",
-            color=power_law.color,
+            color=scaling.color,
         )
         annotate_panel.overlay_curve(
             panel=spectrum_panel,
             x_values=k_bin_centers,
-            y_values=smooth_law * self.num_cells**6,
+            y_values=smooth_scaling * self.num_cells**6,
             color="black",
             linestyle="--",
             zorder=3.0,
@@ -312,10 +312,10 @@ class TestPowerLawSpectrum:
             marker="o",
             ms=3.0,
             ls="",
-            color=power_law.color,
+            color=scaling.color,
         )
-        ## the band is the same for every law, so draw it once
-        if power_law is self.power_laws[0]:
+        ## the band is the same for every scaling, so draw it once
+        if scaling is self.scalings[0]:
             ratio_panel.fill_between(
                 x=k_bin_centers,
                 y1=1.0 - relative_scatter,
@@ -350,9 +350,9 @@ class TestPowerLawSpectrum:
         )
         annotate_panel.add_custom_legend(
             panel=spectrum_panel,
-            artists=["--", *(["o"] * len(self.power_laws))],
-            labels=["exact law", *[_power_law.label for _power_law in self.power_laws]],
-            colors=["black", *[_power_law.color for _power_law in self.power_laws]],
+            artists=["--", *(["o"] * len(self.scalings))],
+            labels=["expected scaling", *[_scaling.label for _scaling in self.scalings]],
+            colors=["black", *[_scaling.color for _scaling in self.scalings]],
             anchor_point_fraction=(0.0, 0.0),
             anchor_at_corner=box_positions.Positions.Corner.BottomLeft,
         )
