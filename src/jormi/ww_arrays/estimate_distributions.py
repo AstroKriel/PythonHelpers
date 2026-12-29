@@ -539,7 +539,9 @@ def estimate_pdf(
         Finite and non-negative, one per value; each value counts once when `None`.
 
     - `num_bins`:
-        Number of uniformly spaced bins from `min(values)` to `max(values)`; give this or `bin_centers`, not both.
+        Number of uniformly spaced bins; give this or `bin_centers`, not both. The first and last bins are centered on
+        `min(values)` and `max(values)`, so half of each lies beyond the data: where the true density ends sharply, as
+        for a uniform distribution, those two bins read about half of it.
 
     - `bin_centers`:
         Sorted bin centers to use as given; give this or `num_bins`, not both.
