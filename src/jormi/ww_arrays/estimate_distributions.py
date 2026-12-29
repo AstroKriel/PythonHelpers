@@ -46,7 +46,7 @@ def _create_bins_spanning_full_value_range(
     value_tolerance: tolerance_types.Tolerance,
 ) -> NDArray[Any]:
     """
-    Create `num_bins` uniformly spaced bin centers from `min(values)` to `max(values)`.
+    Create the centers of `num_bins` equally wide bins that start at `min(values)` and end at `max(values)`.
 
     When `values` are all equal within `value_tolerance`, they are treated as one value (a delta): the value sits
     at the center of one bin and the bin centers span `_DELTA_WIDTH` around it, or twice the allowed difference of
@@ -102,11 +102,12 @@ def _create_bins_spanning_full_value_range(
         return delta_value + bin_offsets * bin_width
     else:
         ## otherwise the bins span the value range, which float64 must be able to split into `num_bins` bins
-        bin_centers = numpy.linspace(
+        spanning_edges = numpy.linspace(
             start=start_value,
             stop=stop_value,
-            num=num_bins,
+            num=num_bins + 1,
         )
+        bin_centers = 0.5 * (spanning_edges[:-1] + spanning_edges[1:])
         bin_edges = _compute_bin_edges(bin_centers)
         try:
             validate_arrays.ensure_strictly_increasing_array(
@@ -159,7 +160,7 @@ def _compute_bin_edges(
     )
 
 
-def _get_bin_centers(
+def _get_bin_centers_and_edges(
     *,
     values: NDArray[Any],
     bin_centers: NDArray[Any] | None,
@@ -167,24 +168,32 @@ def _get_bin_centers(
     value_tolerance: tolerance_types.Tolerance,
     bin_centers_name: str,
     num_bins_name: str,
-) -> NDArray[Any]:
-    """Bin centers along one axis: `bin_centers` as given, or `num_bins` bins spanning the value range."""
+) -> tuple[NDArray[Any], NDArray[Any]]:
+    """
+    Bin centers and edges along one axis: from `bin_centers` as given, or for `num_bins` bins spanning the value range.
+    """
     if bin_centers is not None:
         if num_bins is not None:
             raise ValueError(f"only one of `{bin_centers_name}` and `{num_bins_name}` may be given; got both.")
-        return validate_arrays.as_1d_float64_array(
+        bin_centers = validate_arrays.as_1d_float64_array(
             array_like=bin_centers,
             param_name=bin_centers_name,
             check_finite=True,
         )
+        return bin_centers, _get_bin_edges_from_centers(bin_centers)
     else:
         if num_bins is None:
             raise ValueError(f"one of `{bin_centers_name}` and `{num_bins_name}` must be given; got neither.")
-        return _create_bins_spanning_full_value_range(
+        bin_centers = _create_bins_spanning_full_value_range(
             values=values,
             num_bins=num_bins,
             value_tolerance=value_tolerance,
         )
+        bin_edges = _get_bin_edges_from_centers(bin_centers)
+        ## float64 roundoff can put an outermost edge just inside the value range, which would leave out the end values
+        bin_edges[0] = min(bin_edges[0], numpy.min(values))
+        bin_edges[-1] = max(bin_edges[-1], numpy.max(values))
+        return bin_centers, bin_edges
 
 
 def _get_bin_indices(
@@ -539,9 +548,8 @@ def estimate_pdf(
         Finite and non-negative, one per value; each value counts once when `None`.
 
     - `num_bins`:
-        Number of uniformly spaced bins; give this or `bin_centers`, not both. The first and last bins are centered on
-        `min(values)` and `max(values)`, so half of each lies beyond the data: where the true density ends sharply, as
-        for a uniform distribution, those two bins read about half of it.
+        Number of equally wide bins, the first starting at `min(values)` and the last ending at `max(values)`; give
+        this or `bin_centers`, not both.
 
     - `bin_centers`:
         Sorted bin centers to use as given; give this or `num_bins`, not both.
@@ -576,7 +584,7 @@ def estimate_pdf(
         )
         if numpy.any(weights < 0):
             raise ValueError("`weights` must be non-negative.")
-    bin_centers = _get_bin_centers(
+    bin_centers, bin_edges = _get_bin_centers_and_edges(
         values=values,
         bin_centers=bin_centers,
         num_bins=num_bins,
@@ -585,7 +593,6 @@ def estimate_pdf(
         num_bins_name="num_bins",
     )
     ## bin the weights and convert them to densities
-    bin_edges = _get_bin_edges_from_centers(bin_centers).astype(numpy.float64)
     bin_widths = numpy.diff(bin_edges)
     if weights is None:
         weights = numpy.ones_like(values)
@@ -838,8 +845,8 @@ def estimate_joint_pdf(
         Finite and non-negative, one per pair; each pair counts once when `None`.
 
     - `row_centers`, `num_row_bins`:
-        Sorted bin centers to use as given, or the number of uniformly spaced bins spanning the row value range;
-        give one, not both.
+        Sorted bin centers to use as given, or the number of equally wide bins, the first starting at the smallest
+        row value and the last ending at the largest; give one, not both.
 
     - `col_centers`, `num_col_bins`:
         As for the rows, along the columns.
@@ -889,8 +896,8 @@ def estimate_joint_pdf(
         )
         if numpy.any(weights < 0):
             raise ValueError("`weights` must be non-negative.")
-    ## bin centers along each axis
-    row_centers = _get_bin_centers(
+    ## bins along each axis
+    row_centers, row_edges = _get_bin_centers_and_edges(
         values=row_values,
         bin_centers=row_centers,
         num_bins=num_row_bins,
@@ -898,7 +905,7 @@ def estimate_joint_pdf(
         bin_centers_name="row_centers",
         num_bins_name="num_row_bins",
     )
-    col_centers = _get_bin_centers(
+    col_centers, col_edges = _get_bin_centers_and_edges(
         values=col_values,
         bin_centers=col_centers,
         num_bins=num_col_bins,
@@ -907,8 +914,6 @@ def estimate_joint_pdf(
         num_bins_name="num_col_bins",
     )
     ## bin the weights and convert them to densities
-    row_edges = _get_bin_edges_from_centers(row_centers).astype(numpy.float64)
-    col_edges = _get_bin_edges_from_centers(col_centers).astype(numpy.float64)
     row_widths = numpy.diff(row_edges)
     col_widths = numpy.diff(col_edges)
     bin_areas = numpy.outer(row_widths, col_widths)

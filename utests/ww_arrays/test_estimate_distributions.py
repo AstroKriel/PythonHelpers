@@ -242,6 +242,63 @@ class TestEstimatePDF_Inputs(unittest.TestCase):
         )
 
 
+class TestEstimatePDF_NumBins(unittest.TestCase):
+
+    def test_bins_start_and_end_at_the_data(
+        self,
+    ) -> None:
+        pdf = estimate_distributions.estimate_pdf(
+            values=numpy.array([1.0, 2.0, 4.0, 5.0]),
+            num_bins=4,
+        )
+        numpy.testing.assert_allclose(pdf.bin_edges, [1.0, 2.0, 3.0, 4.0, 5.0])
+        numpy.testing.assert_allclose(pdf.bin_centers, [1.5, 2.5, 3.5, 4.5])
+
+    def test_evenly_spread_values_give_a_flat_pdf(
+        self,
+    ) -> None:
+        ## 10 values in each of 4 bins, with the end values on the outermost edges
+        values = numpy.linspace(
+            start=0.0,
+            stop=1.0,
+            num=40,
+        )
+        pdf = estimate_distributions.estimate_pdf(
+            values=values,
+            num_bins=4,
+        )
+        numpy.testing.assert_allclose(pdf.densities, numpy.ones(4))
+
+    def test_roundoff_leaves_no_value_outside(
+        self,
+    ) -> None:
+        random_generator = numpy.random.default_rng(seed=0)
+        for num_bins in (2, 3, 7, 20, 100):
+            for _ in range(50):
+                values = random_generator.normal(
+                    loc=3.0,
+                    scale=0.1,
+                    size=20,
+                )
+                pdf = estimate_distributions.estimate_pdf(
+                    values=values,
+                    num_bins=num_bins,
+                )
+                self.assertEqual(pdf.get_probability_outside_bounds(), 0.0)
+
+    def test_joint_bins_start_and_end_at_the_data(
+        self,
+    ) -> None:
+        joint_pdf = estimate_distributions.estimate_joint_pdf(
+            row_values=numpy.array([0.0, 1.0, 2.0]),
+            col_values=numpy.array([1.0, 3.0, 5.0]),
+            num_row_bins=2,
+            num_col_bins=4,
+        )
+        numpy.testing.assert_allclose(joint_pdf.row_edges, [0.0, 1.0, 2.0])
+        numpy.testing.assert_allclose(joint_pdf.col_edges, [1.0, 2.0, 3.0, 4.0, 5.0])
+
+
 class TestEstimatePDF_Delta(unittest.TestCase):
 
     def _assert_is_delta_at(
