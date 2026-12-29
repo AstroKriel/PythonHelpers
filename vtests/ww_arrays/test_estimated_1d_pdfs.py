@@ -74,11 +74,7 @@ def compute_true_bin_densities(
     pdf_scenario: PDFScenario,
     bin_edges: NDArray[Any],
 ) -> NDArray[Any]:
-    """
-    Compute the average of the true density over each bin.
-
-    This is what a histogram estimates. A bin that reaches past the end of the distribution averages in zeros.
-    """
+    """Compute the average of the true density over each bin, which is what a histogram estimates."""
     cumulative_probabilities = pdf_scenario.true_cdf_fn(bin_edges)
     return numpy.diff(cumulative_probabilities) / numpy.diff(bin_edges)
 
@@ -334,7 +330,7 @@ class TestEstimated1DPDFs:
             ## default locator packs in far more decimal ticks than that range can show
             panel.xaxis.set_major_locator(mpl_ticker.MaxNLocator(nbins=4))
         if pdf_scenario.label == "uniform":
-            ## leave room for the label above the density, which is flat
+            ## the density is flat, so leave room for the label above it and the legend below
             panel.set_ylim((-0.35, 0.12))
         return failure_messages
 
