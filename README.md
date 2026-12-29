@@ -10,7 +10,7 @@ With this toolkit you can:
 
 - Decompose a vector field into its compressive and solenoidal parts
 - Measure power spectra and correlation lengths
-- Estimate distributions (1D and joint) and line fits
+- Estimate 1D and joint distributions, and estimate fits
 - Take gradients on either grids or scattered points
 - Volume render a 3D field
 - Draw the lines of a vector field over its strength
