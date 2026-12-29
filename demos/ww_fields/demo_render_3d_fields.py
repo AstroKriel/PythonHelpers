@@ -13,26 +13,19 @@ Run it with `uv run demos/ww_fields/demo_render_3d_fields.py`; `VIEW` chooses wh
 
 ## stdlib
 from pathlib import Path
-from typing import cast
 
 ## third-party
 import numpy
 
 ## personal
 from heimdall import bounds_types
-from hlidskjalf.scene_types import FloatArray
-from hlidskjalf.views import (
-    camera_info,
-    choose_view,
-    render_pictures,
-)
+from hlidskjalf.views import camera_info, choose_view
 from hlidskjalf.views.choose_view import Views
 from huginn import manage_log
 from saga import (
     add_color,
     color_palettes,
     manage_figure,
-    plot_data,
     style_figure,
 )
 
@@ -69,16 +62,16 @@ CELL_RANGE = (
     slice(0, NUM_CELLS // 2),
     slice(0, NUM_CELLS // 2),
 )
-PALETTE = color_palettes.SequentialPalette.from_name(
+PALETTE_CONFIG = add_color.SequentialPaletteConfig(
     palette_name="cmr.sunburst_r",
     palette_bounds=bounds_types.IncreasingBounds(
         lower=0.05,
         upper=0.9,
     ),
-    value_bounds=bounds_types.IncreasingBounds(
-        lower=-1.0,
-        upper=3.5,
-    ),
+)
+COLORBAR_BOUNDS = bounds_types.IncreasingBounds(
+    lower=-1.0,
+    upper=3.5,
 )
 NUM_PASSES = 4
 
@@ -132,59 +125,6 @@ def cut_out_long_box(
 
 
 ##
-## === PICTURE WITH A COLORBAR
-##
-
-
-def save_picture_with_colorbar(
-    picture: FloatArray,
-    *,
-    label: str,
-    figure_path: Path,
-) -> None:
-    """Save a rendered picture with the colorbar of `PALETTE` on its left."""
-    num_pixels_z, num_pixels_x, _ = picture.shape
-    figure, panel = manage_figure.create_figure(
-        figure_layout=style_figure.HALF_PAGE_FIGURE_LAYOUT,
-        panel_aspect_ratio=1.0,
-    )
-    ## the first row of a picture is its top, and the first row of an array is drawn at the bottom
-    flipped_picture = numpy.clip(picture[::-1], 0.0, 1.0)
-    channels = [cast(plot_data.Array2D, flipped_picture[:, :, _index]) for _index in range(3)]
-    plot_data.plot_2d_rgb_image(
-        panel=panel,
-        rgb_image=plot_data.RGBImage(
-            red=channels[0],
-            green=channels[1],
-            blue=channels[2],
-        ),
-        array_axes=plot_data.ArrayAxes(
-            data_format="ij",
-            axis0_bounds=bounds_types.StrictlyIncreasingBounds(
-                lower=0.0,
-                upper=float(num_pixels_z),
-            ),
-            axis1_bounds=bounds_types.StrictlyIncreasingBounds(
-                lower=0.0,
-                upper=float(num_pixels_x),
-            ),
-        ),
-    )
-    panel.set_axis_off()
-    add_color.add_colorbar(
-        panels=panel,
-        palette=PALETTE,
-        label=label,
-        colorbar_side="left",
-        colorbar_length_fraction=0.8,
-    )
-    manage_figure.save_and_close_figure(
-        figure=figure,
-        figure_path=figure_path,
-    )
-
-
-##
 ## === PROGRAM MAIN
 ##
 
@@ -198,30 +138,45 @@ def main() -> None:
     for domain_name in DOMAIN_NAMES:
         sfield_3d = sfields_3d[domain_name]
         manage_log.log_task(f"rendering {domain_name}; view: {VIEW.value}")
-        scene = render_fields.create_3d_sfield_scene(
-            sfield_3d,
-            palette=PALETTE,
-        )
-        camera = render_fields.create_domain_camera(
-            sfield_3d.domain,
-            num_pixels_x=NUM_PIXELS,
-            num_pixels_z=NUM_PIXELS,
-            azimuth=AZIMUTH,
-            elevation=ELEVATION,
-        )
         scene_name = f"3d-field-domain={domain_name}"
         if VIEW is Views.SNAPSHOT:
-            picture = render_pictures.render_picture(
-                scene,
-                camera=camera,
+            figure, panel = manage_figure.create_figure(
+                figure_layout=style_figure.HALF_PAGE_FIGURE_LAYOUT,
+                panel_aspect_ratio=1.0,
+            )
+            render_fields.plot_3d_sfield(
+                sfield_3d,
+                panel=panel,
+                palette_config=PALETTE_CONFIG,
+                colorbar_bounds=COLORBAR_BOUNDS,
+                colorbar_side="left",
+                azimuth=AZIMUTH,
+                elevation=ELEVATION,
+                num_pixels=NUM_PIXELS,
                 num_passes=NUM_PASSES,
             )
-            save_picture_with_colorbar(
-                picture,
-                label=f"${sfield_3d.latex_label}$",
+            manage_figure.save_and_close_figure(
+                figure=figure,
                 figure_path=OUTPUT_DIR / f"{scene_name}.png",
             )
         else:
+            ## a window and an animation show the scene by itself, without a figure around it
+            palette = color_palettes.SequentialPalette.from_name(
+                palette_name=PALETTE_CONFIG.palette_name,
+                palette_bounds=PALETTE_CONFIG.palette_bounds,
+                value_bounds=COLORBAR_BOUNDS,
+            )
+            scene = render_fields.create_3d_sfield_scene(
+                sfield_3d,
+                palette=palette,
+            )
+            camera = render_fields.create_domain_camera(
+                sfield_3d.domain,
+                num_pixels_x=NUM_PIXELS,
+                num_pixels_z=NUM_PIXELS,
+                azimuth=AZIMUTH,
+                elevation=ELEVATION,
+            )
             last_camera = choose_view.show_scene(
                 scene,
                 camera=camera,
