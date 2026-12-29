@@ -20,7 +20,6 @@ from saga import (
     add_color,
     annotate_panel,
     box_positions,
-    latex_labels,
     manage_figure,
     style_figure,
 )
@@ -209,16 +208,18 @@ class TestPlaneWaveSpectrum:
         """The exact power as stems, with the measured power on top; the other shells hold nothing but round-off."""
         holds_wave = expected_power > 0.0
         largest_empty_power = float(numpy.max(measured_power[~holds_wave]))
-        empty_power_label = latex_labels.format_power_of_ten(largest_empty_power, num_significant_digits=1)
+        log10_k_values = numpy.log10(k_bin_centers[holds_wave])
+        log10_empty_power = float(numpy.log10(largest_empty_power))
+        log10_power_bounds = (-4.0, 0.5)
         panel.vlines(
-            x=k_bin_centers[holds_wave],
-            ymin=1e-4,
-            ymax=expected_power[holds_wave],
+            x=log10_k_values,
+            ymin=log10_power_bounds[0],
+            ymax=numpy.log10(expected_power[holds_wave]),
             color="black",
         )
         panel.plot(
-            k_bin_centers[holds_wave],
-            measured_power[holds_wave],
+            log10_k_values,
+            numpy.log10(measured_power[holds_wave]),
             marker="o",
             ls="",
             color="orangered",
@@ -227,7 +228,7 @@ class TestPlaneWaveSpectrum:
             panel=panel,
             x_pos_fraction=0.95,
             y_pos_fraction=0.75,
-            label=rf"all other $k$: $\sim {empty_power_label.content}$",
+            label=rf"all other $k$: $\log_{{10}}(E) \leq {log10_empty_power:.1f}$",
             x_alignment=box_positions.Positions.Side.Right,
         )
         annotate_panel.add_custom_legend(
@@ -236,12 +237,10 @@ class TestPlaneWaveSpectrum:
             labels=[r"exact spectrum of $f$", "measured"],
             colors=["black", "orangered"],
         )
-        panel.set_xscale("log")
-        panel.set_yscale("log")
-        panel.set_xlim((0.8, 80.0))
-        panel.set_ylim((1e-4, 3.0))
-        panel.set_xlabel(r"$k$")
-        panel.set_ylabel(r"$E(k)$")
+        panel.set_xlim((-0.1, 1.9))
+        panel.set_ylim(log10_power_bounds)
+        panel.set_xlabel(r"$\log_{10}(k)$")
+        panel.set_ylabel(r"$\log_{10}(E)$")
         manage_figure.place_axis_labels(
             panel=panel,
             y_label_side=box_positions.Positions.Side.Right,
