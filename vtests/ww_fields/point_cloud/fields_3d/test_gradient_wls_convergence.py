@@ -467,7 +467,7 @@ class TestGradientWLSConvergence:
             )
             plot_data.plot_pdf(
                 panel=panel,
-                bin_edges=estimated_pdf.bin_edges,
+                bin_edges=estimated_pdf.bins.bin_edges,
                 densities=estimated_pdf.densities,
                 color=series_color,
             )

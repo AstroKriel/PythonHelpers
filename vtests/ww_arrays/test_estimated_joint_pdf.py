@@ -117,8 +117,8 @@ class TestEstimatedJointPDF:
             smoothing_length=self.smoothing_length,
         )
         densities = joint_pdf.densities
-        row_edges = joint_pdf.row_edges
-        col_edges = joint_pdf.col_edges
+        row_edges = joint_pdf.row_bins.bin_edges
+        col_edges = joint_pdf.col_bins.bin_edges
         plot_joint_pdf(
             panel=panel,
             densities=densities,

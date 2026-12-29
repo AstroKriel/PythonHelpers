@@ -18,14 +18,17 @@ from numpy.typing import NDArray
 
 ## personal
 from heimdall import (
-    bounds_types,
     tolerance_types,
     validate_arrays,
     validate_types,
 )
 
 ## local
-from jormi.ww_arrays import guard_nonfinite_values, smooth_2d_arrays
+from jormi.ww_arrays import (
+    bin_types,
+    guard_nonfinite_values,
+    smooth_2d_arrays,
+)
 
 ##
 ## === CONSTANTS
@@ -44,9 +47,9 @@ def _create_bins_spanning_full_value_range(
     values: NDArray[Any],
     num_bins: int,
     value_tolerance: tolerance_types.Tolerance,
-) -> NDArray[Any]:
+) -> bin_types.Bins:
     """
-    Create the centers of `num_bins` equally wide bins that start at `min(values)` and end at `max(values)`.
+    Create `num_bins` equally wide bins that start at `min(values)` and end at `max(values)`.
 
     When `values` are all equal within `value_tolerance`, they are treated as one value (a delta): the value sits
     at the center of one bin and the bin centers span `_DELTA_WIDTH` around it, or twice the allowed difference of
@@ -94,116 +97,55 @@ def _create_bins_spanning_full_value_range(
         ## bins span at least twice the allowed difference, so every value counted as the delta falls inside them
         delta_width = max(default_delta_width, 2.0 * allowed_difference)
         bin_width = delta_width / (num_bins - 1)
-        bin_offsets = numpy.arange(
+        edge_offsets = numpy.arange(
             start=0,
-            stop=num_bins,
+            stop=num_bins + 1,
             dtype=numpy.float64,
-        ) - (num_bins // 2)
-        return delta_value + bin_offsets * bin_width
+        ) - (num_bins // 2 + 0.5)
+        return bin_types.Bins(bin_edges=delta_value + edge_offsets * bin_width)
     else:
         ## otherwise the bins span the value range, which float64 must be able to split into `num_bins` bins
-        spanning_edges = numpy.linspace(
+        bin_edges = numpy.linspace(
             start=start_value,
             stop=stop_value,
             num=num_bins + 1,
         )
-        bin_centers = 0.5 * (spanning_edges[:-1] + spanning_edges[1:])
-        bin_edges = _compute_bin_edges(bin_centers)
         try:
-            validate_arrays.ensure_strictly_increasing_array(
-                array=bin_edges,
-                param_name="bin_edges",
-            )
+            return bin_types.Bins(bin_edges=bin_edges)
         except ValueError as error:
             raise ValueError(
                 f"`values` span {value_spread:.3e}, too narrow to split into {num_bins} bins; set `value_tolerance` to"
-                " treat them as one value, or pass `bin_centers`.",
+                " treat them as one value, or pass `bins`.",
             ) from error
-        return bin_centers
 
 
-def _get_bin_edges_from_centers(
-    bin_centers: NDArray[Any],
-) -> NDArray[Any]:
-    bin_centers = validate_arrays.as_1d_float64_array(
-        array_like=bin_centers,
-        param_name="bin_centers",
-        check_finite=True,
-    )
-    if bin_centers.size < 2:
-        raise ValueError("`bin_centers` must contain at least two values.")
-    validate_arrays.ensure_strictly_increasing_array(
-        array=bin_centers,
-        param_name="bin_centers",
-    )
-    bin_edges = _compute_bin_edges(bin_centers)
-    validate_arrays.ensure_strictly_increasing_array(
-        array=bin_edges,
-        param_name="bin_edges",
-    )
-    return bin_edges
-
-
-def _compute_bin_edges(
-    bin_centers: NDArray[Any],
-) -> NDArray[Any]:
-    """Compute the edges of contiguous bins centred on `bin_centers`."""
-    bin_widths = numpy.diff(bin_centers)
-    left_bin_edge = bin_centers[0] - 0.5 * bin_widths[0]
-    right_bin_edge = bin_centers[-1] + 0.5 * bin_widths[-1]
-    return numpy.concatenate(
-        [
-            numpy.array([left_bin_edge], dtype=numpy.float64),
-            bin_centers[:-1] + 0.5 * bin_widths,
-            numpy.array([right_bin_edge], dtype=numpy.float64),
-        ],
-    )
-
-
-def _get_bin_centers_and_edges(
+def _get_bins(
     *,
     values: NDArray[Any],
-    bin_centers: NDArray[Any] | None,
+    bins: bin_types.Bins | None,
     num_bins: int | None,
     value_tolerance: tolerance_types.Tolerance,
-    bin_centers_name: str,
+    bins_name: str,
     num_bins_name: str,
-) -> tuple[NDArray[Any], NDArray[Any]]:
-    """
-    Bin centers and edges along one axis: from `bin_centers` as given, or for `num_bins` bins spanning the value range.
-    """
-    if bin_centers is not None:
+) -> bin_types.Bins:
+    """Bins along one axis: `bins` as given, or `num_bins` of them spanning the value range."""
+    if bins is not None:
         if num_bins is not None:
-            raise ValueError(f"only one of `{bin_centers_name}` and `{num_bins_name}` may be given; got both.")
-        bin_centers = validate_arrays.as_1d_float64_array(
-            array_like=bin_centers,
-            param_name=bin_centers_name,
-            check_finite=True,
+            raise ValueError(f"only one of `{bins_name}` and `{num_bins_name}` may be given; got both.")
+        validate_types.ensure_type(
+            param=bins,
+            valid_types=bin_types.Bins,
+            param_name=bins_name,
         )
-        return bin_centers, _get_bin_edges_from_centers(bin_centers)
+        return bins
     else:
         if num_bins is None:
-            raise ValueError(f"one of `{bin_centers_name}` and `{num_bins_name}` must be given; got neither.")
-        bin_centers = _create_bins_spanning_full_value_range(
+            raise ValueError(f"one of `{bins_name}` and `{num_bins_name}` must be given; got neither.")
+        return _create_bins_spanning_full_value_range(
             values=values,
             num_bins=num_bins,
             value_tolerance=value_tolerance,
         )
-        bin_edges = _get_bin_edges_from_centers(bin_centers)
-        ## float64 roundoff can put an outermost edge just inside the value range, which would leave out the end values
-        bin_edges[0] = min(bin_edges[0], numpy.min(values))
-        bin_edges[-1] = max(bin_edges[-1], numpy.max(values))
-        return bin_centers, bin_edges
-
-
-def _get_bin_indices(
-    *,
-    values: NDArray[Any],
-    bin_edges: NDArray[Any],
-) -> NDArray[numpy.int64]:
-    """Bin index of each value inside the bounds; a value on the upper bound belongs to the last bin."""
-    bin_indices = numpy.searchsorted(bin_edges, values, side="right") - 1
-    return numpy.minimum(bin_indices, len(bin_edges) - 2)
 
 
 ##
@@ -357,15 +299,13 @@ def _create_zero_probabilities_outside_joint_bounds() -> ProbabilitiesOutsideJoi
 
 def _ensure_normalised_pdf(
     *,
-    bin_centers: NDArray[Any],
+    bins: bin_types.Bins,
     densities: NDArray[Any],
     probability_outside_bounds: float,
 ) -> None:
-    bin_edges = _get_bin_edges_from_centers(bin_centers)
-    bin_widths = numpy.diff(bin_edges)
     probability_inside_bounds = float(
         numpy.sum(
-            densities * bin_widths,
+            densities * bins.bin_widths,
             dtype=numpy.float64,
         ),
     )
@@ -379,16 +319,12 @@ def _ensure_normalised_pdf(
 
 def _ensure_normalised_joint_pdf(
     *,
-    row_centers: NDArray[Any],
-    col_centers: NDArray[Any],
+    row_bins: bin_types.Bins,
+    col_bins: bin_types.Bins,
     densities: NDArray[Any],
     probability_outside_bounds: float,
 ) -> None:
-    row_edges = _get_bin_edges_from_centers(row_centers)
-    col_edges = _get_bin_edges_from_centers(col_centers)
-    row_widths = numpy.diff(row_edges)
-    col_widths = numpy.diff(col_edges)
-    bin_areas = numpy.outer(row_widths, col_widths)
+    bin_areas = numpy.outer(row_bins.bin_widths, col_bins.bin_widths)
     probability_inside_bounds = float(
         numpy.sum(
             densities * bin_areas,
@@ -415,19 +351,15 @@ class EstimatedPDF:
 
     Fields
     ---
-    - `bin_centers`:
-        1D array of bin center positions; must be finite.
-
     - `densities`:
-        1D array of probability densities at each bin center; must be finite, non-negative,
-        same length as `bin_centers`, and normalised so the probability inside
-        plus the probability outside `bounds` equals 1.
+        1D array of the probability density in each bin; must be finite, non-negative,
+        and normalised so the probability inside plus the probability outside `bins.bounds` equals 1.
 
     - `probabilities_outside_bounds`:
-        Probability below and above `bounds`; zero for both when not given.
+        Probability below and above `bins.bounds`; zero for both when not given.
     """
 
-    bin_centers: NDArray[Any]
+    bins: bin_types.Bins
     densities: NDArray[Any]
     probabilities_outside_bounds: ProbabilitiesOutsideBounds = ProbabilitiesOutsideBounds()
 
@@ -440,14 +372,11 @@ class EstimatedPDF:
             valid_types=ProbabilitiesOutsideBounds,
             param_name="probabilities_outside_bounds",
         )
-        ## validate input arrays and shapes
-        validate_arrays.ensure_1d(
-            array=self.bin_centers,
-            param_name="bin_centers",
-        )
-        validate_arrays.ensure_finite_array(
-            array=self.bin_centers,
-            param_name="bin_centers",
+        ## validate the bins and densities
+        validate_types.ensure_type(
+            param=self.bins,
+            valid_types=bin_types.Bins,
+            param_name="bins",
         )
         validate_arrays.ensure_1d(
             array=self.densities,
@@ -461,23 +390,16 @@ class EstimatedPDF:
             array=self.densities,
             param_name="densities",
         )
-        validate_arrays.ensure_same_shape(
-            array_a=self.bin_centers,
-            array_b=self.densities,
-            param_name_a="bin_centers",
-            param_name_b="densities",
+        validate_arrays.ensure_shape(
+            array=self.densities,
+            param_name="densities",
+            expected_shape=(self.bins.num_bins,),
         )
         _ensure_normalised_pdf(
-            bin_centers=self.bin_centers,
+            bins=self.bins,
             densities=self.densities,
             probability_outside_bounds=self.get_probability_outside_bounds(),
         )
-
-    @functools.cached_property
-    def bin_edges(
-        self,
-    ) -> NDArray[Any]:
-        return _get_bin_edges_from_centers(self.bin_centers)
 
     @functools.cached_property
     def log10_densities(
@@ -485,22 +407,6 @@ class EstimatedPDF:
     ) -> NDArray[Any]:
         """log10 of `densities`; NaN where `densities` is zero."""
         return guard_nonfinite_values.compute_safe_log10(self.densities)
-
-    @property
-    def bounds(
-        self,
-    ) -> bounds_types.StrictlyIncreasingBounds:
-        """The outermost bin edges."""
-        return bounds_types.StrictlyIncreasingBounds(
-            lower=float(self.bin_edges[0]),
-            upper=float(self.bin_edges[-1]),
-        )
-
-    @property
-    def num_bins(
-        self,
-    ) -> int:
-        return self.bin_centers.shape[0]
 
     def get_probability_outside_bounds(
         self,
@@ -530,7 +436,7 @@ def estimate_pdf(
     values: NDArray[Any],
     weights: NDArray[Any] | None = None,
     num_bins: int | None = None,
-    bin_centers: NDArray[Any] | None = None,
+    bins: bin_types.Bins | None = None,
     value_tolerance: tolerance_types.Tolerance = tolerance_types.DEFAULT_VALUE_TOLERANCE,
 ) -> EstimatedPDF:
     """
@@ -549,10 +455,10 @@ def estimate_pdf(
 
     - `num_bins`:
         Number of equally wide bins, the first starting at `min(values)` and the last ending at `max(values)`; give
-        this or `bin_centers`, not both.
+        this or `bins`, not both.
 
-    - `bin_centers`:
-        Sorted bin centers to use as given; give this or `num_bins`, not both.
+    - `bins`:
+        Bins to use as given, of any widths; give this or `num_bins`, not both.
 
     - `value_tolerance`:
         Values equal within it are treated as one value and binned as a delta; used only with `num_bins`. The
@@ -584,16 +490,16 @@ def estimate_pdf(
         )
         if numpy.any(weights < 0):
             raise ValueError("`weights` must be non-negative.")
-    bin_centers, bin_edges = _get_bin_centers_and_edges(
+    bins = _get_bins(
         values=values,
-        bin_centers=bin_centers,
+        bins=bins,
         num_bins=num_bins,
         value_tolerance=value_tolerance,
-        bin_centers_name="bin_centers",
+        bins_name="bins",
         num_bins_name="num_bins",
     )
     ## bin the weights and convert them to densities
-    bin_widths = numpy.diff(bin_edges)
+    bin_edges = bins.bin_edges
     if weights is None:
         weights = numpy.ones_like(values)
     total_weight = float(
@@ -610,15 +516,12 @@ def estimate_pdf(
         bin_edges=bin_edges,
         region=RegionsRelativeToBounds.INSIDE,
     )
-    bin_indices = _get_bin_indices(
-        values=values[value_is_inside_bounds],
-        bin_edges=bin_edges,
-    )
-    bin_weights = numpy.zeros(len(bin_centers), dtype=numpy.float64)
+    bin_indices = bins.get_bin_indices(values[value_is_inside_bounds])
+    bin_weights = numpy.zeros(bins.num_bins, dtype=numpy.float64)
     numpy.add.at(bin_weights, bin_indices, weights[value_is_inside_bounds])
     if not numpy.any(bin_weights > 0):
         raise ValueError("none of the `values` fell into any bins.")
-    densities = bin_weights / (total_weight * bin_widths)
+    densities = bin_weights / (total_weight * bins.bin_widths)
     ## values outside the bounds are recorded by the probability below and above them
     probabilities_outside_bounds = ProbabilitiesOutsideBounds(
         below=_compute_probability_of_selected_values(
@@ -642,7 +545,7 @@ def estimate_pdf(
     )
     ## return validated PDF object (normalisation is validated in __post_init__)
     return EstimatedPDF(
-        bin_centers=bin_centers,
+        bins=bins,
         densities=densities,
         probabilities_outside_bounds=probabilities_outside_bounds,
     )
@@ -660,24 +563,18 @@ class EstimatedJointPDF:
 
     Fields
     ---
-    - `row_centers`:
-        1D array of bin center positions along the row axis; must be finite.
-
-    - `col_centers`:
-        1D array of bin center positions along the column axis; must be finite.
-
     - `densities`:
-        2D array of joint probability densities with shape (num_rows, num_cols);
+        2D array of joint probability densities with shape (row_bins.num_bins, col_bins.num_bins);
         must be finite, non-negative, and normalised so the probability inside plus the
-        probability outside `row_bounds` and `col_bounds` equals 1.
+        probability outside `row_bins.bounds` and `col_bins.bounds` equals 1.
 
     - `probabilities_outside_joint_bounds`:
-        Probability in each joint region outside `row_bounds` and `col_bounds`; zero in
+        Probability in each joint region outside `row_bins.bounds` and `col_bins.bounds`; zero in
         every region when not given.
     """
 
-    row_centers: NDArray[Any]
-    col_centers: NDArray[Any]
+    row_bins: bin_types.Bins
+    col_bins: bin_types.Bins
     densities: NDArray[Any]
     probabilities_outside_joint_bounds: ProbabilitiesOutsideJointBounds = (
         _create_zero_probabilities_outside_joint_bounds()
@@ -692,23 +589,16 @@ class EstimatedJointPDF:
             valid_types=ProbabilitiesOutsideJointBounds,
             param_name="probabilities_outside_joint_bounds",
         )
-        ## validate row centers
-        validate_arrays.ensure_1d(
-            array=self.row_centers,
-            param_name="row_centers",
+        ## validate the bins along each axis
+        validate_types.ensure_type(
+            param=self.row_bins,
+            valid_types=bin_types.Bins,
+            param_name="row_bins",
         )
-        validate_arrays.ensure_finite_array(
-            array=self.row_centers,
-            param_name="row_centers",
-        )
-        ## validate column centers
-        validate_arrays.ensure_1d(
-            array=self.col_centers,
-            param_name="col_centers",
-        )
-        validate_arrays.ensure_finite_array(
-            array=self.col_centers,
-            param_name="col_centers",
+        validate_types.ensure_type(
+            param=self.col_bins,
+            valid_types=bin_types.Bins,
+            param_name="col_bins",
         )
         ## validate densities
         validate_arrays.ensure_dims(
@@ -724,63 +614,17 @@ class EstimatedJointPDF:
             array=self.densities,
             param_name="densities",
         )
-        num_rows =self.row_centers.shape[0]
-        num_cols = self.col_centers.shape[0]
         validate_arrays.ensure_shape(
             array=self.densities,
             param_name="densities",
-            expected_shape=(num_rows, num_cols),
+            expected_shape=(self.row_bins.num_bins, self.col_bins.num_bins),
         )
         _ensure_normalised_joint_pdf(
-            row_centers=self.row_centers,
-            col_centers=self.col_centers,
+            row_bins=self.row_bins,
+            col_bins=self.col_bins,
             densities=self.densities,
             probability_outside_bounds=self.get_probability_outside_bounds(),
         )
-
-    @functools.cached_property
-    def row_edges(
-        self,
-    ) -> NDArray[Any]:
-        return _get_bin_edges_from_centers(self.row_centers)
-
-    @functools.cached_property
-    def col_edges(
-        self,
-    ) -> NDArray[Any]:
-        return _get_bin_edges_from_centers(self.col_centers)
-
-    @property
-    def row_bounds(
-        self,
-    ) -> bounds_types.StrictlyIncreasingBounds:
-        """The outermost row edges."""
-        return bounds_types.StrictlyIncreasingBounds(
-            lower=float(self.row_edges[0]),
-            upper=float(self.row_edges[-1]),
-        )
-
-    @property
-    def col_bounds(
-        self,
-    ) -> bounds_types.StrictlyIncreasingBounds:
-        """The outermost column edges."""
-        return bounds_types.StrictlyIncreasingBounds(
-            lower=float(self.col_edges[0]),
-            upper=float(self.col_edges[-1]),
-        )
-
-    @property
-    def num_row_bins(
-        self,
-    ) -> int:
-        return self.row_centers.shape[0]
-
-    @property
-    def num_col_bins(
-        self,
-    ) -> int:
-        return self.col_centers.shape[0]
 
     def get_probability_outside_bounds(
         self,
@@ -822,9 +666,9 @@ def estimate_joint_pdf(
     row_values: NDArray[Any],
     col_values: NDArray[Any],
     weights: NDArray[Any] | None = None,
-    row_centers: NDArray[Any] | None = None,
+    row_bins: bin_types.Bins | None = None,
     num_row_bins: int | None = None,
-    col_centers: NDArray[Any] | None = None,
+    col_bins: bin_types.Bins | None = None,
     num_col_bins: int | None = None,
     smoothing_length: float | None = None,
     value_tolerance: tolerance_types.Tolerance = tolerance_types.DEFAULT_VALUE_TOLERANCE,
@@ -844,11 +688,11 @@ def estimate_joint_pdf(
     - `weights`:
         Finite and non-negative, one per pair; each pair counts once when `None`.
 
-    - `row_centers`, `num_row_bins`:
-        Sorted bin centers to use as given, or the number of equally wide bins, the first starting at the smallest
+    - `row_bins`, `num_row_bins`:
+        Bins to use as given, of any widths, or the number of equally wide bins, the first starting at the smallest
         row value and the last ending at the largest; give one, not both.
 
-    - `col_centers`, `num_col_bins`:
+    - `col_bins`, `num_col_bins`:
         As for the rows, along the columns.
 
     - `smoothing_length`:
@@ -857,7 +701,7 @@ def estimate_joint_pdf(
 
     - `value_tolerance`:
         Values equal within it are treated as one value and binned as a delta along that axis; used only along an
-        axis without centers. The default is relative only: it absorbs float64 roundoff but shows roundoff around a
+        axis without given bins. The default is relative only: it absorbs float64 roundoff but shows roundoff around a
         zero mean; set `absolute` in the units of the data to absorb that too, `Tolerance(relative=1e-6)` for data
         stored in float32, or `Tolerance()` to surface every difference when debugging.
     """
@@ -897,26 +741,26 @@ def estimate_joint_pdf(
         if numpy.any(weights < 0):
             raise ValueError("`weights` must be non-negative.")
     ## bins along each axis
-    row_centers, row_edges = _get_bin_centers_and_edges(
+    row_bins = _get_bins(
         values=row_values,
-        bin_centers=row_centers,
+        bins=row_bins,
         num_bins=num_row_bins,
         value_tolerance=value_tolerance,
-        bin_centers_name="row_centers",
+        bins_name="row_bins",
         num_bins_name="num_row_bins",
     )
-    col_centers, col_edges = _get_bin_centers_and_edges(
+    col_bins = _get_bins(
         values=col_values,
-        bin_centers=col_centers,
+        bins=col_bins,
         num_bins=num_col_bins,
         value_tolerance=value_tolerance,
-        bin_centers_name="col_centers",
+        bins_name="col_bins",
         num_bins_name="num_col_bins",
     )
     ## bin the weights and convert them to densities
-    row_widths = numpy.diff(row_edges)
-    col_widths = numpy.diff(col_edges)
-    bin_areas = numpy.outer(row_widths, col_widths)
+    row_edges = row_bins.bin_edges
+    col_edges = col_bins.bin_edges
+    bin_areas = numpy.outer(row_bins.bin_widths, col_bins.bin_widths)
     if weights is None:
         weights = numpy.ones_like(col_values)
     total_weight = float(
@@ -938,18 +782,12 @@ def estimate_joint_pdf(
             col_region=RegionsRelativeToBounds.INSIDE,
         ),
     )
-    row_indices = _get_bin_indices(
-        values=row_values[value_is_inside_bounds],
-        bin_edges=row_edges,
-    )
-    col_indices = _get_bin_indices(
-        values=col_values[value_is_inside_bounds],
-        bin_edges=col_edges,
-    )
+    row_indices = row_bins.get_bin_indices(row_values[value_is_inside_bounds])
+    col_indices = col_bins.get_bin_indices(col_values[value_is_inside_bounds])
     bin_weights = numpy.zeros(
         (
-            len(row_centers),
-            len(col_centers),
+            row_bins.num_bins,
+            col_bins.num_bins,
         ),
         dtype=numpy.float64,
     )
@@ -1007,8 +845,8 @@ def estimate_joint_pdf(
     )
     ## return validated joint PDF object (normalisation checked in __post_init__)
     return EstimatedJointPDF(
-        row_centers=row_centers,
-        col_centers=col_centers,
+        row_bins=row_bins,
+        col_bins=col_bins,
         densities=densities,
         probabilities_outside_joint_bounds=probabilities_outside_joint_bounds,
     )
