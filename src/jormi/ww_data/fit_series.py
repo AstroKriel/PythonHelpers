@@ -395,6 +395,138 @@ def _fixed_slope_model_fn_curve_fit(
 ##
 
 
+def _ensure_valid_param_guesses(
+    *,
+    param_guesses: dict[str, float],
+    model: Model,
+) -> None:
+    validate_types.ensure_dict_has_keys(
+        param_guesses,
+        required_keys=set(model.param_names),
+        param_name="param_guesses",
+    )
+    for param_name, param_guess in param_guesses.items():
+        if param_name not in model.param_names:
+            raise ValueError(
+                f"`param_guesses` has a guess for `{param_name}`, which is not a parameter of the "
+                f"`{model.model_name}` model; its parameters are {model.param_names}.",
+            )
+        validate_types.ensure_finite_scalar(
+            param=param_guess,
+            param_name=f"param_guesses[{param_name}]",
+        )
+
+
+def _ensure_model_is_defined_at_guesses(
+    *,
+    model: Model,
+    x_values: NDArray[Any],
+    guess_vector: list[float],
+) -> None:
+    y_guess_values = model.model_fn(x_values, *guess_vector)
+    try:
+        validate_arrays.ensure_array(y_guess_values)
+        validate_arrays.ensure_same_shape(
+            array_a=y_guess_values,
+            array_b=x_values,
+        )
+        validate_arrays.ensure_finite_array(y_guess_values)
+    except (TypeError, ValueError) as error:
+        raise ValueError(
+            f"cannot fit the `{model.model_name}` model from `param_guesses`: {error} "
+            "The model must return one finite value for each x-value; check `model_fn` and the guesses.",
+        ) from error
+
+
+def fit_model(
+    *,
+    gaussian_series: GaussianSeries,
+    model: Model,
+    param_guesses: dict[str, float],
+) -> FitSummary:
+    """
+    Fit any `model` to a 1D `gaussian_series` using least squares, weighted by `y_sigmas` when the series has them.
+
+    The search starts at `param_guesses` and stops at the nearest best fit, so a model with several of them can
+    give a different answer for different guesses. Raises if the search does not converge, or if the parameters have
+    no finite uncertainty. Parameters that the data can barely tell apart are returned with very large uncertainties.
+
+    Parameters
+    ---
+    - `model`:
+        Its `model_fn` is called as `model_fn(x_values, *params)`, with the parameters in the order of `param_names`.
+
+    - `param_guesses`:
+        Starting value of every parameter, by name.
+    """
+    validate_types.ensure_type(
+        param=gaussian_series,
+        valid_types=GaussianSeries,
+        param_name="gaussian_series",
+    )
+    validate_types.ensure_type(
+        param=model,
+        valid_types=Model,
+        param_name="model",
+    )
+    _ensure_valid_param_guesses(
+        param_guesses=param_guesses,
+        model=model,
+    )
+    num_params = len(model.param_names)
+    if gaussian_series.num_points <= num_params:
+        raise ValueError(
+            f"need at least {num_params + 1} points to fit the {num_params} parameters of the "
+            f"`{model.model_name}` model; got {gaussian_series.num_points}.",
+        )
+    x_values = validate_arrays.as_1d_float64_array(gaussian_series.x_values)
+    y_values = validate_arrays.as_1d_float64_array(gaussian_series.y_values)
+    guess_vector = [float(param_guesses[param_name]) for param_name in model.param_names]
+    _ensure_model_is_defined_at_guesses(
+        model=model,
+        x_values=x_values,
+        guess_vector=guess_vector,
+    )
+    if gaussian_series.x_sigmas is not None:
+        manage_log.log_note(
+            "SciPy `curve_fit` does not account for `x_sigmas` (it is ignored); "
+            "only `y_sigmas` is supported in the standard least-squares formalism.",
+        )
+    try:
+        fitted_vector, covariance_matrix = scipy_curve_fit(
+            f=model.model_fn,
+            xdata=x_values,
+            ydata=y_values,
+            p0=guess_vector,
+            sigma=gaussian_series.y_sigmas,
+            absolute_sigma=gaussian_series.y_sigmas is not None,
+        )
+    except RuntimeError as error:
+        raise RuntimeError(
+            f"fit of the `{model.model_name}` model failed to converge; try `param_guesses` closer to the expected values.",
+        ) from error
+    variance_vector = numpy.diag(covariance_matrix)
+    variances_are_finite = bool(numpy.all(numpy.isfinite(variance_vector)))
+    if not variances_are_finite:
+        raise ValueError(
+            f"the data does not determine every parameter of the `{model.model_name}` model: changing some of them "
+            "leaves the fit equally good, so their values are arbitrary; try `param_guesses` closer to the expected "
+            "values, x-values shifted closer to zero, or a model with fewer parameters.",
+        )
+    fit_stats = model.create_fit_stats(
+        value_vector=fitted_vector,
+        sigma_vector=numpy.sqrt(variance_vector),
+    )
+    return FitSummary(
+        model=model,
+        fit_stats=fit_stats,
+        residual_array=y_values - model.model_fn(x_values, *fitted_vector),
+        num_points=gaussian_series.num_points,
+        x_bounds=gaussian_series.x_bounds,
+        y_bounds=gaussian_series.y_bounds,
+    )
+
+
 def fit_line(
     gaussian_series: GaussianSeries,
 ) -> LinearFitSummary:
