@@ -159,16 +159,16 @@ class TestPlotFields_ScalarField(unittest.TestCase):
         self.assertEqual(panel.get_xlabel(), "")
         self.assertEqual(panel.get_ylabel(), "")
 
-    def test_shading_darkens_its_own_cell(
+    def test_texture_darkens_its_own_cell(
         self,
     ) -> None:
-        shading_sarray_2d = numpy.ones(_DOMAIN_2D.resolution)
-        shading_sarray_2d[3, 7] = 0.0
+        texture_sarray_2d = numpy.ones(_DOMAIN_2D.resolution)
+        texture_sarray_2d[3, 7] = 0.0
         _, panel = manage_figure.create_figure()
         plot_fields.plot_2d_sfield(
             _make_sfield_2d(sarray_2d=numpy.ones(_DOMAIN_2D.resolution)),
             panel=panel,
-            shading_sfield_2d=_make_sfield_2d(sarray_2d=shading_sarray_2d),
+            texture_sfield_2d=_make_sfield_2d(sarray_2d=texture_sarray_2d),
         )
         image = panel.get_images()[0]
         image_array = numpy.asarray(image.get_array())
@@ -176,7 +176,7 @@ class TestPlotFields_ScalarField(unittest.TestCase):
         darkest_cell = numpy.unravel_index(numpy.argmin(brightness), brightness.shape)
         self.assertEqual(darkest_cell, (7, 3))
 
-    def test_shading_on_another_domain_is_refused(
+    def test_texture_on_another_domain_is_refused(
         self,
     ) -> None:
         other_domain = domain_models_2d.UniformGridDomain_2D(
@@ -189,7 +189,7 @@ class TestPlotFields_ScalarField(unittest.TestCase):
             plot_fields.plot_2d_sfield(
                 _make_sfield_2d(sarray_2d=numpy.ones(_DOMAIN_2D.resolution)),
                 panel=panel,
-                shading_sfield_2d=_make_sfield_2d(
+                texture_sfield_2d=_make_sfield_2d(
                     sarray_2d=numpy.ones(_DOMAIN_2D.resolution),
                     domain=other_domain,
                 ),
