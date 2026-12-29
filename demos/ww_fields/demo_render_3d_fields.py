@@ -70,10 +70,10 @@ CELL_RANGE = (
     slice(0, NUM_CELLS // 2),
 )
 PALETTE = color_palettes.SequentialPalette.from_name(
-    palette_name="cmr.arctic_r",
+    palette_name="cmr.sunburst_r",
     palette_bounds=bounds_types.IncreasingBounds(
-        lower=0.1,
-        upper=1.0,
+        lower=0.05,
+        upper=0.9,
     ),
     value_bounds=bounds_types.IncreasingBounds(
         lower=-1.0,
