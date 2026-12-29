@@ -64,7 +64,7 @@ class TestComputeModeNumberGrids(unittest.TestCase):
         self,
     ) -> None:
         with self.assertRaises((TypeError, ValueError)):
-            _compute_mode_numbers.compute_mode_number_grids([6, 7, 5])  # type: ignore[arg-type]
+            _compute_mode_numbers.compute_mode_number_grids([6, 7, 5])  # pyright: ignore[reportArgumentType]
 
 
 class TestComputeCenteredModeNumberGrids(unittest.TestCase):

@@ -107,6 +107,4 @@ reportUnknownVariableType = "none"  # cascade from third-party stubs; not action
 reportUnknownArgumentType = "none"  # cascade from third-party stubs; not actionable
 reportPrivateUsage = "none"  # tests legitimately access private members
 reportUninitializedInstanceVariable = "none"  # false positive for unittest classes (pyright misses variables set in setUp())
-enableTypeIgnoreComments = true  # honour "# type: ignore" comments (basedpyright defaults this to false)
-reportIgnoreCommentWithoutRule = "none"  # test files use bare "# type: ignore" for intentional wrong-type calls
 reportUnnecessaryTypeIgnoreComment = "none"  # suppress stale ignore comment warnings
