@@ -98,6 +98,10 @@ Run the validation tests:
 uv run vtests/run_all.py
 ```
 
+Each validation test compares a calculation with a known answer, and saves a figure next to its script, so that you can judge the result yourself.
+
+> **Note:** some of the figures need a LaTeX installation, and their tests fail without one.
+
 ---
 
 ## Project layout
