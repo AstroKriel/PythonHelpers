@@ -11,6 +11,7 @@ from typing import Any
 
 ## third-party
 import numpy
+from matplotlib.patches import Circle as mpl_Circle
 from numpy.typing import NDArray
 
 ## personal (remote)
@@ -95,10 +96,12 @@ def compute_length_on_grid(
 
 class TestCorrelationLength:
     """
-    Make random fields with a chosen correlation length, and measure it back.
+    Smooth random noise until it has a chosen correlation length, and measure that length back.
 
     The correlation length is the average wavelength of the field, so it spans about one bright and one dark patch. The
-    measured length should equal the chosen one, except where the grid cannot hold the waves: a box leaves out waves
+    figure shows the same noise before and after smoothing, with circles as wide as the chosen and the measured length.
+    The check repeats this for many lengths and fields, since the length of a single field scatters. The measured length
+    should equal the chosen one, except where the grid cannot hold the waves: a box leaves out waves
     longer than itself, and cells leave out waves shorter than two of them. The expected length accounts for both.
     """
 
@@ -111,8 +114,8 @@ class TestCorrelationLength:
         self.num_fields: int = 60
         ## in units of the side of the box
         self.correlation_lengths: list[float] = [0.01, 0.02, 0.05, 0.1, 0.2, 0.4, 0.8]
-        ## the length of the field that is drawn
-        self.example_length: float = 0.2
+        ## the lengths of the fields that are drawn, well away from the size of a cell and of the box
+        self.example_lengths: tuple[float, float] = (0.1, 0.3)
         ## pass criterion: the distance of each mean from the expected length, in errors of the mean
         self.max_num_sigmas: float = 4.0
 
@@ -135,18 +138,34 @@ class TestCorrelationLength:
         manage_log.log_note(f"largest miss = {largest_num_sigmas:.1f} errors of the mean")
         figure, panel_grid = manage_figure.create_figure(
             num_panel_rows=1,
-            num_panel_cols=2,
+            num_panel_cols=3,
             panel_aspect_ratio=1.0,
         )
-        self._plot_example_field(
+        original_sfield = self._generate_example_sfield(
+            domain=domain,
+            correlation_length=0.0,
+        )
+        self._plot_field(
             panel=panel_grid[0, 0],
-            domain=domain,
+            sfield_2d=original_sfield,
+            title="original field",
         )
-        self._plot_measured_lengths(
-            panel=panel_grid[0, 1],
-            domain=domain,
-            measured_lengths=measured_lengths,
-        )
+        for panel_index, example_length in enumerate(self.example_lengths, start=1):
+            panel = panel_grid[0, panel_index]
+            smoothed_sfield = self._generate_example_sfield(
+                domain=domain,
+                correlation_length=example_length,
+            )
+            self._plot_field(
+                panel=panel,
+                sfield_2d=smoothed_sfield,
+                title=rf"smoothed to $\ell = {example_length}$",
+            )
+            self._plot_length_circles(
+                panel=panel,
+                chosen_length=example_length,
+                measured_length=compute_spectra.compute_correlation_length(smoothed_sfield),
+            )
         ## save before asserting, so a fail stays inspectable
         figure_path = Path(__file__).parent / "correlation_length.png"
         manage_figure.save_and_close_figure(
@@ -220,102 +239,66 @@ class TestCorrelationLength:
             spreads=numpy.array(spreads),
         )
 
-    def _plot_example_field(
+    def _generate_example_sfield(
+        self,
+        *,
+        domain: domain_models.UniformGridDomain_2D,
+        correlation_length: float,
+    ) -> field_models.ScalarField_2D:
+        ## the same seed gives the same noise, so the fields differ only in how far they are smoothed
+        numpy.random.seed(self.seed)
+        return self._generate_random_sfield(
+            domain=domain,
+            correlation_length=correlation_length,
+        )
+
+    def _plot_field(
         self,
         *,
         panel: manage_figure.Panel,
-        domain: domain_models.UniformGridDomain_2D,
+        sfield_2d: field_models.ScalarField_2D,
+        title: str,
     ) -> None:
-        """One random field, with a bar as long as its chosen correlation length."""
-        random_sfield = self._generate_random_sfield(
-            domain=domain,
-            correlation_length=self.example_length,
-        )
         plot_fields.plot_2d_sfield(
-            random_sfield,
+            sfield_2d,
             panel=panel,
             palette_config=add_color.SequentialPaletteConfig(palette_name="cmr.arctic"),
             add_colorbar=False,
+            label_axes=False,
         )
-        annotate_panel.add_text(
-            panel=panel,
-            x_pos_fraction=0.5,
-            y_pos_fraction=0.95,
-            label=rf"bar: average wavelength, $\ell = {self.example_length}$",
-            y_alignment=box_positions.Positions.Side.Top,
-            box_alpha=0.8,
-        )
-        panel.plot(
-            [0.5 - 0.5 * self.example_length, 0.5 + 0.5 * self.example_length],
-            [0.5, 0.5],
-            color="gold",
-            lw=4.0,
-            solid_capstyle="butt",
-        )
+        panel.set_title(title)
+        panel.set_xticks([])
+        panel.set_yticks([])
 
-    def _plot_measured_lengths(
+    def _plot_length_circles(
         self,
         *,
         panel: manage_figure.Panel,
-        domain: domain_models.UniformGridDomain_2D,
-        measured_lengths: MeasuredLengths,
+        chosen_length: float,
+        measured_length: float,
     ) -> None:
-        """The bars show the spread between fields."""
-        axis_bounds = (0.007, 1.2)
-        length_labels = [str(_correlation_length) for _correlation_length in self.correlation_lengths]
-        panel.errorbar(
-            x=self.correlation_lengths,
-            y=measured_lengths.means,
-            yerr=measured_lengths.spreads,
-            fmt="o",
-            color="orangered",
-        )
-        curve_lengths = numpy.geomspace(
-            start=axis_bounds[0],
-            stop=axis_bounds[1],
-            num=80,
-        )
-        expected_curve = [
-            compute_length_on_grid(
-                correlation_length=float(_curve_length),
-                domain=domain,
-            ) for _curve_length in curve_lengths
-        ]
-        annotate_panel.overlay_curve(
-            panel=panel,
-            x_values=curve_lengths,
-            y_values=curve_lengths,
-            color="black",
-            linestyle=":",
-        )
-        annotate_panel.overlay_curve(
-            panel=panel,
-            x_values=curve_lengths,
-            y_values=expected_curve,
-            color="black",
-            linestyle="-",
-        )
-        panel.set_xscale("log")
-        panel.set_yscale("log")
-        panel.set_xlim(axis_bounds)
-        panel.set_ylim(axis_bounds)
-        panel.set_xticks(self.correlation_lengths, labels=length_labels)
-        panel.set_yticks(self.correlation_lengths, labels=length_labels)
-        panel.set_xticks([], minor=True)
-        panel.set_yticks([], minor=True)
-        panel.set_xlabel(r"chosen $\ell$")
-        panel.set_ylabel(r"measured $\ell$")
-        manage_figure.place_axis_labels(
-            panel=panel,
-            y_label_side=box_positions.Positions.Side.Right,
-        )
+        """Draw two circles with the same centre, as wide as the chosen and the measured correlation length."""
+        lengths = (chosen_length, measured_length)
+        linestyles = ("-", "--")
+        colors = ("gold", "orangered")
+        for length, linestyle, color in zip(lengths, linestyles, colors, strict=True):
+            circle = mpl_Circle(
+                xy=(0.5, 0.5),
+                radius=0.5 * length,
+                fill=False,
+                edgecolor=color,
+                linestyle=linestyle,
+                linewidth=2.0,
+            )
+            panel.add_patch(circle)
         annotate_panel.add_custom_legend(
             panel=panel,
-            artists=["o", "-", ":"],
-            labels=["measured", "expected on this grid", "measured = chosen"],
-            colors=["orangered", "black", "black"],
-            anchor_point_fraction=(0.0, 1.0),
-            anchor_at_corner=box_positions.Positions.Corner.TopLeft,
+            artists=list(linestyles),
+            labels=[f"chosen: {chosen_length:.3f}", f"measured: {measured_length:.3f}"],
+            colors=list(colors),
+            anchor_point_fraction=(0.5, 0.0),
+            anchor_at_corner=box_positions.Positions.Edge.Bottom,
+            frame_alpha=0.8,
         )
 
 
