@@ -10,15 +10,15 @@ With this toolkit you can:
 
 - Decompose a vector field into its compressive and solenoidal parts
 - Measure power spectra and correlation lengths
-- Take gradients on grids or scattered points
+- Take gradients on either grids or scattered points
 - Volume render a 3D field
 - Draw the lines of a vector field over its strength
 
-The lines of a random vector field over its strength (left), and a volume render of a random scalar field (right):
+A volume render of a random scalar field (left), and the lines of a random vector field over its strength (right):
 
 <p align="center">
-  <img src="gallery/2d-field-lic.png" width="49%" alt="The lines of a random 2D vector field, drawn as a texture over the strength of the field" />
   <img src="gallery/3d-field-domain=cube.png" width="49%" alt="A cube filled with a random scalar field, darker where the values are higher, with a colorbar on its left" />
+  <img src="gallery/2d-field-lic.png" width="49%" alt="The lines of a random 2D vector field, drawn as a texture over the strength of the field" />
 </p>
 
 ---
