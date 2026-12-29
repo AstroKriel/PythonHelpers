@@ -238,14 +238,14 @@ class TestCorrelationLength:
             panel=panel,
             x_pos_fraction=0.5,
             y_pos_fraction=0.95,
-            label=rf"$\ell = {correlation_length}$",
+            label=rf"bar: chosen $\ell = {correlation_length}$",
             y_alignment=box_positions.Positions.Side.Top,
             box_alpha=0.8,
         )
         panel.plot(
             [0.5 - 0.5 * correlation_length, 0.5 + 0.5 * correlation_length],
             [0.5, 0.5],
-            color="orangered",
+            color="gold",
             lw=4.0,
             solid_capstyle="butt",
         )
@@ -395,7 +395,7 @@ class TestCorrelationLength:
         annotate_panel.add_custom_legend(
             panel=ratio_panel,
             artists=["--"],
-            labels=["expected on this grid"],
+            labels=["expected for each box"],
             colors=["black"],
             anchor_point_fraction=(0.0, 0.0),
             anchor_at_corner=box_positions.Positions.Corner.BottomLeft,
