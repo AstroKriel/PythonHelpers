@@ -44,8 +44,8 @@ def plot_joint_pdf(
     *,
     panel: manage_figure.Panel,
     densities: numpy.ndarray[Any, numpy.dtype[Any]],
-    bin_centers_rows: numpy.ndarray[Any, numpy.dtype[Any]],
-    bin_centers_cols: numpy.ndarray[Any, numpy.dtype[Any]],
+    row_edges: numpy.ndarray[Any, numpy.dtype[Any]],
+    col_edges: numpy.ndarray[Any, numpy.dtype[Any]],
     x_samples: numpy.ndarray[Any, numpy.dtype[Any]],
     y_samples: numpy.ndarray[Any, numpy.dtype[Any]],
     plot_samples: bool,
@@ -53,10 +53,10 @@ def plot_joint_pdf(
     panel.imshow(
         densities,
         extent=(
-            bin_centers_cols.min(),
-            bin_centers_cols.max(),
-            bin_centers_rows.min(),
-            bin_centers_rows.max(),
+            col_edges.min(),
+            col_edges.max(),
+            row_edges.min(),
+            row_edges.max(),
         ),
         origin="lower",
         aspect="auto",
@@ -72,8 +72,8 @@ def plot_joint_pdf(
         )
     panel.set_xlabel(r"$x$")
     panel.set_ylabel(r"$y$")
-    panel.set_xlim((numpy.min(bin_centers_cols), numpy.max(bin_centers_cols)))
-    panel.set_ylim((numpy.min(bin_centers_rows), numpy.max(bin_centers_rows)))
+    panel.set_xlim((numpy.min(col_edges), numpy.max(col_edges)))
+    panel.set_ylim((numpy.min(row_edges), numpy.max(row_edges)))
 
 
 ##
@@ -117,13 +117,13 @@ class TestEstimatedJointPDF:
             smoothing_length=self.smoothing_length,
         )
         densities = joint_pdf.densities
-        bin_centers_rows = joint_pdf.row_centers
-        bin_centers_cols = joint_pdf.col_centers
+        row_edges = joint_pdf.row_edges
+        col_edges = joint_pdf.col_edges
         plot_joint_pdf(
             panel=panel,
             densities=densities,
-            bin_centers_rows=bin_centers_rows,
-            bin_centers_cols=bin_centers_cols,
+            row_edges=row_edges,
+            col_edges=col_edges,
             x_samples=x_samples,
             y_samples=y_samples,
             plot_samples=self.plot_samples,
