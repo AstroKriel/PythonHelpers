@@ -254,9 +254,10 @@ def compute_correlation_length_farray(
     Compute the correlation length (integral scale) of a field array of any rank: the average wavelength of its
     fluctuations, weighted by their power, `sum(P / |k|) / sum(P)`.
 
-    The result has the units of `domain_lengths`. `|k|` is in cycles per length, so a single wave has its own
-    wavelength as its correlation length, and no factor of 2 pi appears. Every mode counts except the mean, and the axes
-    can differ in resolution and in length. The field is treated as periodic: where it is not, the jump across the
+    The result has the units of `domain_lengths`. `|k|` is in cycles per length, so a single wave has its own wavelength
+    as its correlation length, and no factor of 2 pi appears. This is usually longer than the separation over which the
+    autocorrelation falls, which is also often called a correlation length. Every mode counts except the mean, and the
+    axes can differ in resolution and in length. The field is treated as periodic: where it is not, the jump across the
     boundary counts as a fluctuation, which makes the result less accurate.
     """
     validate_arrays.ensure_finite_array(

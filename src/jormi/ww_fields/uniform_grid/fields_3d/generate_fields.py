@@ -25,9 +25,12 @@ def generate_gaussian_random_3d_sfield(
     sim_time: float | None = None,
 ) -> field_models.ScalarField_3D:
     """
-    Generate a 3D Gaussian random scalar field by filtering white noise with exp(-(f L)^2 / 2),
-    where f is in cycles per cell and L is `filter_length` in cells; the correlation length is
-    ell = L / (2 pi) cells, as in `generate_farrays.generate_gaussian_random_3d_sarray`.
+    Generate a 3D Gaussian random scalar field by filtering white noise with `exp(-(f L)^2 / 2)`, where `f` is in cycles
+    per cell and `L` is `filter_length` in cells.
+
+    The filter length is not the correlation length that `compute_correlation_length` returns, which is the average
+    wavelength: about `sqrt(pi) L` cells for a 2D slice of this field. See
+    `generate_farrays.generate_gaussian_random_3d_sarray` for how the autocorrelation falls.
     """
     domain_models.ensure_3d_uniform_grid_domain(
         uniform_grid_domain_3d=uniform_grid_domain_3d,

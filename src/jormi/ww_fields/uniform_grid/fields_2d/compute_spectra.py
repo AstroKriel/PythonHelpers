@@ -70,7 +70,8 @@ def compute_correlation_length(
 ) -> float:
     """
     Compute the correlation length (integral scale) of a 2D field of any rank, in the units of its domain: the average
-    wavelength of its fluctuations, weighted by their power.
+    wavelength of its fluctuations, weighted by their power. This is usually longer than the separation over
+    which the autocorrelation falls, which is also often called a correlation length.
 
     The field is treated as periodic: where it is not, the jump across the boundary counts as a fluctuation, which makes
     the result less accurate.

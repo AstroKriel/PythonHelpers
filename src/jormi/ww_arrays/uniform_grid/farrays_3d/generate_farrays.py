@@ -50,9 +50,12 @@ def generate_gaussian_random_3d_sarray(
     filter_length: float,
 ) -> NDArray[Any]:
     """
-    Generate a 3D Gaussian random scalar array by filtering white noise with exp(-(f L)^2 / 2),
-    where f is in cycles per cell and L is `filter_length` in cells. The autocorrelation goes as
-    exp(-pi^2 r^2 / L^2), which is exp(-r^2 / (4 ell^2)) with correlation length ell = L / (2 pi).
+    Generate a 3D Gaussian random scalar array by filtering white noise with `exp(-(f L)^2 / 2)`, where `f` is in cycles
+    per cell and `L` is `filter_length` in cells.
+
+    The autocorrelation goes as `exp(-(pi r / L)^2)`, so it falls to `1/e` at a separation of `r = L / pi` cells. That
+    is not what `compute_correlation_length` measures: it returns the average wavelength, which for a 2D slice of this
+    array is about `sqrt(pi) L` cells, over 5 times longer.
     """
     _ensure_positive_3d_resolution(resolution)
     validate_types.ensure_finite_scalar(
