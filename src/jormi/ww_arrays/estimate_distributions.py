@@ -18,6 +18,7 @@ from numpy.typing import NDArray
 
 ## personal
 from heimdall import (
+    layer_errors,
     tolerance_types,
     validate_arrays,
     validate_types,
@@ -114,8 +115,13 @@ def _create_bins_spanning_full_value_range(
             return bin_types.Bins(bin_edges=bin_edges)
         except ValueError as error:
             raise ValueError(
-                f"`values` span {value_spread:.3e}, too narrow to split into {num_bins} bins; set `value_tolerance` to"
-                " treat them as one value, or pass `bins`.",
+                layer_errors.add_context(
+                    context=(
+                        f"`values` span {value_spread:.3e}, too narrow to split into {num_bins} bins; set"
+                        " `value_tolerance` to treat them as one value, or pass `bins`."
+                    ),
+                    caused_by=error,
+                ),
             ) from error
 
 

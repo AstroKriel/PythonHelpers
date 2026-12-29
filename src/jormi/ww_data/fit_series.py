@@ -17,6 +17,7 @@ from scipy.optimize import curve_fit as scipy_curve_fit
 ## personal (remote)
 from heimdall import (
     bounds_types,
+    layer_errors,
     validate_arrays,
     validate_types,
 )
@@ -425,16 +426,29 @@ def _ensure_model_is_defined_at_guesses(
 ) -> None:
     y_guess_values = model.model_fn(x_values, *guess_vector)
     try:
-        validate_arrays.ensure_array(y_guess_values)
+        validate_arrays.ensure_array(
+            array=y_guess_values,
+            param_name="model_fn(x_values)",
+        )
         validate_arrays.ensure_same_shape(
             array_a=y_guess_values,
             array_b=x_values,
+            param_name_a="model_fn(x_values)",
+            param_name_b="x_values",
         )
-        validate_arrays.ensure_finite_array(y_guess_values)
+        validate_arrays.ensure_finite_array(
+            array=y_guess_values,
+            param_name="model_fn(x_values)",
+        )
     except (TypeError, ValueError) as error:
         raise ValueError(
-            f"cannot fit the `{model.model_name}` model from `param_guesses`: {error} "
-            "The model must return one finite value for each x-value; check `model_fn` and the guesses.",
+            layer_errors.add_context(
+                context=(
+                    f"cannot fit the `{model.model_name}` model from `param_guesses`; the model must return one finite "
+                    "value for each x-value. Check `model_fn` and the guesses."
+                ),
+                caused_by=error,
+            ),
         ) from error
 
 
@@ -503,7 +517,13 @@ def fit_model(
         )
     except RuntimeError as error:
         raise RuntimeError(
-            f"fit of the `{model.model_name}` model failed to converge; try `param_guesses` closer to the expected values.",
+            layer_errors.add_context(
+                context=(
+                    f"fit of the `{model.model_name}` model failed to converge; try `param_guesses` closer to the "
+                    "expected values."
+                ),
+                caused_by=error,
+            ),
         ) from error
     variance_vector = numpy.diag(covariance_matrix)
     variances_are_finite = bool(numpy.all(numpy.isfinite(variance_vector)))
