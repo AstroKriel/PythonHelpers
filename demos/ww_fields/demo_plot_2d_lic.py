@@ -1,6 +1,6 @@
 ## { SCRIPT
 """
-Draw the lines of a random 2D magnetic field over its strength with a line integral convolution (LIC), for three lengths.
+Draw the lines of a random 2D vector field over its magnitude with a line integral convolution (LIC), for three lengths.
 
 Run it with `uv run demos/ww_fields/demo_plot_2d_lic.py`; the picture is saved next to it. To make the one in `gallery/`, which shows only the longest strokes, set `SAVE_TO_GALLERY` first. Each panel uses another `stroke_multiple`: the length of the strokes, as a multiple of the correlation length of the field.
 """
@@ -60,8 +60,8 @@ PALETTE_CONFIG = add_color.SequentialPaletteConfig(
 ##
 
 
-def generate_magnetic_field() -> field_models.VectorField_2D:
-    """Generate a divergence-free field in the plane, from a slice of a random potential."""
+def generate_vfield() -> field_models.VectorField_2D:
+    """Generate a divergence-free field in the plane, from a slice of a random potential; its root mean square is 1."""
     unit_bounds = bounds_types.StrictlyIncreasingBounds(
         lower=0.0,
         upper=1.0,
@@ -88,25 +88,25 @@ def generate_magnetic_field() -> field_models.VectorField_2D:
     x0_gradient = numpy.roll(potential_sarray_2d, -1, axis=0) - numpy.roll(potential_sarray_2d, 1, axis=0)
     x1_gradient = numpy.roll(potential_sarray_2d, -1, axis=1) - numpy.roll(potential_sarray_2d, 1, axis=1)
     varray_2d = numpy.stack([x1_gradient, -x0_gradient])
-    squared_strength = numpy.sum(varray_2d**2, axis=0)
-    rms_strength = numpy.sqrt(numpy.mean(squared_strength))
+    squared_magnitude = numpy.sum(varray_2d**2, axis=0)
+    rms_magnitude = numpy.sqrt(numpy.mean(squared_magnitude))
     return field_models.VectorField_2D.from_2d_varray(
-        varray_2d=varray_2d / rms_strength,
+        varray_2d=varray_2d / rms_magnitude,
         uniform_grid_domain_2d=domain,
-        field_name="magnetic",
-        latex_label=r"\vec{b}",
+        field_name="f",
+        latex_label=r"\vec{f}",
     )
 
 
-def compute_strength(
+def compute_magnitude(
     vfield_2d: field_models.VectorField_2D,
 ) -> field_models.ScalarField_2D:
     varray_2d = field_models.extract_2d_varray(vfield_2d)
     return field_models.ScalarField_2D.from_2d_sarray(
         sarray_2d=numpy.linalg.norm(varray_2d, axis=0),
         uniform_grid_domain_2d=vfield_2d.domain,
-        field_name="magnetic_strength",
-        latex_label=r"|\vec{b}| / b_\mathrm{rms}",
+        field_name="f_magnitude",
+        latex_label=r"|\vec{f}|",
     )
 
 
@@ -116,9 +116,9 @@ def compute_strength(
 
 
 def main() -> None:
-    magnetic_vfield = generate_magnetic_field()
-    strength_sfield = compute_strength(magnetic_vfield)
-    correlation_length = compute_spectra.compute_correlation_length(magnetic_vfield)
+    vfield_2d = generate_vfield()
+    magnitude_sfield = compute_magnitude(vfield_2d)
+    correlation_length = compute_spectra.compute_correlation_length(vfield_2d)
     manage_log.log_note(f"correlation length: {correlation_length:.3f} of the domain")
     num_panels = len(STROKE_MULTIPLES)
     figure, panel_grid = manage_figure.create_figure_grid(
@@ -131,9 +131,9 @@ def main() -> None:
     for panel_index, multiple in enumerate(STROKE_MULTIPLES):
         panel = panel_grid[0, panel_index]
         is_last_panel = panel_index == num_panels - 1
-        lic_sfield = compute_lic.compute_lic_sfield(magnetic_vfield, stroke_multiple=multiple)
+        lic_sfield = compute_lic.compute_lic_sfield(vfield_2d, stroke_multiple=multiple)
         plot_fields.plot_2d_sfield(
-            strength_sfield,
+            magnitude_sfield,
             panel=panel,
             palette_config=PALETTE_CONFIG,
             texture_sfield_2d=lic_sfield,
