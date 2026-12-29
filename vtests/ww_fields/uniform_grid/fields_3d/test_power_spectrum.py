@@ -125,7 +125,7 @@ def compute_powerlaw_spectrum(
 
 class TestPowerSpectrum:
     """
-    Measure the power spectra of two kinds of field whose spectra are known.
+    Measure the power spectra of two kinds of field whose spectra are known, one kind in each column of the figure.
 
     A sum of plane waves has all of its power in the shells of those waves, so its spectrum must match to round-off.
     A random field with a power-law spectrum only follows its law on average, so its spectrum must scatter around the law
@@ -145,6 +145,8 @@ class TestPowerSpectrum:
             PlaneWave(mode_numbers=(6, -6, 5), amplitude=0.25),
             PlaneWave(mode_numbers=(12, 9, -12), amplitude=0.125),
         ]
+        ## a colour that no power law uses, because the two columns show different fields
+        self.wave_color: str = "mediumorchid"
         self.power_laws: list[PowerLaw] = [
             PowerLaw(exponent=-1.0, label=r"$k^{-1}$", color="royalblue"),
             PowerLaw(exponent=-5.0 / 3.0, label=r"$k^{-5/3}$", color="forestgreen"),
@@ -190,6 +192,8 @@ class TestPowerSpectrum:
             spectrum_panel=panel_grid[0, 1],
             ratio_panel=panel_grid[1, 1],
         )
+        panel_grid[0, 0].set_title("Four plane waves")
+        panel_grid[0, 1].set_title("Random fields")
         ## save before asserting, so a fail stays inspectable
         figure_path = Path(__file__).parent / "power_spectrum.png"
         manage_figure.save_and_close_figure(
@@ -291,7 +295,7 @@ class TestPowerSpectrum:
             panel=panel,
             x_pos_fraction=0.5,
             y_pos_fraction=0.95,
-            label=f"sum of {len(self.plane_waves)} plane waves",
+            label=r"slice of the field $f$",
             y_alignment=box_positions.Positions.Side.Top,
             box_alpha=0.8,
         )
@@ -319,20 +323,20 @@ class TestPowerSpectrum:
             measured_power[holds_wave],
             marker="o",
             ls="",
-            color="orangered",
+            color=self.wave_color,
         )
         annotate_panel.add_text(
             panel=panel,
             x_pos_fraction=0.95,
             y_pos_fraction=0.75,
-            label=rf"elsewhere: $\sim {empty_power_label.content}$",
+            label=rf"all other $k$: $\sim {empty_power_label.content}$",
             x_alignment=box_positions.Positions.Side.Right,
         )
         annotate_panel.add_custom_legend(
             panel=panel,
             artists=["-", "o"],
-            labels=["exact", "measured"],
-            colors=["black", "orangered"],
+            labels=[r"exact spectrum of $f$", "measured"],
+            colors=["black", self.wave_color],
         )
         panel.set_xscale("log")
         panel.set_yscale("log")
