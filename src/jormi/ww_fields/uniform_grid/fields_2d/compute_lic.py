@@ -65,11 +65,12 @@ def _as_cell_units(
 def _compute_streamlength(
     vfield_2d: field_models.VectorField_2D,
     *,
-    length_multiple: float,
+    stroke_multiple: float,
 ) -> int:
     """
-    Return `length_multiple` correlation lengths as a number of cells, but never more than the shortest side
-    of the domain, which is also used for a uniform field: its lines are straight, so any length follows them.
+    Return the stroke length in cells, which `vegtamr` calls `streamlength`: `stroke_multiple` correlation lengths, but
+    never more than the shortest side of the domain. A uniform field also uses that side: its lines are straight, so any
+    length follows them.
     """
     max_streamlength = min(vfield_2d.domain.resolution)
     varray_2d = field_models.extract_2d_varray(vfield_2d)
@@ -77,14 +78,14 @@ def _compute_streamlength(
     if is_uniform:
         return max_streamlength
     correlation_length = compute_spectra.compute_correlation_length(vfield_2d)
+    stroke_length = stroke_multiple * correlation_length
     typical_cell_width = numpy.sqrt(vfield_2d.domain.cell_area)
-    num_cells_per_correlation_length = correlation_length / typical_cell_width
-    streamlength = round(length_multiple * num_cells_per_correlation_length)
+    streamlength = round(stroke_length / typical_cell_width)
     if streamlength < _MIN_STREAMLENGTH:
         raise ValueError(
-            f"`<length_multiple>` = {length_multiple} gives lines of {streamlength} cells, and"
-            f" they need at least {_MIN_STREAMLENGTH} to show a direction: the correlation length of `<vfield_2d>` is"
-            f" {num_cells_per_correlation_length:.1f} cells. Use a larger multiple.",
+            f"`<stroke_multiple>` = {stroke_multiple} gives strokes of {streamlength} cells, and they need at least"
+            f" {_MIN_STREAMLENGTH} to show a direction: the correlation length of `<vfield_2d>` is"
+            f" {correlation_length / typical_cell_width:.1f} cells. Use a larger multiple.",
         )
     return min(streamlength, max_streamlength)
 
@@ -97,7 +98,7 @@ def _compute_streamlength(
 def compute_lic_sfield(
     vfield_2d: field_models.VectorField_2D,
     *,
-    length_multiple: float = 1.0,
+    stroke_multiple: float = 1.0,
 ) -> field_models.ScalarField_2D:
     """
     Compute the line integral convolution (LIC) of a 2D vector field: a texture smeared along its field lines.
@@ -107,13 +108,14 @@ def compute_lic_sfield(
 
     Parameters
     ---
-    - `length_multiple`:
-        Positive; how far the texture is smeared, as a multiple of the correlation length of the
-        field. Larger values draw longer and broader streaks, up to the shortest side of the domain.
+    - `stroke_multiple`:
+        Positive; the length of the strokes that the texture is smeared into, as a multiple of the
+        correlation length of the field. That stroke length is what `vegtamr` calls `streamlength`,
+        and is never more than the shortest side of the domain. Larger values draw longer and broader strokes.
     """
     validate_types.ensure_finite_scalar(
-        param=length_multiple,
-        param_name="<length_multiple>",
+        param=stroke_multiple,
+        param_name="<stroke_multiple>",
         require_positive=True,
         allow_zero=False,
     )
@@ -124,7 +126,7 @@ def compute_lic_sfield(
     _ensure_field_has_lines(varray_2d)
     streamlength = _compute_streamlength(
         vfield_2d,
-        length_multiple=length_multiple,
+        stroke_multiple=stroke_multiple,
     )
     varray_2d_in_cells = _as_cell_units(
         varray_2d,

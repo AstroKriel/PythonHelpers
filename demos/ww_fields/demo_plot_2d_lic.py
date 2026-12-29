@@ -2,7 +2,7 @@
 """
 Draw the lines of a random 2D magnetic field over its strength with a line integral convolution (LIC), for three lengths.
 
-Run it with `uv run demos/ww_fields/demo_plot_2d_lic.py`; the picture is saved next to it. Each panel smears the texture over a different multiple of the correlation length of the field, which is the only setting that `compute_lic_sfield` has.
+Run it with `uv run demos/ww_fields/demo_plot_2d_lic.py`; the picture is saved next to it. Each panel uses another `stroke_multiple`: the length of the strokes, as a multiple of the correlation length of the field.
 """
 
 ##
@@ -39,7 +39,7 @@ SEED = 3
 NUM_CELLS = 256
 ## the largest structures fit into the domain this many times
 MIN_MODE_NUMBER = 2.0
-LENGTH_MULTIPLES = (0.1, 0.5, 1.0)
+STROKE_MULTIPLES = (0.1, 0.5, 1.0)
 PALETTE_CONFIG = add_color.SequentialPaletteConfig(
     palette_name="cmr.arctic",
     palette_bounds=bounds_types.IncreasingBounds(
@@ -109,14 +109,14 @@ def main() -> None:
     strength_sfield = compute_strength(magnetic_vfield)
     correlation_length = compute_spectra.compute_correlation_length(magnetic_vfield)
     manage_log.log_note(f"correlation length: {correlation_length:.3f} of the domain")
-    num_panels = len(LENGTH_MULTIPLES)
+    num_panels = len(STROKE_MULTIPLES)
     figure, panel_grid = manage_figure.create_figure(
         num_panel_rows=1,
         num_panel_cols=num_panels,
         panel_aspect_ratio=1.0,
         share_y_axis=True,
     )
-    for panel_index, multiple in enumerate(LENGTH_MULTIPLES):
+    for panel_index, multiple in enumerate(STROKE_MULTIPLES):
         panel = panel_grid[0, panel_index]
         is_last_panel = panel_index == num_panels - 1
         plot_fields.plot_2d_sfield(
@@ -125,7 +125,7 @@ def main() -> None:
             palette_config=PALETTE_CONFIG,
             shading_sfield_2d=compute_lic.compute_lic_sfield(
                 magnetic_vfield,
-                length_multiple=multiple,
+                stroke_multiple=multiple,
             ),
             add_colorbar=is_last_panel,
         )

@@ -74,7 +74,7 @@ This saves pictures of a field over a cube and over a long box, drawn with [`hli
 uv run demos/ww_fields/demo_plot_2d_lic.py
 ```
 
-This draws the lines of a random magnetic field over its strength, with a line integral convolution (LIC) from [`vegtamr`](https://github.com/AstroKriel/LineIntegralConvolutions). For a field of your own, pass the output of `compute_lic.compute_lic_sfield` to `plot_fields.plot_2d_sfield` as `shading_sfield_2d`. Its one setting, `length_multiple`, is how far the texture is smeared along the lines, in correlation lengths of the field. For any other setting, call `vegtamr` directly.
+This draws the lines of a random magnetic field over its strength, with a line integral convolution (LIC) from [`vegtamr`](https://github.com/AstroKriel/LineIntegralConvolutions). For a field of your own, pass the output of `compute_lic.compute_lic_sfield` to `plot_fields.plot_2d_sfield` as `shading_sfield_2d`. Its one setting, `stroke_multiple`, sets the length of the strokes along the lines, as a multiple of the correlation length of the field. For any other setting, call `vegtamr` directly.
 
 ### Running every demo
 
