@@ -98,24 +98,7 @@ Run the validation tests:
 uv run vtests/run_all.py
 ```
 
-Each validation test compares a calculation with an answer that is known, and saves a figure of the comparison next to its script, so that you can judge the result yourself. To see one figure, run its script by itself, e.g. `uv run vtests/ww_fields/uniform_grid/fields_3d/test_powerlaw_spectrum.py`.
-
-| Script in `vtests/` | What its figure shows |
-|---|---|
-| `ww_arrays/test_estimated_1d_pdfs.py` | PDFs of samples from five known distributions, for 5 to 100 bins |
-| `ww_arrays/test_estimated_joint_pdf.py` | the joint PDF of samples from a tilted 2D Gaussian |
-| `ww_arrays/uniform_grid/farrays_3d/test_finite_difference_convergence.py` | derivatives of second, fourth, and sixth order against the exact one, and how fast their errors fall with resolution |
-| `ww_data/test_linear_fit.py` | lines fitted to noisy data against the true line |
-| `ww_data/test_series_interpolation.py` | splines through a few samples of a known function against that function |
-| `ww_fields/uniform_grid/fields_2d/test_correlation_length.py` | one noise field smoothed with two correlation lengths, with circles as wide as the true and the measured length |
-| `ww_fields/uniform_grid/fields_3d/test_plane_wave_spectrum.py` | the power spectrum of a sum of plane waves against the exact one |
-| `ww_fields/uniform_grid/fields_3d/test_powerlaw_spectrum.py` | the power spectra of random fields against the expected scaling of each |
-| `ww_fields/uniform_grid/fields_3d/test_helmholtz_decomposition.py` | vector fields split into their divergence, solenoidal, and bulk parts, where each part is known |
-| `ww_fields/point_cloud/fields_3d/test_gradient_wls_convergence.py` | gradients on scattered points against the exact gradient, and how fast their error falls with resolution |
-| `ww_fields/point_cloud/fields_3d/test_gradient_wls_error_estimate.py` | the estimated error of those gradients against the true error, and which points are flagged near a jump |
-| `ww_fields/point_cloud/fields_3d/test_gradient_wls_uneven_cloud.py` | the error of those gradients where the points crowd towards a centre, against evenly spread points |
-| `ww_fields/point_cloud/fields_3d/test_gradient_wls_wave_resolution.py` | the error of those gradients against the number of points per wavelength |
-| `ww_fields/point_cloud/fields_3d/test_resample_nearest_cell_convergence.py` | scattered points resampled onto a grid against the exact field, and how fast the error falls with resolution |
+Each validation test compares a calculation with a known answer, and saves a figure next to its script, so that you can judge the result yourself.
 
 > **Note:** some of the figures need a LaTeX installation, and their tests fail without one.
 
