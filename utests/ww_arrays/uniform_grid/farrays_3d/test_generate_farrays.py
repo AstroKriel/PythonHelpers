@@ -104,11 +104,10 @@ class TestGenerateGaussianRandom3DSarray(unittest.TestCase):
                 filter_length=-1.0,
             )
 
-    def test_autocorrelation_follows_correlation_length(
+    def test_autocorrelation_follows_filter_length(
         self,
     ) -> None:
         filter_length = 10.0
-        correlation_length = filter_length / (2.0 * numpy.pi)
         lag = 3
         numpy.random.seed(0)
         sarray_3d = generate_farrays.generate_gaussian_random_3d_sarray(
@@ -126,7 +125,7 @@ class TestGenerateGaussianRandom3DSarray(unittest.TestCase):
                 autocorrelation_sarray_3d[0, 0, lag],
             ]
         ) / autocorrelation_sarray_3d[0, 0, 0]
-        expected_autocorrelation = numpy.exp(-lag**2 / (4.0 * correlation_length**2))
+        expected_autocorrelation = numpy.exp(-(numpy.pi * lag / filter_length)**2)
         self.assertAlmostEqual(
             float(measured_autocorrelation),
             float(expected_autocorrelation),
