@@ -11,20 +11,23 @@ import unittest
 import numpy
 
 ## personal
-from heimdall import bounds_types, tolerance_types
+from heimdall import tolerance_types
 
 ## local
-from jormi.ww_arrays import estimate_distributions, guard_nonfinite_values
+from jormi.ww_arrays import (
+    bin_types,
+    estimate_distributions,
+    guard_nonfinite_values,
+)
 
-## simple normalised 1D PDF: 3 bins at [0, 1, 2] with uniform density 1/3
-## edges at [-0.5, 0.5, 1.5, 2.5] -> widths all 1 -> probability inside the bounds = 1
-_PDF_BIN_CENTERS = numpy.array([0.0, 1.0, 2.0])
+## simple normalised 1D PDF: 3 bins with uniform density 1/3; widths all 1 -> probability inside the bounds = 1
+_PDF_BINS = bin_types.Bins(bin_edges=numpy.array([-0.5, 0.5, 1.5, 2.5]))
 _PDF_DENSITIES = numpy.full(3, 1.0 / 3.0)
 
 ## simple normalised joint PDF: 2x2 uniform density 0.25
 ## all bin widths 1 -> all bin areas 1 -> probability inside the bounds = 0.25 * 4 = 1
-_JOINT_PDF_ROW_CENTERS = numpy.array([0.0, 1.0])
-_JOINT_PDF_COL_CENTERS = numpy.array([0.0, 1.0])
+_JOINT_PDF_ROW_BINS = bin_types.Bins(bin_edges=numpy.array([-0.5, 0.5, 1.5]))
+_JOINT_PDF_COL_BINS = bin_types.Bins(bin_edges=numpy.array([-0.5, 0.5, 1.5]))
 _JOINT_PDF_DENSITIES = numpy.full((2, 2), 0.25)
 
 ## edges at [-0.5, 0.5, 1.5] on both axes; pairs as (col value, row value):
@@ -46,7 +49,7 @@ class TestEstimatedPDF_Construction(unittest.TestCase):
         self,
     ) -> None:
         pdf = estimate_distributions.EstimatedPDF(
-            bin_centers=_PDF_BIN_CENTERS,
+            bins=_PDF_BINS,
             densities=_PDF_DENSITIES,
         )
         self.assertIsInstance(
@@ -54,30 +57,12 @@ class TestEstimatedPDF_Construction(unittest.TestCase):
             estimate_distributions.EstimatedPDF,
         )
 
-    def test_rejects_non_1d_bin_centers(
-        self,
-    ) -> None:
-        with self.assertRaises((TypeError, ValueError)):
-            estimate_distributions.EstimatedPDF(
-                bin_centers=numpy.ones((2, 3)),
-                densities=_PDF_DENSITIES,
-            )
-
-    def test_rejects_non_finite_bin_centers(
-        self,
-    ) -> None:
-        with self.assertRaises((TypeError, ValueError)):
-            estimate_distributions.EstimatedPDF(
-                bin_centers=numpy.array([0.0, numpy.nan, 2.0]),
-                densities=_PDF_DENSITIES,
-            )
-
     def test_rejects_mismatched_shapes(
         self,
     ) -> None:
         with self.assertRaises((TypeError, ValueError)):
             estimate_distributions.EstimatedPDF(
-                bin_centers=numpy.array([0.0, 1.0]),
+                bins=_JOINT_PDF_ROW_BINS,
                 densities=_PDF_DENSITIES,
             )
 
@@ -86,7 +71,7 @@ class TestEstimatedPDF_Construction(unittest.TestCase):
     ) -> None:
         with self.assertRaises(ValueError):
             estimate_distributions.EstimatedPDF(
-                bin_centers=_PDF_BIN_CENTERS,
+                bins=_PDF_BINS,
                 densities=numpy.array([1.0, 1.0, 1.0]),
             )
 
@@ -95,39 +80,8 @@ class TestEstimatedPDF_Construction(unittest.TestCase):
     ) -> None:
         with self.assertRaises(ValueError):
             estimate_distributions.EstimatedPDF(
-                bin_centers=_PDF_BIN_CENTERS,
+                bins=_PDF_BINS,
                 densities=numpy.array([0.5, -0.5, 1.0]),
-            )
-
-    def test_rejects_repeated_bin_centers(
-        self,
-    ) -> None:
-        with self.assertRaises(ValueError):
-            estimate_distributions.EstimatedPDF(
-                bin_centers=numpy.array([0.0, 1.0, 1.0]),
-                densities=_PDF_DENSITIES,
-            )
-
-    def test_rejects_bin_centers_out_of_order_with_increasing_edges(
-        self,
-    ) -> None:
-        ## edges [-5, 5, 7.5, 12.5, 27.5] increase although the centers do not
-        with self.assertRaises(ValueError):
-            estimate_distributions.EstimatedPDF(
-                bin_centers=numpy.array([0.0, 10.0, 5.0, 20.0]),
-                densities=numpy.full(4, 0.25),
-            )
-
-    def test_rejects_bin_centers_too_close_for_distinct_edges(
-        self,
-    ) -> None:
-        first_center = 1.0
-        second_center = numpy.nextafter(first_center, 2.0)
-        third_center = numpy.nextafter(second_center, 2.0)
-        with self.assertRaises(ValueError):
-            estimate_distributions.EstimatedPDF(
-                bin_centers=numpy.array([first_center, second_center, third_center]),
-                densities=_PDF_DENSITIES,
             )
 
 
@@ -137,38 +91,8 @@ class TestEstimatedPDF_Properties(unittest.TestCase):
         self,
     ) -> estimate_distributions.EstimatedPDF:
         return estimate_distributions.EstimatedPDF(
-            bin_centers=_PDF_BIN_CENTERS,
+            bins=_PDF_BINS,
             densities=_PDF_DENSITIES,
-        )
-
-    def test_bin_edges_length(
-        self,
-    ) -> None:
-        pdf = self._make_pdf()
-        self.assertEqual(
-            len(pdf.bin_edges),
-            len(_PDF_BIN_CENTERS) + 1,
-        )
-
-    def test_bounds_are_the_outermost_bin_edges(
-        self,
-    ) -> None:
-        pdf = self._make_pdf()
-        self.assertEqual(
-            pdf.bounds,
-            bounds_types.StrictlyIncreasingBounds(
-                lower=-0.5,
-                upper=2.5,
-            ),
-        )
-
-    def test_num_bins_matches_centers(
-        self,
-    ) -> None:
-        pdf = self._make_pdf()
-        self.assertEqual(
-            pdf.num_bins,
-            len(_PDF_BIN_CENTERS),
         )
 
     def test_log10_densities_matches_safe_log10_of_densities(
@@ -184,7 +108,7 @@ class TestEstimatedPDF_Properties(unittest.TestCase):
         self,
     ) -> None:
         pdf = estimate_distributions.EstimatedPDF(
-            bin_centers=_PDF_BIN_CENTERS,
+            bins=_PDF_BINS,
             densities=numpy.array([0.5, 0.5, 0.0]),
         )
         self.assertTrue(numpy.isnan(pdf.log10_densities[2]))
@@ -211,17 +135,17 @@ class TestEstimatePDF_Inputs(unittest.TestCase):
                 num_bins=3,
             )
 
-    def test_rejects_both_bin_centers_and_num_bins(
+    def test_rejects_both_bins_and_num_bins(
         self,
     ) -> None:
         with self.assertRaises(ValueError):
             estimate_distributions.estimate_pdf(
                 values=numpy.array([0.0, 1.0, 2.0]),
-                bin_centers=_PDF_BIN_CENTERS,
+                bins=_PDF_BINS,
                 num_bins=3,
             )
 
-    def test_rejects_neither_bin_centers_nor_num_bins(
+    def test_rejects_neither_bins_nor_num_bins(
         self,
     ) -> None:
         with self.assertRaises(ValueError):
@@ -229,17 +153,52 @@ class TestEstimatePDF_Inputs(unittest.TestCase):
                 values=numpy.array([0.0, 1.0, 2.0]),
             )
 
-    def test_equal_values_with_bin_centers_fill_one_bin(
+    def test_equal_values_with_given_bins_fill_one_bin(
         self,
     ) -> None:
         pdf = estimate_distributions.estimate_pdf(
             values=numpy.full(4, 1.0),
-            bin_centers=_PDF_BIN_CENTERS,
+            bins=_PDF_BINS,
         )
         numpy.testing.assert_allclose(
             pdf.densities,
             numpy.array([0.0, 1.0, 0.0]),
         )
+
+
+class TestEstimatePDF_UnevenBins(unittest.TestCase):
+
+    def test_densities_divide_by_each_bin_width(
+        self,
+    ) -> None:
+        ## one value in the bin of width 1, three in the bin of width 9
+        pdf = estimate_distributions.estimate_pdf(
+            values=numpy.array([1.5, 3.0, 5.0, 11.0]),
+            bins=bin_types.Bins(bin_edges=numpy.array([1.0, 2.0, 11.0])),
+        )
+        numpy.testing.assert_allclose(pdf.densities, [1.0 / 4.0, 3.0 / 36.0])
+        self.assertEqual(pdf.get_probability_outside_bounds(), 0.0)
+
+    def test_joint_densities_divide_by_each_bin_area(
+        self,
+    ) -> None:
+        ## one pair in the bin of area 1 * 2, one in the bin of area 9 * 2
+        joint_pdf = estimate_distributions.estimate_joint_pdf(
+            row_values=numpy.array([1.5, 5.0]),
+            col_values=numpy.array([1.0, 1.0]),
+            row_bins=bin_types.Bins(bin_edges=numpy.array([1.0, 2.0, 11.0])),
+            col_bins=bin_types.Bins(bin_edges=numpy.array([0.0, 2.0])),
+        )
+        numpy.testing.assert_allclose(joint_pdf.densities, [[1.0 / 4.0], [1.0 / 36.0]])
+
+    def test_rejects_bins_given_as_an_array(
+        self,
+    ) -> None:
+        with self.assertRaises(TypeError):
+            estimate_distributions.estimate_pdf(
+                values=numpy.array([0.0, 1.0]),
+                bins=numpy.array([0.0, 1.0, 2.0]),  # pyright: ignore[reportArgumentType]
+            )
 
 
 class TestEstimatePDF_NumBins(unittest.TestCase):
@@ -251,8 +210,8 @@ class TestEstimatePDF_NumBins(unittest.TestCase):
             values=numpy.array([1.0, 2.0, 4.0, 5.0]),
             num_bins=4,
         )
-        numpy.testing.assert_allclose(pdf.bin_edges, [1.0, 2.0, 3.0, 4.0, 5.0])
-        numpy.testing.assert_allclose(pdf.bin_centers, [1.5, 2.5, 3.5, 4.5])
+        numpy.testing.assert_allclose(pdf.bins.bin_edges, [1.0, 2.0, 3.0, 4.0, 5.0])
+        numpy.testing.assert_allclose(pdf.bins.bin_centers, [1.5, 2.5, 3.5, 4.5])
 
     def test_evenly_spread_values_give_a_flat_pdf(
         self,
@@ -295,8 +254,8 @@ class TestEstimatePDF_NumBins(unittest.TestCase):
             num_row_bins=2,
             num_col_bins=4,
         )
-        numpy.testing.assert_allclose(joint_pdf.row_edges, [0.0, 1.0, 2.0])
-        numpy.testing.assert_allclose(joint_pdf.col_edges, [1.0, 2.0, 3.0, 4.0, 5.0])
+        numpy.testing.assert_allclose(joint_pdf.row_bins.bin_edges, [0.0, 1.0, 2.0])
+        numpy.testing.assert_allclose(joint_pdf.col_bins.bin_edges, [1.0, 2.0, 3.0, 4.0, 5.0])
 
 
 class TestEstimatePDF_Delta(unittest.TestCase):
@@ -308,9 +267,9 @@ class TestEstimatePDF_Delta(unittest.TestCase):
         num_bins: int,
         delta_value: float,
     ) -> None:
-        self.assertEqual(pdf.num_bins, num_bins)
+        self.assertEqual(pdf.bins.num_bins, num_bins)
         self.assertEqual(int(numpy.count_nonzero(pdf.densities)), 1)
-        self.assertEqual(float(pdf.bin_centers[numpy.argmax(pdf.densities)]), delta_value)
+        self.assertEqual(float(pdf.bins.bin_centers[numpy.argmax(pdf.densities)]), delta_value)
         self.assertEqual(pdf.get_probability_outside_bounds(), 0.0)
 
     def test_equal_values_give_a_delta(
@@ -424,7 +383,7 @@ class TestEstimatePDF_Delta(unittest.TestCase):
         )
         col_has_weight = numpy.any(joint_pdf.densities > 0, axis=0)
         self.assertEqual(int(numpy.count_nonzero(col_has_weight)), 1)
-        self.assertEqual(float(joint_pdf.col_centers[numpy.argmax(col_has_weight)]), 1.0)
+        self.assertEqual(float(joint_pdf.col_bins.bin_centers[numpy.argmax(col_has_weight)]), 1.0)
 
 
 class TestEstimatePDF_OutsideBounds(unittest.TestCase):
@@ -444,7 +403,7 @@ class TestEstimatePDF_OutsideBounds(unittest.TestCase):
         ## edges at [-0.5, 0.5, 1.5, 2.5]: one value below, two above, five inside
         pdf = estimate_distributions.estimate_pdf(
             values=numpy.array([-3.0, 0.0, 1.0, 1.0, 2.0, 2.0, 7.0, 9.0]),
-            bin_centers=_PDF_BIN_CENTERS,
+            bins=_PDF_BINS,
         )
         self.assertAlmostEqual(pdf.get_probability_outside_bounds(region=_REGIONS.BELOW), 1.0 / 8.0)
         self.assertAlmostEqual(pdf.get_probability_outside_bounds(region=_REGIONS.ABOVE), 2.0 / 8.0)
@@ -460,7 +419,7 @@ class TestEstimatePDF_OutsideBounds(unittest.TestCase):
         pdf = estimate_distributions.estimate_pdf(
             values=numpy.array([-3.0, 1.0]),
             weights=numpy.array([3.0, 1.0]),
-            bin_centers=_PDF_BIN_CENTERS,
+            bins=_PDF_BINS,
         )
         self.assertAlmostEqual(pdf.get_probability_outside_bounds(region=_REGIONS.BELOW), 0.75)
         self.assertAlmostEqual(pdf.get_probability_outside_bounds(region=_REGIONS.ABOVE), 0.0)
@@ -470,7 +429,7 @@ class TestEstimatePDF_OutsideBounds(unittest.TestCase):
     ) -> None:
         pdf = estimate_distributions.estimate_pdf(
             values=numpy.array([0.0, 2.5]),
-            bin_centers=_PDF_BIN_CENTERS,
+            bins=_PDF_BINS,
         )
         self.assertEqual(pdf.get_probability_outside_bounds(region=_REGIONS.ABOVE), 0.0)
         self.assertAlmostEqual(pdf.densities[-1], 0.5)
@@ -481,14 +440,14 @@ class TestEstimatePDF_OutsideBounds(unittest.TestCase):
         with self.assertRaises(ValueError):
             estimate_distributions.estimate_pdf(
                 values=numpy.array([-3.0, 9.0]),
-                bin_centers=_PDF_BIN_CENTERS,
+                bins=_PDF_BINS,
             )
 
     def test_asking_for_inside_raises(
         self,
     ) -> None:
         pdf = estimate_distributions.EstimatedPDF(
-            bin_centers=_PDF_BIN_CENTERS,
+            bins=_PDF_BINS,
             densities=_PDF_DENSITIES,
         )
         with self.assertRaises(ValueError):
@@ -499,7 +458,7 @@ class TestEstimatePDF_OutsideBounds(unittest.TestCase):
     ) -> None:
         with self.assertRaises(ValueError):
             estimate_distributions.EstimatedPDF(
-                bin_centers=_PDF_BIN_CENTERS,
+                bins=_PDF_BINS,
                 densities=_PDF_DENSITIES,
                 probabilities_outside_bounds=estimate_distributions.ProbabilitiesOutsideBounds(
                     below=0.1,
@@ -512,7 +471,7 @@ class TestEstimatePDF_OutsideBounds(unittest.TestCase):
     ) -> None:
         with self.assertRaises((TypeError, ValueError)):
             estimate_distributions.EstimatedPDF(
-                bin_centers=_PDF_BIN_CENTERS,
+                bins=_PDF_BINS,
                 densities=_PDF_DENSITIES * 1.1,
                 probabilities_outside_bounds=estimate_distributions.ProbabilitiesOutsideBounds(
                     below=0.0,
@@ -534,7 +493,7 @@ class TestEstimatePDF_OutsideBounds(unittest.TestCase):
     ) -> None:
         with self.assertRaises(TypeError):
             estimate_distributions.EstimatedPDF(
-                bin_centers=_PDF_BIN_CENTERS,
+                bins=_PDF_BINS,
                 densities=_PDF_DENSITIES,
                 probabilities_outside_bounds={_REGIONS.BELOW: 0.0},  # pyright: ignore[reportArgumentType]
             )
@@ -546,8 +505,8 @@ class TestEstimatedJointPDF_Construction(unittest.TestCase):
         self,
     ) -> None:
         joint_pdf = estimate_distributions.EstimatedJointPDF(
-            row_centers=_JOINT_PDF_ROW_CENTERS,
-            col_centers=_JOINT_PDF_COL_CENTERS,
+            row_bins=_JOINT_PDF_ROW_BINS,
+            col_bins=_JOINT_PDF_COL_BINS,
             densities=_JOINT_PDF_DENSITIES,
         )
         self.assertIsInstance(
@@ -555,33 +514,13 @@ class TestEstimatedJointPDF_Construction(unittest.TestCase):
             estimate_distributions.EstimatedJointPDF,
         )
 
-    def test_rejects_non_1d_row_centers(
-        self,
-    ) -> None:
-        with self.assertRaises((TypeError, ValueError)):
-            estimate_distributions.EstimatedJointPDF(
-                row_centers=numpy.ones((2, 2)),
-                col_centers=_JOINT_PDF_COL_CENTERS,
-                densities=_JOINT_PDF_DENSITIES,
-            )
-
-    def test_rejects_non_finite_col_centers(
-        self,
-    ) -> None:
-        with self.assertRaises((TypeError, ValueError)):
-            estimate_distributions.EstimatedJointPDF(
-                row_centers=_JOINT_PDF_ROW_CENTERS,
-                col_centers=numpy.array([0.0, numpy.nan]),
-                densities=_JOINT_PDF_DENSITIES,
-            )
-
     def test_rejects_non_2d_densities(
         self,
     ) -> None:
         with self.assertRaises((TypeError, ValueError)):
             estimate_distributions.EstimatedJointPDF(
-                row_centers=_JOINT_PDF_ROW_CENTERS,
-                col_centers=_JOINT_PDF_COL_CENTERS,
+                row_bins=_JOINT_PDF_ROW_BINS,
+                col_bins=_JOINT_PDF_COL_BINS,
                 densities=numpy.array([0.25, 0.25, 0.25, 0.25]),
             )
 
@@ -590,8 +529,8 @@ class TestEstimatedJointPDF_Construction(unittest.TestCase):
     ) -> None:
         with self.assertRaises((TypeError, ValueError)):
             estimate_distributions.EstimatedJointPDF(
-                row_centers=_JOINT_PDF_ROW_CENTERS,
-                col_centers=_JOINT_PDF_COL_CENTERS,
+                row_bins=_JOINT_PDF_ROW_BINS,
+                col_bins=_JOINT_PDF_COL_BINS,
                 densities=numpy.full((3, 3), 1.0 / 9.0),
             )
 
@@ -600,8 +539,8 @@ class TestEstimatedJointPDF_Construction(unittest.TestCase):
     ) -> None:
         with self.assertRaises(ValueError):
             estimate_distributions.EstimatedJointPDF(
-                row_centers=_JOINT_PDF_ROW_CENTERS,
-                col_centers=_JOINT_PDF_COL_CENTERS,
+                row_bins=_JOINT_PDF_ROW_BINS,
+                col_bins=_JOINT_PDF_COL_BINS,
                 densities=numpy.ones((2, 2)),
             )
 
@@ -610,81 +549,10 @@ class TestEstimatedJointPDF_Construction(unittest.TestCase):
     ) -> None:
         with self.assertRaises(ValueError):
             estimate_distributions.EstimatedJointPDF(
-                row_centers=_JOINT_PDF_ROW_CENTERS,
-                col_centers=_JOINT_PDF_COL_CENTERS,
+                row_bins=_JOINT_PDF_ROW_BINS,
+                col_bins=_JOINT_PDF_COL_BINS,
                 densities=numpy.array([[0.5, -0.25], [0.5, 0.25]]),
             )
-
-    def test_rejects_decreasing_row_centers(
-        self,
-    ) -> None:
-        with self.assertRaises(ValueError):
-            estimate_distributions.EstimatedJointPDF(
-                row_centers=numpy.array([1.0, 0.0]),
-                col_centers=_JOINT_PDF_COL_CENTERS,
-                densities=_JOINT_PDF_DENSITIES,
-            )
-
-
-class TestEstimatedJointPDF_Properties(unittest.TestCase):
-
-    def _make_joint_pdf(
-        self,
-    ) -> estimate_distributions.EstimatedJointPDF:
-        return estimate_distributions.EstimatedJointPDF(
-            row_centers=_JOINT_PDF_ROW_CENTERS,
-            col_centers=_JOINT_PDF_COL_CENTERS,
-            densities=_JOINT_PDF_DENSITIES,
-        )
-
-    def test_row_edges_length(
-        self,
-    ) -> None:
-        joint_pdf = self._make_joint_pdf()
-        self.assertEqual(
-            len(joint_pdf.row_edges),
-            len(_JOINT_PDF_ROW_CENTERS) + 1,
-        )
-
-    def test_col_edges_length(
-        self,
-    ) -> None:
-        joint_pdf = self._make_joint_pdf()
-        self.assertEqual(
-            len(joint_pdf.col_edges),
-            len(_JOINT_PDF_COL_CENTERS) + 1,
-        )
-
-    def test_row_bounds_are_the_outermost_row_edges(
-        self,
-    ) -> None:
-        joint_pdf = self._make_joint_pdf()
-        self.assertEqual(
-            joint_pdf.row_bounds,
-            bounds_types.StrictlyIncreasingBounds(
-                lower=float(joint_pdf.row_edges[0]),
-                upper=float(joint_pdf.row_edges[-1]),
-            ),
-        )
-
-    def test_col_bounds_are_the_outermost_col_edges(
-        self,
-    ) -> None:
-        joint_pdf = self._make_joint_pdf()
-        self.assertEqual(
-            joint_pdf.col_bounds,
-            bounds_types.StrictlyIncreasingBounds(
-                lower=float(joint_pdf.col_edges[0]),
-                upper=float(joint_pdf.col_edges[-1]),
-            ),
-        )
-
-    def test_num_row_and_col_bins_match_centers(
-        self,
-    ) -> None:
-        joint_pdf = self._make_joint_pdf()
-        self.assertEqual(joint_pdf.num_row_bins, len(_JOINT_PDF_ROW_CENTERS))
-        self.assertEqual(joint_pdf.num_col_bins, len(_JOINT_PDF_COL_CENTERS))
 
 
 class TestEstimateJointPDF_Inputs(unittest.TestCase):
@@ -698,41 +566,41 @@ class TestEstimateJointPDF_Inputs(unittest.TestCase):
             num_row_bins=2,
             num_col_bins=4,
         )
-        self.assertEqual(joint_pdf.num_row_bins, 2)
-        self.assertEqual(joint_pdf.num_col_bins, 4)
+        self.assertEqual(joint_pdf.row_bins.num_bins, 2)
+        self.assertEqual(joint_pdf.col_bins.num_bins, 4)
 
-    def test_each_axis_takes_centers_or_num_bins(
+    def test_each_axis_takes_bins_or_num_bins(
         self,
     ) -> None:
         joint_pdf = estimate_distributions.estimate_joint_pdf(
             row_values=numpy.array([0.0, 1.0]),
             col_values=numpy.array([0.0, 1.0]),
-            row_centers=_JOINT_PDF_ROW_CENTERS,
+            row_bins=_JOINT_PDF_ROW_BINS,
             num_col_bins=3,
         )
-        self.assertEqual(joint_pdf.num_row_bins, 2)
-        self.assertEqual(joint_pdf.num_col_bins, 3)
+        self.assertEqual(joint_pdf.row_bins.num_bins, 2)
+        self.assertEqual(joint_pdf.col_bins.num_bins, 3)
 
-    def test_rejects_both_centers_and_num_bins_on_an_axis(
+    def test_rejects_both_bins_and_num_bins_on_an_axis(
         self,
     ) -> None:
         with self.assertRaises(ValueError):
             estimate_distributions.estimate_joint_pdf(
                 row_values=numpy.array([0.0, 1.0]),
                 col_values=numpy.array([0.0, 1.0]),
-                row_centers=_JOINT_PDF_ROW_CENTERS,
+                row_bins=_JOINT_PDF_ROW_BINS,
                 num_row_bins=2,
                 num_col_bins=2,
             )
 
-    def test_rejects_an_axis_without_centers_or_num_bins(
+    def test_rejects_an_axis_without_bins_or_num_bins(
         self,
     ) -> None:
         with self.assertRaises(ValueError):
             estimate_distributions.estimate_joint_pdf(
                 row_values=numpy.array([0.0, 1.0]),
                 col_values=numpy.array([0.0, 1.0]),
-                row_centers=_JOINT_PDF_ROW_CENTERS,
+                row_bins=_JOINT_PDF_ROW_BINS,
             )
 
     def test_rejects_a_zero_smoothing_length(
@@ -757,8 +625,8 @@ class TestEstimateJointPDF_OutsideBounds(unittest.TestCase):
         return estimate_distributions.estimate_joint_pdf(
             row_values=_OUTSIDE_ROW_VALUES,
             col_values=_OUTSIDE_COL_VALUES,
-            row_centers=_JOINT_PDF_ROW_CENTERS,
-            col_centers=_JOINT_PDF_COL_CENTERS,
+            row_bins=_JOINT_PDF_ROW_BINS,
+            col_bins=_JOINT_PDF_COL_BINS,
             smoothing_length=smoothing_length,
         )
 
@@ -828,7 +696,7 @@ class TestEstimateJointPDF_OutsideBounds(unittest.TestCase):
         joint_pdf = self._make_joint_pdf()
         row_pdf = estimate_distributions.estimate_pdf(
             values=_OUTSIDE_ROW_VALUES,
-            bin_centers=_JOINT_PDF_ROW_CENTERS,
+            bins=_JOINT_PDF_ROW_BINS,
         )
         for _region in (_REGIONS.BELOW, _REGIONS.ABOVE):
             self.assertAlmostEqual(
@@ -861,8 +729,8 @@ class TestEstimateJointPDF_OutsideBounds(unittest.TestCase):
             estimate_distributions.estimate_joint_pdf(
                 row_values=numpy.array([0.0, 0.0]),
                 col_values=numpy.array([-5.0, 9.0]),
-                row_centers=_JOINT_PDF_ROW_CENTERS,
-                col_centers=_JOINT_PDF_COL_CENTERS,
+                row_bins=_JOINT_PDF_ROW_BINS,
+                col_bins=_JOINT_PDF_COL_BINS,
             )
 
     def test_asking_for_inside_both_raises(
@@ -886,8 +754,8 @@ class TestEstimateJointPDF_OutsideBounds(unittest.TestCase):
         self,
     ) -> None:
         joint_pdf = estimate_distributions.EstimatedJointPDF(
-            row_centers=_JOINT_PDF_ROW_CENTERS,
-            col_centers=_JOINT_PDF_COL_CENTERS,
+            row_bins=_JOINT_PDF_ROW_BINS,
+            col_bins=_JOINT_PDF_COL_BINS,
             densities=_JOINT_PDF_DENSITIES,
         )
         self.assertEqual(joint_pdf.get_probability_outside_bounds(), 0.0)
@@ -913,8 +781,8 @@ class TestEstimateJointPDF_OutsideBounds(unittest.TestCase):
     ) -> None:
         with self.assertRaises(ValueError):
             estimate_distributions.EstimatedJointPDF(
-                row_centers=_JOINT_PDF_ROW_CENTERS,
-                col_centers=_JOINT_PDF_COL_CENTERS,
+                row_bins=_JOINT_PDF_ROW_BINS,
+                col_bins=_JOINT_PDF_COL_BINS,
                 densities=_JOINT_PDF_DENSITIES,
                 probabilities_outside_joint_bounds=self._make_probabilities_outside_joint_bounds(
                     probability_below_row_bounds_only=0.5,
@@ -926,8 +794,8 @@ class TestEstimateJointPDF_OutsideBounds(unittest.TestCase):
     ) -> None:
         with self.assertRaises(ValueError):
             estimate_distributions.EstimatedJointPDF(
-                row_centers=_JOINT_PDF_ROW_CENTERS,
-                col_centers=_JOINT_PDF_COL_CENTERS,
+                row_bins=_JOINT_PDF_ROW_BINS,
+                col_bins=_JOINT_PDF_COL_BINS,
                 densities=_JOINT_PDF_DENSITIES * 1.1,
                 probabilities_outside_joint_bounds=self._make_probabilities_outside_joint_bounds(
                     probability_below_row_bounds_only=-0.1,

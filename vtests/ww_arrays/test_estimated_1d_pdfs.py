@@ -262,19 +262,20 @@ class TestEstimated1DPDFs:
         """Return what is wrong with the densities, or `None` when they all match the true ones."""
         true_densities = compute_true_bin_densities(
             pdf_scenario=pdf_scenario,
-            bin_edges=pdf.bin_edges,
+            bin_edges=pdf.bins.bin_edges,
         )
         allowed_differences = self._compute_allowed_differences(
             true_densities=true_densities,
-            bin_widths=numpy.diff(pdf.bin_edges),
+            bin_widths=pdf.bins.bin_widths,
         )
         differences = numpy.abs(pdf.densities - true_densities)
         relative_differences = differences / allowed_differences
         worst_bin_index = int(numpy.argmax(relative_differences))
         worst_relative_difference = relative_differences[worst_bin_index]
+        worst_bin_center = pdf.bins.bin_centers[worst_bin_index]
         if worst_relative_difference > 1.0:
             return (
-                f"{pdf_scenario.label} ({pdf.num_bins} bins): the density at x={pdf.bin_centers[worst_bin_index]:.6g}"
+                f"{pdf_scenario.label} ({pdf.bins.num_bins} bins): the density at x={worst_bin_center:.6g}"
                 f" should be {true_densities[worst_bin_index]:.3e};"
                 f" got {pdf.densities[worst_bin_index]:.3e},"
                 f" which is {worst_relative_difference:.1f} times the allowed difference away."
@@ -297,8 +298,8 @@ class TestEstimated1DPDFs:
             except ValueError as error:
                 failure_messages.append(f"{pdf_scenario.label} ({num_bins} bins): {error}")
                 continue
-            if pdf.num_bins != num_bins:
-                failure_messages.append(f"{pdf_scenario.label}: expected {num_bins} bins; got {pdf.num_bins}.")
+            if pdf.bins.num_bins != num_bins:
+                failure_messages.append(f"{pdf_scenario.label}: expected {num_bins} bins; got {pdf.bins.num_bins}.")
             failure_message = self._check_densities(
                 pdf_scenario=pdf_scenario,
                 pdf=pdf,
@@ -307,7 +308,7 @@ class TestEstimated1DPDFs:
                 failure_messages.append(failure_message)
             plot_data.plot_pdf(
                 panel=panel,
-                bin_edges=pdf.bin_edges,
+                bin_edges=pdf.bins.bin_edges,
                 densities=pdf.densities,
                 color=f"C{bin_count_index}",
                 linewidth_pt=1.0,
