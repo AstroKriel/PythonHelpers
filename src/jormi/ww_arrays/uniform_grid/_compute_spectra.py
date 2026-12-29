@@ -243,4 +243,72 @@ def compute_isotropic_power_spectrum_farray(
     )
 
 
+def compute_correlation_length_farray(
+    *,
+    farray: NDArray[Any],
+    resolution: tuple[int, ...],
+    domain_lengths: tuple[float, ...],
+    num_ranks: int,
+) -> float:
+    """
+    Compute the correlation length (integral scale) of a field array of any rank: the average wavelength of its
+    fluctuations, weighted by their power, `sum(P / |k|) / sum(P)`.
+
+    The result has the units of `domain_lengths`. `|k|` is in cycles per length, so a single wave has its own
+    wavelength as its correlation length, and no factor of 2 pi appears. Every mode counts except the mean, and the axes
+    can differ in resolution and in length. The field is treated as periodic: where it is not, the jump across the
+    boundary counts as a fluctuation, which makes the result less accurate.
+    """
+    validate_arrays.ensure_finite_array(
+        array=farray,
+        param_name="<farray>",
+    )
+    ensure_farray_matches_resolution(
+        farray,
+        resolution=resolution,
+        num_ranks=num_ranks,
+        param_name="compute_correlation_length_farray",
+    )
+    if len(domain_lengths) != len(resolution):
+        raise ValueError(
+            "`<domain_lengths>` needs one length per grid axis:"
+            f" got domain_lengths={domain_lengths}, resolution={resolution}.",
+        )
+    for domain_length in domain_lengths:
+        validate_types.ensure_finite_scalar(
+            param=domain_length,
+            param_name="<domain_lengths>",
+            require_positive=True,
+            allow_zero=False,
+        )
+    spatial_axes = tuple(range(-len(resolution), 0))
+    is_uniform = numpy.all(numpy.ptp(farray, axis=spatial_axes) == 0.0)
+    if is_uniform:
+        raise ValueError(
+            "`<farray>` has the same value everywhere, so it has no fluctuations and its correlation length is undefined.",
+        )
+    fft_farray = numpy.fft.fftn(
+        farray,
+        axes=spatial_axes,
+        norm="forward",
+    )
+    power_spectrum = numpy.sum(
+        numpy.square(numpy.abs(fft_farray)),
+        axis=tuple(range(num_ranks)),
+    )
+    mode_number_grids = _compute_mode_numbers.compute_mode_number_grids(resolution)
+    wavenumber_grids = [
+        _mode_number_grid / _domain_length
+        for _mode_number_grid, _domain_length in zip(mode_number_grids, domain_lengths, strict=True)
+    ]
+    wavenumber_magnitude = numpy.linalg.norm(
+        numpy.stack(wavenumber_grids),
+        axis=0,
+    )
+    is_fluctuation = wavenumber_magnitude > 0.0
+    fluctuation_power = power_spectrum[is_fluctuation]
+    wavelengths = 1.0 / wavenumber_magnitude[is_fluctuation]
+    return float(numpy.sum(fluctuation_power * wavelengths) / numpy.sum(fluctuation_power))
+
+
 ## } MODULE
