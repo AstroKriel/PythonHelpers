@@ -41,7 +41,7 @@ from jormi.ww_fields.uniform_grid.fields_2d import (
 
 @dataclass(frozen=True)
 class MeasuredLengths:
-    """Over many random fields, for each chosen correlation length: the mean of the measured ones, and their spread."""
+    """Over many random fields, for each true correlation length: the mean of the measured ones, and their spread."""
 
     means: NDArray[Any]
     spreads: NDArray[Any]
@@ -58,7 +58,7 @@ def compute_filter_length(
     cell_width: float,
 ) -> float:
     """
-    Return the filter length, in cells, that gives a 2D random field the chosen correlation length.
+    Return the filter length, in cells, that gives a 2D random field the given correlation length.
 
     Filtering white noise with length `L` leaves the power `P(k) = exp(-(k L)^2)` in each mode, with `k` in cycles per
     length. In 2D its correlation length is `int P dk / int P k dk = sqrt(pi) L`, for a box without edges or cells.
@@ -96,12 +96,12 @@ def compute_length_on_grid(
 
 class TestCorrelationLength:
     """
-    Smooth random noise until it has a chosen correlation length, and measure that length back.
+    Smooth random noise so that its true correlation length is known, and measure that length back.
 
     The correlation length is the average wavelength of the field, so it spans about one bright and one dark patch. The
-    figure shows the same noise before and after smoothing, with circles as wide as the chosen and the measured length.
+    figure shows the same noise before and after smoothing, with circles as wide as the true and the measured length.
     The check repeats this for many lengths and fields, since the length of a single field scatters. The measured length
-    should equal the chosen one, except where the grid cannot hold the waves: a box leaves out waves
+    should equal the true one, except where the grid cannot hold the waves: a box leaves out waves
     longer than itself, and cells leave out waves shorter than two of them. The expected length accounts for both.
     """
 
@@ -159,11 +159,11 @@ class TestCorrelationLength:
             self._plot_field(
                 panel=panel,
                 sfield_2d=smoothed_sfield,
-                title=rf"smoothed to $\ell = {example_length}$",
+                title=rf"smoothed with $\ell = {example_length}$",
             )
             self._plot_length_circles(
                 panel=panel,
-                chosen_length=example_length,
+                true_length=example_length,
                 measured_length=compute_spectra.compute_correlation_length(smoothed_sfield),
             )
         ## save before asserting, so a fail stays inspectable
@@ -274,13 +274,13 @@ class TestCorrelationLength:
         self,
         *,
         panel: manage_figure.Panel,
-        chosen_length: float,
+        true_length: float,
         measured_length: float,
     ) -> None:
-        """Draw two circles with the same centre, as wide as the chosen and the measured correlation length."""
-        lengths = (chosen_length, measured_length)
+        """Draw two circles with the same centre, as wide as the true and the measured correlation length."""
+        lengths = (true_length, measured_length)
         linestyles = ("-", "--")
-        colors = ("gold", "orangered")
+        colors = ("white", "red")
         for length, linestyle, color in zip(lengths, linestyles, colors, strict=True):
             circle = mpl_Circle(
                 xy=(0.5, 0.5),
@@ -288,18 +288,22 @@ class TestCorrelationLength:
                 fill=False,
                 edgecolor=color,
                 linestyle=linestyle,
-                linewidth=2.0,
+                linewidth=1.2,
             )
             panel.add_patch(circle)
-        annotate_panel.add_custom_legend(
+        legend = annotate_panel.add_custom_legend(
             panel=panel,
             artists=list(linestyles),
-            labels=[f"chosen: {chosen_length:.3f}", f"measured: {measured_length:.3f}"],
+            labels=[f"true: {true_length:.3f}", f"measured: {measured_length:.3f}"],
             colors=list(colors),
             anchor_point_fraction=(0.5, 0.0),
             anchor_at_corner=box_positions.Positions.Edge.Bottom,
+            line_width_pt=1.2,
+            text_color="white",
             frame_alpha=0.8,
         )
+        ## a dark box, so the white line shows
+        legend.get_frame().set_facecolor("black")
 
 
 ##
