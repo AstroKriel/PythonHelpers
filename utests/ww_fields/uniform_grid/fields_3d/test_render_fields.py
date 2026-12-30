@@ -175,7 +175,7 @@ class TestRenderFields_Scene(unittest.TestCase):
                         _make_sfield(sarray_3d, domain=domain),
                         palette=_PALETTE,
                     ),
-                    camera=render_fields.create_domain_camera(
+                    orbital_camera=render_fields.create_domain_camera(
                         domain,
                         num_pixels_x=60,
                         num_pixels_z=80,
@@ -217,15 +217,15 @@ class TestRenderFields_Camera(unittest.TestCase):
         )
         for num_pixels_x, num_pixels_z in [(80, 60), (60, 80)]:
             for azimuth in (0.0, 0.6, 2.0):
-                camera = render_fields.create_domain_camera(
+                orbital_camera = render_fields.create_domain_camera(
                     _DOMAIN,
                     num_pixels_x=num_pixels_x,
                     num_pixels_z=num_pixels_z,
                     azimuth=azimuth,
                 )
-                right, forward, up = create_camera_rays.compute_camera_axes(camera)
-                camera_position = create_camera_rays.compute_camera_position(camera)
-                half_height = math.tan(0.5 * camera.field_of_view)
+                right, forward, up = create_camera_rays.compute_camera_axes(orbital_camera)
+                camera_position = create_camera_rays.compute_camera_position(orbital_camera)
+                half_height = math.tan(0.5 * orbital_camera.field_of_view)
                 for sides in numpy.ndindex(2, 2, 2):
                     offset = corners[range(3), sides] - camera_position
                     depth = offset @ forward

@@ -170,16 +170,16 @@ def main() -> None:
                 sfield_3d,
                 palette=palette,
             )
-            camera = render_fields.create_domain_camera(
+            orbital_camera = render_fields.create_domain_camera(
                 sfield_3d.domain,
                 num_pixels_x=NUM_PIXELS,
                 num_pixels_z=NUM_PIXELS,
                 azimuth=AZIMUTH,
                 elevation=ELEVATION,
             )
-            last_camera = choose_view.show_scene(
+            last_orbital_camera = choose_view.show_scene(
                 scene,
-                camera=camera,
+                orbital_camera=orbital_camera,
                 view=VIEW,
                 output_dir=OUTPUT_DIR,
                 scene_name=scene_name,
@@ -188,7 +188,7 @@ def main() -> None:
             )
             if VIEW is Views.INTERACTIVE:
                 manage_log.log_note("the window was left at this view:")
-                manage_log.log_return(camera_info.format_camera_lines(last_camera))
+                manage_log.log_return(camera_info.format_camera_lines(last_orbital_camera))
             else:
                 manage_log.log_outcome(
                     f"saved the {VIEW.value} in {OUTPUT_DIR}",

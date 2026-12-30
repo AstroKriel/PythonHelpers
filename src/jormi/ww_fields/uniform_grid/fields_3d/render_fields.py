@@ -294,7 +294,7 @@ def create_domain_camera(
     num_pixels_z: int,
     azimuth: float = DEFAULT_AZIMUTH,
     elevation: float = DEFAULT_ELEVATION,
-) -> scene_types.OrbitCamera:
+) -> scene_types.OrbitalCamera:
     """Create a camera that looks at the centre of the domain, from far enough away to see all of it; angles are in radians."""
     domain_models.ensure_3d_uniform_grid_domain(
         uniform_grid_domain_3d=uniform_grid_domain_3d,
@@ -307,7 +307,7 @@ def create_domain_camera(
     ball_angle = 2.0 * math.asin(0.5 * diagonal_length / distance)
     ## the angle is measured vertically, so a picture that is taller than it is wide needs a larger one
     aspect_ratio = min(1.0, num_pixels_x / num_pixels_z)
-    return scene_types.OrbitCamera(
+    return scene_types.OrbitalCamera(
         target=(
             0.5 * (x0_bounds.lower + x0_bounds.upper),
             0.5 * (x1_bounds.lower + x1_bounds.upper),
@@ -388,7 +388,7 @@ def plot_3d_sfield(
         palette=palette,
         opacity_ramp=opacity_ramp,
     )
-    camera = create_domain_camera(
+    orbital_camera = create_domain_camera(
         sfield_3d.domain,
         num_pixels_x=num_pixels_x,
         num_pixels_z=num_pixels_z,
@@ -397,7 +397,7 @@ def plot_3d_sfield(
     )
     picture = render_pictures.render_picture(
         scene,
-        camera=camera,
+        orbital_camera=orbital_camera,
         num_passes=num_passes,
     )
     _draw_picture(

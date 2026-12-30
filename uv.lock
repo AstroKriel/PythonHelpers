@@ -208,7 +208,7 @@ arrays = [
 [[package]]
 name = "hlidskjalf"
 version = "0.1.0"
-source = { git = "https://github.com/AstroKriel/SceneRenderer.git?rev=dd2c1eb0a96ce1de7e6c738274e2380157f75e38#dd2c1eb0a96ce1de7e6c738274e2380157f75e38" }
+source = { git = "https://github.com/AstroKriel/SceneRenderer.git?rev=851dade5e9970e07fd05acc24144020e874f0d7d#851dade5e9970e07fd05acc24144020e874f0d7d" }
 dependencies = [
     { name = "heimdall", extra = ["arrays"] },
     { name = "matplotlib" },
@@ -275,8 +275,8 @@ dev = [
 requires-dist = [
     { name = "h5py", specifier = ">=3.13.0" },
     { name = "heimdall", extras = ["arrays"], git = "https://github.com/AstroKriel/TypeValidator.git?rev=0529890c8a3e9e11bc2d26561adabb5c88d61e9d" },
-    { name = "hlidskjalf", git = "https://github.com/AstroKriel/SceneRenderer.git?rev=dd2c1eb0a96ce1de7e6c738274e2380157f75e38" },
-    { name = "hlidskjalf", extras = ["interactive"], marker = "extra == 'interactive'", git = "https://github.com/AstroKriel/SceneRenderer.git?rev=dd2c1eb0a96ce1de7e6c738274e2380157f75e38" },
+    { name = "hlidskjalf", git = "https://github.com/AstroKriel/SceneRenderer.git?rev=851dade5e9970e07fd05acc24144020e874f0d7d" },
+    { name = "hlidskjalf", extras = ["interactive"], marker = "extra == 'interactive'", git = "https://github.com/AstroKriel/SceneRenderer.git?rev=851dade5e9970e07fd05acc24144020e874f0d7d" },
     { name = "huginn", git = "https://github.com/AstroKriel/TerminalInterface.git?rev=4e86a4d7f95cfe19f1f9a22f551d37b4a241d7f2" },
     { name = "line-integral-convolutions", git = "https://github.com/AstroKriel/LineIntegralConvolutions.git?rev=05175bf5bcccfbfc2ad8b87b9fb9debba8f58212" },
     { name = "matplotlib", specifier = ">=3.11" },
