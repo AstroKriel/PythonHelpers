@@ -56,28 +56,19 @@ class UniformGridDomain_3D(_domain_models.UniformGridDomain):
     def cell_widths(
         self,
     ) -> tuple[float, float, float]:
-        return cast(
-            tuple[float, float, float],
-            super().cell_widths,
-        )
+        return cast(tuple[float, float, float], super().cell_widths)
 
     @cached_property
     def domain_lengths(
         self,
     ) -> tuple[float, float, float]:
-        return cast(
-            tuple[float, float, float],
-            super().domain_lengths,
-        )
+        return cast(tuple[float, float, float], super().domain_lengths)
 
     @cached_property
     def cell_centers(
         self,
     ) -> tuple[NDArray[Any], NDArray[Any], NDArray[Any]]:
-        return cast(
-            tuple[NDArray[Any], NDArray[Any], NDArray[Any]],
-            super().cell_centers,
-        )
+        return cast(tuple[NDArray[Any], NDArray[Any], NDArray[Any]], super().cell_centers)
 
     @cached_property
     def cell_volume(
@@ -145,12 +136,8 @@ class Subdomain_3D(UniformGridDomain_3D):
             "periodicity",
             tuple(
                 _is_periodic and (_num_cells == _num_full_cells)
-                for _is_periodic, _num_cells, _num_full_cells in zip(
-                    self.full_domain.periodicity,
-                    self.resolution,
-                    self.full_domain.resolution,
-                    strict=True,
-                )
+                for _is_periodic, _num_cells, _num_full_cells in
+                zip(self.full_domain.periodicity, self.resolution, self.full_domain.resolution, strict=True)
             ),
         )
         object.__setattr__(

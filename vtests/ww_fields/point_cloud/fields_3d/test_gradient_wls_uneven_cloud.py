@@ -137,10 +137,7 @@ def sample_uneven_positions(
         fp=radius_grid,
     )
     directions = random_generator.normal(size=(3, num_points))
-    direction_lengths = numpy.linalg.norm(
-        directions,
-        axis=0,
-    )
+    direction_lengths = numpy.linalg.norm(directions, axis=0)
     unit_directions = directions / direction_lengths[numpy.newaxis, :]
     return radii[numpy.newaxis, :] * unit_directions
 
@@ -269,10 +266,7 @@ def look_up_binned_error(
         ),
     ) - 1
     bin_centre = 0.5 * (bin_edges[bin_index] + bin_edges[bin_index + 1])
-    is_matching_bin = numpy.isclose(
-        binned_errors.x_values,
-        bin_centre,
-    )
+    is_matching_bin = numpy.isclose(binned_errors.x_values, bin_centre)
     if not numpy.any(is_matching_bin):
         raise ValueError(f"an uneven cloud has too few points at log10 resolution {log10_resolution:.2f}.")
     return float(binned_errors.y_values[is_matching_bin][0])
@@ -501,10 +495,7 @@ class TestGradientWLSUnevenCloud:
             point_cloud_domain_3d=point_cloud_domain_3d,
             num_neighbors=self.resolution_num_neighbors,
         )
-        is_inner = numpy.all(
-            numpy.abs(positions) < inner_half_width,
-            axis=0,
-        )
+        is_inner = numpy.all(numpy.abs(positions) < inner_half_width, axis=0)
         return MeasuredCloud(
             log10_resolution_sfield=log10_resolution_sfield,
             grad_f_error_magnitude_sfield=grad_f_error_magnitude_sfield,

@@ -36,10 +36,7 @@ class TestTimeFn_Errors(unittest.TestCase):
         def return_value() -> int:
             return 7
 
-        self.assertEqual(
-            return_value(),
-            7,
-        )
+        self.assertEqual(return_value(), 7)
 
 
 ##

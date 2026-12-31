@@ -141,28 +141,19 @@ def compute_helmholtz_decomposed_farrays(
         fft_div_varray_3d,
         axes=(1, 2, 3),
         norm="forward",
-    ).real.astype(
-        dtype,
-        copy=False,
-    )
+    ).real.astype(dtype, copy=False)
     del fft_div_varray_3d
     sol_varray_3d = numpy.fft.ifftn(
         fft_sol_varray_3d,
         axes=(1, 2, 3),
         norm="forward",
-    ).real.astype(
-        dtype,
-        copy=False,
-    )
+    ).real.astype(dtype, copy=False)
     del fft_sol_varray_3d
     bulk_varray_3d = numpy.fft.ifftn(
         fft_bulk_varray_3d,
         axes=(1, 2, 3),
         norm="forward",
-    ).real.astype(
-        dtype,
-        copy=False,
-    )
+    ).real.astype(dtype, copy=False)
     del fft_bulk_varray_3d
     return HelmholtzDecomposedFArrays_3D(
         div_varray_3d=div_varray_3d,

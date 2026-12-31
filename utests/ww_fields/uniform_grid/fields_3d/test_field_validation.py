@@ -392,16 +392,8 @@ class TestExtractArrays(unittest.TestCase):
             latex_label="q",
         )
         result = field_models.extract_3d_sarray(sfield_3d=sfield)
-        self.assertEqual(
-            result.shape,
-            (4, 4, 4),
-        )
-        self.assertTrue(
-            numpy.array_equal(
-                result,
-                sarray,
-            ),
-        )
+        self.assertEqual(result.shape, (4, 4, 4))
+        self.assertTrue(numpy.array_equal(result, sarray))
 
     def test_extract_3d_sarray_rejects_vector_field(
         self,
@@ -427,16 +419,8 @@ class TestExtractArrays(unittest.TestCase):
             latex_label=r"\vec{q}",
         )
         result = field_models.extract_3d_varray(vfield_3d=vfield)
-        self.assertEqual(
-            result.shape,
-            (3, 4, 4, 4),
-        )
-        self.assertTrue(
-            numpy.array_equal(
-                result,
-                varray,
-            ),
-        )
+        self.assertEqual(result.shape, (3, 4, 4, 4))
+        self.assertTrue(numpy.array_equal(result, varray))
 
     def test_extract_3d_varray_rejects_scalar_field(
         self,
@@ -456,10 +440,7 @@ class TestExtractArrays(unittest.TestCase):
     ):
         uvfield = _make_unit_vfield_3d()
         result = field_models.extract_3d_varray(vfield_3d=uvfield)
-        self.assertEqual(
-            result.shape,
-            (3, 4, 4, 4),
-        )
+        self.assertEqual(result.shape, (3, 4, 4, 4))
 
 
 ##

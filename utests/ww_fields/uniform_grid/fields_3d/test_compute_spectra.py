@@ -140,10 +140,7 @@ class TestKBinCenters(unittest.TestCase):
         for num_cells in (8, 16):
             sfield = _make_sfield(numpy.ones((num_cells, num_cells, num_cells)))
             spectrum = compute_field_spectra.compute_isotropic_power_spectrum_field(sfield)
-            self.assertEqual(
-                spectrum.k_bin_centers_1d.shape,
-                spectrum.power_spectrum_1d.shape,
-            )
+            self.assertEqual(spectrum.k_bin_centers_1d.shape, spectrum.power_spectrum_1d.shape)
 
 
 class TestDCExclusion(unittest.TestCase):

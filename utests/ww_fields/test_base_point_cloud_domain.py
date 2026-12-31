@@ -36,11 +36,7 @@ def _make_point_cloud_domain(
     with_volumes: bool,
 ) -> _domain_models.PointCloudDomain:
     random_generator = numpy.random.default_rng(seed=0)
-    positions = random_generator.uniform(
-        0.0,
-        1.0,
-        size=(3, num_cells),
-    )
+    positions = random_generator.uniform(0.0, 1.0, size=(3, num_cells))
     volumes = None
     if with_volumes:
         volumes = numpy.full(num_cells, 1.0 / num_cells)
@@ -67,14 +63,8 @@ class TestConstruction(unittest.TestCase):
             num_cells=50,
             with_volumes=False,
         )
-        self.assertEqual(
-            point_cloud_domain.num_cells,
-            50,
-        )
-        self.assertEqual(
-            point_cloud_domain.expected_sdims_shape,
-            (50, ),
-        )
+        self.assertEqual(point_cloud_domain.num_cells, 50)
+        self.assertEqual(point_cloud_domain.expected_sdims_shape, (50, ))
 
     def test_total_cell_volume_sums_volumes(
         self,
@@ -83,10 +73,7 @@ class TestConstruction(unittest.TestCase):
             num_cells=50,
             with_volumes=True,
         )
-        self.assertAlmostEqual(
-            point_cloud_domain.total_cell_volume,
-            1.0,
-        )
+        self.assertAlmostEqual(point_cloud_domain.total_cell_volume, 1.0)
 
     def test_neighbor_search_indexes_cells(
         self,
@@ -99,10 +86,7 @@ class TestConstruction(unittest.TestCase):
             query_positions=point_cloud_domain.positions[:, 7:8],
             num_neighbors=1,
         )
-        self.assertEqual(
-            int(nearest_indices[0, 0]),
-            7,
-        )
+        self.assertEqual(int(nearest_indices[0, 0]), 7)
 
 
 class TestValidation(unittest.TestCase):

@@ -109,10 +109,7 @@ class TestFieldMatchesArrayLevelKernel(unittest.TestCase):
             k_min=1.0,
             k_max=2.0,
         )
-        numpy.testing.assert_allclose(
-            filtered_field.fdata.farray,
-            filtered_array,
-        )
+        numpy.testing.assert_allclose(filtered_field.fdata.farray, filtered_array)
 
     def test_vfield_matches_array_level_kernel(
         self,
@@ -133,10 +130,7 @@ class TestFieldMatchesArrayLevelKernel(unittest.TestCase):
             k_min=1.0,
             k_max=2.0,
         )
-        numpy.testing.assert_allclose(
-            filtered_field.fdata.farray,
-            filtered_array,
-        )
+        numpy.testing.assert_allclose(filtered_field.fdata.farray, filtered_array)
 
     def test_r2tfield_matches_array_level_kernel(
         self,
@@ -157,10 +151,7 @@ class TestFieldMatchesArrayLevelKernel(unittest.TestCase):
             k_min=1.0,
             k_max=2.0,
         )
-        numpy.testing.assert_allclose(
-            filtered_field.fdata.farray,
-            filtered_array,
-        )
+        numpy.testing.assert_allclose(filtered_field.fdata.farray, filtered_array)
 
 
 class TestFieldIdentityIsPreserved(unittest.TestCase):

@@ -133,10 +133,7 @@ def compute_tnb_farrays(
     ## |f|^2 = f_i f_i
     f_magn_sq_sarray = vector_operators.compute_sum_of_varray_comps_squared(varray=varray)
     ## |f| = sqrt(f_i f_i)
-    f_magn_sarray = numpy.sqrt(
-        f_magn_sq_sarray,
-        dtype=f_magn_sq_sarray.dtype,
-    )
+    f_magn_sarray = numpy.sqrt(f_magn_sq_sarray, dtype=f_magn_sq_sarray.dtype)
     ## t_i = f_i / |f|
     tangent_uvarray = numpy.zeros_like(varray)
     numpy.divide(

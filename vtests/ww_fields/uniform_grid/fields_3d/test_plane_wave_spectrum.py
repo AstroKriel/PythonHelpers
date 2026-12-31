@@ -166,12 +166,7 @@ class TestPlaneWaveSpectrum:
         domain: domain_models.UniformGridDomain_3D,
     ) -> field_models.ScalarField_3D:
         x0_centers, x1_centers, x2_centers = domain.cell_centers
-        x0_grid, x1_grid, x2_grid = numpy.meshgrid(
-            x0_centers,
-            x1_centers,
-            x2_centers,
-            indexing="ij",
-        )
+        x0_grid, x1_grid, x2_grid = numpy.meshgrid(x0_centers, x1_centers, x2_centers, indexing="ij")
         sarray_3d = numpy.zeros(domain.resolution)
         for plane_wave in self.plane_waves:
             n0, n1, n2 = plane_wave.mode_numbers

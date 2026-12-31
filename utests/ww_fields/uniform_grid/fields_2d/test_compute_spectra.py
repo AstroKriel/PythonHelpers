@@ -147,10 +147,7 @@ class TestCorrelationLengthField(unittest.TestCase):
         self,
     ) -> None:
         x0_phase = 2.0 * numpy.pi * 4 * numpy.arange(32) / 32
-        wave = numpy.broadcast_to(
-            numpy.cos(x0_phase)[:, numpy.newaxis],
-            (32, 32),
-        )
+        wave = numpy.broadcast_to(numpy.cos(x0_phase)[:, numpy.newaxis], (32, 32))
         sfield_2d = _make_sfield(wave)
         vfield_2d = _make_vfield(numpy.stack([wave, wave]))
         for field_2d in (sfield_2d, vfield_2d):

@@ -153,16 +153,10 @@ class TestEstimated1DPDFs:
             )
             if failure_messages:
                 for failure_message in failure_messages:
-                    manage_log.log_outcome(
-                        failure_message,
-                        status=manage_log.OutcomeStatus.FAILURE,
-                    )
+                    manage_log.log_outcome(failure_message, status=manage_log.OutcomeStatus.FAILURE)
                 failed_pdfs.append(pdf_scenario.label)
             else:
-                manage_log.log_outcome(
-                    f"{pdf_scenario.label}",
-                    status=manage_log.OutcomeStatus.SUCCESS,
-                )
+                manage_log.log_outcome(f"{pdf_scenario.label}", status=manage_log.OutcomeStatus.SUCCESS)
         self._add_legend(panel_grid[2, 0])
         panel_grid[-1, 0].set_xlabel(r"$x$")
         ## always save even on failure

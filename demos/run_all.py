@@ -26,19 +26,13 @@ def main():
         script_path for script_path in demos_root.rglob("*.py") if script_path.name != Path(__file__).name
     )
     if not demo_scripts:
-        manage_log.log_outcome(
-            "No demo scripts found.",
-            status=manage_log.OutcomeStatus.SKIPPED,
-        )
+        manage_log.log_outcome("No demo scripts found.", status=manage_log.OutcomeStatus.SKIPPED)
         sys.exit(0)
     ## run each script as a subprocess and collect results
     results: list[tuple[str, bool, float]] = []
     for script_path in demo_scripts:
         demo_label = str(script_path.relative_to(demos_root))
-        manage_log.log_task(
-            f"Running {demo_label}",
-            prepend_empty_line=True,
-        )
+        manage_log.log_task(f"Running {demo_label}", prepend_empty_line=True)
         start_time = time.perf_counter()
         demo = subprocess.run(
             args=[sys.executable, str(script_path)],

@@ -87,13 +87,7 @@ def compute_second_order_centered_difference(
         grad_axis=grad_axis,
         sarray_name="<sarray_3d>",
     )
-    out_sarray_3d = numpy.zeros_like(
-        sarray_3d,
-        dtype=numpy.result_type(
-            sarray_3d.dtype,
-            numpy.float64,
-        ),
-    )
+    out_sarray_3d = numpy.zeros_like(sarray_3d, dtype=numpy.result_type(sarray_3d.dtype, numpy.float64))
     f_sarray_3d = numpy.roll(
         a=sarray_3d,
         shift=int(1 * FORWARD),
@@ -125,13 +119,7 @@ def compute_fourth_order_centered_difference(
         grad_axis=grad_axis,
         sarray_name="<sarray_3d>",
     )
-    out_sarray_3d = numpy.zeros_like(
-        sarray_3d,
-        dtype=numpy.result_type(
-            sarray_3d.dtype,
-            numpy.float64,
-        ),
-    )
+    out_sarray_3d = numpy.zeros_like(sarray_3d, dtype=numpy.result_type(sarray_3d.dtype, numpy.float64))
     f2_sarray_3d = numpy.roll(
         a=sarray_3d,
         shift=int(2 * FORWARD),
@@ -177,13 +165,7 @@ def compute_sixth_order_centered_difference(
         grad_axis=grad_axis,
         sarray_name="<sarray_3d>",
     )
-    out_sarray_3d = numpy.zeros_like(
-        sarray_3d,
-        dtype=numpy.result_type(
-            sarray_3d.dtype,
-            numpy.float64,
-        ),
-    )
+    out_sarray_3d = numpy.zeros_like(sarray_3d, dtype=numpy.result_type(sarray_3d.dtype, numpy.float64))
     f3_sarray_3d = numpy.roll(
         a=sarray_3d,
         shift=int(3 * FORWARD),

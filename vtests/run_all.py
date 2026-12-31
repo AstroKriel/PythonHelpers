@@ -24,19 +24,13 @@ def main():
     validation_root = Path(__file__).parent
     test_scripts = sorted(validation_root.rglob("test_*.py"))
     if not test_scripts:
-        manage_log.log_outcome(
-            "No validation scripts found.",
-            status=manage_log.OutcomeStatus.SKIPPED,
-        )
+        manage_log.log_outcome("No validation scripts found.", status=manage_log.OutcomeStatus.SKIPPED)
         sys.exit(0)
     ## run each script as a subprocess and collect results
     results: list[tuple[str, bool, float]] = []
     for script_path in test_scripts:
         test_label = str(script_path.relative_to(validation_root))
-        manage_log.log_task(
-            f"Running {test_label}",
-            prepend_empty_line=True,
-        )
+        manage_log.log_task(f"Running {test_label}", prepend_empty_line=True)
         start_time = time.perf_counter()
         test = subprocess.run(
             args=[sys.executable, str(script_path)],

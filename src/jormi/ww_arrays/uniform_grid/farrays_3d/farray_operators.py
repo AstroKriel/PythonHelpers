@@ -240,11 +240,7 @@ def compute_varray_directional_derivative(
     )
     nabla = difference_sarrays.get_centered_difference_function(grad_order)
     domain_shape = along_varray_3d.shape[1:]
-    dtype = numpy.result_type(
-        target_varray_3d.dtype,
-        along_varray_3d.dtype,
-        numpy.float64,
-    )
+    dtype = numpy.result_type(target_varray_3d.dtype, along_varray_3d.dtype, numpy.float64)
     out_varray_3d = allocate_farrays.get_or_allocate_farray(
         farray_shape=(3, *domain_shape),
         farray=out_varray_3d,

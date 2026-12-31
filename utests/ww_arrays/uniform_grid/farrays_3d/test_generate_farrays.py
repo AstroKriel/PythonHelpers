@@ -34,10 +34,7 @@ def _compute_binned_spectrum_exponent(
     k_bin_index_grid: NDArray[Any],
 ) -> float:
     power_grid = numpy.square(numpy.abs(numpy.fft.fftn(sarray_3d)))
-    binned_power = numpy.bincount(
-        k_bin_index_grid.ravel(),
-        weights=power_grid.ravel(),
-    )
+    binned_power = numpy.bincount(k_bin_index_grid.ravel(), weights=power_grid.ravel())
     k_bin_indices = numpy.arange(binned_power.size)
     is_bin_fitted = (k_bin_indices >= _FIT_K_MIN) & (k_bin_indices <= _FIT_K_MAX)
     fitted_slope, _ = numpy.polyfit(
@@ -51,12 +48,7 @@ def _compute_binned_spectrum_exponent(
 
 def _compute_integer_k_grids() -> tuple[NDArray[Any], NDArray[Any], NDArray[Any]]:
     k_modes = numpy.fft.fftfreq(_NUM_CELLS_PER_AXIS) * _NUM_CELLS_PER_AXIS
-    kx_grid, ky_grid, kz_grid = numpy.meshgrid(
-        k_modes,
-        k_modes,
-        k_modes,
-        indexing="ij",
-    )
+    kx_grid, ky_grid, kz_grid = numpy.meshgrid(k_modes, k_modes, k_modes, indexing="ij")
     return kx_grid, ky_grid, kz_grid
 
 
@@ -74,10 +66,7 @@ class TestGenerateGaussianRandom3DSarray(unittest.TestCase):
             resolution=(4, 5, 6),
             filter_length=1.0,
         )
-        self.assertEqual(
-            sarray_3d.shape,
-            (4, 5, 6),
-        )
+        self.assertEqual(sarray_3d.shape, (4, 5, 6))
 
     def test_zero_resolution_is_rejected(
         self,
@@ -128,11 +117,7 @@ class TestGenerateGaussianRandom3DSarray(unittest.TestCase):
             ],
         ) / autocorrelation_sarray_3d[0, 0, 0]
         expected_autocorrelation = numpy.exp(-(numpy.pi * lag / filter_length)**2)
-        self.assertAlmostEqual(
-            float(measured_autocorrelation),
-            float(expected_autocorrelation),
-            delta=0.05,
-        )
+        self.assertAlmostEqual(float(measured_autocorrelation), float(expected_autocorrelation), delta=0.05)
 
 
 class TestGeneratePowerlawRandom3DSarray(unittest.TestCase):
@@ -144,10 +129,7 @@ class TestGeneratePowerlawRandom3DSarray(unittest.TestCase):
             resolution=(4, 5, 6),
             spectrum_exponent=-2.0,
         )
-        self.assertEqual(
-            sarray_3d.shape,
-            (4, 5, 6),
-        )
+        self.assertEqual(sarray_3d.shape, (4, 5, 6))
 
     def test_shell_spectrum_follows_exponent(
         self,
@@ -165,11 +147,7 @@ class TestGeneratePowerlawRandom3DSarray(unittest.TestCase):
             sarray_3d=sarray_3d,
             k_bin_index_grid=k_shell_index_grid,
         )
-        self.assertAlmostEqual(
-            measured_exponent,
-            -5 / 3,
-            delta=_EXPONENT_TOLERANCE,
-        )
+        self.assertAlmostEqual(measured_exponent, -5 / 3, delta=_EXPONENT_TOLERANCE)
 
     def test_negative_resolution_is_rejected(
         self,
@@ -200,10 +178,7 @@ class TestGenerateAnisotropicPowerlawRandom3DSarray(unittest.TestCase):
             spectrum_exponent_perpendicular=-2.0,
             spectrum_exponent_parallel=-1.0,
         )
-        self.assertEqual(
-            sarray_3d.shape,
-            (4, 5, 6),
-        )
+        self.assertEqual(sarray_3d.shape, (4, 5, 6))
 
     def test_perpendicular_spectrum_follows_exponent(
         self,
@@ -222,11 +197,7 @@ class TestGenerateAnisotropicPowerlawRandom3DSarray(unittest.TestCase):
             sarray_3d=sarray_3d,
             k_bin_index_grid=k_perpendicular_ring_index_grid,
         )
-        self.assertAlmostEqual(
-            measured_exponent,
-            -5 / 3,
-            delta=_EXPONENT_TOLERANCE,
-        )
+        self.assertAlmostEqual(measured_exponent, -5 / 3, delta=_EXPONENT_TOLERANCE)
 
     def test_parallel_spectrum_follows_exponent(
         self,
@@ -245,11 +216,7 @@ class TestGenerateAnisotropicPowerlawRandom3DSarray(unittest.TestCase):
             sarray_3d=sarray_3d,
             k_bin_index_grid=k_parallel_index_grid,
         )
-        self.assertAlmostEqual(
-            measured_exponent,
-            -2.0,
-            delta=_EXPONENT_TOLERANCE,
-        )
+        self.assertAlmostEqual(measured_exponent, -2.0, delta=_EXPONENT_TOLERANCE)
 
     def test_negative_resolution_is_rejected(
         self,

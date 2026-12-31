@@ -230,12 +230,7 @@ def _compute_probability_of_selected_values(
     value_is_selected: NDArray[numpy.bool_],
 ) -> float:
     """Probability of the selected values (the fraction of the total weight they account for)."""
-    selected_weight = float(
-        numpy.sum(
-            weights[value_is_selected],
-            dtype=numpy.float64,
-        ),
-    )
+    selected_weight = float(numpy.sum(weights[value_is_selected], dtype=numpy.float64))
     return selected_weight / total_weight
 
 
@@ -306,12 +301,7 @@ def _ensure_normalised_pdf(
     densities: NDArray[Any],
     probability_outside_bounds: float,
 ) -> None:
-    probability_inside_bounds = float(
-        numpy.sum(
-            densities * bins.bin_widths,
-            dtype=numpy.float64,
-        ),
-    )
+    probability_inside_bounds = float(numpy.sum(densities * bins.bin_widths, dtype=numpy.float64))
     total_probability = probability_inside_bounds + probability_outside_bounds
     tolerance_types.ensure_close_to(
         param=total_probability,
@@ -328,12 +318,7 @@ def _ensure_normalised_joint_pdf(
     probability_outside_bounds: float,
 ) -> None:
     bin_areas = numpy.outer(row_bins.bin_widths, col_bins.bin_widths)
-    probability_inside_bounds = float(
-        numpy.sum(
-            densities * bin_areas,
-            dtype=numpy.float64,
-        ),
-    )
+    probability_inside_bounds = float(numpy.sum(densities * bin_areas, dtype=numpy.float64))
     total_probability = probability_inside_bounds + probability_outside_bounds
     tolerance_types.ensure_close_to(
         param=total_probability,
@@ -505,12 +490,7 @@ def estimate_pdf(
     bin_edges = bins.bin_edges
     if weights is None:
         weights = numpy.ones_like(values)
-    total_weight = float(
-        numpy.sum(
-            weights,
-            dtype=numpy.float64,
-        ),
-    )
+    total_weight = float(numpy.sum(weights, dtype=numpy.float64))
     if total_weight <= 0:
         raise ValueError("`weights` sum to zero.")
     ## values inside the bounds are binned
@@ -766,12 +746,7 @@ def estimate_joint_pdf(
     bin_areas = numpy.outer(row_bins.bin_widths, col_bins.bin_widths)
     if weights is None:
         weights = numpy.ones_like(col_values)
-    total_weight = float(
-        numpy.sum(
-            weights,
-            dtype=numpy.float64,
-        ),
-    )
+    total_weight = float(numpy.sum(weights, dtype=numpy.float64))
     if total_weight <= 0:
         raise ValueError("`weights` sum to zero.")
     ## values inside both bounds are binned
@@ -794,11 +769,7 @@ def estimate_joint_pdf(
         ),
         dtype=numpy.float64,
     )
-    numpy.add.at(
-        bin_weights,
-        (row_indices, col_indices),
-        weights[value_is_inside_bounds],
-    )
+    numpy.add.at(bin_weights, (row_indices, col_indices), weights[value_is_inside_bounds])
     if not numpy.any(bin_weights > 0):
         raise ValueError("none of the values fell into any bins.")
     densities = bin_weights / (total_weight * bin_areas)
@@ -811,16 +782,8 @@ def estimate_joint_pdf(
             require_positive=True,
             allow_zero=False,
         )
-        densities = smooth_2d_arrays.smooth_2d_array(
-            densities,
-            sigma=smoothing_length,
-        )
-        smoothed_probability_inside_bounds = float(
-            numpy.sum(
-                densities * bin_areas,
-                dtype=numpy.float64,
-            ),
-        )
+        densities = smooth_2d_arrays.smooth_2d_array(densities, sigma=smoothing_length)
+        smoothed_probability_inside_bounds = float(numpy.sum(densities * bin_areas, dtype=numpy.float64))
         probability_inside_bounds = _compute_probability_of_selected_values(
             weights=weights,
             total_weight=total_weight,

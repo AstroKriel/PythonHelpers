@@ -73,11 +73,7 @@ class TestNeighborSearch_Periodicity(unittest.TestCase):
         )
         _, neighbor_indices = neighbor_search.query_own_neighbors(num_neighbors=1)
         displacements = neighbor_search.compute_displacements_to_neighbors(neighbor_indices=neighbor_indices)
-        numpy.testing.assert_allclose(
-            displacements[0, 0],
-            [-0.1, 0.0, 0.0],
-            atol=1e-12,
-        )
+        numpy.testing.assert_allclose(displacements[0, 0], [-0.1, 0.0, 0.0], atol=1e-12)
 
     def test_displacements_for_a_subset_of_points_match_the_full_rows(
         self,
@@ -98,10 +94,7 @@ class TestNeighborSearch_Periodicity(unittest.TestCase):
             neighbor_indices=neighbor_indices[point_indices],
             point_indices=point_indices,
         )
-        numpy.testing.assert_array_equal(
-            subset_displacements,
-            all_displacements[point_indices],
-        )
+        numpy.testing.assert_array_equal(subset_displacements, all_displacements[point_indices])
 
     def test_query_finds_the_point_across_the_face(
         self,
@@ -133,11 +126,7 @@ class TestNeighborSearch_ShiftedDomain(unittest.TestCase):
             lower=-3.0,
             upper=5.0,
         )
-        positions = random_generator.uniform(
-            -3.0,
-            5.0,
-            size=(3, 300),
-        )
+        positions = random_generator.uniform(-3.0, 5.0, size=(3, 300))
         neighbor_search = search_neighbors.NeighborSearch(
             positions=positions,
             periodicity=(True, True, True),
@@ -148,10 +137,7 @@ class TestNeighborSearch_ShiftedDomain(unittest.TestCase):
         wrapped_displacements = raw_displacements - 8.0 * numpy.round(raw_displacements / 8.0)
         pair_distances = numpy.sqrt(numpy.sum(wrapped_displacements**2, axis=0))
         numpy.fill_diagonal(pair_distances, numpy.inf)
-        numpy.testing.assert_allclose(
-            neighbor_distances[:, 0],
-            numpy.min(pair_distances, axis=1),
-        )
+        numpy.testing.assert_allclose(neighbor_distances[:, 0], numpy.min(pair_distances, axis=1))
 
 
 class TestNeighborSearch_Validation(unittest.TestCase):

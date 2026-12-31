@@ -356,10 +356,7 @@ class TestGradientWLSConvergence:
             estimated_grad_f_varray = field_models.extract_pointcloud_varray(
                 sampled_cloud.estimated_grad_f_vfield,
             )
-            distances_from_line = numpy.hypot(
-                x1_positions - domain_centre,
-                x2_positions - domain_centre,
-            )
+            distances_from_line = numpy.hypot(x1_positions - domain_centre, x2_positions - domain_centre)
             is_near_line = (distances_from_line < self.line_radius)
             num_points_label = latex_labels.format_power_of_ten(sampled_cloud.num_points)
             series_labels.append(rf"$(\partial f / \partial x_0)^*(N = {num_points_label.content})$")
@@ -421,10 +418,7 @@ class TestGradientWLSConvergence:
             edgecolors="black",
             zorder=3,
         )
-        panel.set_xlabel(
-            r"$\log_{10}(1 / \Delta x)$",
-            labelpad=8.0,
-        )
+        panel.set_xlabel(r"$\log_{10}(1 / \Delta x)$", labelpad=8.0)
         panel.set_ylabel(r"$\log_{10}\big(\langle |\nabla f^* - \nabla f|^2 \rangle_i^{1/2}\big)$")
         manage_figure.place_axis_labels(
             panel=panel,
@@ -458,10 +452,7 @@ class TestGradientWLSConvergence:
         series_colors: list[annotate_panel.ColorType],
     ) -> None:
         """The error at every point, binned in `log10` across the range of each cloud; the whole distribution moves left as `N` grows."""
-        for sampled_cloud, series_color in zip(
-            sampled_clouds,
-            series_colors,
-        ):
+        for sampled_cloud, series_color in zip(sampled_clouds, series_colors):
             grad_f_error_magnitude_sarray = field_models.extract_pointcloud_sarray(
                 sampled_cloud.grad_f_error_magnitude_sfield,
             )

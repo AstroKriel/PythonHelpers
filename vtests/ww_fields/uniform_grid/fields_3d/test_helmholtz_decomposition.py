@@ -62,12 +62,7 @@ def generate_div_vfield(
 ) -> field_models.VectorField_3D:
     """Generate a curl-free (irrotational) vector field."""
     x0_centers, x1_centers, x2_centers = uniform_grid_domain_3d.cell_centers
-    grid_x0, grid_x1, grid_x2 = numpy.meshgrid(
-        x0_centers,
-        x1_centers,
-        x2_centers,
-        indexing="ij",
-    )
+    grid_x0, grid_x1, grid_x2 = numpy.meshgrid(x0_centers, x1_centers, x2_centers, indexing="ij")
     varray = numpy.stack([-2 * grid_x0, -2 * grid_x1, -2 * grid_x2])
     return field_models.VectorField_3D.from_3d_varray(
         varray_3d=varray,
@@ -84,12 +79,7 @@ def generate_sol_vfield(
     x0_centers, x1_centers, x2_centers = uniform_grid_domain_3d.cell_centers
     domain_length = uniform_grid_domain_3d.domain_lengths[0]
     wavenumber = 2 * numpy.pi / domain_length
-    grid_x0, grid_x1, grid_x2 = numpy.meshgrid(
-        x0_centers,
-        x1_centers,
-        x2_centers,
-        indexing="ij",
-    )
+    grid_x0, grid_x1, grid_x2 = numpy.meshgrid(x0_centers, x1_centers, x2_centers, indexing="ij")
     vcomp_x0 = numpy.sin(wavenumber * grid_x0) * numpy.cos(wavenumber * grid_x1)
     vcomp_x1 = -numpy.cos(wavenumber * grid_x0) * numpy.sin(wavenumber * grid_x1)
     vcomp_x2 = numpy.zeros_like(grid_x2)
@@ -318,10 +308,7 @@ class TestHelmholtzDecomposition:
         for vfield_index, vfield_entry in enumerate(input_vfields):
             vfield_name = vfield_entry.label
             vfield_3d = vfield_entry.vfield_3d
-            manage_log.log_task(
-                f"Input: {vfield_name} field",
-                prepend_empty_line=True,
-            )
+            manage_log.log_task(f"Input: {vfield_name} field", prepend_empty_line=True)
             decomposed_vfields, failed_checks = self._decompose_and_check(
                 vfield_3d=vfield_3d,
                 uniform_grid_domain_3d=uniform_grid_domain_3d,
@@ -334,16 +321,10 @@ class TestHelmholtzDecomposition:
             )
             if failed_checks:
                 for check_msg in failed_checks:
-                    manage_log.log_outcome(
-                        check_msg,
-                        status=manage_log.OutcomeStatus.FAILURE,
-                    )
+                    manage_log.log_outcome(check_msg, status=manage_log.OutcomeStatus.FAILURE)
                 failed_vfields.append(vfield_name)
             else:
-                manage_log.log_outcome(
-                    vfield_name,
-                    status=manage_log.OutcomeStatus.SUCCESS,
-                )
+                manage_log.log_outcome(vfield_name, status=manage_log.OutcomeStatus.SUCCESS)
         ## always save even on failure, so a fail stays inspectable
         figure_path = Path(__file__).parent / "helmholtz_decomposition.png"
         manage_figure.save_and_close_figure(

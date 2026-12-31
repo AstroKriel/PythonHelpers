@@ -64,11 +64,7 @@ def _generate_scattered_positions(
     random_generator: numpy.random.Generator,
     domain_size: float = 1.0,
 ) -> NDArray[numpy.float64]:
-    return random_generator.uniform(
-        0.0,
-        domain_size,
-        size=(3, num_points),
-    )
+    return random_generator.uniform(0.0, domain_size, size=(3, num_points))
 
 
 def _generate_clustered_positions(
@@ -83,20 +79,9 @@ def _generate_clustered_positions(
     Mirrors the orders-of-magnitude cell-size contrast between the dense Arepo
     disc and the diffuse CGM that motivated the WLS gradient in the first place.
     """
-    dense_positions = random_generator.uniform(
-        0.0,
-        0.01,
-        size=(3, num_points_dense),
-    )
-    sparse_positions = random_generator.uniform(
-        -5.0,
-        5.0,
-        size=(3, num_points_sparse),
-    )
-    return numpy.concatenate(
-        [dense_positions, sparse_positions],
-        axis=1,
-    )
+    dense_positions = random_generator.uniform(0.0, 0.01, size=(3, num_points_dense))
+    sparse_positions = random_generator.uniform(-5.0, 5.0, size=(3, num_points_sparse))
+    return numpy.concatenate([dense_positions, sparse_positions], axis=1)
 
 
 def _evaluate_linear_sarray(
@@ -155,19 +140,9 @@ class TestComputeSarrayGrad_LinearField(unittest.TestCase):
             k_neighbors=20,
         )
         grad_farray = wls_gradient_farrays.grad_farray
-        self.assertEqual(
-            grad_farray.shape,
-            (3, 200),
-        )
-        expected = numpy.tile(
-            coeffs[:, numpy.newaxis],
-            (1, 200),
-        )
-        numpy.testing.assert_allclose(
-            grad_farray,
-            expected,
-            atol=1e-8,
-        )
+        self.assertEqual(grad_farray.shape, (3, 200))
+        expected = numpy.tile(coeffs[:, numpy.newaxis], (1, 200))
+        numpy.testing.assert_allclose(grad_farray, expected, atol=1e-8)
 
     def test_recovers_constant_gradient_on_clustered_points(
         self,
@@ -198,15 +173,8 @@ class TestComputeSarrayGrad_LinearField(unittest.TestCase):
             k_neighbors=20,
         )
         grad_farray = wls_gradient_farrays.grad_farray
-        expected = numpy.tile(
-            coeffs[:, numpy.newaxis],
-            (1, positions.shape[1]),
-        )
-        numpy.testing.assert_allclose(
-            grad_farray,
-            expected,
-            atol=1e-6,
-        )
+        expected = numpy.tile(coeffs[:, numpy.newaxis], (1, positions.shape[1]))
+        numpy.testing.assert_allclose(grad_farray, expected, atol=1e-6)
 
 
 class TestComputeVarrayGrad_LinearField(unittest.TestCase):
@@ -219,16 +187,8 @@ class TestComputeVarrayGrad_LinearField(unittest.TestCase):
             num_points=200,
             random_generator=random_generator,
         )
-        coeff_matrix = random_generator.uniform(
-            -2.0,
-            2.0,
-            size=(3, 3),
-        )
-        offset = random_generator.uniform(
-            -1.0,
-            1.0,
-            size=3,
-        )
+        coeff_matrix = random_generator.uniform(-2.0, 2.0, size=(3, 3))
+        offset = random_generator.uniform(-1.0, 1.0, size=3)
         values = _evaluate_linear_varray(
             positions=positions,
             coeff_matrix=coeff_matrix,
@@ -244,19 +204,9 @@ class TestComputeVarrayGrad_LinearField(unittest.TestCase):
             k_neighbors=20,
         )
         grad_farray = wls_gradient_farrays.grad_farray
-        self.assertEqual(
-            grad_farray.shape,
-            (3, 3, 200),
-        )
-        expected = numpy.tile(
-            coeff_matrix[:, :, numpy.newaxis],
-            (1, 1, 200),
-        )
-        numpy.testing.assert_allclose(
-            grad_farray,
-            expected,
-            atol=1e-8,
-        )
+        self.assertEqual(grad_farray.shape, (3, 3, 200))
+        expected = numpy.tile(coeff_matrix[:, :, numpy.newaxis], (1, 1, 200))
+        numpy.testing.assert_allclose(grad_farray, expected, atol=1e-8)
 
 
 class TestGradientWLS_DistanceFloor(unittest.TestCase):
@@ -307,10 +257,7 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
             k_neighbors=20,
         )
         grad_farray = wls_gradient_farrays.grad_farray
-        self.assertGreater(
-            numpy.linalg.norm(grad_farray[:, 5]),
-            1e6,
-        )
+        self.assertGreater(numpy.linalg.norm(grad_farray[:, 5]), 1e6)
 
     def test_floor_recovers_clean_neighbours_gradient(
         self,
@@ -329,17 +276,10 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
             min_distances=min_distances,
         )
         grad_farray = wls_gradient_farrays.grad_farray
-        numpy.testing.assert_allclose(
-            grad_farray[:, 5],
-            coeffs,
-            atol=1e-2,
-        )
+        numpy.testing.assert_allclose(grad_farray[:, 5], coeffs, atol=1e-2)
         ## the duplicate's own gradient is not required to recover `coeffs` (its own value
         ## really is anomalous relative to its neighbours), but must stay bounded, not explode
-        self.assertLess(
-            numpy.linalg.norm(grad_farray[:, -1]),
-            1e4,
-        )
+        self.assertLess(numpy.linalg.norm(grad_farray[:, -1]), 1e4)
 
     def test_floored_cells_are_only_the_coincident_pair(
         self,
@@ -354,14 +294,8 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
             ),
             min_distances=min_distances,
         )
-        self.assertEqual(
-            floor_mask.shape,
-            (positions.shape[1], ),
-        )
-        numpy.testing.assert_array_equal(
-            numpy.where(floor_mask)[0],
-            numpy.array([5, positions.shape[1] - 1]),
-        )
+        self.assertEqual(floor_mask.shape, (positions.shape[1], ))
+        numpy.testing.assert_array_equal(numpy.where(floor_mask)[0], numpy.array([5, positions.shape[1] - 1]))
 
     def test_none_min_distances_matches_no_floor_argument(
         self,
@@ -389,10 +323,7 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
             min_distances=None,
         )
         explicit_none_grad_farray = explicit_none_wls_gradient_farrays.grad_farray
-        numpy.testing.assert_array_equal(
-            omitted_grad_farray,
-            explicit_none_grad_farray,
-        )
+        numpy.testing.assert_array_equal(omitted_grad_farray, explicit_none_grad_farray)
 
 
 class TestGradientWLS_Parameters(unittest.TestCase):
@@ -419,10 +350,7 @@ class TestGradientWLS_Parameters(unittest.TestCase):
             ),
         )
         grad_farray = wls_gradient_farrays.grad_farray
-        self.assertEqual(
-            grad_farray.shape,
-            (3, 50),
-        )
+        self.assertEqual(grad_farray.shape, (3, 50))
 
     def test_smaller_k_neighbors_still_exact_for_linear_field(
         self,
@@ -448,15 +376,8 @@ class TestGradientWLS_Parameters(unittest.TestCase):
             k_neighbors=10,
         )
         grad_farray = wls_gradient_farrays.grad_farray
-        expected = numpy.tile(
-            coeffs[:, numpy.newaxis],
-            (1, 50),
-        )
-        numpy.testing.assert_allclose(
-            grad_farray,
-            expected,
-            atol=1e-6,
-        )
+        expected = numpy.tile(coeffs[:, numpy.newaxis], (1, 50))
+        numpy.testing.assert_allclose(grad_farray, expected, atol=1e-6)
 
     def test_positions_with_cells_first_are_rejected(
         self,
@@ -532,10 +453,7 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
                 [0.3, 0.5, 0.5, 0.7],
             ],
         )
-        return numpy.concatenate(
-            [pair_positions, background_positions],
-            axis=1,
-        )
+        return numpy.concatenate([pair_positions, background_positions], axis=1)
 
     def test_periodic_domain_is_as_accurate_at_the_faces_as_inside(
         self,
@@ -543,10 +461,7 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         face_rms_error, interior_rms_error = self._measure_face_and_interior_errors(
             periodicity=(True, True, True),
         )
-        self.assertLess(
-            face_rms_error,
-            1.25 * interior_rms_error,
-        )
+        self.assertLess(face_rms_error, 1.25 * interior_rms_error)
 
     def test_open_domain_is_less_accurate_at_the_faces(
         self,
@@ -555,10 +470,7 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         face_rms_error, interior_rms_error = self._measure_face_and_interior_errors(
             periodicity=_OPEN_PERIODICITY,
         )
-        self.assertGreater(
-            face_rms_error,
-            1.5 * interior_rms_error,
-        )
+        self.assertGreater(face_rms_error, 1.5 * interior_rms_error)
 
     def test_pair_across_a_periodic_face_are_close_neighbours(
         self,
@@ -578,10 +490,7 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
             ),
             min_distances=numpy.full(positions.shape[1], 0.01),
         )
-        numpy.testing.assert_array_equal(
-            numpy.where(floor_mask)[0],
-            numpy.array([0, 1]),
-        )
+        numpy.testing.assert_array_equal(numpy.where(floor_mask)[0], numpy.array([0, 1]))
 
     def test_pair_across_an_open_face_are_far_apart(
         self,
@@ -609,11 +518,7 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
     ):
         """Each periodic axis repeats at its own length; z is the shortest, at 0.5."""
         random_generator = numpy.random.default_rng(seed=7)
-        unit_positions = random_generator.uniform(
-            0.0,
-            1.0,
-            size=(3, 4000),
-        )
+        unit_positions = random_generator.uniform(0.0, 1.0, size=(3, 4000))
         axis_lengths = numpy.array([[2.0], [1.0], [0.5]])
         positions = unit_positions * axis_lengths
         wavenumber = 2.0 * numpy.pi / 0.5
@@ -634,10 +539,7 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         is_interior = (positions[2] > 0.2) & (positions[2] < 0.3)
         face_rms_error = float(numpy.sqrt(numpy.mean(squared_errors[is_near_face])))
         interior_rms_error = float(numpy.sqrt(numpy.mean(squared_errors[is_interior])))
-        self.assertLess(
-            face_rms_error,
-            1.25 * interior_rms_error,
-        )
+        self.assertLess(face_rms_error, 1.25 * interior_rms_error)
 
     def test_pairs_across_faces_of_unequal_axes_are_close_neighbours(
         self,
@@ -664,10 +566,7 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         )
         floored_indices = numpy.where(floor_mask)[0]
         expected_indices = numpy.array([0, 1, 2, 3])
-        numpy.testing.assert_array_equal(
-            floored_indices,
-            expected_indices,
-        )
+        numpy.testing.assert_array_equal(floored_indices, expected_indices)
 
     def test_position_on_upper_face_of_periodic_axis_is_rejected(
         self,
@@ -927,15 +826,8 @@ class TestGradientWLS_ErrorEstimate(unittest.TestCase):
             neighbor_search=self.neighbor_search,
         )
         true_error = wls_gradient_farrays.grad_farray - true_gradient
-        numpy.testing.assert_allclose(
-            wls_gradient_farrays.estimated_error_farray,
-            true_error,
-            atol=1e-8,
-        )
-        self.assertLess(
-            float(numpy.max(wls_gradient_farrays.unexplained_fraction_farray)),
-            1e-12,
-        )
+        numpy.testing.assert_allclose(wls_gradient_farrays.estimated_error_farray, true_error, atol=1e-8)
+        self.assertLess(float(numpy.max(wls_gradient_farrays.unexplained_fraction_farray)), 1e-12)
 
     def test_linear_field_has_no_estimated_error(
         self,
@@ -949,11 +841,7 @@ class TestGradientWLS_ErrorEstimate(unittest.TestCase):
             values,
             neighbor_search=self.neighbor_search,
         )
-        numpy.testing.assert_allclose(
-            wls_gradient_farrays.estimated_error_farray,
-            0.0,
-            atol=1e-9,
-        )
+        numpy.testing.assert_allclose(wls_gradient_farrays.estimated_error_farray, 0.0, atol=1e-9)
 
     def test_noise_reads_as_unexplained_and_a_smooth_field_does_not(
         self,
@@ -969,14 +857,8 @@ class TestGradientWLS_ErrorEstimate(unittest.TestCase):
             smooth_values,
             neighbor_search=self.neighbor_search,
         )
-        self.assertGreater(
-            float(numpy.median(noise_wls_gradient_farrays.unexplained_fraction_farray)),
-            0.3,
-        )
-        self.assertLess(
-            float(numpy.median(smooth_wls_gradient_farrays.unexplained_fraction_farray)),
-            0.01,
-        )
+        self.assertGreater(float(numpy.median(noise_wls_gradient_farrays.unexplained_fraction_farray)), 0.3)
+        self.assertLess(float(numpy.median(smooth_wls_gradient_farrays.unexplained_fraction_farray)), 0.01)
 
     def test_unexplained_fraction_lies_between_zero_and_one(
         self,
@@ -1017,18 +899,9 @@ class TestGradientWLS_ErrorEstimate(unittest.TestCase):
             varray,
             neighbor_search=self.neighbor_search,
         )
-        self.assertEqual(
-            wls_gradient_farrays.grad_farray.shape,
-            (3, 3, 400),
-        )
-        self.assertEqual(
-            wls_gradient_farrays.estimated_error_farray.shape,
-            (3, 3, 400),
-        )
-        self.assertEqual(
-            wls_gradient_farrays.unexplained_fraction_farray.shape,
-            (3, 400),
-        )
+        self.assertEqual(wls_gradient_farrays.grad_farray.shape, (3, 3, 400))
+        self.assertEqual(wls_gradient_farrays.estimated_error_farray.shape, (3, 3, 400))
+        self.assertEqual(wls_gradient_farrays.unexplained_fraction_farray.shape, (3, 400))
 
     def test_mismatched_shapes_raise(
         self,

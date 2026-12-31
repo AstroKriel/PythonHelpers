@@ -47,10 +47,7 @@ def check_array_has_zero_values(
         )
         if raise_error:
             raise ValueError(msg)
-        manage_log.log_outcome(
-            msg,
-            status=manage_log.OutcomeStatus.WARNING,
-        )
+        manage_log.log_outcome(msg, status=manage_log.OutcomeStatus.WARNING)
         return True
 
 
@@ -93,10 +90,7 @@ def check_array_has_nonfinite_values(
         )
         if raise_error:
             raise ValueError(msg)
-        manage_log.log_outcome(
-            msg,
-            status=manage_log.OutcomeStatus.WARNING,
-        )
+        manage_log.log_outcome(msg, status=manage_log.OutcomeStatus.WARNING)
         return True
 
 

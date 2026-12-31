@@ -176,10 +176,7 @@ class TestScalarFieldGradient(unittest.TestCase):
             latex_label=r"\nabla q",
         )
         assert vfield_grad.sim_time is not None
-        self.assertAlmostEqual(
-            vfield_grad.sim_time,
-            2.5,
-        )
+        self.assertAlmostEqual(vfield_grad.sim_time, 2.5)
 
     def test_gradient_output_buffer_reused_when_compatible(
         self,
@@ -192,12 +189,7 @@ class TestScalarFieldGradient(unittest.TestCase):
             field_name="grad_q",
             latex_label=r"\nabla q",
         )
-        self.assertTrue(
-            numpy.shares_memory(
-                vfield_grad.fdata.farray,
-                array,
-            ),
-        )
+        self.assertTrue(numpy.shares_memory(vfield_grad.fdata.farray, array))
 
 
 class TestVectorFieldMagnitude(unittest.TestCase):
@@ -322,12 +314,7 @@ class TestVectorFieldCrossProduct(unittest.TestCase):
             field_name="cross_product",
             latex_label=r"\vec{q}_a\times\vec{q}_b",
         )
-        self.assertTrue(
-            numpy.shares_memory(
-                result.fdata.farray,
-                array,
-            ),
-        )
+        self.assertTrue(numpy.shares_memory(result.fdata.farray, array))
 
 
 class TestVectorFieldDivergence(unittest.TestCase):
@@ -398,10 +385,7 @@ class TestVectorFieldDivergence(unittest.TestCase):
             latex_label=r"\nabla\cdot\vec{q}",
         )
         assert sfield_div.sim_time is not None
-        self.assertAlmostEqual(
-            sfield_div.sim_time,
-            1.0,
-        )
+        self.assertAlmostEqual(sfield_div.sim_time, 1.0)
 
     def test_divergence_output_buffer_reused_when_compatible(
         self,
@@ -418,12 +402,7 @@ class TestVectorFieldDivergence(unittest.TestCase):
             field_name="div_q",
             latex_label=r"\nabla\cdot\vec{q}",
         )
-        self.assertTrue(
-            numpy.shares_memory(
-                result.fdata.farray,
-                array,
-            ),
-        )
+        self.assertTrue(numpy.shares_memory(result.fdata.farray, array))
 
 
 class TestVectorFieldCurl(unittest.TestCase):
@@ -494,10 +473,7 @@ class TestVectorFieldCurl(unittest.TestCase):
             latex_label=r"\nabla\times\vec{q}",
         )
         assert vfield_curl.sim_time is not None
-        self.assertAlmostEqual(
-            vfield_curl.sim_time,
-            3.0,
-        )
+        self.assertAlmostEqual(vfield_curl.sim_time, 3.0)
 
     def test_curl_output_buffer_reused_when_compatible(
         self,
@@ -514,12 +490,7 @@ class TestVectorFieldCurl(unittest.TestCase):
             field_name="curl_q",
             latex_label=r"\nabla\times\vec{q}",
         )
-        self.assertTrue(
-            numpy.shares_memory(
-                result.fdata.farray,
-                array,
-            ),
-        )
+        self.assertTrue(numpy.shares_memory(result.fdata.farray, array))
 
 
 class TestVectorFieldGrad(unittest.TestCase):
@@ -587,11 +558,7 @@ class TestVectorFieldGrad(unittest.TestCase):
             field_name="grad_q",
             latex_label=r"\nabla\vec{q}",
         )
-        numpy.testing.assert_allclose(
-            grad_field.fdata.farray,
-            numpy.zeros((3, 3) + _RESOLUTION),
-            atol=1e-10,
-        )
+        numpy.testing.assert_allclose(grad_field.fdata.farray, numpy.zeros((3, 3) + _RESOLUTION), atol=1e-10)
 
     def test_grad_preserves_sim_time(
         self,
@@ -609,10 +576,7 @@ class TestVectorFieldGrad(unittest.TestCase):
             latex_label=r"\nabla\vec{q}",
         )
         assert grad_field.sim_time is not None
-        self.assertAlmostEqual(
-            grad_field.sim_time,
-            4.0,
-        )
+        self.assertAlmostEqual(grad_field.sim_time, 4.0)
 
     def test_grad_output_buffer_reused_when_compatible(
         self,
@@ -629,12 +593,7 @@ class TestVectorFieldGrad(unittest.TestCase):
             field_name="grad_q",
             latex_label=r"\nabla\vec{q}",
         )
-        self.assertTrue(
-            numpy.shares_memory(
-                result.fdata.farray,
-                array,
-            ),
-        )
+        self.assertTrue(numpy.shares_memory(result.fdata.farray, array))
 
 
 ##

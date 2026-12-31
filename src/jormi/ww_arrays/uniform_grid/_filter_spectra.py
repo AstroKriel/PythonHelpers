@@ -87,10 +87,7 @@ def compute_bandpass_filtered_farray(
     k_mask = (k_magnitude >= k_min) & (k_magnitude <= k_max)
     ## mask in place: no separate masked-copy kept alive alongside the unmasked FFT
     shifted_fft_farray *= k_mask
-    filtered_fft_farray = numpy.fft.ifftshift(
-        shifted_fft_farray,
-        axes=spatial_axes,
-    )
+    filtered_fft_farray = numpy.fft.ifftshift(shifted_fft_farray, axes=spatial_axes)
     del shifted_fft_farray
     filtered_farray = numpy.fft.ifftn(
         filtered_fft_farray,

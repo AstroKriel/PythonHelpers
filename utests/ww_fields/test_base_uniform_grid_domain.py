@@ -41,22 +41,10 @@ class TestConstruction(unittest.TestCase):
             resolution=(4, ),
             domain_bounds=(_UNIT_BOUNDS, ),
         )
-        self.assertEqual(
-            uniform_grid_domain.num_sdims,
-            1,
-        )
-        self.assertEqual(
-            uniform_grid_domain.periodicity,
-            (True, ),
-        )
-        self.assertEqual(
-            uniform_grid_domain.resolution,
-            (4, ),
-        )
-        self.assertEqual(
-            uniform_grid_domain.domain_bounds,
-            (_UNIT_BOUNDS, ),
-        )
+        self.assertEqual(uniform_grid_domain.num_sdims, 1)
+        self.assertEqual(uniform_grid_domain.periodicity, (True, ))
+        self.assertEqual(uniform_grid_domain.resolution, (4, ))
+        self.assertEqual(uniform_grid_domain.domain_bounds, (_UNIT_BOUNDS, ))
 
     def test_constructs_valid_2d(
         self,
@@ -73,14 +61,8 @@ class TestConstruction(unittest.TestCase):
                 ),
             ),
         )
-        self.assertEqual(
-            uniform_grid_domain.num_sdims,
-            2,
-        )
-        self.assertEqual(
-            uniform_grid_domain.num_cells,
-            8 * 4,
-        )
+        self.assertEqual(uniform_grid_domain.num_sdims, 2)
+        self.assertEqual(uniform_grid_domain.num_cells, 8 * 4)
 
     def test_constructs_valid_3d(
         self,
@@ -101,14 +83,8 @@ class TestConstruction(unittest.TestCase):
                 ),
             ),
         )
-        self.assertEqual(
-            uniform_grid_domain.num_sdims,
-            3,
-        )
-        self.assertEqual(
-            uniform_grid_domain.num_cells,
-            4 * 5 * 6,
-        )
+        self.assertEqual(uniform_grid_domain.num_sdims, 3)
+        self.assertEqual(uniform_grid_domain.num_cells, 4 * 5 * 6)
 
 
 class TestValidation(unittest.TestCase):
@@ -193,14 +169,8 @@ class TestValidation(unittest.TestCase):
                 domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
             )
         assert_message = str(assert_context.exception)
-        self.assertIn(
-            "<resolution>",
-            assert_message,
-        )
-        self.assertIn(
-            cartesian_axes.get_axis_label(axis=1),
-            assert_message,
-        )
+        self.assertIn("<resolution>", assert_message)
+        self.assertIn(cartesian_axes.get_axis_label(axis=1), assert_message)
 
     def test_rejects_wrong_domain_bounds_length(
         self,
@@ -256,26 +226,11 @@ class TestProperties(unittest.TestCase):
                 ),
             ),
         )
-        self.assertEqual(
-            uniform_grid_domain.domain_lengths,
-            (2.0, 4.0),
-        )
-        self.assertEqual(
-            uniform_grid_domain.cell_widths,
-            (0.2, 1.0),
-        )
-        self.assertAlmostEqual(
-            uniform_grid_domain._measure_per_cell,
-            0.2 * 1.0,
-        )
-        self.assertAlmostEqual(
-            uniform_grid_domain._total_measure,
-            2.0 * 4.0,
-        )
-        self.assertEqual(
-            uniform_grid_domain.num_cells,
-            40,
-        )
+        self.assertEqual(uniform_grid_domain.domain_lengths, (2.0, 4.0))
+        self.assertEqual(uniform_grid_domain.cell_widths, (0.2, 1.0))
+        self.assertAlmostEqual(uniform_grid_domain._measure_per_cell, 0.2 * 1.0)
+        self.assertAlmostEqual(uniform_grid_domain._total_measure, 2.0 * 4.0)
+        self.assertEqual(uniform_grid_domain.num_cells, 40)
 
     def test_lengths_widths_measures_num_cells_3d(
         self,
@@ -296,26 +251,11 @@ class TestProperties(unittest.TestCase):
                 ),
             ),
         )
-        self.assertEqual(
-            uniform_grid_domain.domain_lengths,
-            (1.0, 3.0, 4.0),
-        )
-        self.assertEqual(
-            uniform_grid_domain.cell_widths,
-            (0.5, 1.0, 1.0),
-        )
-        self.assertAlmostEqual(
-            uniform_grid_domain._measure_per_cell,
-            0.5 * 1.0 * 1.0,
-        )
-        self.assertAlmostEqual(
-            uniform_grid_domain._total_measure,
-            1.0 * 3.0 * 4.0,
-        )
-        self.assertEqual(
-            uniform_grid_domain.num_cells,
-            2 * 3 * 4,
-        )
+        self.assertEqual(uniform_grid_domain.domain_lengths, (1.0, 3.0, 4.0))
+        self.assertEqual(uniform_grid_domain.cell_widths, (0.5, 1.0, 1.0))
+        self.assertAlmostEqual(uniform_grid_domain._measure_per_cell, 0.5 * 1.0 * 1.0)
+        self.assertAlmostEqual(uniform_grid_domain._total_measure, 1.0 * 3.0 * 4.0)
+        self.assertEqual(uniform_grid_domain.num_cells, 2 * 3 * 4)
 
     def test_cell_centers_values_1d(
         self,
@@ -327,17 +267,9 @@ class TestProperties(unittest.TestCase):
             domain_bounds=(_UNIT_BOUNDS, ),
         )
         cell_centers = uniform_grid_domain.cell_centers
-        self.assertEqual(
-            len(cell_centers),
-            1,
-        )
+        self.assertEqual(len(cell_centers), 1)
         expected = numpy.array([0.125, 0.375, 0.625, 0.875], dtype=float)
-        self.assertTrue(
-            numpy.allclose(
-                cell_centers[0],
-                expected,
-            ),
-        )
+        self.assertTrue(numpy.allclose(cell_centers[0], expected))
 
     def test_cell_centers_shapes_3d(
         self,
@@ -362,18 +294,9 @@ class TestProperties(unittest.TestCase):
             ),
         )
         x0_centers, x1_centers, x2_centers = uniform_grid_domain.cell_centers
-        self.assertEqual(
-            x0_centers.shape,
-            (3, ),
-        )
-        self.assertEqual(
-            x1_centers.shape,
-            (5, ),
-        )
-        self.assertEqual(
-            x2_centers.shape,
-            (7, ),
-        )
+        self.assertEqual(x0_centers.shape, (3, ))
+        self.assertEqual(x1_centers.shape, (5, ))
+        self.assertEqual(x2_centers.shape, (7, ))
         self.assertTrue(numpy.all((x1_centers > 10.0) & (x1_centers < 20.0)))
         self.assertTrue(numpy.all((x2_centers > -7.0) & (x2_centers < 0.0)))
 
@@ -386,18 +309,9 @@ class TestProperties(unittest.TestCase):
             resolution=(3, 3),
             domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
         )
-        self.assertIs(
-            uniform_grid_domain.cell_widths,
-            uniform_grid_domain.cell_widths,
-        )
-        self.assertIs(
-            uniform_grid_domain.domain_lengths,
-            uniform_grid_domain.domain_lengths,
-        )
-        self.assertIs(
-            uniform_grid_domain.cell_centers,
-            uniform_grid_domain.cell_centers,
-        )
+        self.assertIs(uniform_grid_domain.cell_widths, uniform_grid_domain.cell_widths)
+        self.assertIs(uniform_grid_domain.domain_lengths, uniform_grid_domain.domain_lengths)
+        self.assertIs(uniform_grid_domain.cell_centers, uniform_grid_domain.cell_centers)
 
 
 class TestEnsureHelpers(unittest.TestCase):

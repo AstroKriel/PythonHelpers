@@ -377,10 +377,7 @@ def compute_sarray_grad(
     near-zero separation would read as an enormous gradient. A natural choice is a fraction
     of each cell size; the cell size of a `PointCloudDomain` is `volumes ** (1 / 3)`.
     """
-    validate_arrays.ensure_1d(
-        sarray_pointcloud,
-        param_name="sarray_pointcloud",
-    )
+    validate_arrays.ensure_1d(sarray_pointcloud, param_name="sarray_pointcloud")
     farray_by_comp = sarray_pointcloud[numpy.newaxis, :]
     wls_gradient_farrays_by_comp = _solve_wls_gradients(
         neighbor_search=neighbor_search,

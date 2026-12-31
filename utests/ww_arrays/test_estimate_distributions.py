@@ -52,10 +52,7 @@ class TestEstimatedPDF_Construction(unittest.TestCase):
             bins=_PDF_BINS,
             densities=_PDF_DENSITIES,
         )
-        self.assertIsInstance(
-            pdf,
-            estimate_distributions.EstimatedPDF,
-        )
+        self.assertIsInstance(pdf, estimate_distributions.EstimatedPDF)
 
     def test_rejects_mismatched_shapes(
         self,
@@ -158,10 +155,7 @@ class TestEstimatePDF_Inputs(unittest.TestCase):
             values=numpy.full(4, 1.0),
             bins=_PDF_BINS,
         )
-        numpy.testing.assert_allclose(
-            pdf.densities,
-            numpy.array([0.0, 1.0, 0.0]),
-        )
+        numpy.testing.assert_allclose(pdf.densities, numpy.array([0.0, 1.0, 0.0]))
 
 
 class TestEstimatePDF_UnevenBins(unittest.TestCase):
@@ -409,10 +403,7 @@ class TestEstimatePDF_OutsideBounds(unittest.TestCase):
         self.assertAlmostEqual(pdf.get_probability_outside_bounds(region=_REGIONS.BELOW), 1.0 / 8.0)
         self.assertAlmostEqual(pdf.get_probability_outside_bounds(region=_REGIONS.ABOVE), 2.0 / 8.0)
         self.assertAlmostEqual(pdf.get_probability_outside_bounds(), 3.0 / 8.0)
-        numpy.testing.assert_allclose(
-            pdf.densities,
-            numpy.array([1.0, 2.0, 2.0]) / 8.0,
-        )
+        numpy.testing.assert_allclose(pdf.densities, numpy.array([1.0, 2.0, 2.0]) / 8.0)
 
     def test_probabilities_outside_use_weights(
         self,
@@ -510,10 +501,7 @@ class TestEstimatedJointPDF_Construction(unittest.TestCase):
             col_bins=_JOINT_PDF_COL_BINS,
             densities=_JOINT_PDF_DENSITIES,
         )
-        self.assertIsInstance(
-            joint_pdf,
-            estimate_distributions.EstimatedJointPDF,
-        )
+        self.assertIsInstance(joint_pdf, estimate_distributions.EstimatedJointPDF)
 
     def test_rejects_non_2d_densities(
         self,
@@ -709,19 +697,13 @@ class TestEstimateJointPDF_OutsideBounds(unittest.TestCase):
         self,
     ) -> None:
         joint_pdf = self._make_joint_pdf()
-        numpy.testing.assert_allclose(
-            joint_pdf.densities,
-            numpy.array([[1.0, 0.0], [0.0, 1.0]]) / 5.0,
-        )
+        numpy.testing.assert_allclose(joint_pdf.densities, numpy.array([[1.0, 0.0], [0.0, 1.0]]) / 5.0)
 
     def test_smoothing_keeps_the_probability_inside_the_bounds(
         self,
     ) -> None:
         joint_pdf = self._make_joint_pdf(smoothing_length=1.0)
-        self.assertAlmostEqual(
-            float(numpy.sum(joint_pdf.densities)),
-            2.0 / 5.0,
-        )
+        self.assertAlmostEqual(float(numpy.sum(joint_pdf.densities)), 2.0 / 5.0)
 
     def test_rejects_all_values_outside(
         self,

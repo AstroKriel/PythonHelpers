@@ -30,10 +30,7 @@ class TestGetOrAllocateFarray(unittest.TestCase):
             farray_shape=_SSHAPE,
             farray=None,
         )
-        self.assertEqual(
-            out.shape,
-            _SSHAPE,
-        )
+        self.assertEqual(out.shape, _SSHAPE)
 
     def test_default_dtype_is_float64(
         self,
@@ -42,10 +39,7 @@ class TestGetOrAllocateFarray(unittest.TestCase):
             farray_shape=_SSHAPE,
             farray=None,
         )
-        self.assertEqual(
-            out.dtype,
-            numpy.float64,
-        )
+        self.assertEqual(out.dtype, numpy.float64)
 
     def test_respects_explicit_dtype(
         self,
@@ -55,10 +49,7 @@ class TestGetOrAllocateFarray(unittest.TestCase):
             farray=None,
             dtype=numpy.float32,
         )
-        self.assertEqual(
-            out.dtype,
-            numpy.float32,
-        )
+        self.assertEqual(out.dtype, numpy.float32)
 
     def test_reuses_compatible_farray(
         self,
@@ -68,10 +59,7 @@ class TestGetOrAllocateFarray(unittest.TestCase):
             farray_shape=_SSHAPE,
             farray=existing,
         )
-        self.assertIs(
-            out,
-            existing,
-        )
+        self.assertIs(out, existing)
 
     def test_reallocates_on_shape_mismatch(
         self,
@@ -81,14 +69,8 @@ class TestGetOrAllocateFarray(unittest.TestCase):
             farray_shape=_SSHAPE,
             farray=existing,
         )
-        self.assertEqual(
-            out.shape,
-            _SSHAPE,
-        )
-        self.assertIsNot(
-            out,
-            existing,
-        )
+        self.assertEqual(out.shape, _SSHAPE)
+        self.assertIsNot(out, existing)
 
     def test_reallocates_on_dtype_mismatch(
         self,
@@ -99,14 +81,8 @@ class TestGetOrAllocateFarray(unittest.TestCase):
             farray=existing,
             dtype=numpy.float64,
         )
-        self.assertIsNot(
-            out,
-            existing,
-        )
-        self.assertEqual(
-            out.dtype,
-            numpy.float64,
-        )
+        self.assertIsNot(out, existing)
+        self.assertEqual(out.dtype, numpy.float64)
 
 
 ##

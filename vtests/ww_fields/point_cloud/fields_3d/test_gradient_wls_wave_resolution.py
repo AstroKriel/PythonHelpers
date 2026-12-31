@@ -77,10 +77,7 @@ class WaveSample:
 def compute_rms_magnitude(
     varray: NDArray[Any],
 ) -> float:
-    squared_magnitudes = numpy.sum(
-        varray**2,
-        axis=0,
-    )
+    squared_magnitudes = numpy.sum(varray**2, axis=0)
     return float(numpy.sqrt(numpy.mean(squared_magnitudes)))
 
 
@@ -126,10 +123,7 @@ def sample_uneven_positions(
         fp=radius_grid,
     )
     directions = random_generator.normal(size=(3, num_points))
-    direction_lengths = numpy.linalg.norm(
-        directions,
-        axis=0,
-    )
+    direction_lengths = numpy.linalg.norm(directions, axis=0)
     positions = radii * directions / direction_lengths
     return positions
 
@@ -263,10 +257,7 @@ class TestGradientWLSWaveResolution:
             upper=self.outer_radius,
             is_periodic=False,
         )
-        is_inner = numpy.all(
-            numpy.abs(uneven_positions) < self.inner_half_width,
-            axis=0,
-        )
+        is_inner = numpy.all(numpy.abs(uneven_positions) < self.inner_half_width, axis=0)
         uneven_sample = self._measure_wave(
             neighbor_search=uneven_neighbor_search,
             wavenumber=self.uneven_wavenumber,
@@ -376,10 +367,7 @@ class TestGradientWLSWaveResolution:
     ) -> float:
         """`log10` of the points per wavelength where the mean unexplained fraction on the even cloud crosses `DEFAULT_MAX_UNEXPLAINED_FRACTION`, interpolated in `log10`."""
         ## the mean unexplained fraction rises as the points per wavelength fall, so sort by it for the interpolation
-        sorted_points = sorted(
-            even_points,
-            key=lambda _point: _point.mean_fraction,
-        )
+        sorted_points = sorted(even_points, key=lambda _point: _point.mean_fraction)
         log10_threshold_points_per_wavelength = numpy.interp(
             x=numpy.log10(farray_operators.DEFAULT_MAX_UNEXPLAINED_FRACTION),
             xp=[numpy.log10(_point.mean_fraction) for _point in sorted_points],

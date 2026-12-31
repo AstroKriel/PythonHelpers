@@ -113,10 +113,7 @@ def compute_radial_k_magnitude(
         param_name="compute_radial_k_magnitude",
     )
     centered_mode_number_grids = _compute_mode_numbers.compute_centered_mode_number_grids(num_cells_per_dim)
-    k_magnitude = numpy.linalg.norm(
-        numpy.stack(centered_mode_number_grids),
-        axis=0,
-    )
+    k_magnitude = numpy.linalg.norm(numpy.stack(centered_mode_number_grids), axis=0)
     return k_magnitude
 
 
@@ -203,12 +200,7 @@ def compute_power_spectrum_farray(
         param_name="compute_power_spectrum_farray",
     )
     num_spatial_dims = len(resolution)
-    spatial_axes = tuple(
-        range(
-            -num_spatial_dims,
-            0,
-        ),
-    )
+    spatial_axes = tuple(range(-num_spatial_dims, 0))
     shifted_fft_farray = numpy.fft.fftshift(
         numpy.fft.fftn(
             farray,
@@ -217,10 +209,7 @@ def compute_power_spectrum_farray(
         ),
         axes=spatial_axes,
     )
-    return numpy.sum(
-        numpy.square(numpy.abs(shifted_fft_farray)),
-        axis=tuple(range(num_ranks)),
-    )
+    return numpy.sum(numpy.square(numpy.abs(shifted_fft_farray)), axis=tuple(range(num_ranks)))
 
 
 def compute_isotropic_power_spectrum_farray(

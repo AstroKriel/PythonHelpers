@@ -32,12 +32,7 @@ def compute_mode_number_grids(
         param_name="<resolution>",
     )
     mode_numbers_per_axis = [numpy.fft.fftfreq(_num_cells) * _num_cells for _num_cells in resolution]
-    mode_number_grids = tuple(
-        numpy.meshgrid(
-            *mode_numbers_per_axis,
-            indexing="ij",
-        ),
-    )
+    mode_number_grids = tuple(numpy.meshgrid(*mode_numbers_per_axis, indexing="ij"))
     return mode_number_grids
 
 

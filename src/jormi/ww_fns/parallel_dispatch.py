@@ -41,22 +41,12 @@ def _normalise_grouped_args(
         if isinstance(args, Mapping):
             _grouped_args.append((
                 [],
-                dict(
-                    cast(
-                        Mapping[str, Any],
-                        args,
-                    ),
-                ),
+                dict(cast(Mapping[str, Any], args)),
             ))
             continue
         if isinstance(args, (list, tuple)) and not isinstance(args, (str, bytes)):
             _grouped_args.append((
-                list(
-                    cast(
-                        list[Any] | tuple[Any, ...],
-                        args,
-                    ),
-                ),
+                list(cast(list[Any] | tuple[Any, ...], args)),
                 {},
             ))
         else:

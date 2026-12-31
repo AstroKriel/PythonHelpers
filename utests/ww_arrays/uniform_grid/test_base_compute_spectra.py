@@ -68,10 +68,7 @@ class TestIsotropicPowerSpectrum(unittest.TestCase):
             k_bin_centers_1d=numpy.arange(_N, dtype=float),
             power_spectrum_1d=numpy.zeros(_N),
         )
-        self.assertEqual(
-            spectrum.k_bin_centers_1d.shape[0],
-            spectrum.power_spectrum_1d.shape[0],
-        )
+        self.assertEqual(spectrum.k_bin_centers_1d.shape[0], spectrum.power_spectrum_1d.shape[0])
 
 
 class TestGenericPowerSpectrumKernel(unittest.TestCase):
@@ -216,10 +213,7 @@ class TestIntegrateOverShells(unittest.TestCase):
         self,
     ) -> None:
         spectrum = self._integrate_single_mode(k_offset=(1, 0, 0))
-        numpy.testing.assert_array_equal(
-            spectrum.k_bin_centers_1d,
-            numpy.arange(1, _N // 2 + 1),
-        )
+        numpy.testing.assert_array_equal(spectrum.k_bin_centers_1d, numpy.arange(1, _N // 2 + 1))
 
     def test_axis_mode_lands_in_its_shell(
         self,
