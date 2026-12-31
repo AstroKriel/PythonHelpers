@@ -214,7 +214,6 @@ class TestGetAxisIndexAndLabel(unittest.TestCase):
             cartesian_axes.get_axis_index(axis=cartesian_axes.CartesianAxis_3D.X2),
             2,
         )
-
         self.assertEqual(
             cartesian_axes.get_axis_label(axis="X0"),
             "x_0",
@@ -223,7 +222,6 @@ class TestGetAxisIndexAndLabel(unittest.TestCase):
             cartesian_axes.get_axis_index(axis="X0"),
             0,
         )
-
         self.assertEqual(
             cartesian_axes.get_axis_label(axis=1),
             "x_1",

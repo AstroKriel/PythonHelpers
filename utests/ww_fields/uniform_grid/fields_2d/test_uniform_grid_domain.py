@@ -231,7 +231,6 @@ class TestSliced3D(unittest.TestCase):
             uniform_grid_domain_from_int.out_of_plane_axis_index,
             2,
         )
-
         uniform_grid_domain_from_enum = domain_models.UniformGridDomain_2D_Sliced3D.from_slice(
             periodicity=(True, True),
             resolution=(4, 4),
