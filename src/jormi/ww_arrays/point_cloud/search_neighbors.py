@@ -11,6 +11,7 @@ from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 from scipy.spatial import KDTree as scipy_KDTree
 

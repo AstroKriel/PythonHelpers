@@ -11,6 +11,7 @@ from typing import Any
 
 ## third-party
 import numpy
+
 from matplotlib.patches import Circle as mpl_Circle
 from numpy.typing import NDArray
 

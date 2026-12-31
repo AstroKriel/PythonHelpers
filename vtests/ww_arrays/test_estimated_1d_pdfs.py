@@ -14,6 +14,7 @@ from typing import Any
 
 ## third-party
 import numpy
+
 from matplotlib import ticker as mpl_ticker
 from numpy.typing import NDArray
 from scipy import stats as scipy_stats

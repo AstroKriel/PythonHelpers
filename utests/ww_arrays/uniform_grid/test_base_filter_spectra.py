@@ -9,6 +9,7 @@ import unittest
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## local

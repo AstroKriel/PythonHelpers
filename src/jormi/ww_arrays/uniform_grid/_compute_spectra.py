@@ -6,11 +6,13 @@
 
 ## stdlib
 import functools
+
 from dataclasses import dataclass
 from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## personal

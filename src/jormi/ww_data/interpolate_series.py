@@ -6,9 +6,10 @@
 
 ## third-party
 import numpy
-from typing import Any
+
 from numpy.typing import NDArray
 from scipy.interpolate import make_interp_spline as scipy_make_interp_spline
+from typing import Any
 
 ## personal (remote)
 from heimdall import validate_arrays, validate_types

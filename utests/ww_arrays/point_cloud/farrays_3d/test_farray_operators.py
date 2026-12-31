@@ -10,6 +10,7 @@ import unittest.mock
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## personal

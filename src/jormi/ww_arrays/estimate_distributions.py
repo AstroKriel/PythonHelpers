@@ -8,12 +8,14 @@
 import enum
 import functools
 import types
+
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## personal

@@ -11,6 +11,7 @@ from typing import Any, Callable
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 from scipy.optimize import curve_fit as scipy_curve_fit
 

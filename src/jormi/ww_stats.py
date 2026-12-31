@@ -6,10 +6,10 @@
 
 ## third-party
 import numpy
-from numpy.typing import NDArray
-from typing import Any
 
+from numpy.typing import NDArray
 from scipy.special import erfinv as scipy_erfinv
+from typing import Any
 
 ## personal
 from heimdall import validate_types

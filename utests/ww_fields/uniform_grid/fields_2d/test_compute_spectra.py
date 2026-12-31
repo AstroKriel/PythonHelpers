@@ -6,6 +6,7 @@
 
 ## stdlib
 import unittest
+
 from typing import Any
 
 ## third-party

@@ -5,13 +5,14 @@
 ##
 
 ## stdlib
-from dataclasses import dataclass
 import math
 import os
 import shutil
 import time
 import traceback
 import unittest
+
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 

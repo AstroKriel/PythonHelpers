@@ -6,10 +6,12 @@
 
 ## stdlib
 import unittest
+
 from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 from scipy.optimize import OptimizeWarning as scipy_OptimizeWarning
 

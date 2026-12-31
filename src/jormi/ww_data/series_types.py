@@ -10,8 +10,9 @@ from functools import cached_property
 
 ## third-party
 import numpy
-from typing import Any
+
 from numpy.typing import NDArray
+from typing import Any
 
 ## personal
 from heimdall import (

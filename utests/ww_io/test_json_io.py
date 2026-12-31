@@ -7,9 +7,9 @@
 ## stdlib
 import os
 import unittest
-from typing import Any
 
 from pathlib import Path
+from typing import Any
 
 ## third-party
 import numpy
