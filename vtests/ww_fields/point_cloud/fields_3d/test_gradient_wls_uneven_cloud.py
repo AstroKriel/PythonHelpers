@@ -11,6 +11,7 @@ from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## personal (remote)
@@ -77,7 +78,9 @@ class MeasuredCloud:
     def inner_grad_f_error_magnitudes(
         self,
     ) -> NDArray[Any]:
-        grad_f_error_magnitude_sarray = field_models.extract_pointcloud_sarray(self.grad_f_error_magnitude_sfield)
+        grad_f_error_magnitude_sarray = field_models.extract_pointcloud_sarray(
+            self.grad_f_error_magnitude_sfield,
+        )
         return grad_f_error_magnitude_sarray[self.is_inner]
 
 
@@ -520,7 +523,8 @@ class TestGradientWLSUnevenCloud:
         x0_positions, x1_positions, x2_positions = uneven_cloud.log10_resolution_sfield.domain.positions
         log10_resolution_sarray = field_models.extract_pointcloud_sarray(uneven_cloud.log10_resolution_sfield)
         is_in_slice = (numpy.abs(x2_positions) < self.slice_half_width)
-        is_in_view = (numpy.abs(x0_positions) < inner_half_width) & (numpy.abs(x1_positions) < inner_half_width)
+        is_in_view = (numpy.abs(x0_positions)
+                      < inner_half_width) & (numpy.abs(x1_positions) < inner_half_width)
         is_shown = is_in_slice & is_in_view
         shown_log10_resolutions = log10_resolution_sarray[is_shown]
         ## colour across the resolutions actually shown, not the wider binning range
@@ -601,7 +605,9 @@ class TestGradientWLSUnevenCloud:
             zorder=4,
         )
         panel.set_xlabel(r"$\log_{10}(1 / \Delta x)$")
-        panel.set_ylabel(r"$\log_{10}\big(\langle |\nabla \vec{f}^* - \nabla \vec{f}|^2 \rangle_i^{1/2}\big)$")
+        panel.set_ylabel(
+            r"$\log_{10}\big(\langle |\nabla \vec{f}^* - \nabla \vec{f}|^2 \rangle_i^{1/2}\big)$",
+        )
         manage_figure.place_axis_labels(
             panel=panel,
             y_label_side=box_positions.Positions.Side.Right,
@@ -618,8 +624,11 @@ class TestGradientWLSUnevenCloud:
         measured_profiles: list[MeasuredProfile],
     ) -> None:
         labels = [_measured_profile.uneven_profile.label for _measured_profile in measured_profiles]
-        colors: list[annotate_panel.ColorType] = [_measured_profile.uneven_profile.color for _measured_profile in measured_profiles]
-        markers: list[str | None] = [_measured_profile.uneven_profile.marker for _measured_profile in measured_profiles]
+        colors: list[annotate_panel.ColorType
+                     ] = [_measured_profile.uneven_profile.color for _measured_profile in measured_profiles]
+        markers: list[str | None] = [
+            _measured_profile.uneven_profile.marker for _measured_profile in measured_profiles
+        ]
         labels.append(self.even_label)
         colors.append(self.even_color)
         markers.append(self.even_marker)

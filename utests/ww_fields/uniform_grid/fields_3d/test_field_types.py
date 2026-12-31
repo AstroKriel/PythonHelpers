@@ -7,6 +7,7 @@
 ## stdlib
 import dataclasses
 import unittest
+
 from typing import Any
 
 ## third-party
@@ -136,9 +137,7 @@ class TestScalarField3D_Construction(unittest.TestCase):
         self,
     ):
         sfield = _make_sfield_3d(sim_time=None)
-        self.assertIsNone(
-            sfield.sim_time,
-        )
+        self.assertIsNone(sfield.sim_time)
 
     def test_domain_is_stored(
         self,
@@ -215,15 +214,9 @@ class TestScalarField3D_Properties(unittest.TestCase):
         self,
     ):
         sfield = _make_sfield_3d()
-        self.assertTrue(
-            sfield.fdata.is_scalar,
-        )
-        self.assertFalse(
-            sfield.fdata.is_vector,
-        )
-        self.assertFalse(
-            sfield.fdata.is_tensor,
-        )
+        self.assertTrue(sfield.fdata.is_scalar)
+        self.assertFalse(sfield.fdata.is_vector)
+        self.assertFalse(sfield.fdata.is_tensor)
 
     def test_fdata_num_ranks(
         self,
@@ -386,15 +379,9 @@ class TestVectorField3D_Properties(unittest.TestCase):
         self,
     ):
         vfield = _make_vfield_3d()
-        self.assertTrue(
-            vfield.fdata.is_vector,
-        )
-        self.assertFalse(
-            vfield.fdata.is_scalar,
-        )
-        self.assertFalse(
-            vfield.fdata.is_tensor,
-        )
+        self.assertTrue(vfield.fdata.is_vector)
+        self.assertFalse(vfield.fdata.is_scalar)
+        self.assertFalse(vfield.fdata.is_tensor)
 
     def test_fdata_num_ranks(
         self,
@@ -530,15 +517,9 @@ class TestRankTwoTensorField3D_Properties(unittest.TestCase):
         self,
     ):
         r2tfield = _make_r2tfield_3d()
-        self.assertTrue(
-            r2tfield.fdata.is_tensor,
-        )
-        self.assertFalse(
-            r2tfield.fdata.is_scalar,
-        )
-        self.assertFalse(
-            r2tfield.fdata.is_vector,
-        )
+        self.assertTrue(r2tfield.fdata.is_tensor)
+        self.assertFalse(r2tfield.fdata.is_scalar)
+        self.assertFalse(r2tfield.fdata.is_vector)
 
     def test_fdata_num_ranks(
         self,
@@ -574,7 +555,7 @@ class TestVectorField3D_ExtractVcomp(unittest.TestCase):
         self,
     ):
         self._resolution = (4, 5, 6)
-        random_generator =numpy.random.default_rng(0)
+        random_generator = numpy.random.default_rng(0)
         self._varray = random_generator.standard_normal((3, ) + self._resolution)
         self._vfield = field_models.VectorField_3D.from_3d_varray(
             varray_3d=self._varray,
@@ -586,9 +567,7 @@ class TestVectorField3D_ExtractVcomp(unittest.TestCase):
     def test_extract_vcomp_x0_shape(
         self,
     ):
-        sarray = self._vfield.extract_vcomp_3d_sarray(
-            comp_axis=cartesian_axes.CartesianAxis_3D.X0,
-        )
+        sarray = self._vfield.extract_vcomp_3d_sarray(comp_axis=cartesian_axes.CartesianAxis_3D.X0)
         self.assertEqual(
             sarray.shape,
             self._resolution,
@@ -597,9 +576,7 @@ class TestVectorField3D_ExtractVcomp(unittest.TestCase):
     def test_extract_vcomp_x1_shape(
         self,
     ):
-        sarray = self._vfield.extract_vcomp_3d_sarray(
-            comp_axis=cartesian_axes.CartesianAxis_3D.X1,
-        )
+        sarray = self._vfield.extract_vcomp_3d_sarray(comp_axis=cartesian_axes.CartesianAxis_3D.X1)
         self.assertEqual(
             sarray.shape,
             self._resolution,
@@ -608,9 +585,7 @@ class TestVectorField3D_ExtractVcomp(unittest.TestCase):
     def test_extract_vcomp_x2_shape(
         self,
     ):
-        sarray = self._vfield.extract_vcomp_3d_sarray(
-            comp_axis=cartesian_axes.CartesianAxis_3D.X2,
-        )
+        sarray = self._vfield.extract_vcomp_3d_sarray(comp_axis=cartesian_axes.CartesianAxis_3D.X2)
         self.assertEqual(
             sarray.shape,
             self._resolution,
@@ -619,9 +594,7 @@ class TestVectorField3D_ExtractVcomp(unittest.TestCase):
     def test_extract_vcomp_x0_values(
         self,
     ):
-        sarray = self._vfield.extract_vcomp_3d_sarray(
-            comp_axis=cartesian_axes.CartesianAxis_3D.X0,
-        )
+        sarray = self._vfield.extract_vcomp_3d_sarray(comp_axis=cartesian_axes.CartesianAxis_3D.X0)
         self.assertTrue(
             numpy.array_equal(
                 sarray,
@@ -632,9 +605,7 @@ class TestVectorField3D_ExtractVcomp(unittest.TestCase):
     def test_extract_vcomp_x1_values(
         self,
     ):
-        sarray = self._vfield.extract_vcomp_3d_sarray(
-            comp_axis=cartesian_axes.CartesianAxis_3D.X1,
-        )
+        sarray = self._vfield.extract_vcomp_3d_sarray(comp_axis=cartesian_axes.CartesianAxis_3D.X1)
         self.assertTrue(
             numpy.array_equal(
                 sarray,
@@ -645,9 +616,7 @@ class TestVectorField3D_ExtractVcomp(unittest.TestCase):
     def test_extract_vcomp_x2_values(
         self,
     ):
-        sarray = self._vfield.extract_vcomp_3d_sarray(
-            comp_axis=cartesian_axes.CartesianAxis_3D.X2,
-        )
+        sarray = self._vfield.extract_vcomp_3d_sarray(comp_axis=cartesian_axes.CartesianAxis_3D.X2)
         self.assertTrue(
             numpy.array_equal(
                 sarray,

@@ -11,6 +11,7 @@ from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## personal (remote)
@@ -352,7 +353,9 @@ class TestGradientWLSConvergence:
             series_marker_sizes,
         ):
             x0_positions, x1_positions, x2_positions = sampled_cloud.f_sfield.domain.positions
-            estimated_grad_f_varray = field_models.extract_pointcloud_varray(sampled_cloud.estimated_grad_f_vfield)
+            estimated_grad_f_varray = field_models.extract_pointcloud_varray(
+                sampled_cloud.estimated_grad_f_vfield,
+            )
             distances_from_line = numpy.hypot(
                 x1_positions - domain_centre,
                 x2_positions - domain_centre,
@@ -434,7 +437,9 @@ class TestGradientWLSConvergence:
             labels=[fit_label],
             colors=["black"],
         )
-        num_points_labels = [latex_labels.format_power_of_ten(_num_points) for _num_points in num_points_to_test]
+        num_points_labels = [
+            latex_labels.format_power_of_ten(_num_points) for _num_points in num_points_to_test
+        ]
         series_labels = [rf"$N = {_num_points_label.content}$" for _num_points_label in num_points_labels]
         annotate_panel.add_custom_legend(
             panel=panel,

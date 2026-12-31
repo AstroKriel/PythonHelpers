@@ -9,6 +9,7 @@ from typing import Any, TypeAlias
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## personal
@@ -40,10 +41,8 @@ def ensure_varray(
         param_name=param_name,
     )
     if (varray.ndim < 2) or (varray.shape[0] != 3):
-        raise ValueError(
-            f"`{param_name}` must have shape (3, *shape);"
-            f" got shape={varray.shape}.",
-        )
+        raise ValueError(f"`{param_name}` must have shape (3, *shape);"
+                         f" got shape={varray.shape}.")
 
 
 def ensure_r2tarray(
@@ -57,10 +56,8 @@ def ensure_r2tarray(
         param_name=param_name,
     )
     if (r2tarray.ndim < 3) or (r2tarray.shape[:2] != (3, 3)):
-        raise ValueError(
-            f"`{param_name}` must have shape (3, 3, *shape);"
-            f" got shape={r2tarray.shape}.",
-        )
+        raise ValueError(f"`{param_name}` must have shape (3, 3, *shape);"
+                         f" got shape={r2tarray.shape}.")
 
 
 def ensure_matching_varray_r2tarray_shapes(
@@ -110,16 +107,8 @@ def ensure_unit_magnitude_varray(
     )
     v_magn_sq_sarray = numpy.einsum("i...,i...->...", varray, varray)
     if not numpy.all(numpy.isfinite(v_magn_sq_sarray)):
-        raise ValueError(
-            f"`{param_name}` should not contain any NaN/Inf magnitudes.",
-        )
-    max_error = float(
-        numpy.max(
-            numpy.abs(
-                numpy.sqrt(v_magn_sq_sarray) - 1.0,
-            ),
-        ),
-    )
+        raise ValueError(f"`{param_name}` should not contain any NaN/Inf magnitudes.")
+    max_error = float(numpy.max(numpy.abs(numpy.sqrt(v_magn_sq_sarray) - 1.0)))
     allowed_difference = tolerance.get_allowed_difference(reference_value=1.0)
     if max_error > allowed_difference:
         raise ValueError(

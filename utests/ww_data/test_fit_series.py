@@ -6,10 +6,12 @@
 
 ## stdlib
 import unittest
+
 from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 from scipy.optimize import OptimizeWarning as scipy_OptimizeWarning
 
@@ -78,6 +80,7 @@ def create_noisy_line_series(
         y_values=2.5 * x_values + 1.0 + y_noise,
         y_sigmas=y_sigmas,
     )
+
 
 ##
 ## === TEST SUITES
@@ -251,7 +254,10 @@ class TestFitModel(unittest.TestCase):
     def test_rejects_guesses_where_the_model_is_undefined(
         self,
     ) -> None:
-        with numpy.errstate(divide="ignore", invalid="ignore"):
+        with numpy.errstate(
+            divide="ignore",
+            invalid="ignore",
+        ):
             with self.assertRaisesRegex(ValueError, "param_guesses"):
                 fit_series.fit_model(
                     gaussian_series=create_gaussian_shaped_series(),
@@ -269,7 +275,7 @@ class TestFitModel(unittest.TestCase):
         constant_model = fit_series.Model(
             model_name="constant",
             model_fn=compute_constant_value,  # pyright: ignore[reportArgumentType]
-            param_names=("constant",),
+            param_names=("constant", ),
         )
         with self.assertRaisesRegex(ValueError, "one finite value for each x-value"):
             fit_series.fit_model(

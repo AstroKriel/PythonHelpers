@@ -17,8 +17,7 @@ from saga import manage_figure, style_figure
 
 ## local
 from jormi import ww_lists
-from jormi.ww_data import fit_series
-from jormi.ww_data import series_types
+from jormi.ww_data import fit_series, series_types
 
 ##
 ## === DATA TYPES
@@ -71,9 +70,7 @@ def plot_fit(
         label=fit_label,
     )
     panel.set_ylabel("y")
-    panel.legend(
-        loc="upper left",
-    )
+    panel.legend(loc="upper left")
     if is_bottom_panel:
         panel.set_xlabel("x")
     else:
@@ -160,7 +157,7 @@ class TestLinearFit:
     def _generate_gaussian_series(
         self,
     ) -> series_types.GaussianSeries:
-        random_generator =numpy.random.default_rng(seed=self.seed)
+        random_generator = numpy.random.default_rng(seed=self.seed)
         x_values = numpy.linspace(0.0, 10.0, self.num_points)
         y_sigmas = self.noise_sigma * numpy.ones_like(x_values)
         y_values = self.true_slope * x_values + self.true_intercept + random_generator.normal(scale=y_sigmas)
@@ -202,8 +199,8 @@ class TestLinearFit:
             failed_checks.append(
                 f"slope error {slope_error:.4f} > {self.sigma_tol} * sigma ({fitted_slope.sigma:.4f})",
             )
-        if (fitted_intercept.sigma is not None) and (intercept_error
-                                                     > self.sigma_tol * fitted_intercept.sigma):
+        if (fitted_intercept.sigma
+            is not None) and (intercept_error > self.sigma_tol * fitted_intercept.sigma):
             failed_checks.append(
                 f"intercept error {intercept_error:.4f} > {self.sigma_tol} * sigma"
                 f" ({fitted_intercept.sigma:.4f})",

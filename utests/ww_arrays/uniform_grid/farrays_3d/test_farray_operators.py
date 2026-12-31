@@ -6,10 +6,12 @@
 
 ## stdlib
 import unittest
+
 from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## local
@@ -65,11 +67,7 @@ class TestScalarArrayRms(unittest.TestCase):
         self,
     ) -> None:
         self.assertAlmostEqual(
-            farray_operators.compute_sarray_rms(
-                _const_sarray(
-                    3.0,
-                ),
-            ),
+            farray_operators.compute_sarray_rms(_const_sarray(3.0)),
             3.0,
         )
 
@@ -77,11 +75,7 @@ class TestScalarArrayRms(unittest.TestCase):
         self,
     ) -> None:
         self.assertAlmostEqual(
-            farray_operators.compute_sarray_rms(
-                _const_sarray(
-                    0.0,
-                ),
-            ),
+            farray_operators.compute_sarray_rms(_const_sarray(0.0)),
             0.0,
         )
 
@@ -99,11 +93,7 @@ class TestScalarArrayRms(unittest.TestCase):
         self,
     ) -> None:
         self.assertIsInstance(
-            farray_operators.compute_sarray_rms(
-                _const_sarray(
-                    2.0,
-                ),
-            ),
+            farray_operators.compute_sarray_rms(_const_sarray(2.0)),
             float,
         )
 
@@ -860,11 +850,7 @@ class TestMagnitude(unittest.TestCase):
                 x2=3.0,
             ),
         )
-        self.assertTrue(
-            numpy.all(
-                result >= 0.0,
-            ),
-        )
+        self.assertTrue(numpy.all(result >= 0.0))
 
     def test_magnitude_of_known_vector(
         self,
@@ -926,7 +912,7 @@ class TestNormalized(unittest.TestCase):
     def test_normalized_has_unit_magnitude(
         self,
     ) -> None:
-        random_generator =numpy.random.default_rng(0)
+        random_generator = numpy.random.default_rng(0)
         varray = random_generator.standard_normal(_VSHAPE) + 1.0  ## keep well away from zero
         result = farray_operators.compute_varray_normalized(varray)
         magnitude = farray_operators.compute_varray_magnitude(result)
@@ -935,7 +921,11 @@ class TestNormalized(unittest.TestCase):
     def test_normalized_preserves_direction(
         self,
     ) -> None:
-        varray = _const_varray(x0=3.0, x1=4.0, x2=0.0)
+        varray = _const_varray(
+            x0=3.0,
+            x1=4.0,
+            x2=0.0,
+        )
         result = farray_operators.compute_varray_normalized(varray)
         numpy.testing.assert_allclose(result[0], 0.6, atol=_ATOL_ROUNDOFF)
         numpy.testing.assert_allclose(result[1], 0.8, atol=_ATOL_ROUNDOFF)
@@ -944,7 +934,11 @@ class TestNormalized(unittest.TestCase):
     def test_zero_vector_is_zeroed_not_nan(
         self,
     ) -> None:
-        varray = _const_varray(x0=0.0, x1=0.0, x2=0.0)
+        varray = _const_varray(
+            x0=0.0,
+            x1=0.0,
+            x2=0.0,
+        )
         result = farray_operators.compute_varray_normalized(varray)
         self.assertTrue(numpy.all(numpy.isfinite(result)))
         numpy.testing.assert_allclose(result, 0.0, atol=_ATOL_ROUNDOFF)
@@ -960,7 +954,11 @@ class TestR2TarrayDoubleDot(unittest.TestCase):
         r2tarray[0, 0] = 5.0
         r2tarray[1, 1] = -2.0
         r2tarray[2, 2] = 7.0
-        varray = _const_varray(x0=1.0, x1=0.0, x2=0.0)
+        varray = _const_varray(
+            x0=1.0,
+            x1=0.0,
+            x2=0.0,
+        )
         result = farray_operators.compute_varray_r2tarray_double_dot(
             varray_3d=varray,
             r2tarray_3d=r2tarray,
@@ -975,7 +973,11 @@ class TestR2TarrayDoubleDot(unittest.TestCase):
         r2tarray[0, 0] = 5.0
         r2tarray[1, 1] = -2.0
         r2tarray[2, 2] = 7.0
-        varray = _const_varray(x0=1.0, x1=1.0, x2=0.0)
+        varray = _const_varray(
+            x0=1.0,
+            x1=1.0,
+            x2=0.0,
+        )
         result = farray_operators.compute_varray_r2tarray_double_dot(
             varray_3d=varray,
             r2tarray_3d=r2tarray,
@@ -1063,7 +1065,7 @@ class TestTracelessStrainRate(unittest.TestCase):
         ## already is; 0.5 * (A + A^T) is symmetric for any A. A field with genuinely
         ## asymmetric gradient (nonzero curl, e.g. this random one) is required to
         ## actually exercise the difference between the two.
-        random_generator =numpy.random.default_rng(0)
+        random_generator = numpy.random.default_rng(0)
         varray = random_generator.standard_normal(_VSHAPE)
         result = farray_operators.compute_varray_traceless_strain_rate(
             varray,
@@ -1078,13 +1080,17 @@ class TestTracelessStrainRate(unittest.TestCase):
     def test_traceless_for_any_field(
         self,
     ) -> None:
-        random_generator =numpy.random.default_rng(1)
+        random_generator = numpy.random.default_rng(1)
         varray = random_generator.standard_normal(_VSHAPE)
         result = farray_operators.compute_varray_traceless_strain_rate(
             varray,
             cell_widths_3d=_CELL_WIDTHS,
         )
-        trace = numpy.trace(result, axis1=0, axis2=1)
+        trace = numpy.trace(
+            result,
+            axis1=0,
+            axis2=1,
+        )
         numpy.testing.assert_allclose(
             trace,
             0.0,
@@ -1105,7 +1111,11 @@ class TestTracelessStrainRate(unittest.TestCase):
             varray,
             cell_widths_3d=(0.5, 1.0 / n, 0.5),
         )
-        expected_strain_rate_01 = numpy.pi * numpy.cos(2.0 * numpy.pi * x1)[None, :, None] * numpy.ones((2, n, 2))
+        expected_strain_rate_01 = numpy.pi * numpy.cos(2.0 * numpy.pi * x1)[
+            None,
+            :,
+            None,
+        ] * numpy.ones((2, n, 2))
         numpy.testing.assert_allclose(result[0, 1], expected_strain_rate_01, atol=_ATOL_FINITE_DIFF)
         numpy.testing.assert_allclose(result[1, 0], expected_strain_rate_01, atol=_ATOL_FINITE_DIFF)
         for row_index in range(3):
@@ -1124,7 +1134,7 @@ class TestTracelessStrainRate(unittest.TestCase):
     ) -> None:
         ## regression guard for the refactor: the strain-rate divergence must equal the
         ## divergence of the exact strain-rate tensor this module exposes directly
-        random_generator =numpy.random.default_rng(2)
+        random_generator = numpy.random.default_rng(2)
         varray = random_generator.standard_normal(_VSHAPE)
         strain_rate_divergence = farray_operators.compute_varray_strain_rate_divergence(
             varray,

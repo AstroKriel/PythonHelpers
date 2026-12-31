@@ -11,6 +11,7 @@ from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## personal (remote)
@@ -62,7 +63,8 @@ class WaveSample:
             log10_points_per_wavelength=float(numpy.mean(self.log10_points_per_wavelength[is_selected])),
             mean_fraction=float(numpy.mean(self.unexplained_fractions[is_selected])),
             true_relative_error=compute_rms_magnitude(self.true_errors[:, is_selected]) / gradient_rms,
-            estimated_relative_error=compute_rms_magnitude(self.estimated_errors[:, is_selected]) / gradient_rms,
+            estimated_relative_error=compute_rms_magnitude(self.estimated_errors[:, is_selected]) /
+            gradient_rms,
         )
         return wave_point
 
@@ -268,7 +270,9 @@ class TestGradientWLSWaveResolution:
         uneven_sample = self._measure_wave(
             neighbor_search=uneven_neighbor_search,
             wavenumber=self.uneven_wavenumber,
-            local_spacings=uneven_neighbor_search.compute_local_spacings(num_neighbors=self.resolution_num_neighbors),
+            local_spacings=uneven_neighbor_search.compute_local_spacings(
+                num_neighbors=self.resolution_num_neighbors,
+            ),
         )
         uneven_points = self._bin_by_resolution(
             wave_sample=uneven_sample,
@@ -348,7 +352,8 @@ class TestGradientWLSWaveResolution:
         wave_points: list[WavePoint] = []
         for bin_lower, bin_upper in zip(bin_edges[:-1], bin_edges[1:]):
             log10_points_per_wavelength = wave_sample.log10_points_per_wavelength
-            is_in_bin = is_inner & (log10_points_per_wavelength >= bin_lower) & (log10_points_per_wavelength < bin_upper)
+            is_in_bin = is_inner & (log10_points_per_wavelength
+                                    >= bin_lower) & (log10_points_per_wavelength < bin_upper)
             num_points_in_bin = int(numpy.count_nonzero(is_in_bin))
             if num_points_in_bin < self.min_points_per_bin:
                 continue
@@ -437,7 +442,11 @@ class TestGradientWLSWaveResolution:
         annotate_panel.add_custom_legend(
             panel=panel,
             artists=["o", "s", "o"],
-            labels=["each point, uneven", r"$\langle \cdot \rangle_i$, uneven", r"$\langle \cdot \rangle_i$, even"],
+            labels=[
+                "each point, uneven",
+                r"$\langle \cdot \rangle_i$, uneven",
+                r"$\langle \cdot \rangle_i$, even",
+            ],
             colors=[self.uneven_color, self.uneven_color, self.even_color],
             anchor_point_fraction=(0.0, 0.0),
             anchor_at_corner=box_positions.Positions.Corner.BottomLeft,
@@ -501,7 +510,9 @@ class TestGradientWLSWaveResolution:
             anchor_at_corner=box_positions.Positions.Corner.BottomLeft,
         )
         panel.set_xlabel(r"$\log_{10}(\text{wavelength} / \text{local spacing})$")
-        panel.set_ylabel(r"$\log_{10}\big(\langle |\cdot|^2 \rangle_i^{1/2} / \langle |\nabla f|^2 \rangle_i^{1/2}\big)$")
+        panel.set_ylabel(
+            r"$\log_{10}\big(\langle |\cdot|^2 \rangle_i^{1/2} / \langle |\nabla f|^2 \rangle_i^{1/2}\big)$",
+        )
 
     def _check_results(
         self,
@@ -525,10 +536,16 @@ class TestGradientWLSWaveResolution:
             )
             fraction_slope = fraction_fit.slope.value
             error_slope = error_fit.slope.value
-            fraction_slope_is_in_bounds = (self.fraction_slope_bounds.lower < fraction_slope < self.fraction_slope_bounds.upper)
-            error_slope_is_in_bounds = (self.error_slope_bounds.lower < error_slope < self.error_slope_bounds.upper)
+            fraction_slope_is_in_bounds = (
+                self.fraction_slope_bounds.lower < fraction_slope < self.fraction_slope_bounds.upper
+            )
+            error_slope_is_in_bounds = (
+                self.error_slope_bounds.lower < error_slope < self.error_slope_bounds.upper
+            )
             slopes_are_in_bounds.append(fraction_slope_is_in_bounds and error_slope_is_in_bounds)
-            estimate_ratios = [_point.estimated_relative_error / _point.true_relative_error for _point in resolved_points]
+            estimate_ratios = [
+                _point.estimated_relative_error / _point.true_relative_error for _point in resolved_points
+            ]
             estimates_track.append(min(estimate_ratios) > self.min_resolved_estimate_ratio)
             summary_items[f"{cloud_name}, points per wavelength"] = ", ".join(
                 f"{10**_point.log10_points_per_wavelength:.1f}" for _point in wave_points
@@ -542,15 +559,21 @@ class TestGradientWLSWaveResolution:
             summary_items[f"{cloud_name}, relative estimated error"] = ", ".join(
                 f"{_point.estimated_relative_error:.3f}" for _point in wave_points
             )
-            summary_items[f"{cloud_name}, resolved slopes of mean unexplained fraction and relative true error"] = (
+            summary_items[
+                f"{cloud_name}, resolved slopes of mean unexplained fraction and relative true error"
+            ] = (
                 f"{fraction_slope:.2f} +/- {fraction_fit.slope.sigma:.2f}, {error_slope:.2f} +/- {error_fit.slope.sigma:.2f}"
             )
         threshold_points_per_wavelength = 10**log10_threshold_points_per_wavelength
-        summary_items["even, points per wavelength where the mean unexplained fraction = DEFAULT_MAX_UNEXPLAINED_FRACTION"] = (
-            f"{threshold_points_per_wavelength:.1f}"
-        )
-        assert all(slopes_are_in_bounds), f"unexplained fraction or relative error does not scale as expected; {summary_items}."
-        assert all(estimates_track), f"estimated error does not track the true error where the wave is resolved; {summary_items}."
+        summary_items[
+            "even, points per wavelength where the mean unexplained fraction = DEFAULT_MAX_UNEXPLAINED_FRACTION"
+        ] = (f"{threshold_points_per_wavelength:.1f}")
+        assert all(
+            slopes_are_in_bounds,
+        ), f"unexplained fraction or relative error does not scale as expected; {summary_items}."
+        assert all(
+            estimates_track,
+        ), f"estimated error does not track the true error where the wave is resolved; {summary_items}."
         manage_log.log_outcome(
             "Gradient WLS unexplained fraction against wave resolution: all checks passed.",
             status=manage_log.OutcomeStatus.SUCCESS,
@@ -561,7 +584,6 @@ class TestGradientWLSWaveResolution:
 ##
 ## === ENTRY POINT
 ##
-
 
 if __name__ == "__main__":
     style_figure.set_figure_params()

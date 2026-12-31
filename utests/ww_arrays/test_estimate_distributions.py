@@ -149,9 +149,7 @@ class TestEstimatePDF_Inputs(unittest.TestCase):
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            estimate_distributions.estimate_pdf(
-                values=numpy.array([0.0, 1.0, 2.0]),
-            )
+            estimate_distributions.estimate_pdf(values=numpy.array([0.0, 1.0, 2.0]))
 
     def test_equal_values_with_given_bins_fill_one_bin(
         self,
@@ -309,7 +307,10 @@ class TestEstimatePDF_Delta(unittest.TestCase):
         ]
         for values, value_tolerance in values_and_tolerances:
             for num_bins in (2, 3, 4, 5):
-                with self.subTest(values=values, num_bins=num_bins):
+                with self.subTest(
+                    values=values,
+                    num_bins=num_bins,
+                ):
                     pdf = estimate_distributions.estimate_pdf(
                         values=values,
                         num_bins=num_bins,
@@ -767,7 +768,8 @@ class TestEstimateJointPDF_OutsideBounds(unittest.TestCase):
     ) -> estimate_distributions.ProbabilitiesOutsideJointBounds:
         probabilities = {
             _joint_region: 0.0
-            for _joint_region in estimate_distributions.RegionRelativeToJointBounds.get_regions_outside_bounds()
+            for _joint_region in
+            estimate_distributions.RegionRelativeToJointBounds.get_regions_outside_bounds()
         }
         region_below_row_bounds_only = estimate_distributions.RegionRelativeToJointBounds(
             row_region=_REGIONS.BELOW,

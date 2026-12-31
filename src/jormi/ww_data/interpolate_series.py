@@ -6,9 +6,10 @@
 
 ## third-party
 import numpy
-from typing import Any
+
 from numpy.typing import NDArray
 from scipy.interpolate import make_interp_spline as scipy_make_interp_spline
+from typing import Any
 
 ## personal (remote)
 from heimdall import validate_arrays, validate_types
@@ -57,11 +58,7 @@ def interpolate_data_series(
     ## clip x_interp to the data domain
     x_bounds = data_series.x_bounds
     in_bounds_mask = (x_bounds.lower <= x_interp) & (x_interp <= x_bounds.upper)
-    num_out_of_bounds = int(
-        numpy.sum(
-            ~in_bounds_mask,
-        ),
-    )
+    num_out_of_bounds = int(numpy.sum(~in_bounds_mask))
     if num_out_of_bounds == x_interp.size:
         raise ValueError(
             f"all `x_interp` points are outside the data domain [{x_bounds.lower}, {x_bounds.upper}].",

@@ -215,15 +215,9 @@ def compute_tnb_decomposed_fields(
         latex_label=r"|\vec{\kappa}|",
         sim_time=sim_time,
     )
-    tangent_uvfield_3d = field_models.as_3d_uvfield(
-        vfield_3d=tangent_vfield_3d,
-    )
-    normal_uvfield_3d = field_models.as_3d_uvfield(
-        vfield_3d=normal_vfield_3d,
-    )
-    binormal_uvfield_3d = field_models.as_3d_uvfield(
-        vfield_3d=binormal_vfield_3d,
-    )
+    tangent_uvfield_3d = field_models.as_3d_uvfield(vfield_3d=tangent_vfield_3d)
+    normal_uvfield_3d = field_models.as_3d_uvfield(vfield_3d=normal_vfield_3d)
+    binormal_uvfield_3d = field_models.as_3d_uvfield(vfield_3d=binormal_vfield_3d)
     return TNBDecomposedFields_3D(
         tangent_uvfield_3d=tangent_uvfield_3d,
         normal_uvfield_3d=normal_uvfield_3d,

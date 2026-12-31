@@ -6,6 +6,7 @@
 
 ## stdlib
 import csv
+
 from pathlib import Path
 from typing import Any
 
@@ -32,9 +33,7 @@ def _ensure_dict_has_string_keys(
     )
     if not input_dict:
         return
-    keys_as_list = list(
-        input_dict.keys(),
-    )
+    keys_as_list = list(input_dict.keys())
     validate_types.ensure_list_of_strings(
         param=keys_as_list,
         param_name="input_dict keys",
@@ -72,10 +71,10 @@ def load_csv_file_as_dict(
     if verbose:
         manage_log.log_task(f"Reading csv-file: {file_path}")
     with open(
-            file=file_path,
-            mode="r",
-            newline="",
-            encoding="utf-8",
+        file=file_path,
+        mode="r",
+        newline="",
+        encoding="utf-8",
     ) as file_pointer:
         csv_reader = csv.DictReader(
             file_pointer,
@@ -87,15 +86,9 @@ def load_csv_file_as_dict(
         for entry_index, entry in enumerate(csv_reader, start=2):  # header is line 1
             for key, value in entry.items():
                 if (value is None) or (value == ""):
-                    raise ValueError(
-                        f"missing value in column `{key}` on line {entry_index}.",
-                    )
+                    raise ValueError(f"missing value in column `{key}` on line {entry_index}.")
                 try:
-                    dataset[key].append(
-                        float(
-                            value,
-                        ),
-                    )
+                    dataset[key].append(float(value))
                 except ValueError as error:
                     raise ValueError(
                         f"non-numeric value in column `{key}` on line {entry_index}: {value!r}.",
@@ -191,20 +184,14 @@ def _write_csv(
             f" got `input_dict` shape {dataset_shape}.",
         )
     with open(
-            file=file_path,
-            mode="w",
-            newline="",
-            encoding="utf-8",
+        file=file_path,
+        mode="w",
+        newline="",
+        encoding="utf-8",
     ) as file_pointer:
         writer = csv.writer(file_pointer, delimiter=",")
-        writer.writerow(
-            input_dict.keys(),
-        )
-        writer.writerows(
-            zip(
-                *input_dict.values(),
-            ),
-        )
+        writer.writerow(input_dict.keys())
+        writer.writerows(zip(*input_dict.values()))
 
 
 def _append_dict_to_csv_file(
@@ -217,13 +204,7 @@ def _append_dict_to_csv_file(
         verbose=False,
     )
     ## the following assumes each column has the same length
-    existing_column_length = len(
-        next(
-            iter(
-                existing_dataset.values(),
-            ),
-        ),
-    )
+    existing_column_length = len(next(iter(existing_dataset.values())))
     ## for columns that already exist, check that the amount they grow by are the same
     growth_of_existing_columns = None
     for key, value in input_dict.items():
@@ -259,9 +240,7 @@ def _append_dict_to_csv_file(
     ## final sanity check before saving
     final_dataset_shape = [len(column) for column in existing_dataset.values()]
     if len(set(final_dataset_shape)) != 1:
-        raise ValueError(
-            f"final dataset has inconsistent column lengths: {final_dataset_shape}.",
-        )
+        raise ValueError(f"final dataset has inconsistent column lengths: {final_dataset_shape}.")
     _write_csv(
         file_path=file_path,
         input_dict=existing_dataset,

@@ -9,6 +9,7 @@ from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## personal
@@ -82,9 +83,7 @@ def compute_bandpass_filtered_farray(
         ),
         axes=spatial_axes,
     )
-    k_magnitude = _compute_spectra.compute_radial_k_magnitude(
-        num_cells_per_dim=resolution,
-    )
+    k_magnitude = _compute_spectra.compute_radial_k_magnitude(num_cells_per_dim=resolution)
     k_mask = (k_magnitude >= k_min) & (k_magnitude <= k_max)
     ## mask in place: no separate masked-copy kept alive alongside the unmasked FFT
     shifted_fft_farray *= k_mask

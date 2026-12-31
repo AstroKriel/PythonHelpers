@@ -9,18 +9,10 @@ from heimdall import validate_types
 
 ## local
 from jormi.ww_fields import cartesian_axes
-from jormi.ww_fields.uniform_grid.fields_2d import (
-    domain_models as _2d_domain_model,
-)
-from jormi.ww_fields.uniform_grid.fields_2d import (
-    field_models as _2d_field_model,
-)
-from jormi.ww_fields.uniform_grid.fields_3d import (
-    domain_models as _3d_domain_model,
-)
-from jormi.ww_fields.uniform_grid.fields_3d import (
-    field_models as _3d_field_model,
-)
+from jormi.ww_fields.uniform_grid.fields_2d import domain_models as _2d_domain_model
+from jormi.ww_fields.uniform_grid.fields_2d import field_models as _2d_field_model
+from jormi.ww_fields.uniform_grid.fields_3d import domain_models as _3d_domain_model
+from jormi.ww_fields.uniform_grid.fields_3d import field_models as _3d_field_model
 
 ##
 ## === SLICE HELPERS
@@ -47,9 +39,7 @@ def _slice_3d_uniform_grid_domain(
         require_positive=False,
     )
     if slice_index < 0:
-        raise ValueError(
-            f"`{param_name}.slice_index` must be non-negative: got {slice_index}.",
-        )
+        raise ValueError(f"`{param_name}.slice_index` must be non-negative: got {slice_index}.")
     periodicity_3d = uniform_grid_domain_3d.periodicity
     resolution_3d = uniform_grid_domain_3d.resolution
     domain_bounds_3d = uniform_grid_domain_3d.domain_bounds

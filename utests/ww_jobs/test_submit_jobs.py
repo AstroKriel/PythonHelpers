@@ -81,7 +81,14 @@ class TestSubmitJob_CheckStatus(unittest.TestCase):
         self,
     ):
         for job_manager, header_line, queue_text in (
-            (pbs_manager, "#PBS -N turb", _make_pbs_queue_text(owner_name=_USER_NAME, job_tag="turb")),
+            (
+                pbs_manager,
+                "#PBS -N turb",
+                _make_pbs_queue_text(
+                    owner_name=_USER_NAME,
+                    job_tag="turb",
+                ),
+            ),
             (slurm_manager, "#SBATCH --job-name=turb", "12,turb"),
             (slurm_manager, "#SBATCH --job-name turb", "12,turb"),
             (slurm_manager, "#SBATCH -J turb", "12,turb"),
@@ -113,7 +120,14 @@ class TestSubmitJob_CheckStatus(unittest.TestCase):
         self,
     ):
         for job_manager, header_line, queue_text in (
-            (pbs_manager, "#PBS -N turb", _make_pbs_queue_text(owner_name=_USER_NAME, job_tag="turb_2")),
+            (
+                pbs_manager,
+                "#PBS -N turb",
+                _make_pbs_queue_text(
+                    owner_name=_USER_NAME,
+                    job_tag="turb_2",
+                ),
+            ),
             (slurm_manager, "#SBATCH -J turb", "12,turb_2"),
         ):
             with self.subTest(header_line=header_line):
@@ -133,9 +147,18 @@ class TestLoadQueuedJobs_Pbs(unittest.TestCase):
     ):
         queue_text = "\n".join(
             [
-                _make_pbs_queue_text(owner_name=_USER_NAME, job_tag="first"),
-                _make_pbs_queue_text(owner_name="someone_else", job_tag="second"),
-                _make_pbs_queue_text(owner_name=_USER_NAME, job_tag="third"),
+                _make_pbs_queue_text(
+                    owner_name=_USER_NAME,
+                    job_tag="first",
+                ),
+                _make_pbs_queue_text(
+                    owner_name="someone_else",
+                    job_tag="second",
+                ),
+                _make_pbs_queue_text(
+                    owner_name=_USER_NAME,
+                    job_tag="third",
+                ),
             ],
         )
         with (

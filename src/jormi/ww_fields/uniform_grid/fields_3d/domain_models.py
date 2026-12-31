@@ -144,7 +144,8 @@ class Subdomain_3D(UniformGridDomain_3D):
             self,
             "periodicity",
             tuple(
-                _is_periodic and (_num_cells == _num_full_cells) for _is_periodic, _num_cells, _num_full_cells in zip(
+                _is_periodic and (_num_cells == _num_full_cells)
+                for _is_periodic, _num_cells, _num_full_cells in zip(
                     self.full_domain.periodicity,
                     self.resolution,
                     self.full_domain.resolution,
@@ -180,7 +181,7 @@ class Subdomain_3D(UniformGridDomain_3D):
             valid_elem_types=slice,
         )
         for axis_index, (axis_range, num_full_cells) in enumerate(
-                zip(self.cell_range, self.full_domain.resolution, strict=True),
+            zip(self.cell_range, self.full_domain.resolution, strict=True),
         ):
             axis_label = self._get_axis_label(axis_index=axis_index)
             if (axis_range.start is None) or (axis_range.stop is None) or (axis_range.step not in (None, 1)):

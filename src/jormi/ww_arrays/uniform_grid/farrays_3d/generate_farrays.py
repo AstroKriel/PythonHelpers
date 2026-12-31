@@ -9,6 +9,7 @@ from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## personal
@@ -76,12 +77,8 @@ def generate_gaussian_random_3d_sarray(
     kx_grid = mode_number_x_grid / num_cells_x
     ky_grid = mode_number_y_grid / num_cells_y
     kz_grid = mode_number_z_grid / num_cells_z
-    k_magn_grid = numpy.sqrt(
-        kx_grid * kx_grid + ky_grid * ky_grid + kz_grid * kz_grid,
-    )
-    fft_filter_sarray_3d = numpy.exp(
-        -0.5 * numpy.square(k_magn_grid * filter_length),
-    )
+    k_magn_grid = numpy.sqrt(kx_grid * kx_grid + ky_grid * ky_grid + kz_grid * kz_grid)
+    fft_filter_sarray_3d = numpy.exp(-0.5 * numpy.square(k_magn_grid * filter_length))
     fft_sarray_3d = fft_filter_sarray_3d * numpy.fft.fftn(white_noise_sarray_3d)
     sarray_3d = numpy.fft.ifftn(fft_sarray_3d).real
     return sarray_3d
@@ -118,9 +115,7 @@ def generate_powerlaw_random_3d_sarray(
         param_name="spectrum_exponent",
     )
     kx_grid, ky_grid, kz_grid = _compute_mode_numbers.compute_mode_number_grids(resolution)
-    k_magnitude_grid = numpy.sqrt(
-        numpy.square(kx_grid) + numpy.square(ky_grid) + numpy.square(kz_grid),
-    )
+    k_magnitude_grid = numpy.sqrt(numpy.square(kx_grid) + numpy.square(ky_grid) + numpy.square(kz_grid))
     k_magnitude_grid[0, 0, 0] = 1
     ## a shell of radius k holds ~k^2 modes, so each mode carries power k^{spectrum_exponent - 2}
     amplitude_sarray_3d = numpy.power(
@@ -152,9 +147,7 @@ def generate_anisotropic_powerlaw_random_3d_sarray(
         param_name="spectrum_exponent_parallel",
     )
     kx_grid, ky_grid, kz_grid = _compute_mode_numbers.compute_mode_number_grids(resolution)
-    k_perpendicular_magnitude_grid = numpy.sqrt(
-        numpy.square(kx_grid) + numpy.square(ky_grid),
-    )
+    k_perpendicular_magnitude_grid = numpy.sqrt(numpy.square(kx_grid) + numpy.square(ky_grid))
     k_parallel_magnitude_grid = numpy.abs(kz_grid)
     k_perpendicular_magnitude_grid[k_perpendicular_magnitude_grid == 0] = 1
     k_parallel_magnitude_grid[k_parallel_magnitude_grid == 0] = 1

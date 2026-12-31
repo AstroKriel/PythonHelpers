@@ -67,7 +67,7 @@ class TestConstruction(unittest.TestCase):
     ):
         with self.assertRaises(TypeError):
             domain_models.UniformGridDomain_2D(
-                num_sdims=2, # pyright: ignore[reportCallIssue]
+                num_sdims=2,  # pyright: ignore[reportCallIssue]
                 periodicity=(True, False),
                 resolution=(8, 4),
                 domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
@@ -326,7 +326,9 @@ class TestEnsureHelpers(unittest.TestCase):
             domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
         )
         with self.assertRaises(TypeError):
-            domain_models.ensure_2d_uniform_grid_domain_sliced_from_3d(uniform_grid_domain_2d=uniform_grid_domain_2d)
+            domain_models.ensure_2d_uniform_grid_domain_sliced_from_3d(
+                uniform_grid_domain_2d=uniform_grid_domain_2d,
+            )
 
 
 ##

@@ -29,7 +29,7 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
     ) -> None:
         for num_cells in (8, 16):
             resolution_3d = (num_cells, num_cells, num_cells)
-            random_generator =numpy.random.default_rng(0)
+            random_generator = numpy.random.default_rng(0)
             comp_x = random_generator.standard_normal(resolution_3d)
             varray_3d = numpy.zeros((3, *resolution_3d))
             varray_3d[0] = comp_x
@@ -44,7 +44,8 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
             numpy.testing.assert_allclose(
                 vector_spectrum.power_spectrum_1d,
                 scalar_spectrum.power_spectrum_1d,
-                err_msg=f"Vector spectrum with one nonzero component should match the scalar spectrum for N={num_cells}",
+                err_msg=
+                f"Vector spectrum with one nonzero component should match the scalar spectrum for N={num_cells}",
             )
 
     def test_parseval_total_power_matches_real_space_energy(
@@ -55,7 +56,7 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
         ## which FFT-ing the real-space magnitude first does not preserve per-k.
         for num_cells in (8, 16):
             resolution_3d = (num_cells, num_cells, num_cells)
-            random_generator =numpy.random.default_rng(1)
+            random_generator = numpy.random.default_rng(1)
             varray_3d = random_generator.standard_normal((3, *resolution_3d))
             power_spectrum_3d = compute_spectra.compute_power_spectrum_farray(
                 farray_3d=varray_3d,
@@ -79,7 +80,7 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
         ## the two coincide only in degenerate cases (e.g. a single nonzero component).
         num_cells = 16
         resolution_3d = (num_cells, num_cells, num_cells)
-        random_generator =numpy.random.default_rng(2)
+        random_generator = numpy.random.default_rng(2)
         varray_3d = random_generator.standard_normal((3, *resolution_3d))
         vector_spectrum = compute_spectra.compute_isotropic_power_spectrum_varray(
             varray_3d=varray_3d,
@@ -108,7 +109,7 @@ class TestR2TarrayPowerSpectrum(unittest.TestCase):
     ) -> None:
         for num_cells in (8, 16):
             resolution_3d = (num_cells, num_cells, num_cells)
-            random_generator =numpy.random.default_rng(3)
+            random_generator = numpy.random.default_rng(3)
             comp_xy = random_generator.standard_normal(resolution_3d)
             r2tarray_3d = numpy.zeros((3, 3, *resolution_3d))
             r2tarray_3d[0, 1] = comp_xy
@@ -123,7 +124,8 @@ class TestR2TarrayPowerSpectrum(unittest.TestCase):
             numpy.testing.assert_allclose(
                 tensor_spectrum.power_spectrum_1d,
                 scalar_spectrum.power_spectrum_1d,
-                err_msg=f"Tensor spectrum with one nonzero component should match the scalar spectrum for N={num_cells}",
+                err_msg=
+                f"Tensor spectrum with one nonzero component should match the scalar spectrum for N={num_cells}",
             )
 
     def test_parseval_total_power_matches_real_space_energy(
@@ -131,7 +133,7 @@ class TestR2TarrayPowerSpectrum(unittest.TestCase):
     ) -> None:
         for num_cells in (8, 16):
             resolution_3d = (num_cells, num_cells, num_cells)
-            random_generator =numpy.random.default_rng(4)
+            random_generator = numpy.random.default_rng(4)
             r2tarray_3d = random_generator.standard_normal((3, 3, *resolution_3d))
             power_spectrum_3d = compute_spectra.compute_power_spectrum_farray(
                 farray_3d=r2tarray_3d,
@@ -154,7 +156,7 @@ class TestR2TarrayPowerSpectrum(unittest.TestCase):
         ## delegates to
         num_cells = 16
         resolution_3d = (num_cells, num_cells, num_cells)
-        random_generator =numpy.random.default_rng(5)
+        random_generator = numpy.random.default_rng(5)
         r2tarray_3d = random_generator.standard_normal((3, 3, *resolution_3d))
         via_wrapper = compute_spectra.compute_isotropic_power_spectrum_r2tarray(
             r2tarray_3d=r2tarray_3d,
@@ -173,7 +175,7 @@ class TestR2TarrayPowerSpectrum(unittest.TestCase):
     def test_rejects_wrong_leading_shape(
         self,
     ) -> None:
-        random_generator =numpy.random.default_rng(6)
+        random_generator = numpy.random.default_rng(6)
         with self.assertRaises(ValueError):
             compute_spectra.compute_isotropic_power_spectrum_r2tarray(
                 r2tarray_3d=random_generator.standard_normal((3, 2, 8, 8, 8)),

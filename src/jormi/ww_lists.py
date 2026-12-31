@@ -90,25 +90,11 @@ def get_index_of_closest_value(
         raise ValueError("`values` must be non-empty.")
     value_array = numpy.asarray(values)
     if target == numpy.inf:
-        return int(
-            numpy.nanargmax(
-                value_array,
-            ),
-        )
+        return int(numpy.nanargmax(value_array))
     elif target == -numpy.inf:
-        return int(
-            numpy.nanargmin(
-                value_array,
-            ),
-        )
+        return int(numpy.nanargmin(value_array))
     else:
-        return int(
-            numpy.nanargmin(
-                numpy.abs(
-                    value_array - target,
-                ),
-            ),
-        )
+        return int(numpy.nanargmin(numpy.abs(value_array - target)))
 
 
 def get_index_of_first_crossing(
@@ -155,9 +141,7 @@ def get_index_of_first_crossing(
     valid_directions = ["rising", "falling", None]
     if direction not in valid_directions:
         valid_string = format_list_as_quoted_string(valid_directions)
-        raise ValueError(
-            f"`direction` must be one of {valid_string}, got {direction!r}.",
-        )
+        raise ValueError(f"`direction` must be one of {valid_string}, got {direction!r}.")
     ## handle endpoints exactly
     if target == min_value:
         return numpy.argmin(value_array)

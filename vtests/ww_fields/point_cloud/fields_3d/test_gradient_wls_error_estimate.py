@@ -11,6 +11,7 @@ from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## personal (remote)
@@ -57,7 +58,9 @@ class PointErrors:
         is_selected: NDArray[numpy.bool_],
     ) -> float:
         """Compute the RMS of the true minus the estimated error over the RMS true error; 0 when the estimate is exact."""
-        missed_rms = compute_rms_magnitude(self.true_errors[:, is_selected] - self.estimated_errors[:, is_selected])
+        missed_rms = compute_rms_magnitude(
+            self.true_errors[:, is_selected] - self.estimated_errors[:, is_selected],
+        )
         true_rms = compute_rms_magnitude(self.true_errors[:, is_selected])
         return missed_rms / true_rms
 
@@ -124,13 +127,11 @@ def evaluate_quadratic_field(
     positions: NDArray[Any],
 ) -> tuple[NDArray[numpy.float64], NDArray[numpy.float64]]:
     """Evaluate `f = x_i H_ij x_j / 2` and its gradient `H_ij x_j`, for a fixed `H_ij` with mixed terms."""
-    second_derivatives = numpy.array(
-        [
-            [2.0, 0.5, -1.0],
-            [0.5, -3.0, 0.7],
-            [-1.0, 0.7, 1.5],
-        ],
-    )
+    second_derivatives = numpy.array([
+        [2.0, 0.5, -1.0],
+        [0.5, -3.0, 0.7],
+        [-1.0, 0.7, 1.5],
+    ])
     f_values = 0.5 * numpy.einsum("in,ij,jn->n", positions, second_derivatives, positions)
     true_gradient = second_derivatives @ positions
     return f_values, true_gradient
@@ -355,7 +356,9 @@ class TestGradientWLSErrorEstimate:
             )
             jump_clouds.append(jump_cloud)
         flagged_fractions = [self._count_flagged(_jump_cloud) for _jump_cloud in jump_clouds]
-        shown_jump_clouds = [_jump_cloud for _jump_cloud in jump_clouds if _jump_cloud.num_points == self.shown_num_points]
+        shown_jump_clouds = [
+            _jump_cloud for _jump_cloud in jump_clouds if _jump_cloud.num_points == self.shown_num_points
+        ]
         num_shown_jump_clouds = len(shown_jump_clouds)
         if num_shown_jump_clouds != 1:
             raise ValueError("`shown_num_points` must be one of `jump_num_points_to_test`.")
@@ -513,7 +516,8 @@ class TestGradientWLSErrorEstimate:
         )
         resolution_points: list[ResolutionPoint] = []
         for bin_lower, bin_upper in zip(bin_edges[:-1], bin_edges[1:]):
-            is_in_bin = (point_errors.log10_resolutions >= bin_lower) & (point_errors.log10_resolutions < bin_upper)
+            is_in_bin = (point_errors.log10_resolutions
+                         >= bin_lower) & (point_errors.log10_resolutions < bin_upper)
             num_points_in_bin = int(numpy.count_nonzero(is_in_bin))
             if num_points_in_bin < self.min_points_per_bin:
                 continue
@@ -610,7 +614,9 @@ class TestGradientWLSErrorEstimate:
             zorder=4,
         )
         panel.set_xlabel(r"$\log_{10}(1 / \Delta x)$")
-        panel.set_ylabel(r"$\langle |\vec{\varepsilon}^*|^2 \rangle_i^{1/2} / \langle |\vec{\varepsilon}|^2 \rangle_i^{1/2}$")
+        panel.set_ylabel(
+            r"$\langle |\vec{\varepsilon}^*|^2 \rangle_i^{1/2} / \langle |\vec{\varepsilon}|^2 \rangle_i^{1/2}$",
+        )
         annotate_panel.add_custom_legend(
             panel=panel,
             artists=["s", "o"],
@@ -698,7 +704,10 @@ class TestGradientWLSErrorEstimate:
     ) -> None:
         """Plot the PDF of the unexplained fraction for stencils that cross a jump and for the rest, with the default threshold dashed."""
         crosses_jump = jump_cloud.stencil_crosses_jump
-        for is_selected, color in [(crosses_jump, self.crossing_color), (~crosses_jump, self.one_sided_color)]:
+        for is_selected, color in [
+            (crosses_jump, self.crossing_color),
+            (~crosses_jump, self.one_sided_color),
+        ]:
             log10_fractions = compute_log10_fractions(
                 unexplained_fractions=jump_cloud.unexplained_fractions[is_selected],
                 log10_fraction_floor=self.log10_fraction_floor,
@@ -717,7 +726,8 @@ class TestGradientWLSErrorEstimate:
         lower_density, upper_density = panel.get_ylim()
         legend_headroom = 1.5
         panel.set_ylim((lower_density, upper_density + legend_headroom))
-        line_top_fraction = (upper_density - lower_density) / (upper_density + legend_headroom - lower_density)
+        line_top_fraction = (upper_density -
+                             lower_density) / (upper_density + legend_headroom - lower_density)
         panel.axvline(
             x=numpy.log10(farray_operators.DEFAULT_MAX_UNEXPLAINED_FRACTION),
             ymax=line_top_fraction,
@@ -750,7 +760,8 @@ class TestGradientWLSErrorEstimate:
         )
         even_missed_fractions = [_point.missed_fraction for _point in even_points]
         missed_fractions_fall = all(
-            (_finer < _coarser) for _coarser, _finer in zip(even_missed_fractions[:-1], even_missed_fractions[1:])
+            (_finer < _coarser)
+            for _coarser, _finer in zip(even_missed_fractions[:-1], even_missed_fractions[1:])
         )
         finest_missed_fraction = even_missed_fractions[-1]
         finest_miss_is_small = (finest_missed_fraction < self.max_finest_missed_fraction)
@@ -764,17 +775,20 @@ class TestGradientWLSErrorEstimate:
             (_fractions.one_sided_flagged <= self.max_one_sided_flagged) for _fractions in flagged_fractions
         )
         summary_items = {
-            "even, estimate over true error": ", ".join(f"{_point.estimate_ratio:.2f}" for _point in even_points),
-            "even, fraction missed": ", ".join(f"{_point.missed_fraction:.2f}" for _point in even_points),
-            "uneven, estimate over true error": ", ".join(f"{_point.estimate_ratio:.2f}" for _point in uneven_points),
-            "uneven, fraction missed": ", ".join(f"{_point.missed_fraction:.2f}" for _point in uneven_points),
-            "quadratic field, largest relative mismatch": ", ".join(f"{_mismatch:.1e}" for _mismatch in quadratic_mismatches),
-            "jumps, neighbours across a jump, share flagged": ", ".join(
-                f"{_fractions.crossing_flagged:.3f}" for _fractions in flagged_fractions
-            ),
-            "jumps, neighbours on one side, share flagged": ", ".join(
-                f"{_fractions.one_sided_flagged:.4f}" for _fractions in flagged_fractions
-            ),
+            "even, estimate over true error":
+            ", ".join(f"{_point.estimate_ratio:.2f}" for _point in even_points),
+            "even, fraction missed":
+            ", ".join(f"{_point.missed_fraction:.2f}" for _point in even_points),
+            "uneven, estimate over true error":
+            ", ".join(f"{_point.estimate_ratio:.2f}" for _point in uneven_points),
+            "uneven, fraction missed":
+            ", ".join(f"{_point.missed_fraction:.2f}" for _point in uneven_points),
+            "quadratic field, largest relative mismatch":
+            ", ".join(f"{_mismatch:.1e}" for _mismatch in quadratic_mismatches),
+            "jumps, neighbours across a jump, share flagged":
+            ", ".join(f"{_fractions.crossing_flagged:.3f}" for _fractions in flagged_fractions),
+            "jumps, neighbours on one side, share flagged":
+            ", ".join(f"{_fractions.one_sided_flagged:.4f}" for _fractions in flagged_fractions),
         }
         assert ratios_are_in_bounds, f"estimated error is not the size of the true error; {summary_items}."
         assert missed_fractions_fall, f"what the estimate misses does not shrink with resolution; {summary_items}."
@@ -792,7 +806,6 @@ class TestGradientWLSErrorEstimate:
 ##
 ## === ENTRY POINT
 ##
-
 
 if __name__ == "__main__":
     style_figure.set_figure_params()

@@ -10,6 +10,7 @@ from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## personal
@@ -50,10 +51,12 @@ class HelmholtzDecomposedFArrays_3D:
             param_name="<bulk_varray_3d>",
         )
         ## validate shared decomposition geometry
-        if any([
+        if any(
+            [
                 self.div_varray_3d.shape != self.sol_varray_3d.shape,
                 self.div_varray_3d.shape != self.bulk_varray_3d.shape,
-        ]):
+            ],
+        ):
             raise ValueError(
                 "HelmholtzDecomposedFArrays_3D components must share the same shape:"
                 f" div={self.div_varray_3d.shape},"
@@ -120,8 +123,8 @@ def compute_helmholtz_decomposed_farrays(
         kx_grid * fft_varray_3d[0] + ky_grid * fft_varray_3d[1] + kz_grid * fft_varray_3d[2]
     )
     with numpy.errstate(
-            divide="ignore",
-            invalid="ignore",
+        divide="ignore",
+        invalid="ignore",
     ):
         fft_div_varray_3d = numpy.stack(
             [
@@ -218,9 +221,7 @@ def compute_curvature_sarray(
     ## promote low-precision inputs so gradient and curvature algebra run in float64
     varray_3d = farray_operators.as_float_farray(varray_3d)
     ## |f|^2 = f_i f_i
-    f_magn_sq_sarray_3d = farray_operators.compute_sum_of_varray_comps_squared(
-        varray_3d=varray_3d,
-    )
+    f_magn_sq_sarray_3d = farray_operators.compute_sum_of_varray_comps_squared(varray_3d=varray_3d)
     ## term1_j = f_i * (d_i f_j) = ((f . grad) f)_j
     normal_term1_varray_3d = farray_operators.compute_varray_directional_derivative(
         target_varray_3d=varray_3d,
@@ -253,9 +254,7 @@ def compute_curvature_sarray(
         inv_magn4_sarray_3d,
     )
     ## |kappa| = sqrt(kappa_i kappa_i)
-    curvature_sarray_3d = farray_operators.compute_sum_of_varray_comps_squared(
-        varray_3d=kappa_varray_3d,
-    )
+    curvature_sarray_3d = farray_operators.compute_sum_of_varray_comps_squared(varray_3d=kappa_varray_3d)
     del kappa_varray_3d
     numpy.sqrt(curvature_sarray_3d, out=curvature_sarray_3d)
     return curvature_sarray_3d
@@ -325,9 +324,7 @@ def compute_lorentz_force_farrays(
         cell_widths_3d=cell_widths_3d,
         grad_order=grad_order,
     )
-    b_magn_sq_sarray_3d = farray_operators.compute_sum_of_varray_comps_squared(
-        varray_3d=b_varray_3d,
-    )
+    b_magn_sq_sarray_3d = farray_operators.compute_sum_of_varray_comps_squared(varray_3d=b_varray_3d)
     grad_b_magn_sq_varray_3d = farray_operators.compute_sarray_grad(
         sarray_3d=b_magn_sq_sarray_3d,
         cell_widths_3d=cell_widths_3d,

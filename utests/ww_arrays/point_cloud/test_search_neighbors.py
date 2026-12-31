@@ -26,13 +26,11 @@ _UNIT_BOUNDS = bounds_types.StrictlyIncreasingBounds(
 )
 _UNIT_CUBE_BOUNDS = (_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS)
 ## three points on the x0 axis: two near opposite faces, one in the middle
-_FACE_POSITIONS = numpy.array(
-    [
-        [0.05, 0.5, 0.95],
-        [0.5, 0.5, 0.5],
-        [0.5, 0.5, 0.5],
-    ],
-)
+_FACE_POSITIONS = numpy.array([
+    [0.05, 0.5, 0.95],
+    [0.5, 0.5, 0.5],
+    [0.5, 0.5, 0.5],
+])
 
 ##
 ## === TEST SUITES
@@ -92,7 +90,9 @@ class TestNeighborSearch_Periodicity(unittest.TestCase):
             domain_bounds=_UNIT_CUBE_BOUNDS,
         )
         _, neighbor_indices = neighbor_search.query_own_neighbors(num_neighbors=5)
-        all_displacements = neighbor_search.compute_displacements_to_neighbors(neighbor_indices=neighbor_indices)
+        all_displacements = neighbor_search.compute_displacements_to_neighbors(
+            neighbor_indices=neighbor_indices,
+        )
         point_indices = numpy.arange(20, 35)
         subset_displacements = neighbor_search.compute_displacements_to_neighbors(
             neighbor_indices=neighbor_indices[point_indices],

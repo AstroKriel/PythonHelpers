@@ -125,9 +125,7 @@ def _ensure_same_domain(
     for other_field_name, other_field in other_fields_by_name.items():
         domain_is_shared = (other_field.domain is grad_field.domain)
         if not domain_is_shared:
-            raise ValueError(
-                f"`{other_field_name}.domain` must be the domain of the gradient field.",
-            )
+            raise ValueError(f"`{other_field_name}.domain` must be the domain of the gradient field.")
 
 
 def _make_error_labels(

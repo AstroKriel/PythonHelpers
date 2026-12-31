@@ -48,7 +48,7 @@ SHOW_CAMERA_INFO = False
 SAVE_TO_GALLERY = False  # `True` saves a larger version of the cube to `gallery/`
 OUTPUT_DIR = Path(__file__).parents[2] / "gallery" if SAVE_TO_GALLERY else Path(__file__).parent
 NUM_PIXELS = 1200 if SAVE_TO_GALLERY else 600  # along each side of the picture
-DOMAIN_NAMES = ("cube",) if SAVE_TO_GALLERY else ("cube", "long-box")
+DOMAIN_NAMES = ("cube", ) if SAVE_TO_GALLERY else ("cube", "long-box")
 ## where to look from, in radians
 AZIMUTH = 0.6
 ELEVATION = 0.4

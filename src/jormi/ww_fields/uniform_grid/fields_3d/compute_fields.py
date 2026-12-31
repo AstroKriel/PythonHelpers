@@ -39,9 +39,7 @@ def compute_magnetic_energy_density_sfield(
     )
     uniform_grid_domain_3d = magnetic_vfield_3d.domain
     sim_time = magnetic_vfield_3d.sim_time
-    b2_sarray_3d = farray_operators.compute_sum_of_varray_comps_squared(
-        varray_3d=b_varray_3d,
-    )
+    b2_sarray_3d = farray_operators.compute_sum_of_varray_comps_squared(varray_3d=b_varray_3d)
     farray_operators.scale_sarray_inplace(
         sarray_3d=b2_sarray_3d,
         scale=energy_prefactor,
@@ -67,9 +65,7 @@ def compute_total_magnetic_energy_value(
         field_name="magnetic_energy",
         latex_label=r"E_\mathrm{mag}",
     )
-    return field_operators.compute_sfield_volume_integral(
-        sfield_3d=e_mag_sfield_3d,
-    )
+    return field_operators.compute_sfield_volume_integral(sfield_3d=e_mag_sfield_3d)
 
 
 ##

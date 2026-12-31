@@ -325,9 +325,7 @@ def ensure_same_3d_field_domains(
         num_sdims=3,
     )
     if field_3d_a.domain != field_3d_b.domain:
-        raise ValueError(
-            f"`{field_name_a}.domain` must match `{field_name_b}.domain`.",
-        )
+        raise ValueError(f"`{field_name_a}.domain` must match `{field_name_b}.domain`.")
 
 
 def ensure_same_3d_field_shape_and_domains(

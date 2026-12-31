@@ -73,7 +73,7 @@ class TestConstruction(unittest.TestCase):
     ):
         with self.assertRaises(TypeError):
             domain_models.UniformGridDomain_3D(
-                num_sdims=3, # pyright: ignore[reportCallIssue]
+                num_sdims=3,  # pyright: ignore[reportCallIssue]
                 periodicity=(True, False, True),
                 resolution=(8, 4),
                 domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
@@ -85,7 +85,7 @@ class TestConstruction(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             domain_models.UniformGridDomain_3D(
                 periodicity=(True, True, True),
-                resolution=(8, 4), # pyright: ignore[reportArgumentType]
+                resolution=(8, 4),  # pyright: ignore[reportArgumentType]
                 domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
             )
 
@@ -253,7 +253,9 @@ class TestEnsureHelpers(unittest.TestCase):
             domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
         )
         with self.assertRaises(ValueError):
-            domain_models.ensure_3d_periodic_uniform_grid_domain(uniform_grid_domain_3d=uniform_grid_domain_3d)
+            domain_models.ensure_3d_periodic_uniform_grid_domain(
+                uniform_grid_domain_3d=uniform_grid_domain_3d,
+            )
 
 
 ##

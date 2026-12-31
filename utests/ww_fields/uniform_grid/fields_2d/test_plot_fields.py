@@ -18,19 +18,11 @@ from heimdall import bounds_types
 from saga import manage_figure
 
 ## local
-from jormi.ww_fields.uniform_grid.fields_2d import (
-    domain_models as domain_models_2d,
-)
-from jormi.ww_fields.uniform_grid.fields_2d import (
-    field_models as field_models_2d,
-)
+from jormi.ww_fields.uniform_grid.fields_2d import domain_models as domain_models_2d
+from jormi.ww_fields.uniform_grid.fields_2d import field_models as field_models_2d
 from jormi.ww_fields.uniform_grid.fields_2d import plot_fields
-from jormi.ww_fields.uniform_grid.fields_3d import (
-    domain_models as domain_models_3d,
-)
-from jormi.ww_fields.uniform_grid.fields_3d import (
-    field_models as field_models_3d,
-)
+from jormi.ww_fields.uniform_grid.fields_3d import domain_models as domain_models_3d
+from jormi.ww_fields.uniform_grid.fields_3d import field_models as field_models_3d
 from jormi.ww_fields.uniform_grid.fields_3d import slice_fields
 
 ##

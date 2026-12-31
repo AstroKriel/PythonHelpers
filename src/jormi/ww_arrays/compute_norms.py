@@ -9,6 +9,7 @@ from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## personal
@@ -27,15 +28,7 @@ def compute_rms(
         array=array,
         param_name="array",
     )
-    return float(
-        numpy.sqrt(
-            numpy.mean(
-                numpy.square(
-                    array,
-                ),
-            ),
-        ),
-    )
+    return float(numpy.sqrt(numpy.mean(numpy.square(array))))
 
 
 def compute_p_norm_of_difference(
@@ -80,11 +73,7 @@ def compute_p_norm_of_difference(
         ## compute p-norm value with special cases
         array_diff = numpy.abs(array_a - array_b)
         if p_norm == numpy.inf:
-            return float(
-                numpy.max(
-                    array_diff,
-                ),
-            )
+            return float(numpy.max(array_diff))
         elif p_norm == 1:
             value = float(
                 numpy.sum(
@@ -96,17 +85,9 @@ def compute_p_norm_of_difference(
                 value /= len(array_a)
             return value
         elif p_norm == 0:
-            return float(
-                numpy.count_nonzero(
-                    array_diff,
-                ),
-            )
+            return float(numpy.count_nonzero(array_diff))
         elif p_norm > 0:
-            max_diff = float(
-                numpy.max(
-                    array_diff,
-                ),
-            )
+            max_diff = float(numpy.max(array_diff))
             if max_diff == 0.0:
                 return 0.0
             else:
@@ -127,9 +108,7 @@ def compute_p_norm_of_difference(
                 return float(value)
         else:
             ## validate p-norm choice
-            raise ValueError(
-                f"`p_norm = {p_norm}` is invalid; should either be positive or infinity.",
-            )
+            raise ValueError(f"`p_norm = {p_norm}` is invalid; should either be positive or infinity.")
 
 
 ## } MODULE

@@ -11,6 +11,7 @@ from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## personal (remote)
@@ -85,10 +86,22 @@ class TestPlaneWaveSpectrum:
         self.num_cells: int = 128
         ## the waves point along and across the axes, and are weaker the smaller they are
         self.plane_waves: list[PlaneWave] = [
-            PlaneWave(mode_numbers=(2, 1, 0), amplitude=1.0),
-            PlaneWave(mode_numbers=(0, 4, 3), amplitude=0.5),
-            PlaneWave(mode_numbers=(6, -6, 5), amplitude=0.25),
-            PlaneWave(mode_numbers=(12, 9, -12), amplitude=0.125),
+            PlaneWave(
+                mode_numbers=(2, 1, 0),
+                amplitude=1.0,
+            ),
+            PlaneWave(
+                mode_numbers=(0, 4, 3),
+                amplitude=0.5,
+            ),
+            PlaneWave(
+                mode_numbers=(6, -6, 5),
+                amplitude=0.25,
+            ),
+            PlaneWave(
+                mode_numbers=(12, 9, -12),
+                amplitude=0.125,
+            ),
         ]
         ## pass criterion: the largest error in any shell, relative to the total power
         self.max_error: float = 1e-12

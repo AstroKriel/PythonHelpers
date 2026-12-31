@@ -135,9 +135,7 @@ class TestFiniteDifferenceConvergence:
             num_panel_rows=2,
             num_panel_cols=2,
             panel_col_gap_pt=65.0,
-            figure_layout=style_figure.FigureLayout(
-                figure_width=style_figure.FigureWidth(max_width_cm=20.0),
-            ),
+            figure_layout=style_figure.FigureLayout(figure_width=style_figure.FigureWidth(max_width_cm=20.0)),
         )
         self._plot_exact_soln(panel_grid)
         failed_methods = self._test_method_scaling(panel_grid)

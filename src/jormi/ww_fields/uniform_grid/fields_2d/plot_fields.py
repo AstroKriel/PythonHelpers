@@ -50,7 +50,9 @@ def _get_in_plane_axes(
         out_of_plane_axis = uniform_grid_domain_2d.out_of_plane_axis
     else:
         out_of_plane_axis = cartesian_axes.CartesianAxis_3D.X2
-    x0_axis, x1_axis = [_axis for _axis in cartesian_axes.DEFAULT_3D_AXES_ORDER if _axis is not out_of_plane_axis]
+    x0_axis, x1_axis = [
+        _axis for _axis in cartesian_axes.DEFAULT_3D_AXES_ORDER if _axis is not out_of_plane_axis
+    ]
     return x0_axis, x1_axis
 
 

@@ -14,8 +14,10 @@ from numpy.typing import NDArray
 from heimdall import validate_types
 
 ## local
-from jormi.ww_arrays.uniform_grid.farrays_2d.compute_spectra import IsotropicPowerSpectrum as IsotropicPowerSpectrum
 from jormi.ww_arrays.uniform_grid.farrays_2d import compute_spectra
+from jormi.ww_arrays.uniform_grid.farrays_2d.compute_spectra import (
+    IsotropicPowerSpectrum as IsotropicPowerSpectrum,
+)
 from jormi.ww_fields.uniform_grid.fields_2d import field_models
 
 ##

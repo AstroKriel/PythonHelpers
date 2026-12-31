@@ -22,11 +22,7 @@ from huginn import manage_log
 def main():
     ## discover all validation scripts
     validation_root = Path(__file__).parent
-    test_scripts = sorted(
-        validation_root.rglob(
-            "test_*.py",
-        ),
-    )
+    test_scripts = sorted(validation_root.rglob("test_*.py"))
     if not test_scripts:
         manage_log.log_outcome(
             "No validation scripts found.",
@@ -36,11 +32,7 @@ def main():
     ## run each script as a subprocess and collect results
     results: list[tuple[str, bool, float]] = []
     for script_path in test_scripts:
-        test_label = str(
-            script_path.relative_to(
-                validation_root,
-            ),
-        )
+        test_label = str(script_path.relative_to(validation_root))
         manage_log.log_task(
             f"Running {test_label}",
             prepend_empty_line=True,

@@ -10,6 +10,7 @@ from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## personal
@@ -145,7 +146,9 @@ class Bins:
         )
         largest_difference = float(numpy.max(numpy.abs(bin_centers - uniform_centers)))
         roundoff = 4.0 * numpy.finfo(numpy.float64).eps * float(numpy.max(numpy.abs(bin_centers)))
-        allowed_difference = spacing_tolerance.get_allowed_difference(reference_value=float(bin_width)) + roundoff
+        allowed_difference = spacing_tolerance.get_allowed_difference(
+            reference_value=float(bin_width),
+        ) + roundoff
         if largest_difference > allowed_difference:
             raise ValueError(
                 f"`bin_centers` must be evenly spaced; got one that is {largest_difference:.3e} away from even spacing,"

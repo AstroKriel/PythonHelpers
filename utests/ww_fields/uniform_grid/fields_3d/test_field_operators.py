@@ -104,11 +104,7 @@ class TestScalarFieldRms(unittest.TestCase):
         self,
     ):
         self.assertIsInstance(
-            field_operators.compute_sfield_rms(
-                sfield_3d=_make_constant_sfield(
-                    value=2.0,
-                ),
-            ),
+            field_operators.compute_sfield_rms(sfield_3d=_make_constant_sfield(value=2.0)),
             float,
         )
 
@@ -119,11 +115,7 @@ class TestScalarFieldVolumeIntegral(unittest.TestCase):
         self,
     ):
         self.assertIsInstance(
-            field_operators.compute_sfield_volume_integral(
-                sfield_3d=_make_constant_sfield(
-                    value=1.0,
-                ),
-            ),
+            field_operators.compute_sfield_volume_integral(sfield_3d=_make_constant_sfield(value=1.0)),
             float,
         )
 
@@ -135,9 +127,7 @@ class TestScalarFieldGradient(unittest.TestCase):
     ):
         self.assertIsInstance(
             field_operators.compute_sfield_gradient(
-                sfield_3d=_make_constant_sfield(
-                    value=1.0,
-                ),
+                sfield_3d=_make_constant_sfield(value=1.0),
                 field_name="grad_q",
                 latex_label=r"\nabla q",
             ),

@@ -6,6 +6,7 @@
 
 ## stdlib
 import unittest
+
 from typing import Any
 
 ## third-party
@@ -16,11 +17,8 @@ from heimdall import bounds_types
 
 ## local
 from jormi.ww_arrays.uniform_grid.farrays_2d import compute_spectra as compute_farray_spectra
-from jormi.ww_fields.uniform_grid.fields_2d import (
-    compute_spectra as compute_field_spectra,
-    domain_models,
-    field_models,
-)
+from jormi.ww_fields.uniform_grid.fields_2d import compute_spectra as compute_field_spectra
+from jormi.ww_fields.uniform_grid.fields_2d import domain_models, field_models
 
 ##
 ## === CONSTANTS
@@ -82,7 +80,7 @@ class TestFieldMatchesArrayLevelKernel(unittest.TestCase):
     ) -> None:
         num_cells = 8
         resolution_2d = (num_cells, num_cells)
-        random_generator =numpy.random.default_rng(0)
+        random_generator = numpy.random.default_rng(0)
         sarray_2d = random_generator.standard_normal(resolution_2d)
         sfield = _make_sfield(sarray_2d)
         field_level_spectrum = compute_field_spectra.compute_isotropic_power_spectrum_field(sfield)
@@ -100,7 +98,7 @@ class TestFieldMatchesArrayLevelKernel(unittest.TestCase):
     ) -> None:
         num_cells = 8
         resolution_2d = (num_cells, num_cells)
-        random_generator =numpy.random.default_rng(1)
+        random_generator = numpy.random.default_rng(1)
         varray_2d = random_generator.standard_normal((2, *resolution_2d))
         vfield = _make_vfield(varray_2d)
         field_level_spectrum = compute_field_spectra.compute_isotropic_power_spectrum_field(vfield)

@@ -6,11 +6,13 @@
 
 ## stdlib
 import functools
+
 from dataclasses import dataclass
 from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## personal
@@ -216,11 +218,7 @@ def compute_power_spectrum_farray(
         axes=spatial_axes,
     )
     return numpy.sum(
-        numpy.square(
-            numpy.abs(
-                shifted_fft_farray,
-            ),
-        ),
+        numpy.square(numpy.abs(shifted_fft_farray)),
         axis=tuple(range(num_ranks)),
     )
 

@@ -27,7 +27,8 @@ def _ensure_grid_inside_point_cloud_domain(
         axis_label = cartesian_axes.get_axis_label(axis_index)
         grid_bounds = uniform_grid_domain_3d.domain_bounds[axis_index]
         cloud_bounds = point_cloud_domain_3d.domain_bounds[axis_index]
-        grid_is_inside = (cloud_bounds.lower <= grid_bounds.lower) and (grid_bounds.upper <= cloud_bounds.upper)
+        grid_is_inside = (cloud_bounds.lower
+                          <= grid_bounds.lower) and (grid_bounds.upper <= cloud_bounds.upper)
         if not grid_is_inside:
             raise ValueError(
                 f"`<uniform_grid_domain_3d>` along {axis_label} must lie in the point-cloud domain"

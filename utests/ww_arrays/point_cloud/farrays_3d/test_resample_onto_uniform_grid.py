@@ -22,9 +22,18 @@ from jormi.ww_arrays.point_cloud.farrays_3d import resample_onto_uniform_grid
 ##
 
 _DOMAIN_BOUNDS = (
-    bounds_types.StrictlyIncreasingBounds(lower=-1.0, upper=1.0),
-    bounds_types.StrictlyIncreasingBounds(lower=0.0, upper=1.0),
-    bounds_types.StrictlyIncreasingBounds(lower=2.0, upper=5.0),
+    bounds_types.StrictlyIncreasingBounds(
+        lower=-1.0,
+        upper=1.0,
+    ),
+    bounds_types.StrictlyIncreasingBounds(
+        lower=0.0,
+        upper=1.0,
+    ),
+    bounds_types.StrictlyIncreasingBounds(
+        lower=2.0,
+        upper=5.0,
+    ),
 )
 _CELL_CENTERS_3D = (
     numpy.linspace(-0.9, 0.9, 7),
@@ -83,7 +92,13 @@ class TestResampleSarray_NearestCell(unittest.TestCase):
                         indexing="ij",
                     ),
                 )
-                displacements = grid_positions[..., numpy.newaxis] - neighbor_search.positions[:, None, None, None, :]
+                displacements = grid_positions[..., numpy.newaxis] - neighbor_search.positions[
+                    :,
+                    None,
+                    None,
+                    None,
+                    :,
+                ]
                 for axis_index, axis_bounds in enumerate(_DOMAIN_BOUNDS):
                     if periodicity[axis_index]:
                         axis_period = axis_bounds.upper - axis_bounds.lower

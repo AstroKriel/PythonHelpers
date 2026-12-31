@@ -74,12 +74,17 @@ class TestSubdomain_3D_Geometry(unittest.TestCase):
         subdomain_3d = create_subdomain(*cell_range)
         self.assertEqual(subdomain_3d.cell_widths, full_domain.cell_widths)
         for axis_range, cell_centers, full_cell_centers in zip(
-                cell_range,
-                subdomain_3d.cell_centers,
-                full_domain.cell_centers,
-                strict=True,
+            cell_range,
+            subdomain_3d.cell_centers,
+            full_domain.cell_centers,
+            strict=True,
         ):
-            numpy.testing.assert_allclose(cell_centers, full_cell_centers[axis_range], rtol=1e-14, atol=1e-15)
+            numpy.testing.assert_allclose(
+                cell_centers,
+                full_cell_centers[axis_range],
+                rtol=1e-14,
+                atol=1e-15,
+            )
 
     def test_whole_range_has_the_bounds_of_the_full_domain(
         self,

@@ -6,10 +6,12 @@
 
 ## stdlib
 import unittest
+
 from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## local
@@ -123,7 +125,7 @@ class TestGenerateGaussianRandom3DSarray(unittest.TestCase):
                 autocorrelation_sarray_3d[lag, 0, 0],
                 autocorrelation_sarray_3d[0, lag, 0],
                 autocorrelation_sarray_3d[0, 0, lag],
-            ]
+            ],
         ) / autocorrelation_sarray_3d[0, 0, 0]
         expected_autocorrelation = numpy.exp(-(numpy.pi * lag / filter_length)**2)
         self.assertAlmostEqual(

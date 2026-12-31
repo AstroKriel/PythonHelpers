@@ -6,6 +6,7 @@
 
 ## stdlib
 import unittest
+
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -23,11 +24,7 @@ class TestGetMatchingDirectoryEntries_Validation(unittest.TestCase):
         self,
     ) -> None:
         with self.assertRaises(NotADirectoryError):
-            manage_io.get_matching_directory_entries(
-                directory=Path(
-                    "/nonexistent/path/that/does/not/exist",
-                ),
-            )
+            manage_io.get_matching_directory_entries(directory=Path("/nonexistent/path/that/does/not/exist"))
 
     def test_no_include_types_raises(
         self,
@@ -75,9 +72,7 @@ class TestGetMatchingDirectoryEntries_IncludeExclude(unittest.TestCase):
             directory=self.tmp_dir,
             include_files=False,
         )
-        self.assertTrue(
-            all(path.is_dir() for path in results),
-        )
+        self.assertTrue(all(path.is_dir() for path in results))
         self.assertEqual(
             len(results),
             3,
@@ -90,9 +85,7 @@ class TestGetMatchingDirectoryEntries_IncludeExclude(unittest.TestCase):
             directory=self.tmp_dir,
             include_folders=False,
         )
-        self.assertTrue(
-            all(path.is_file() for path in results),
-        )
+        self.assertTrue(all(path.is_file() for path in results))
         self.assertEqual(
             len(results),
             1,
@@ -109,9 +102,7 @@ class TestGetMatchingDirectoryEntries_IncludeExclude(unittest.TestCase):
             len(results),
             2,
         )
-        self.assertTrue(
-            all("Mach2" in path.name for path in results),
-        )
+        self.assertTrue(all("Mach2" in path.name for path in results))
 
     def test_req_include_words_list(
         self,
@@ -141,9 +132,7 @@ class TestGetMatchingDirectoryEntries_IncludeExclude(unittest.TestCase):
             len(results),
             2,
         )
-        self.assertTrue(
-            all("Re500" not in path.name for path in results),
-        )
+        self.assertTrue(all("Re500" not in path.name for path in results))
 
     def test_results_are_sorted(
         self,
@@ -184,9 +173,7 @@ class TestGetMatchingDirectoryEntries_PrefixSuffix(unittest.TestCase):
             len(results),
             3,
         )
-        self.assertTrue(
-            all(path.name.startswith("Turb_hdf5_plt_cnt_") for path in results),
-        )
+        self.assertTrue(all(path.name.startswith("Turb_hdf5_plt_cnt_") for path in results))
 
     def test_suffix_filter(
         self,

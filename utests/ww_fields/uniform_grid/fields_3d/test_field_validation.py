@@ -38,7 +38,7 @@ def _make_3d_uniform_grid_domain(
         bounds_types.StrictlyIncreasingBounds,
         bounds_types.StrictlyIncreasingBounds,
         bounds_types.StrictlyIncreasingBounds,
-    ] =(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
+    ] = (_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
 ) -> domain_models.UniformGridDomain_3D:
     return domain_models.UniformGridDomain_3D(
         periodicity=(True, True, True),
@@ -185,7 +185,9 @@ class TestEnsureDomainMatchesField(unittest.TestCase):
         self,
     ):
         domain_a = _make_3d_uniform_grid_domain(domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS))
-        domain_b = _make_3d_uniform_grid_domain(domain_bounds=(_DOUBLE_BOUNDS, _DOUBLE_BOUNDS, _DOUBLE_BOUNDS))
+        domain_b = _make_3d_uniform_grid_domain(
+            domain_bounds=(_DOUBLE_BOUNDS, _DOUBLE_BOUNDS, _DOUBLE_BOUNDS),
+        )
         sfield = _make_sfield_3d(domain=domain_a)
         with self.assertRaises(ValueError):
             _field_models.ensure_domain_matches_field(
@@ -207,7 +209,9 @@ class TestEnsureDomainMatchesField(unittest.TestCase):
         self,
     ):
         domain_a = _make_3d_uniform_grid_domain(domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS))
-        domain_b = _make_3d_uniform_grid_domain(domain_bounds=(_DOUBLE_BOUNDS, _DOUBLE_BOUNDS, _DOUBLE_BOUNDS))
+        domain_b = _make_3d_uniform_grid_domain(
+            domain_bounds=(_DOUBLE_BOUNDS, _DOUBLE_BOUNDS, _DOUBLE_BOUNDS),
+        )
         vfield = _make_vfield_3d(domain=domain_a)
         with self.assertRaises(ValueError):
             _field_models.ensure_domain_matches_field(
@@ -300,7 +304,9 @@ class TestEnsureSameDomains(unittest.TestCase):
         self,
     ):
         domain_a = _make_3d_uniform_grid_domain(domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS))
-        domain_b = _make_3d_uniform_grid_domain(domain_bounds=(_DOUBLE_BOUNDS, _DOUBLE_BOUNDS, _DOUBLE_BOUNDS))
+        domain_b = _make_3d_uniform_grid_domain(
+            domain_bounds=(_DOUBLE_BOUNDS, _DOUBLE_BOUNDS, _DOUBLE_BOUNDS),
+        )
         sfield_a = _make_sfield_3d(domain=domain_a)
         sfield_b = _make_sfield_3d(domain=domain_b)
         with self.assertRaises(ValueError):
@@ -359,9 +365,7 @@ class TestEnsureSameShapeAndDomains(unittest.TestCase):
         self,
     ):
         sfield_a = _make_sfield_3d(
-            domain=_make_3d_uniform_grid_domain(
-                domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
-            ),
+            domain=_make_3d_uniform_grid_domain(domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS)),
         )
         sfield_b = _make_sfield_3d(
             domain=_make_3d_uniform_grid_domain(

@@ -5,10 +5,10 @@
 ##
 
 ## third-party
-from typing import Any
-
 import numpy
+
 from numpy.typing import NDArray
+from typing import Any
 
 ## personal
 from heimdall import validate_arrays, validate_types

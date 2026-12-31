@@ -7,6 +7,7 @@
 ## stdlib
 import math
 import unittest
+
 from typing import Any
 
 ## third-party
@@ -40,9 +41,18 @@ _DOMAIN = domain_models.UniformGridDomain_3D(
     periodicity=(False, False, False),
     resolution=(4, 6, 10),
     domain_bounds=(
-        bounds_types.StrictlyIncreasingBounds(lower=0.0, upper=1.0),
-        bounds_types.StrictlyIncreasingBounds(lower=-2.0, upper=0.0),
-        bounds_types.StrictlyIncreasingBounds(lower=1.0, upper=5.0),
+        bounds_types.StrictlyIncreasingBounds(
+            lower=0.0,
+            upper=1.0,
+        ),
+        bounds_types.StrictlyIncreasingBounds(
+            lower=-2.0,
+            upper=0.0,
+        ),
+        bounds_types.StrictlyIncreasingBounds(
+            lower=1.0,
+            upper=5.0,
+        ),
     ),
 )
 _PALETTE = color_palettes.SequentialPalette.from_name(
@@ -210,11 +220,7 @@ class TestRenderFields_Camera(unittest.TestCase):
     def test_whole_domain_is_in_view(
         self,
     ) -> None:
-        corners = numpy.array(
-            [
-                [_bounds.lower, _bounds.upper] for _bounds in _DOMAIN.domain_bounds
-            ],
-        )
+        corners = numpy.array([[_bounds.lower, _bounds.upper] for _bounds in _DOMAIN.domain_bounds])
         for num_pixels_x, num_pixels_z in [(80, 60), (60, 80)]:
             for azimuth in (0.0, 0.6, 2.0):
                 orbital_camera = render_fields.create_domain_camera(

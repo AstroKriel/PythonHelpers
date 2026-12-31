@@ -10,6 +10,7 @@ from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## personal
@@ -84,6 +85,7 @@ class WLSGradientFArrays:
             expected_shape=expected_fraction_shape,
             param_name="<unexplained_fraction_farray>",
         )
+
 
 ##
 ## === HELPER FUNCTIONS
@@ -206,7 +208,11 @@ def _fit_quadratic_models(
     quadratic_basis = _compute_quadratic_basis(scaled_displacements)
     num_terms = quadratic_basis.shape[-1]
     normal_matrix = numpy.einsum("nk,nki,nkj->nij", weights, quadratic_basis, quadratic_basis)
-    matrix_traces = numpy.trace(normal_matrix, axis1=1, axis2=2)
+    matrix_traces = numpy.trace(
+        normal_matrix,
+        axis1=1,
+        axis2=2,
+    )
     ridges = _QUADRATIC_RIDGE * matrix_traces / num_terms
     normal_matrix = normal_matrix + ridges[:, numpy.newaxis, numpy.newaxis] * numpy.eye(num_terms)
     right_side = numpy.einsum("nk,nki,nkm->nim", weights, quadratic_basis, value_differences)
@@ -318,7 +324,11 @@ def _solve_wls_gradients(
             point_indices=numpy.arange(chunk.start, chunk.stop),
         ).astype(numpy.float64)
         ## value differences to each neighbour; shape (cells, k, num_comps)
-        chunk_value_differences = values_by_cell[chunk_neighbor_indices] - values_by_cell[chunk, numpy.newaxis, :]
+        chunk_value_differences = values_by_cell[chunk_neighbor_indices] - values_by_cell[
+            chunk,
+            numpy.newaxis,
+            :,
+        ]
         chunk_gradient, chunk_estimated_error, chunk_unexplained_fraction = _fit_chunk(
             weights=weights[chunk],
             displacements=chunk_displacements,

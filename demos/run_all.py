@@ -34,11 +34,7 @@ def main():
     ## run each script as a subprocess and collect results
     results: list[tuple[str, bool, float]] = []
     for script_path in demo_scripts:
-        demo_label = str(
-            script_path.relative_to(
-                demos_root,
-            ),
-        )
+        demo_label = str(script_path.relative_to(demos_root))
         manage_log.log_task(
             f"Running {demo_label}",
             prepend_empty_line=True,

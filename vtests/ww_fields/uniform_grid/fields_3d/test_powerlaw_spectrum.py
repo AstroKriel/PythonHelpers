@@ -11,6 +11,7 @@ from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## personal (remote)
@@ -115,9 +116,21 @@ class TestPowerLawSpectrum:
         self.seed: int = 42
         self.num_cells: int = 128
         self.scalings: list[PowerLawScaling] = [
-            PowerLawScaling(exponent=-1.0, label=r"$k^{-1}$", color="royalblue"),
-            PowerLawScaling(exponent=-5.0 / 3.0, label=r"$k^{-5/3}$", color="forestgreen"),
-            PowerLawScaling(exponent=-3.0, label=r"$k^{-3}$", color="orangered"),
+            PowerLawScaling(
+                exponent=-1.0,
+                label=r"$k^{-1}$",
+                color="royalblue",
+            ),
+            PowerLawScaling(
+                exponent=-5.0 / 3.0,
+                label=r"$k^{-5/3}$",
+                color="forestgreen",
+            ),
+            PowerLawScaling(
+                exponent=-3.0,
+                label=r"$k^{-3}$",
+                color="orangered",
+            ),
         ]
         ## pass criterion: the root-mean-square deviation from each scaling over the expected scatter, which is 1 on average
         self.scatter_ratio_bounds = bounds_types.StrictlyIncreasingBounds(
@@ -261,7 +274,9 @@ class TestPowerLawSpectrum:
         power_ratios = measured_power / expected_spectrum.power_spectrum
         scaled_deviations = (power_ratios - 1.0) / expected_spectrum.relative_scatter
         scatter_ratio = float(numpy.sqrt(numpy.mean(scaled_deviations**2)))
-        manage_log.log_note(f"{scaling.label}: scatter around the scaling = {scatter_ratio:.2f} of the expected scatter")
+        manage_log.log_note(
+            f"{scaling.label}: scatter around the scaling = {scatter_ratio:.2f} of the expected scatter",
+        )
         self._plot_scaling(
             spectrum_panel=spectrum_panel,
             ratio_panel=ratio_panel,
