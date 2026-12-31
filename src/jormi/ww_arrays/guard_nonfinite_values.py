@@ -36,11 +36,7 @@ def check_array_has_zero_values(
     Returns `True` if zeros were found, `False` otherwise. When zeros are found,
     raises `ValueError` if `raise_error=True` (default), else logs a warning.
     """
-    num_zeros = int(
-        numpy.count_nonzero(
-            array == 0.0,
-        ),
-    )
+    num_zeros = int(numpy.count_nonzero(array == 0.0))
     if num_zeros == 0:
         return False
     else:
@@ -76,33 +72,15 @@ def check_array_has_nonfinite_values(
     """
     troubled_findings: list[str] = []
     if check_nan:
-        num_nans = int(
-            numpy.count_nonzero(
-                numpy.isnan(
-                    array,
-                ),
-            ),
-        )
+        num_nans = int(numpy.count_nonzero(numpy.isnan(array)))
         if num_nans > 0:
             troubled_findings.append(f"{num_nans} nan")
     if check_posinf:
-        num_posinf = int(
-            numpy.count_nonzero(
-                numpy.isposinf(
-                    array,
-                ),
-            ),
-        )
+        num_posinf = int(numpy.count_nonzero(numpy.isposinf(array)))
         if num_posinf > 0:
             troubled_findings.append(f"{num_posinf} +inf")
     if check_neginf:
-        num_neginf = int(
-            numpy.count_nonzero(
-                numpy.isneginf(
-                    array,
-                ),
-            ),
-        )
+        num_neginf = int(numpy.count_nonzero(numpy.isneginf(array)))
         if num_neginf > 0:
             troubled_findings.append(f"{num_neginf} -inf")
     if not troubled_findings:

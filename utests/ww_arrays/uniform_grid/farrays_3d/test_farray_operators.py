@@ -67,11 +67,7 @@ class TestScalarArrayRms(unittest.TestCase):
         self,
     ) -> None:
         self.assertAlmostEqual(
-            farray_operators.compute_sarray_rms(
-                _const_sarray(
-                    3.0,
-                ),
-            ),
+            farray_operators.compute_sarray_rms(_const_sarray(3.0)),
             3.0,
         )
 
@@ -79,11 +75,7 @@ class TestScalarArrayRms(unittest.TestCase):
         self,
     ) -> None:
         self.assertAlmostEqual(
-            farray_operators.compute_sarray_rms(
-                _const_sarray(
-                    0.0,
-                ),
-            ),
+            farray_operators.compute_sarray_rms(_const_sarray(0.0)),
             0.0,
         )
 
@@ -101,11 +93,7 @@ class TestScalarArrayRms(unittest.TestCase):
         self,
     ) -> None:
         self.assertIsInstance(
-            farray_operators.compute_sarray_rms(
-                _const_sarray(
-                    2.0,
-                ),
-            ),
+            farray_operators.compute_sarray_rms(_const_sarray(2.0)),
             float,
         )
 
@@ -862,11 +850,7 @@ class TestMagnitude(unittest.TestCase):
                 x2=3.0,
             ),
         )
-        self.assertTrue(
-            numpy.all(
-                result >= 0.0,
-            ),
-        )
+        self.assertTrue(numpy.all(result >= 0.0))
 
     def test_magnitude_of_known_vector(
         self,

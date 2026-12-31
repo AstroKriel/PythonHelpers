@@ -559,18 +559,8 @@ class TestGradientWLSErrorEstimate:
             s=2.0,
             linewidths=0.0,
         )
-        line_lower = float(
-            min(
-                numpy.min(log10_true),
-                numpy.min(log10_estimated),
-            ),
-        )
-        line_upper = float(
-            max(
-                numpy.max(log10_true),
-                numpy.max(log10_estimated),
-            ),
-        )
+        line_lower = float(min(numpy.min(log10_true), numpy.min(log10_estimated)))
+        line_upper = float(max(numpy.max(log10_true), numpy.max(log10_estimated)))
         annotate_panel.overlay_curve(
             panel=panel,
             x_values=numpy.array([line_lower, line_upper]),

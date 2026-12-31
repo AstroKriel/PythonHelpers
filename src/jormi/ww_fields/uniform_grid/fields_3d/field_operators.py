@@ -28,9 +28,7 @@ def compute_sfield_rms(
         sfield_3d=sfield_3d,
         param_name="<sfield_3d>",
     )
-    return farray_operators.compute_sarray_rms(
-        sarray_3d=sarray_3d,
-    )
+    return farray_operators.compute_sarray_rms(sarray_3d=sarray_3d)
 
 
 def compute_sfield_volume_integral(
@@ -102,9 +100,7 @@ def compute_vfield_magnitude(
     )
     uniform_grid_domain_3d = vfield_3d.domain
     sim_time = vfield_3d.sim_time
-    v_magn_sarray_3d = farray_operators.compute_varray_magnitude(
-        varray_3d=varray_3d,
-    )
+    v_magn_sarray_3d = farray_operators.compute_varray_magnitude(varray_3d=varray_3d)
     return field_models.ScalarField_3D.from_3d_sarray(
         sarray_3d=v_magn_sarray_3d,
         uniform_grid_domain_3d=uniform_grid_domain_3d,

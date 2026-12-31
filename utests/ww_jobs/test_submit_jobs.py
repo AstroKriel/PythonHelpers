@@ -40,10 +40,10 @@ def _submit_with_queue(
 ) -> bool:
     """Submit a job script, with `queue_text` in place of what the scheduler prints; `True` iff it was submitted."""
     with (
-            tempfile.TemporaryDirectory() as directory_name,
-            unittest.mock.patch("getpass.getuser", return_value=_USER_NAME),
-            unittest.mock.patch.object(manage_shell, "query_cmd_and_capture_output", return_value=queue_text),
-            unittest.mock.patch.object(manage_shell, "run_cmd_and_show_output") as submit_cmd,
+        tempfile.TemporaryDirectory() as directory_name,
+        unittest.mock.patch("getpass.getuser", return_value=_USER_NAME),
+        unittest.mock.patch.object(manage_shell, "query_cmd_and_capture_output", return_value=queue_text),
+        unittest.mock.patch.object(manage_shell, "run_cmd_and_show_output") as submit_cmd,
     ):
         script_path = pathlib.Path(directory_name) / "job.sh"
         script_path.write_text(f"#!/bin/bash\n{header_line}\necho hello\n", encoding="utf-8")
@@ -162,12 +162,8 @@ class TestLoadQueuedJobs_Pbs(unittest.TestCase):
             ],
         )
         with (
-                unittest.mock.patch("getpass.getuser", return_value=_USER_NAME),
-                unittest.mock.patch.object(
-                    manage_shell,
-                    "query_cmd_and_capture_output",
-                    return_value=queue_text,
-                ),
+            unittest.mock.patch("getpass.getuser", return_value=_USER_NAME),
+            unittest.mock.patch.object(manage_shell, "query_cmd_and_capture_output", return_value=queue_text),
         ):
             queued_jobs = pbs_manager.load_queued_jobs()
         self.assertEqual(queued_jobs, [("12", "first"), ("12", "third")])

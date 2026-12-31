@@ -77,16 +77,8 @@ def _create_bins_spanning_full_value_range(
         valid_types=tolerance_types.Tolerance,
         param_name="value_tolerance",
     )
-    start_value = float(
-        numpy.min(
-            values,
-        ),
-    )
-    stop_value = float(
-        numpy.max(
-            values,
-        ),
-    )
+    start_value = float(numpy.min(values))
+    stop_value = float(numpy.max(values))
     value_spread = stop_value - start_value
     value_scale = max(abs(start_value), abs(stop_value))
     allowed_difference = value_tolerance.get_allowed_difference(reference_value=value_scale)

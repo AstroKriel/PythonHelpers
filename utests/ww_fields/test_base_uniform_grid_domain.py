@@ -132,10 +132,10 @@ class TestValidation(unittest.TestCase):
             )
         with self.assertRaises((TypeError, ValueError)):
             _domain_models.UniformGridDomain(
-                num_sdims=1.0, # pyright: ignore[reportArgumentType]
-                periodicity=(True,),
-                resolution=(4,),
-                domain_bounds=(_UNIT_BOUNDS,),
+                num_sdims=1.0,  # pyright: ignore[reportArgumentType]
+                periodicity=(True, ),
+                resolution=(4, ),
+                domain_bounds=(_UNIT_BOUNDS, ),
             )
 
     def test_rejects_wrong_periodicity_length(
@@ -155,7 +155,7 @@ class TestValidation(unittest.TestCase):
         with self.assertRaises((TypeError, ValueError)):
             _domain_models.UniformGridDomain(
                 num_sdims=2,
-                periodicity=(True, 1), # pyright: ignore[reportArgumentType]
+                periodicity=(True, 1),  # pyright: ignore[reportArgumentType]
                 resolution=(4, 4),
                 domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
             )
@@ -178,7 +178,7 @@ class TestValidation(unittest.TestCase):
             _domain_models.UniformGridDomain(
                 num_sdims=2,
                 periodicity=(True, False),
-                resolution=(4.0, 4), # pyright: ignore[reportArgumentType]
+                resolution=(4.0, 4),  # pyright: ignore[reportArgumentType]
                 domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
             )
 
@@ -374,12 +374,8 @@ class TestProperties(unittest.TestCase):
             x2_centers.shape,
             (7, ),
         )
-        self.assertTrue(
-            numpy.all((x1_centers > 10.0) & (x1_centers < 20.0)),
-        )
-        self.assertTrue(
-            numpy.all((x2_centers > -7.0) & (x2_centers < 0.0)),
-        )
+        self.assertTrue(numpy.all((x1_centers > 10.0) & (x1_centers < 20.0)))
+        self.assertTrue(numpy.all((x2_centers > -7.0) & (x2_centers < 0.0)))
 
     def test_cached_properties_return_same_object(
         self,

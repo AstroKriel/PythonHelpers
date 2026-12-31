@@ -17,8 +17,8 @@ from heimdall import bounds_types
 
 ## local
 from jormi.ww_arrays.uniform_grid.farrays_3d import compute_spectra as compute_farray_spectra
+from jormi.ww_fields.uniform_grid.fields_3d import compute_spectra as compute_field_spectra
 from jormi.ww_fields.uniform_grid.fields_3d import (
-    compute_spectra as compute_field_spectra,
     domain_models,
     field_models,
     field_operators,
@@ -125,9 +125,7 @@ class TestKBinCenters(unittest.TestCase):
     ):
         ## k_bin_centers should be [1, 2, 3, ..., N//2] for all supported N
         for num_cells in (8, 16, 32):
-            sfield = _make_sfield(
-                numpy.ones((num_cells, num_cells, num_cells)),
-            )
+            sfield = _make_sfield(numpy.ones((num_cells, num_cells, num_cells)))
             spectrum = compute_field_spectra.compute_isotropic_power_spectrum_field(sfield)
             expected_centers = numpy.arange(1, num_cells // 2 + 1, dtype=float)
             numpy.testing.assert_array_equal(
@@ -140,9 +138,7 @@ class TestKBinCenters(unittest.TestCase):
         self,
     ):
         for num_cells in (8, 16):
-            sfield = _make_sfield(
-                numpy.ones((num_cells, num_cells, num_cells)),
-            )
+            sfield = _make_sfield(numpy.ones((num_cells, num_cells, num_cells)))
             spectrum = compute_field_spectra.compute_isotropic_power_spectrum_field(sfield)
             self.assertEqual(
                 spectrum.k_bin_centers_1d.shape,
@@ -191,11 +187,7 @@ class TestPureModeBinPlacement(unittest.TestCase):
         )
         sfield = _make_sfield(sarray_3d)
         spectrum = compute_field_spectra.compute_isotropic_power_spectrum_field(sfield)
-        peak_index = int(
-            numpy.argmax(
-                spectrum.power_spectrum_1d,
-            ),
-        )
+        peak_index = int(numpy.argmax(spectrum.power_spectrum_1d))
         self.assertEqual(
             spectrum.k_bin_centers_1d[peak_index],
             mode_k,
@@ -277,11 +269,7 @@ class TestVectorPureModeBinPlacement(unittest.TestCase):
         )
         vfield = _make_vfield(varray_3d)
         spectrum = compute_field_spectra.compute_isotropic_power_spectrum_field(vfield)
-        peak_index = int(
-            numpy.argmax(
-                spectrum.power_spectrum_1d,
-            ),
-        )
+        peak_index = int(numpy.argmax(spectrum.power_spectrum_1d))
         self.assertEqual(
             spectrum.k_bin_centers_1d[peak_index],
             mode_k,
@@ -370,17 +358,13 @@ class TestFieldTypeValidation(unittest.TestCase):
         self,
     ) -> None:
         with self.assertRaises(TypeError):
-            compute_field_spectra.compute_isotropic_power_spectrum_field(
-                numpy.ones((8, 8, 8)),  # pyright: ignore[reportArgumentType]
-            )
+            compute_field_spectra.compute_isotropic_power_spectrum_field(numpy.ones((8, 8, 8)))  # pyright: ignore[reportArgumentType]
 
     def test_rejects_none(
         self,
     ) -> None:
         with self.assertRaises(TypeError):
-            compute_field_spectra.compute_isotropic_power_spectrum_field(
-                None,  # pyright: ignore[reportArgumentType]
-            )
+            compute_field_spectra.compute_isotropic_power_spectrum_field(None)  # pyright: ignore[reportArgumentType]
 
 
 ##

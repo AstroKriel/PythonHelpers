@@ -218,11 +218,7 @@ def compute_power_spectrum_farray(
         axes=spatial_axes,
     )
     return numpy.sum(
-        numpy.square(
-            numpy.abs(
-                shifted_fft_farray,
-            ),
-        ),
+        numpy.square(numpy.abs(shifted_fft_farray)),
         axis=tuple(range(num_ranks)),
     )
 
@@ -286,12 +282,7 @@ def compute_correlation_length_farray(
             require_positive=True,
             allow_zero=False,
         )
-    spatial_axes = tuple(
-        range(
-            -num_spatial_dims,
-            0,
-        ),
-    )
+    spatial_axes = tuple(range(-num_spatial_dims, 0))
     component_axes = tuple(range(num_ranks))
     component_ranges = numpy.ptp(farray, axis=spatial_axes)
     is_uniform = numpy.all(component_ranges == 0.0)

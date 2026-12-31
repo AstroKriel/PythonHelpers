@@ -84,12 +84,7 @@ class TestEnsureUnitMagnitudeVarray(unittest.TestCase):
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            farray_types.ensure_unit_magnitude_varray(
-                numpy.full(
-                    (3, _NUM_POINTS),
-                    1.0,
-                ),
-            )
+            farray_types.ensure_unit_magnitude_varray(numpy.full((3, _NUM_POINTS), 1.0))
 
     def test_rejects_nonfinite_vectors(
         self,

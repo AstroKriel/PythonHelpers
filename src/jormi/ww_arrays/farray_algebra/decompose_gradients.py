@@ -131,9 +131,7 @@ def compute_tnb_farrays(
         r2tarray_name="<grad_r2tarray>",
     )
     ## |f|^2 = f_i f_i
-    f_magn_sq_sarray = vector_operators.compute_sum_of_varray_comps_squared(
-        varray=varray,
-    )
+    f_magn_sq_sarray = vector_operators.compute_sum_of_varray_comps_squared(varray=varray)
     ## |f| = sqrt(f_i f_i)
     f_magn_sarray = numpy.sqrt(
         f_magn_sq_sarray,
@@ -224,10 +222,12 @@ class MagneticCurvatureFArrays:
             array=self.compression_sarray,
             param_name="<compression_sarray>",
         )
-        if any([
+        if any(
+            [
                 self.curvature_sarray.shape != self.stretching_sarray.shape,
                 self.curvature_sarray.shape != self.compression_sarray.shape,
-        ]):
+            ],
+        ):
             raise ValueError(
                 "MagneticCurvatureFArrays components must share the same shape:"
                 f" curvature={self.curvature_sarray.shape},"
@@ -373,9 +373,7 @@ def compute_lorentz_force_farrays(
         optimize=True,
     )
     ## tension_i = |b|^2 kappa_i
-    b_magn_sq_sarray = vector_operators.compute_sum_of_varray_comps_squared(
-        varray=b_varray,
-    )
+    b_magn_sq_sarray = vector_operators.compute_sum_of_varray_comps_squared(varray=b_varray)
     tension_scalar_sarray = b_magn_sq_sarray * curvature_sarray
     del b_magn_sq_sarray
     tension_varray = tension_scalar_sarray[numpy.newaxis, ...] * normal_uvarray

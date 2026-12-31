@@ -149,9 +149,7 @@ class TestEstimatePDF_Inputs(unittest.TestCase):
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            estimate_distributions.estimate_pdf(
-                values=numpy.array([0.0, 1.0, 2.0]),
-            )
+            estimate_distributions.estimate_pdf(values=numpy.array([0.0, 1.0, 2.0]))
 
     def test_equal_values_with_given_bins_fill_one_bin(
         self,
@@ -310,8 +308,8 @@ class TestEstimatePDF_Delta(unittest.TestCase):
         for values, value_tolerance in values_and_tolerances:
             for num_bins in (2, 3, 4, 5):
                 with self.subTest(
-                        values=values,
-                        num_bins=num_bins,
+                    values=values,
+                    num_bins=num_bins,
                 ):
                     pdf = estimate_distributions.estimate_pdf(
                         values=values,
@@ -751,9 +749,7 @@ class TestEstimateJointPDF_OutsideBounds(unittest.TestCase):
     ) -> None:
         joint_pdf = self._make_joint_pdf()
         with self.assertRaises(TypeError):
-            joint_pdf.get_probability_outside_bounds(
-                row_region="below",  # pyright: ignore[reportArgumentType]
-            )
+            joint_pdf.get_probability_outside_bounds(row_region="below")  # pyright: ignore[reportArgumentType]
 
     def test_construction_without_probabilities_has_nothing_outside(
         self,
@@ -830,9 +826,8 @@ class TestEstimateJointPDF_OutsideBounds(unittest.TestCase):
             row_region=_REGIONS.BELOW,
             col_region=_REGIONS.BELOW,
         )
-        probabilities = probabilities_outside_joint_bounds.probabilities
         with self.assertRaises(TypeError):
-            probabilities[region_below_both_bounds] = 5.0  # pyright: ignore[reportIndexIssue]
+            probabilities_outside_joint_bounds.probabilities[region_below_both_bounds] = 5.0  # pyright: ignore[reportIndexIssue]
 
 
 ##

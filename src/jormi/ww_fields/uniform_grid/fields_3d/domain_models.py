@@ -180,11 +180,9 @@ class Subdomain_3D(UniformGridDomain_3D):
             valid_seq_types=validate_types.RuntimeTypes.Sequences.TupleLike,
             valid_elem_types=slice,
         )
-        for axis_index, (axis_range, num_full_cells) in enumerate(zip(
-                self.cell_range,
-                self.full_domain.resolution,
-                strict=True,
-        ), ):
+        for axis_index, (axis_range, num_full_cells) in enumerate(
+            zip(self.cell_range, self.full_domain.resolution, strict=True),
+        ):
             axis_label = self._get_axis_label(axis_index=axis_index)
             if (axis_range.start is None) or (axis_range.stop is None) or (axis_range.step not in (None, 1)):
                 raise ValueError(

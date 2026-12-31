@@ -138,9 +138,7 @@ class TestScalarField2D_Construction(unittest.TestCase):
         self,
     ):
         sfield = _make_sfield_2d(sim_time=None)
-        self.assertIsNone(
-            sfield.sim_time,
-        )
+        self.assertIsNone(sfield.sim_time)
 
     def test_domain_is_stored(
         self,
@@ -173,7 +171,7 @@ class TestScalarField2D_Construction(unittest.TestCase):
     ):
         with self.assertRaises((TypeError, ValueError)):
             field_models.ScalarField_2D.from_2d_sarray(
-                sarray_2d=numpy.ones((4,)),  # pyright: ignore[reportArgumentType]
+                sarray_2d=numpy.ones((4, )),  # pyright: ignore[reportArgumentType]
                 uniform_grid_domain_2d=_make_2d_uniform_grid_domain(),
                 field_name="bad",
                 latex_label="bad",
@@ -206,9 +204,9 @@ class TestScalarField2D_Construction(unittest.TestCase):
     ):
         sfield = _make_sfield_2d()
         with self.assertRaises((
-                dataclasses.FrozenInstanceError,
-                AttributeError,
-                TypeError,
+            dataclasses.FrozenInstanceError,
+            AttributeError,
+            TypeError,
         )):
             sfield.field_name = "modified"  # pyright: ignore[reportAttributeAccessIssue]
 
@@ -219,15 +217,9 @@ class TestScalarField2D_Properties(unittest.TestCase):
         self,
     ):
         sfield = _make_sfield_2d()
-        self.assertTrue(
-            sfield.fdata.is_scalar,
-        )
-        self.assertFalse(
-            sfield.fdata.is_vector,
-        )
-        self.assertFalse(
-            sfield.fdata.is_tensor,
-        )
+        self.assertTrue(sfield.fdata.is_scalar)
+        self.assertFalse(sfield.fdata.is_vector)
+        self.assertFalse(sfield.fdata.is_tensor)
 
     def test_fdata_num_ranks(
         self,
@@ -308,17 +300,13 @@ class TestScalarField2D_IsSlicedFrom3D(unittest.TestCase):
         self,
     ):
         sfield = _make_sfield_2d(use_sliced_domain=False)
-        self.assertFalse(
-            sfield.is_sliced_from_3d,
-        )
+        self.assertFalse(sfield.is_sliced_from_3d)
 
     def test_sliced_3d_domain_is_detected(
         self,
     ):
         sfield = _make_sfield_2d(use_sliced_domain=True)
-        self.assertTrue(
-            sfield.is_sliced_from_3d,
-        )
+        self.assertTrue(sfield.is_sliced_from_3d)
 
     def test_sliced_domain_metadata_accessible(
         self,
@@ -334,9 +322,7 @@ class TestScalarField2D_IsSlicedFrom3D(unittest.TestCase):
             field_name="q",
             latex_label="q",
         )
-        self.assertTrue(
-            sfield.is_sliced_from_3d,
-        )
+        self.assertTrue(sfield.is_sliced_from_3d)
         self.assertIsInstance(
             sfield.domain,
             domain_models.UniformGridDomain_2D_Sliced3D,
@@ -448,15 +434,9 @@ class TestVectorField2D_Properties(unittest.TestCase):
         self,
     ):
         vfield = _make_vfield_2d()
-        self.assertTrue(
-            vfield.fdata.is_vector,
-        )
-        self.assertFalse(
-            vfield.fdata.is_scalar,
-        )
-        self.assertFalse(
-            vfield.fdata.is_tensor,
-        )
+        self.assertTrue(vfield.fdata.is_vector)
+        self.assertFalse(vfield.fdata.is_scalar)
+        self.assertFalse(vfield.fdata.is_tensor)
 
     def test_fdata_num_ranks(
         self,
@@ -537,17 +517,13 @@ class TestVectorField2D_IsSlicedFrom3D(unittest.TestCase):
         self,
     ):
         vfield = _make_vfield_2d(use_sliced_domain=False)
-        self.assertFalse(
-            vfield.is_sliced_from_3d,
-        )
+        self.assertFalse(vfield.is_sliced_from_3d)
 
     def test_sliced_3d_domain_is_detected(
         self,
     ):
         vfield = _make_vfield_2d(use_sliced_domain=True)
-        self.assertTrue(
-            vfield.is_sliced_from_3d,
-        )
+        self.assertTrue(vfield.is_sliced_from_3d)
 
     def test_sliced_domain_metadata_accessible(
         self,
@@ -563,9 +539,7 @@ class TestVectorField2D_IsSlicedFrom3D(unittest.TestCase):
             field_name="q",
             latex_label=r"\vec{q}",
         )
-        self.assertTrue(
-            vfield.is_sliced_from_3d,
-        )
+        self.assertTrue(vfield.is_sliced_from_3d)
         self.assertIsInstance(
             vfield.domain,
             domain_models.UniformGridDomain_2D_Sliced3D,

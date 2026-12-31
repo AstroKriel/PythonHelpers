@@ -49,15 +49,7 @@ def compute_sarray_rms(
         param_name="<sarray_3d>",
     )
     float_sarray_3d = as_float_farray(sarray_3d)
-    return float(
-        numpy.sqrt(
-            numpy.mean(
-                numpy.square(
-                    float_sarray_3d,
-                ),
-            ),
-        ),
-    )
+    return float(numpy.sqrt(numpy.mean(numpy.square(float_sarray_3d))))
 
 
 def compute_sarray_volume_integral(

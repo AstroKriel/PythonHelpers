@@ -144,9 +144,7 @@ class SlicedVectorFields_2D:
             param_name="<outofplane_sfield_2d>",
         )
         if self.inplane_vfield_2d.domain != self.outofplane_sfield_2d.domain:
-            raise ValueError(
-                "<inplane_vfield_2d>.domain does not match <outofplane_sfield_2d>.domain.",
-            )
+            raise ValueError("<inplane_vfield_2d>.domain does not match <outofplane_sfield_2d>.domain.")
 
     @classmethod
     def from_2d_varray(

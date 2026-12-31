@@ -97,17 +97,11 @@ def _ensure_valid_pbs_job_script_args(
     )
     if job_headers is None:
         if queue_name is None:
-            raise ValueError(
-                "`queue_name` is required when `job_headers` are not provided.",
-            )
+            raise ValueError("`queue_name` is required when `job_headers` are not provided.")
         if num_procs is None:
-            raise ValueError(
-                "`num_procs` is required when `job_headers` are not provided.",
-            )
+            raise ValueError("`num_procs` is required when `job_headers` are not provided.")
         if wall_time_hours is None:
-            raise ValueError(
-                "`wall_time_hours` is required when `job_headers` are not provided.",
-            )
+            raise ValueError("`wall_time_hours` is required when `job_headers` are not provided.")
     validate_types.ensure_string(
         param=prep_command,
         param_name="prep_command",

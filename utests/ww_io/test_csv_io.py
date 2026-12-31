@@ -63,9 +63,7 @@ class Tests(unittest.TestCase):
             file_path=self.test_file_path,
             input_dict=data,
         )
-        self.assertTrue(
-            self.test_file_path.exists(),
-        )
+        self.assertTrue(self.test_file_path.exists())
         result = load_csv_file_as_dict_wrapper(file_path=self.test_file_path)
         self.assertEqual(
             result,
@@ -251,11 +249,7 @@ class Tests(unittest.TestCase):
         self,
     ):
         with self.assertRaises(FileNotFoundError):
-            load_csv_file_as_dict_wrapper(
-                file_path=Path(
-                    "nonexistent.csv",
-                ),
-            )
+            load_csv_file_as_dict_wrapper(file_path=Path("nonexistent.csv"))
 
 
 ##

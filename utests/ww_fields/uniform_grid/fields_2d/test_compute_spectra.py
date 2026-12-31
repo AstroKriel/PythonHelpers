@@ -17,11 +17,8 @@ from heimdall import bounds_types
 
 ## local
 from jormi.ww_arrays.uniform_grid.farrays_2d import compute_spectra as compute_farray_spectra
-from jormi.ww_fields.uniform_grid.fields_2d import (
-    compute_spectra as compute_field_spectra,
-    domain_models,
-    field_models,
-)
+from jormi.ww_fields.uniform_grid.fields_2d import compute_spectra as compute_field_spectra
+from jormi.ww_fields.uniform_grid.fields_2d import domain_models, field_models
 
 ##
 ## === CONSTANTS
@@ -135,17 +132,13 @@ class TestFieldTypeValidation(unittest.TestCase):
         self,
     ) -> None:
         with self.assertRaises(TypeError):
-            compute_field_spectra.compute_isotropic_power_spectrum_field(
-                numpy.ones((8, 8)),  # pyright: ignore[reportArgumentType]
-            )
+            compute_field_spectra.compute_isotropic_power_spectrum_field(numpy.ones((8, 8)))  # pyright: ignore[reportArgumentType]
 
     def test_rejects_none(
         self,
     ) -> None:
         with self.assertRaises(TypeError):
-            compute_field_spectra.compute_isotropic_power_spectrum_field(
-                None,  # pyright: ignore[reportArgumentType]
-            )
+            compute_field_spectra.compute_isotropic_power_spectrum_field(None)  # pyright: ignore[reportArgumentType]
 
 
 class TestCorrelationLengthField(unittest.TestCase):

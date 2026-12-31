@@ -337,20 +337,8 @@ def _solve_wls_gradients(
         gradient_by_cell[chunk] = chunk_gradient
         estimated_error_by_cell[chunk] = chunk_estimated_error
         unexplained_fraction_by_cell[chunk] = chunk_unexplained_fraction
-    grad_farray = numpy.ascontiguousarray(
-        gradient_by_cell.transpose(
-            2,
-            1,
-            0,
-        ),
-    )
-    estimated_error_farray = numpy.ascontiguousarray(
-        estimated_error_by_cell.transpose(
-            2,
-            1,
-            0,
-        ),
-    )
+    grad_farray = numpy.ascontiguousarray(gradient_by_cell.transpose(2, 1, 0))
+    estimated_error_farray = numpy.ascontiguousarray(estimated_error_by_cell.transpose(2, 1, 0))
     unexplained_fraction_farray = numpy.ascontiguousarray(unexplained_fraction_by_cell.T)
     wls_gradient_farrays = WLSGradientFArrays(
         grad_farray=grad_farray,

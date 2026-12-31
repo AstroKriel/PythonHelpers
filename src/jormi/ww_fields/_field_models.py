@@ -199,9 +199,7 @@ def ensure_domain_matches_field(
         param_name=field_name,
     )
     if field.domain != domain:
-        raise ValueError(
-            f"{field_name}.domain does not match {domain_name}.",
-        )
+        raise ValueError(f"{field_name}.domain does not match {domain_name}.")
 
 
 def ensure_same_field_shape(

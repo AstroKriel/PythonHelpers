@@ -162,13 +162,9 @@ class UniformGridDomain(Domain):
             valid_elem_types=validate_types.RuntimeTypes.Numerics.IntLike,
         )
         for axis_index, num_cells in enumerate(self.resolution):
-            axis_label = self._get_axis_label(
-                axis_index=axis_index,
-            )
+            axis_label = self._get_axis_label(axis_index=axis_index)
             if num_cells <= 0:
-                raise ValueError(
-                    f"`<resolution>[{axis_label}]` must be a positive integer.",
-                )
+                raise ValueError(f"`<resolution>[{axis_label}]` must be a positive integer.")
 
     @cached_property
     def cell_widths(
@@ -185,11 +181,7 @@ class UniformGridDomain(Domain):
     def num_cells(
         self,
     ) -> int:
-        return int(
-            numpy.prod(
-                self.resolution,
-            ),
-        )
+        return int(numpy.prod(self.resolution))
 
     @property
     def expected_sdims_shape(
@@ -202,22 +194,14 @@ class UniformGridDomain(Domain):
         self,
     ) -> float:
         """Area per cell if 2D; volume per cell if 3D."""
-        return float(
-            numpy.prod(
-                self.cell_widths,
-            ),
-        )
+        return float(numpy.prod(self.cell_widths))
 
     @cached_property
     def _total_measure(
         self,
     ) -> float:
         """Total area if 2D; total volume if 3D."""
-        return float(
-            numpy.prod(
-                self.domain_lengths,
-            ),
-        )
+        return float(numpy.prod(self.domain_lengths))
 
     @cached_property
     def cell_centers(
@@ -234,9 +218,9 @@ class UniformGridDomain(Domain):
 
         cell_centers_per_axis: list[NDArray[Any]] = []
         for axis_bounds, cell_width, num_cells in zip(
-                self.domain_bounds,
-                self.cell_widths,
-                self.resolution,
+            self.domain_bounds,
+            self.cell_widths,
+            self.resolution,
         ):
             cell_centers = _compute_axis_cell_centers(
                 axis_min=axis_bounds.lower,

@@ -23,18 +23,14 @@ class TestCheckArrayHasZeroValues(unittest.TestCase):
     def test_clean_array_returns_false(
         self,
     ) -> None:
-        result = guard_nonfinite_values.check_array_has_zero_values(
-            numpy.array([1.0, 2.0, 3.0]),
-        )
+        result = guard_nonfinite_values.check_array_has_zero_values(numpy.array([1.0, 2.0, 3.0]))
         self.assertFalse(result)
 
     def test_array_with_zeros_raises(
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            guard_nonfinite_values.check_array_has_zero_values(
-                numpy.array([1.0, 0.0, 3.0]),
-            )
+            guard_nonfinite_values.check_array_has_zero_values(numpy.array([1.0, 0.0, 3.0]))
 
     def test_raise_error_false_returns_true(
         self,
@@ -59,34 +55,26 @@ class TestCheckArrayHasNonfiniteValues(unittest.TestCase):
     def test_clean_array_returns_false(
         self,
     ) -> None:
-        result = guard_nonfinite_values.check_array_has_nonfinite_values(
-            numpy.array([1.0, 2.0, 3.0]),
-        )
+        result = guard_nonfinite_values.check_array_has_nonfinite_values(numpy.array([1.0, 2.0, 3.0]))
         self.assertFalse(result)
 
     def test_nan_raises(
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            guard_nonfinite_values.check_array_has_nonfinite_values(
-                numpy.array([1.0, numpy.nan, 3.0]),
-            )
+            guard_nonfinite_values.check_array_has_nonfinite_values(numpy.array([1.0, numpy.nan, 3.0]))
 
     def test_posinf_raises(
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            guard_nonfinite_values.check_array_has_nonfinite_values(
-                numpy.array([1.0, numpy.inf, 3.0]),
-            )
+            guard_nonfinite_values.check_array_has_nonfinite_values(numpy.array([1.0, numpy.inf, 3.0]))
 
     def test_neginf_raises(
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            guard_nonfinite_values.check_array_has_nonfinite_values(
-                numpy.array([1.0, -numpy.inf, 3.0]),
-            )
+            guard_nonfinite_values.check_array_has_nonfinite_values(numpy.array([1.0, -numpy.inf, 3.0]))
 
     def test_check_nan_false_ignores_nan(
         self,
@@ -176,9 +164,7 @@ class TestZeroNonfiniteValuesInplace(unittest.TestCase):
             array,
             zero_nan=False,
         )
-        self.assertTrue(
-            numpy.isnan(array[0]),
-        )
+        self.assertTrue(numpy.isnan(array[0]))
 
     def test_zero_posinf_false_leaves_posinf(
         self,
@@ -188,9 +174,7 @@ class TestZeroNonfiniteValuesInplace(unittest.TestCase):
             array,
             zero_posinf=False,
         )
-        self.assertTrue(
-            numpy.isposinf(array[0]),
-        )
+        self.assertTrue(numpy.isposinf(array[0]))
 
     def test_zero_neginf_false_leaves_neginf(
         self,
@@ -200,9 +184,7 @@ class TestZeroNonfiniteValuesInplace(unittest.TestCase):
             array,
             zero_neginf=False,
         )
-        self.assertTrue(
-            numpy.isneginf(array[0]),
-        )
+        self.assertTrue(numpy.isneginf(array[0]))
 
     def test_list_is_rejected(
         self,
@@ -220,9 +202,7 @@ class TestSuppressDivideAndInvalidWarnings(unittest.TestCase):
     ) -> None:
         with guard_nonfinite_values.suppress_divide_and_invalid_warnings():
             result = numpy.array([1.0]) / numpy.array([0.0])
-        self.assertTrue(
-            numpy.isposinf(result[0]),
-        )
+        self.assertTrue(numpy.isposinf(result[0]))
 
     def test_returns_context_manager(
         self,
@@ -247,9 +227,7 @@ class TestComputeSafeLog10(unittest.TestCase):
     def test_positive_values(
         self,
     ) -> None:
-        result = guard_nonfinite_values.compute_safe_log10(
-            numpy.array([1.0, 10.0, 100.0]),
-        )
+        result = guard_nonfinite_values.compute_safe_log10(numpy.array([1.0, 10.0, 100.0]))
         numpy.testing.assert_array_almost_equal(
             result,
             [0.0, 1.0, 2.0],
@@ -258,45 +236,21 @@ class TestComputeSafeLog10(unittest.TestCase):
     def test_zero_gives_nan(
         self,
     ) -> None:
-        result = guard_nonfinite_values.compute_safe_log10(
-            numpy.array([0.0]),
-        )
-        self.assertTrue(
-            numpy.isnan(
-                result[0],
-            ),
-        )
+        result = guard_nonfinite_values.compute_safe_log10(numpy.array([0.0]))
+        self.assertTrue(numpy.isnan(result[0]))
 
     def test_negative_gives_nan(
         self,
     ) -> None:
-        result = guard_nonfinite_values.compute_safe_log10(
-            numpy.array([-1.0, -100.0]),
-        )
-        self.assertTrue(
-            numpy.all(
-                numpy.isnan(
-                    result,
-                ),
-            ),
-        )
+        result = guard_nonfinite_values.compute_safe_log10(numpy.array([-1.0, -100.0]))
+        self.assertTrue(numpy.all(numpy.isnan(result)))
 
     def test_mixed_array(
         self,
     ) -> None:
-        result = guard_nonfinite_values.compute_safe_log10(
-            numpy.array([-1.0, 0.0, 10.0]),
-        )
-        self.assertTrue(
-            numpy.isnan(
-                result[0],
-            ),
-        )
-        self.assertTrue(
-            numpy.isnan(
-                result[1],
-            ),
-        )
+        result = guard_nonfinite_values.compute_safe_log10(numpy.array([-1.0, 0.0, 10.0]))
+        self.assertTrue(numpy.isnan(result[0]))
+        self.assertTrue(numpy.isnan(result[1]))
         self.assertAlmostEqual(
             result[2],
             1.0,
@@ -305,9 +259,7 @@ class TestComputeSafeLog10(unittest.TestCase):
     def test_integer_array_returns_float(
         self,
     ) -> None:
-        result = guard_nonfinite_values.compute_safe_log10(
-            numpy.array([1, 10, 100]),
-        )
+        result = guard_nonfinite_values.compute_safe_log10(numpy.array([1, 10, 100]))
         self.assertEqual(
             result.dtype,
             numpy.float64,

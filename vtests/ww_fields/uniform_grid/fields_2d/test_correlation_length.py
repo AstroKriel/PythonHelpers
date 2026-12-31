@@ -234,14 +234,7 @@ class TestCorrelationLength:
                 field_length = compute_spectra.compute_correlation_length(random_sfield)
                 field_lengths.append(field_length)
             means.append(float(numpy.mean(field_lengths)))
-            spreads.append(
-                float(
-                    numpy.std(
-                        field_lengths,
-                        ddof=1,
-                    ),
-                ),
-            )
+            spreads.append(float(numpy.std(field_lengths, ddof=1)))
         return MeasuredLengths(
             means=numpy.array(means),
             spreads=numpy.array(spreads),

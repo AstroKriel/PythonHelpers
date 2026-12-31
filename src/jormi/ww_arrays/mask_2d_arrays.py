@@ -103,9 +103,7 @@ class HalfMasks2D:
         elif anchor_side is BoxSide.Bottom:
             return row_indices > (num_rows - 1) // 2
         else:
-            raise ValueError(
-                f"HalfMasks2D.get_mask: anchor must be a Box Side, got {anchor_side!r}.",
-            )
+            raise ValueError(f"HalfMasks2D.get_mask: anchor must be a Box Side, got {anchor_side!r}.")
 
 
 ##
@@ -140,9 +138,7 @@ class QuadrantMasks2D:
         elif anchor_corner is BoxCorner.BottomRight:
             return ~mask_top & ~mask_left
         else:
-            raise ValueError(
-                f"QuadrantMasks2D.get_mask: unrecognised Box Corner {anchor_corner!r}.",
-            )
+            raise ValueError(f"QuadrantMasks2D.get_mask: unrecognised Box Corner {anchor_corner!r}.")
 
 
 ##
@@ -231,9 +227,7 @@ class WedgeMasks2D:
         elif anchor_side is BoxSide.Bottom:
             return is_below_main_diagonal & is_below_anti_diagonal
         else:
-            raise ValueError(
-                f"WedgeMasks2D.get_mask: anchor must be a Box Side, got {anchor_side!r}.",
-            )
+            raise ValueError(f"WedgeMasks2D.get_mask: anchor must be a Box Side, got {anchor_side!r}.")
 
 
 ##

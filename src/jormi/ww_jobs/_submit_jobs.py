@@ -146,9 +146,9 @@ def submit_job(
     """Submit a job script; `True` iff it was submitted. With `check_status`, skip a job that is already queued."""
     directory = Path(directory).resolve()
     if check_status and check_job_tag_in_queue(
-            directory=directory,
-            file_name=file_name,
-            scheduler=scheduler,
+        directory=directory,
+        file_name=file_name,
+        scheduler=scheduler,
     ):
         manage_log.log_outcome(
             f"Job is already in the queue: {file_name}",

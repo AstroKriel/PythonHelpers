@@ -67,9 +67,7 @@ class Tests(unittest.TestCase):
             file_path=self.test_file_path,
             input_dict=data,
         )
-        self.assertTrue(
-            self.test_file_path.exists(),
-        )
+        self.assertTrue(self.test_file_path.exists())
         result = load_json_file_as_dict(file_path=self.test_file_path)
         self.assertEqual(
             result,

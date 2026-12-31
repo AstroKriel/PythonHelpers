@@ -67,7 +67,7 @@ class TestConstruction(unittest.TestCase):
     ):
         with self.assertRaises(TypeError):
             domain_models.UniformGridDomain_2D(
-                num_sdims=2, # pyright: ignore[reportCallIssue]
+                num_sdims=2,  # pyright: ignore[reportCallIssue]
                 periodicity=(True, False),
                 resolution=(8, 4),
                 domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),

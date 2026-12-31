@@ -144,16 +144,8 @@ def generate_mixed_vfield(
         valid_seq_types=validate_types.RuntimeTypes.Sequences.SequenceLike,
         valid_elem_types=validate_types.RuntimeTypes.Numerics.FloatLike,
     )
-    varray_div = field_models.extract_3d_varray(
-        generate_div_vfield(
-            uniform_grid_domain_3d,
-        ),
-    )
-    varray_sol = field_models.extract_3d_varray(
-        generate_sol_vfield(
-            uniform_grid_domain_3d,
-        ),
-    )
+    varray_div = field_models.extract_3d_varray(generate_div_vfield(uniform_grid_domain_3d))
+    varray_sol = field_models.extract_3d_varray(generate_sol_vfield(uniform_grid_domain_3d))
     if bulk_vector is not None:
         varray_bulk = field_models.extract_3d_varray(
             vfield_3d=generate_uniform_vfield(
@@ -180,20 +172,8 @@ def generate_mixed_vfield(
 def _sfield_abs_median_std(
     sfield_3d: field_models.ScalarField_3D,
 ) -> tuple[float, float]:
-    sarray_3d = numpy.abs(
-        field_models.extract_3d_sarray(
-            sfield_3d,
-        ),
-    )
-    return float(
-        numpy.median(
-            sarray_3d,
-        ),
-    ), float(
-        numpy.std(
-            sarray_3d,
-        ),
-    )
+    sarray_3d = numpy.abs(field_models.extract_3d_sarray(sfield_3d))
+    return float(numpy.median(sarray_3d)), float(numpy.std(sarray_3d))
 
 
 def compute_field_fraction(
@@ -424,9 +404,7 @@ class TestHelmholtzDecomposition:
         vfield_3d: field_models.VectorField_3D,
         uniform_grid_domain_3d: domain_models.UniformGridDomain_3D,
     ) -> tuple[DecomposedVFields, list[str]]:
-        decomposed_fields = decompose_fields.compute_helmholtz_decomposed_fields(
-            vfield_3d=vfield_3d,
-        )
+        decomposed_fields = decompose_fields.compute_helmholtz_decomposed_fields(vfield_3d=vfield_3d)
         div_vfield_3d = decomposed_fields.div_vfield_3d
         sol_vfield_3d = decomposed_fields.sol_vfield_3d
         bulk_vfield_3d = decomposed_fields.bulk_vfield_3d

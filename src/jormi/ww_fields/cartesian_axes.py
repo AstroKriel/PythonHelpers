@@ -145,9 +145,7 @@ def as_axis(
         elif axis == VALID_3D_AXIS_INDICES[2]:
             return CartesianAxis_3D.X2
         else:
-            raise ValueError(
-                f"`{param_name}` must be one of {VALID_3D_AXIS_INDICES}, got {axis!r}.",
-            )
+            raise ValueError(f"`{param_name}` must be one of {VALID_3D_AXIS_INDICES}, got {axis!r}.")
     else:
         return cast(
             CartesianAxis_3D,

@@ -74,12 +74,7 @@ def compute_bandpass_filtered_farray(
     if k_min < 0.0:
         raise ValueError(f"`k_min` must be non-negative, got {k_min}.")
     num_spatial_dims = len(resolution)
-    spatial_axes = tuple(
-        range(
-            -num_spatial_dims,
-            0,
-        ),
-    )
+    spatial_axes = tuple(range(-num_spatial_dims, 0))
     shifted_fft_farray = numpy.fft.fftshift(
         numpy.fft.fftn(
             farray,
@@ -88,9 +83,7 @@ def compute_bandpass_filtered_farray(
         ),
         axes=spatial_axes,
     )
-    k_magnitude = _compute_spectra.compute_radial_k_magnitude(
-        num_cells_per_dim=resolution,
-    )
+    k_magnitude = _compute_spectra.compute_radial_k_magnitude(num_cells_per_dim=resolution)
     k_mask = (k_magnitude >= k_min) & (k_magnitude <= k_max)
     ## mask in place: no separate masked-copy kept alive alongside the unmasked FFT
     shifted_fft_farray *= k_mask

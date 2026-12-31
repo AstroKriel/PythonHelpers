@@ -283,9 +283,7 @@ def get_matching_directory_entries(
             return value  # pyright: ignore[reportReturnType]
 
     if not (include_files or include_folders):
-        raise ValueError(
-            "at least one of `include_files` or `include_folders` must be provided.",
-        )
+        raise ValueError("at least one of `include_files` or `include_folders` must be provided.")
     directory = Path(directory).absolute()
     if not directory.is_dir():
         raise NotADirectoryError(f"directory does not exist: {directory}.")

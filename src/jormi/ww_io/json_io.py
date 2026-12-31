@@ -48,9 +48,9 @@ def load_json_file_as_dict(
     if verbose:
         manage_log.log_task(f"Reading json-file: {file_path}")
     with open(
-            file=file_path,
-            mode="r",
-            encoding="utf-8",
+        file=file_path,
+        mode="r",
+        encoding="utf-8",
     ) as file_pointer:
         data = json.load(file_pointer)
     validate_types.ensure_dict(
@@ -164,9 +164,9 @@ def _dump_dict_to_json(
         suffix=".json",
     )
     with open(
-            file=file_path,
-            mode="w",
-            encoding="utf-8",
+        file=file_path,
+        mode="w",
+        encoding="utf-8",
     ) as file_pointer:
         json.dump(
             obj=input_dict,

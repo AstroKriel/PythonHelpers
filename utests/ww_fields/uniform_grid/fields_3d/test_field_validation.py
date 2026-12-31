@@ -365,9 +365,7 @@ class TestEnsureSameShapeAndDomains(unittest.TestCase):
         self,
     ):
         sfield_a = _make_sfield_3d(
-            domain=_make_3d_uniform_grid_domain(
-                domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
-            ),
+            domain=_make_3d_uniform_grid_domain(domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS)),
         )
         sfield_b = _make_sfield_3d(
             domain=_make_3d_uniform_grid_domain(

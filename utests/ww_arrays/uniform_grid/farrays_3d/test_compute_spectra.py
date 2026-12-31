@@ -86,12 +86,7 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
             varray_3d=varray_3d,
             resolution_3d=resolution_3d,
         )
-        magnitude_sarray_3d = numpy.sqrt(
-            numpy.sum(
-                numpy.square(varray_3d),
-                axis=0,
-            ),
-        )
+        magnitude_sarray_3d = numpy.sqrt(numpy.sum(numpy.square(varray_3d), axis=0))
         magnitude_spectrum = compute_spectra.compute_isotropic_power_spectrum_sarray(
             sarray_3d=magnitude_sarray_3d,
             resolution_3d=resolution_3d,

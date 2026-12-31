@@ -51,9 +51,7 @@ def _ensure_valid_difference_inputs(
         allow_none=False,
     )
     if grad_axis not in (0, 1, 2):
-        raise ValueError(
-            f"`<grad_axis>` must be one of (0, 1, 2); got grad_axis={grad_axis}.",
-        )
+        raise ValueError(f"`<grad_axis>` must be one of (0, 1, 2); got grad_axis={grad_axis}.")
 
 
 ##

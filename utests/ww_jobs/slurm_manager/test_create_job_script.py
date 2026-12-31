@@ -73,24 +73,14 @@ class TestCreateJobScript_FileCreation(unittest.TestCase):
         self,
     ):
         with tempfile.TemporaryDirectory() as tmp_dir:
-            file_path = _create_job_script.create_slurm_job_script(
-                **_make_minimal_kwargs(
-                    directory=tmp_dir,
-                ),
-            )
-            self.assertTrue(
-                file_path.is_file(),
-            )
+            file_path = _create_job_script.create_slurm_job_script(**_make_minimal_kwargs(directory=tmp_dir))
+            self.assertTrue(file_path.is_file())
 
     def test_returns_path(
         self,
     ):
         with tempfile.TemporaryDirectory() as tmp_dir:
-            file_path = _create_job_script.create_slurm_job_script(
-                **_make_minimal_kwargs(
-                    directory=tmp_dir,
-                ),
-            )
+            file_path = _create_job_script.create_slurm_job_script(**_make_minimal_kwargs(directory=tmp_dir))
             self.assertIsInstance(
                 file_path,
                 Path,
@@ -120,11 +110,7 @@ class TestCreateJobScript_Header(unittest.TestCase):
         self,
     ):
         with tempfile.TemporaryDirectory() as tmp_dir:
-            file_path = _create_job_script.create_slurm_job_script(
-                **_make_minimal_kwargs(
-                    directory=tmp_dir,
-                ),
-            )
+            file_path = _create_job_script.create_slurm_job_script(**_make_minimal_kwargs(directory=tmp_dir))
             content = file_path.read_text()
             self.assertIn(
                 "#!/bin/bash",
@@ -181,11 +167,7 @@ class TestCreateJobScript_Header(unittest.TestCase):
         self,
     ):
         with tempfile.TemporaryDirectory() as tmp_dir:
-            file_path = _create_job_script.create_slurm_job_script(
-                **_make_minimal_kwargs(
-                    directory=tmp_dir,
-                ),
-            )
+            file_path = _create_job_script.create_slurm_job_script(**_make_minimal_kwargs(directory=tmp_dir))
             content = file_path.read_text()
             self.assertNotIn(
                 "--mail-user",
@@ -239,11 +221,7 @@ class TestCreateJobScript_Commands(unittest.TestCase):
         self,
     ):
         with tempfile.TemporaryDirectory() as tmp_dir:
-            file_path = _create_job_script.create_slurm_job_script(
-                **_make_minimal_kwargs(
-                    directory=tmp_dir,
-                ),
-            )
+            file_path = _create_job_script.create_slurm_job_script(**_make_minimal_kwargs(directory=tmp_dir))
             content = file_path.read_text()
             self.assertIn(
                 "python run.py",

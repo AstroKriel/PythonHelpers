@@ -17,8 +17,7 @@ from saga import manage_figure, style_figure
 
 ## local
 from jormi import ww_lists
-from jormi.ww_data import interpolate_series
-from jormi.ww_data import series_types
+from jormi.ww_data import interpolate_series, series_types
 
 ##
 ## === HELPER FUNCTIONS
@@ -77,9 +76,7 @@ def plot_order(
         label=true_model_label,
     )
     panel.set_ylabel("y")
-    panel.legend(
-        loc="upper right",
-    )
+    panel.legend(loc="upper right")
     if is_bottom_panel:
         panel.set_xlabel("x")
     else:

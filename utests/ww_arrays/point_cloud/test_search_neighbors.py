@@ -146,12 +146,7 @@ class TestNeighborSearch_ShiftedDomain(unittest.TestCase):
         neighbor_distances, _ = neighbor_search.query_own_neighbors(num_neighbors=1)
         raw_displacements = positions[:, :, numpy.newaxis] - positions[:, numpy.newaxis, :]
         wrapped_displacements = raw_displacements - 8.0 * numpy.round(raw_displacements / 8.0)
-        pair_distances = numpy.sqrt(
-            numpy.sum(
-                wrapped_displacements**2,
-                axis=0,
-            ),
-        )
+        pair_distances = numpy.sqrt(numpy.sum(wrapped_displacements**2, axis=0))
         numpy.fill_diagonal(pair_distances, numpy.inf)
         numpy.testing.assert_allclose(
             neighbor_distances[:, 0],

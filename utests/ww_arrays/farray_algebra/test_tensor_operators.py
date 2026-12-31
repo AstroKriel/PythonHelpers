@@ -104,12 +104,7 @@ class TestTensorParts(unittest.TestCase):
         r2tarray = _random_point_cloud_r2tarray(seed=4)
         numpy.testing.assert_allclose(
             tensor_operators.compute_r2tarray_magnitude(r2tarray),
-            numpy.sqrt(
-                numpy.sum(
-                    r2tarray**2,
-                    axis=(0, 1),
-                ),
-            ),
+            numpy.sqrt(numpy.sum(r2tarray**2, axis=(0, 1))),
             rtol=1e-14,
         )
 

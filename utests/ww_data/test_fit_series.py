@@ -255,8 +255,8 @@ class TestFitModel(unittest.TestCase):
         self,
     ) -> None:
         with numpy.errstate(
-                divide="ignore",
-                invalid="ignore",
+            divide="ignore",
+            invalid="ignore",
         ):
             with self.assertRaisesRegex(ValueError, "param_guesses"):
                 fit_series.fit_model(
@@ -275,7 +275,7 @@ class TestFitModel(unittest.TestCase):
         constant_model = fit_series.Model(
             model_name="constant",
             model_fn=compute_constant_value,  # pyright: ignore[reportArgumentType]
-            param_names=("constant",),
+            param_names=("constant", ),
         )
         with self.assertRaisesRegex(ValueError, "one finite value for each x-value"):
             fit_series.fit_model(
