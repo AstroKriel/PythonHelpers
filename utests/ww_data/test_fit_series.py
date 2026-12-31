@@ -97,10 +97,7 @@ class TestComputePowerlawAmplitude(unittest.TestCase):
             x_ref=1e-9,
             y_ref=1e-9,
         )
-        self.assertAlmostEqual(
-            amplitude,
-            1.0,
-        )
+        self.assertAlmostEqual(amplitude, 1.0)
 
     def test_rejects_a_zero_x_ref(
         self,
@@ -130,10 +127,7 @@ class TestComputePowerlawAmplitude(unittest.TestCase):
             x_ref=-2.0,
             y_ref=8.0,
         )
-        self.assertAlmostEqual(
-            amplitude,
-            2.0,
-        )
+        self.assertAlmostEqual(amplitude, 2.0)
 
 
 class TestComputeLineAngleDeg(unittest.TestCase):
@@ -152,10 +146,7 @@ class TestComputeLineAngleDeg(unittest.TestCase):
                 upper=1e-9,
             ),
         )
-        self.assertAlmostEqual(
-            angle_deg,
-            45.0,
-        )
+        self.assertAlmostEqual(angle_deg, 45.0)
 
 
 class TestFitModel(unittest.TestCase):
@@ -173,20 +164,13 @@ class TestFitModel(unittest.TestCase):
                 "width": 1.0,
             },
         )
-        numpy.testing.assert_allclose(
-            fit_summary.get_param_values(),
-            [3.0, 4.0, 1.5],
-            rtol=1e-6,
-        )
+        numpy.testing.assert_allclose(fit_summary.get_param_values(), [3.0, 4.0, 1.5], rtol=1e-6)
         numpy.testing.assert_allclose(
             fit_summary.evaluate_fit(gaussian_series.x_values),
             gaussian_series.y_values,
             atol=1e-6,
         )
-        self.assertEqual(
-            fit_summary.degrees_of_freedom,
-            38,
-        )
+        self.assertEqual(fit_summary.degrees_of_freedom, 38)
 
     def test_matches_guesses_to_params_by_name(
         self,
@@ -200,10 +184,7 @@ class TestFitModel(unittest.TestCase):
                 "amplitude": 3.0,
             },
         )
-        self.assertAlmostEqual(
-            fit_summary.get_param("width").value,
-            1.5,
-        )
+        self.assertAlmostEqual(fit_summary.get_param("width").value, 1.5)
 
     def test_rejects_a_missing_guess(
         self,
@@ -333,11 +314,7 @@ class TestFitLine(unittest.TestCase):
             expected_sigmas,
             rtol=1e-5,
         )
-        numpy.testing.assert_allclose(
-            fit_summary.residual_array,
-            residuals,
-            atol=1e-6,
-        )
+        numpy.testing.assert_allclose(fit_summary.residual_array, residuals, atol=1e-6)
 
     def test_matches_the_exact_solution_with_y_sigmas(
         self,

@@ -47,10 +47,7 @@ def _ensure_valid_resample_inputs(
         valid_elem_types=numpy.ndarray,
     )
     for axis_index, axis_cell_centers in enumerate(cell_centers_3d):
-        validate_arrays.ensure_1d(
-            axis_cell_centers,
-            param_name=f"cell_centers_3d[{axis_index}]",
-        )
+        validate_arrays.ensure_1d(axis_cell_centers, param_name=f"cell_centers_3d[{axis_index}]")
 
 
 ##
@@ -79,15 +76,8 @@ def resample_sarray_by_nearest_cell(
     )
     x0_centers, x1_centers, x2_centers = cell_centers_3d
     plane_shape = (x1_centers.size, x2_centers.size)
-    x1_plane_centers, x2_plane_centers = numpy.meshgrid(
-        x1_centers,
-        x2_centers,
-        indexing="ij",
-    )
-    sarray_3d = numpy.empty(
-        (x0_centers.size, *plane_shape),
-        dtype=sarray_pointcloud.dtype,
-    )
+    x1_plane_centers, x2_plane_centers = numpy.meshgrid(x1_centers, x2_centers, indexing="ij")
+    sarray_3d = numpy.empty((x0_centers.size, *plane_shape), dtype=sarray_pointcloud.dtype)
     ## one plane at a time, since the search needs about 100 bytes per grid cell
     for x0_index, x0_center in enumerate(x0_centers):
         plane_positions = numpy.stack(

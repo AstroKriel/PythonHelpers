@@ -106,10 +106,7 @@ class TestRenderFields_Scene(unittest.TestCase):
             cell_range=(slice(2, 4), slice(0, 6), slice(0, 5)),
         )
         scene = render_fields.create_3d_sfield_scene(
-            _make_sfield(
-                numpy.ones(subdomain.resolution),
-                domain=subdomain,
-            ),
+            _make_sfield(numpy.ones(subdomain.resolution), domain=subdomain),
             palette=_PALETTE,
         )
         numpy.testing.assert_allclose(scene.box.lower_corner, (0.5, -2.0, 1.0))
@@ -156,11 +153,7 @@ class TestRenderFields_Scene(unittest.TestCase):
         transmittance = math.exp(-0.5)
         gas_color = numpy.array(_PALETTE.get_color(1.0))[:3]
         ## the colour table has 256 entries, so the middle falls between two of them
-        numpy.testing.assert_allclose(
-            ray_color,
-            (1.0 - transmittance) * gas_color + transmittance,
-            atol=0.01,
-        )
+        numpy.testing.assert_allclose(ray_color, (1.0 - transmittance) * gas_color + transmittance, atol=0.01)
 
     def test_look_does_not_depend_on_the_unit_of_length(
         self,
@@ -207,10 +200,7 @@ class TestRenderFields_Scene(unittest.TestCase):
         sarray_3d = numpy.ones(_DOMAIN.resolution)
         sarray_3d[1, 2, 3] = numpy.nan
         with self.assertRaisesRegex(ValueError, "found 1 of 240, first nan"):
-            render_fields.create_3d_sfield_scene(
-                _make_sfield(sarray_3d),
-                palette=_PALETTE,
-            )
+            render_fields.create_3d_sfield_scene(_make_sfield(sarray_3d), palette=_PALETTE)
         with self.assertRaises(ValueError):
             render_fields.OpacityRamp(max_optical_depth=0.0)
 
@@ -340,10 +330,7 @@ class TestRenderFields_Plot(unittest.TestCase):
     ) -> None:
         _, panel = manage_figure.create_figure()
         with self.assertRaisesRegex(ValueError, "pass `colorbar_bounds`"):
-            render_fields.plot_3d_sfield(
-                _make_sfield(numpy.ones(_DOMAIN.resolution)),
-                panel=panel,
-            )
+            render_fields.plot_3d_sfield(_make_sfield(numpy.ones(_DOMAIN.resolution)), panel=panel)
         with self.assertRaisesRegex(ValueError, "does not overlap"):
             render_fields.plot_3d_sfield(
                 self._make_random_sfield(),

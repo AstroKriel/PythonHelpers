@@ -29,10 +29,7 @@ class TestGet2dShape(unittest.TestCase):
         self,
     ):
         array = numpy.zeros((4, 7))
-        self.assertEqual(
-            mask_2d_arrays.get_2d_shape(array),
-            (4, 7),
-        )
+        self.assertEqual(mask_2d_arrays.get_2d_shape(array), (4, 7))
 
     def test_rejects_1d(
         self,
@@ -69,12 +66,7 @@ class TestHalfMasks2D(unittest.TestCase):
             anchor=side_b,
         )
         ## the two masks must be exact bitwise inverses of each other
-        self.assertTrue(
-            numpy.array_equal(
-                mask_a,
-                ~mask_b,
-            ),
-        )
+        self.assertTrue(numpy.array_equal(mask_a, ~mask_b))
         ## and together they must cover every pixel
         self.assertTrue(numpy.all(mask_a | mask_b))
 
@@ -150,10 +142,7 @@ class TestHalfMasks2D(unittest.TestCase):
             num_cols=7,
             anchor=box_positions.Positions.Side.Right,
         )
-        self.assertEqual(
-            mask.shape,
-            (3, 7),
-        )
+        self.assertEqual(mask.shape, (3, 7))
 
 
 class TestQuadrantMasks2D(unittest.TestCase):
@@ -220,10 +209,7 @@ class TestQuadrantMasks2D(unittest.TestCase):
             num_cols=7,
             anchor=box_positions.Positions.Corner.BottomRight,
         )
-        self.assertEqual(
-            mask.shape,
-            (4, 7),
-        )
+        self.assertEqual(mask.shape, (4, 7))
 
 
 class TestDiagonalMasks2D(unittest.TestCase):
@@ -239,12 +225,7 @@ class TestDiagonalMasks2D(unittest.TestCase):
             num_rows=5,
             num_cols=5,
         )
-        self.assertTrue(
-            numpy.array_equal(
-                mask_above,
-                ~mask_below,
-            ),
-        )
+        self.assertTrue(numpy.array_equal(mask_above, ~mask_below))
         self.assertTrue(numpy.all(mask_above | mask_below))
 
     def test_anti_diagonal_complement(
@@ -258,12 +239,7 @@ class TestDiagonalMasks2D(unittest.TestCase):
             num_rows=5,
             num_cols=5,
         )
-        self.assertTrue(
-            numpy.array_equal(
-                mask_above,
-                ~mask_below,
-            ),
-        )
+        self.assertTrue(numpy.array_equal(mask_above, ~mask_below))
         self.assertTrue(numpy.all(mask_above | mask_below))
 
     def test_main_diagonal_spot_check(
@@ -347,10 +323,7 @@ class TestWedgeMasks2D(unittest.TestCase):
             num_cols=6,
             anchor=box_positions.Positions.Side.Top,
         )
-        self.assertEqual(
-            mask.shape,
-            (4, 6),
-        )
+        self.assertEqual(mask.shape, (4, 6))
 
 
 class TestCircleMasks2D(unittest.TestCase):
@@ -428,10 +401,7 @@ class TestCircleMasks2D(unittest.TestCase):
             num_rows=4,
             num_cols=6,
         )
-        self.assertEqual(
-            mask.shape,
-            (4, 6),
-        )
+        self.assertEqual(mask.shape, (4, 6))
 
 
 ##

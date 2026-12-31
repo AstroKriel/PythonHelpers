@@ -67,11 +67,7 @@ def interpolate_data_series(
         msg_text = f"Dropping {num_out_of_bounds} `x_interp` point(s) outside the data domain [{x_bounds.lower}, {x_bounds.upper}]."
         manage_log.log_note(msg_text)
     ## interpolate
-    interpolator = scipy_make_interp_spline(
-        data_series.x_values,
-        data_series.y_values,
-        k=spline_order,
-    )
+    interpolator = scipy_make_interp_spline(data_series.x_values, data_series.y_values, k=spline_order)
     x_interp_in_bounds = x_interp[in_bounds_mask]
     return DataSeries(
         x_values=x_interp_in_bounds,

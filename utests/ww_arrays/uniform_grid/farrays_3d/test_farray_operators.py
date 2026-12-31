@@ -66,36 +66,24 @@ class TestScalarArrayRms(unittest.TestCase):
     def test_rms_of_constant_positive(
         self,
     ) -> None:
-        self.assertAlmostEqual(
-            farray_operators.compute_sarray_rms(_const_sarray(3.0)),
-            3.0,
-        )
+        self.assertAlmostEqual(farray_operators.compute_sarray_rms(_const_sarray(3.0)), 3.0)
 
     def test_rms_of_zero_is_zero(
         self,
     ) -> None:
-        self.assertAlmostEqual(
-            farray_operators.compute_sarray_rms(_const_sarray(0.0)),
-            0.0,
-        )
+        self.assertAlmostEqual(farray_operators.compute_sarray_rms(_const_sarray(0.0)), 0.0)
 
     def test_rms_of_alternating_signs_is_one(
         self,
     ) -> None:
         sarray = numpy.ones(_SSHAPE)
         sarray[::2] = -1.0
-        self.assertAlmostEqual(
-            farray_operators.compute_sarray_rms(sarray),
-            1.0,
-        )
+        self.assertAlmostEqual(farray_operators.compute_sarray_rms(sarray), 1.0)
 
     def test_rms_returns_float(
         self,
     ) -> None:
-        self.assertIsInstance(
-            farray_operators.compute_sarray_rms(_const_sarray(2.0)),
-            float,
-        )
+        self.assertIsInstance(farray_operators.compute_sarray_rms(_const_sarray(2.0)), float)
 
 
 class TestScalarArrayVolumeIntegral(unittest.TestCase):
@@ -105,10 +93,7 @@ class TestScalarArrayVolumeIntegral(unittest.TestCase):
     ) -> None:
         cell_volume = (2.0 * 3.0 * 4.0) / _N_LOW**3
         self.assertAlmostEqual(
-            farray_operators.compute_sarray_volume_integral(
-                numpy.ones(_SSHAPE),
-                cell_volume=cell_volume,
-            ),
+            farray_operators.compute_sarray_volume_integral(numpy.ones(_SSHAPE), cell_volume=cell_volume),
             2.0 * 3.0 * 4.0,
             places=10,
         )
@@ -117,10 +102,7 @@ class TestScalarArrayVolumeIntegral(unittest.TestCase):
         self,
     ) -> None:
         self.assertAlmostEqual(
-            farray_operators.compute_sarray_volume_integral(
-                _const_sarray(0.0),
-                cell_volume=1.0 / _N_LOW**3,
-            ),
+            farray_operators.compute_sarray_volume_integral(_const_sarray(0.0), cell_volume=1.0 / _N_LOW**3),
             0.0,
         )
 
@@ -128,10 +110,7 @@ class TestScalarArrayVolumeIntegral(unittest.TestCase):
         self,
     ) -> None:
         self.assertAlmostEqual(
-            farray_operators.compute_sarray_volume_integral(
-                _const_sarray(5.0),
-                cell_volume=1.0 / _N_LOW**3,
-            ),
+            farray_operators.compute_sarray_volume_integral(_const_sarray(5.0), cell_volume=1.0 / _N_LOW**3),
             5.0,
             places=10,
         )
@@ -140,10 +119,7 @@ class TestScalarArrayVolumeIntegral(unittest.TestCase):
         self,
     ) -> None:
         self.assertIsInstance(
-            farray_operators.compute_sarray_volume_integral(
-                _const_sarray(1.0),
-                cell_volume=1.0 / _N_LOW**3,
-            ),
+            farray_operators.compute_sarray_volume_integral(_const_sarray(1.0), cell_volume=1.0 / _N_LOW**3),
             float,
         )
 
@@ -153,29 +129,14 @@ class TestGradient(unittest.TestCase):
     def test_gradient_of_constant_is_zero(
         self,
     ) -> None:
-        result = farray_operators.compute_sarray_grad(
-            _const_sarray(3.0),
-            cell_widths_3d=_CELL_WIDTHS,
-        )
-        self.assertTrue(
-            numpy.allclose(
-                result,
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        result = farray_operators.compute_sarray_grad(_const_sarray(3.0), cell_widths_3d=_CELL_WIDTHS)
+        self.assertTrue(numpy.allclose(result, 0.0, atol=_ATOL_ROUNDOFF))
 
     def test_gradient_output_is_varray(
         self,
     ) -> None:
-        result = farray_operators.compute_sarray_grad(
-            _const_sarray(),
-            cell_widths_3d=_CELL_WIDTHS,
-        )
-        self.assertEqual(
-            result.shape,
-            _VSHAPE,
-        )
+        result = farray_operators.compute_sarray_grad(_const_sarray(), cell_widths_3d=_CELL_WIDTHS)
+        self.assertEqual(result.shape, _VSHAPE)
 
     def test_gradient_sin_x0_along_x0(
         self,
@@ -183,32 +144,11 @@ class TestGradient(unittest.TestCase):
         n = _N_HIGH
         x0 = _cell_centers(n)
         sarray = numpy.sin(2.0 * numpy.pi * x0)[:, None, None] * numpy.ones((n, 2, 2))
-        result = farray_operators.compute_sarray_grad(
-            sarray,
-            cell_widths_3d=(1.0 / n, 0.5, 0.5),
-        )
+        result = farray_operators.compute_sarray_grad(sarray, cell_widths_3d=(1.0 / n, 0.5, 0.5))
         expected = (2.0 * numpy.pi * numpy.cos(2.0 * numpy.pi * x0)[:, None, None] * numpy.ones((n, 2, 2)))
-        self.assertTrue(
-            numpy.allclose(
-                result[0],
-                expected,
-                atol=_ATOL_FINITE_DIFF,
-            ),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                result[1],
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                result[2],
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result[0], expected, atol=_ATOL_FINITE_DIFF))
+        self.assertTrue(numpy.allclose(result[1], 0.0, atol=_ATOL_ROUNDOFF))
+        self.assertTrue(numpy.allclose(result[2], 0.0, atol=_ATOL_ROUNDOFF))
 
     def test_gradient_sin_x1_along_x1(
         self,
@@ -216,32 +156,11 @@ class TestGradient(unittest.TestCase):
         n = _N_HIGH
         x1 = _cell_centers(n)
         sarray = numpy.sin(2.0 * numpy.pi * x1)[None, :, None] * numpy.ones((2, n, 2))
-        result = farray_operators.compute_sarray_grad(
-            sarray,
-            cell_widths_3d=(0.5, 1.0 / n, 0.5),
-        )
+        result = farray_operators.compute_sarray_grad(sarray, cell_widths_3d=(0.5, 1.0 / n, 0.5))
         expected = (2.0 * numpy.pi * numpy.cos(2.0 * numpy.pi * x1)[None, :, None] * numpy.ones((2, n, 2)))
-        self.assertTrue(
-            numpy.allclose(
-                result[0],
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                result[1],
-                expected,
-                atol=_ATOL_FINITE_DIFF,
-            ),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                result[2],
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result[0], 0.0, atol=_ATOL_ROUNDOFF))
+        self.assertTrue(numpy.allclose(result[1], expected, atol=_ATOL_FINITE_DIFF))
+        self.assertTrue(numpy.allclose(result[2], 0.0, atol=_ATOL_ROUNDOFF))
 
     def test_gradient_sin_x2_along_x2(
         self,
@@ -249,32 +168,11 @@ class TestGradient(unittest.TestCase):
         n = _N_HIGH
         x2 = _cell_centers(n)
         sarray = numpy.sin(2.0 * numpy.pi * x2)[None, None, :] * numpy.ones((2, 2, n))
-        result = farray_operators.compute_sarray_grad(
-            sarray,
-            cell_widths_3d=(0.5, 0.5, 1.0 / n),
-        )
+        result = farray_operators.compute_sarray_grad(sarray, cell_widths_3d=(0.5, 0.5, 1.0 / n))
         expected = (2.0 * numpy.pi * numpy.cos(2.0 * numpy.pi * x2)[None, None, :] * numpy.ones((2, 2, n)))
-        self.assertTrue(
-            numpy.allclose(
-                result[0],
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                result[1],
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                result[2],
-                expected,
-                atol=_ATOL_FINITE_DIFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result[0], 0.0, atol=_ATOL_ROUNDOFF))
+        self.assertTrue(numpy.allclose(result[1], 0.0, atol=_ATOL_ROUNDOFF))
+        self.assertTrue(numpy.allclose(result[2], expected, atol=_ATOL_FINITE_DIFF))
 
 
 class TestDivergence(unittest.TestCase):
@@ -290,25 +188,13 @@ class TestDivergence(unittest.TestCase):
             ),
             cell_widths_3d=_CELL_WIDTHS,
         )
-        self.assertTrue(
-            numpy.allclose(
-                result,
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result, 0.0, atol=_ATOL_ROUNDOFF))
 
     def test_divergence_output_is_sarray(
         self,
     ) -> None:
-        result = farray_operators.compute_varray_divergence(
-            _const_varray(),
-            cell_widths_3d=_CELL_WIDTHS,
-        )
-        self.assertEqual(
-            result.shape,
-            _SSHAPE,
-        )
+        result = farray_operators.compute_varray_divergence(_const_varray(), cell_widths_3d=_CELL_WIDTHS)
+        self.assertEqual(result.shape, _SSHAPE)
 
     def test_divergence_sin_x0_in_x0(
         self,
@@ -317,18 +203,9 @@ class TestDivergence(unittest.TestCase):
         x0 = _cell_centers(n)
         varray = numpy.zeros((3, n, 2, 2))
         varray[0] = numpy.sin(2.0 * numpy.pi * x0)[:, None, None]
-        result = farray_operators.compute_varray_divergence(
-            varray,
-            cell_widths_3d=(1.0 / n, 0.5, 0.5),
-        )
+        result = farray_operators.compute_varray_divergence(varray, cell_widths_3d=(1.0 / n, 0.5, 0.5))
         expected = (2.0 * numpy.pi * numpy.cos(2.0 * numpy.pi * x0)[:, None, None] * numpy.ones((n, 2, 2)))
-        self.assertTrue(
-            numpy.allclose(
-                result,
-                expected,
-                atol=_ATOL_FINITE_DIFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result, expected, atol=_ATOL_FINITE_DIFF))
 
     def test_divergence_sin_x1_in_x1(
         self,
@@ -337,18 +214,9 @@ class TestDivergence(unittest.TestCase):
         x1 = _cell_centers(n)
         varray = numpy.zeros((3, 2, n, 2))
         varray[1] = numpy.sin(2.0 * numpy.pi * x1)[None, :, None]
-        result = farray_operators.compute_varray_divergence(
-            varray,
-            cell_widths_3d=(0.5, 1.0 / n, 0.5),
-        )
+        result = farray_operators.compute_varray_divergence(varray, cell_widths_3d=(0.5, 1.0 / n, 0.5))
         expected = (2.0 * numpy.pi * numpy.cos(2.0 * numpy.pi * x1)[None, :, None] * numpy.ones((2, n, 2)))
-        self.assertTrue(
-            numpy.allclose(
-                result,
-                expected,
-                atol=_ATOL_FINITE_DIFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result, expected, atol=_ATOL_FINITE_DIFF))
 
     def test_divergence_sin_x2_in_x2(
         self,
@@ -357,18 +225,9 @@ class TestDivergence(unittest.TestCase):
         x2 = _cell_centers(n)
         varray = numpy.zeros((3, 2, 2, n))
         varray[2] = numpy.sin(2.0 * numpy.pi * x2)[None, None, :]
-        result = farray_operators.compute_varray_divergence(
-            varray,
-            cell_widths_3d=(0.5, 0.5, 1.0 / n),
-        )
+        result = farray_operators.compute_varray_divergence(varray, cell_widths_3d=(0.5, 0.5, 1.0 / n))
         expected = (2.0 * numpy.pi * numpy.cos(2.0 * numpy.pi * x2)[None, None, :] * numpy.ones((2, 2, n)))
-        self.assertTrue(
-            numpy.allclose(
-                result,
-                expected,
-                atol=_ATOL_FINITE_DIFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result, expected, atol=_ATOL_FINITE_DIFF))
 
 
 class TestCurl(unittest.TestCase):
@@ -384,25 +243,13 @@ class TestCurl(unittest.TestCase):
             ),
             cell_widths_3d=_CELL_WIDTHS,
         )
-        self.assertTrue(
-            numpy.allclose(
-                result,
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result, 0.0, atol=_ATOL_ROUNDOFF))
 
     def test_curl_output_is_varray(
         self,
     ) -> None:
-        result = farray_operators.compute_varray_curl(
-            _const_varray(),
-            cell_widths_3d=_CELL_WIDTHS,
-        )
-        self.assertEqual(
-            result.shape,
-            _VSHAPE,
-        )
+        result = farray_operators.compute_varray_curl(_const_varray(), cell_widths_3d=_CELL_WIDTHS)
+        self.assertEqual(result.shape, _VSHAPE)
 
     def test_curl_v1_sin_x0_gives_curl2(
         self,
@@ -412,34 +259,13 @@ class TestCurl(unittest.TestCase):
         x0 = _cell_centers(n)
         varray = numpy.zeros((3, n, 2, 2))
         varray[1] = numpy.sin(2.0 * numpy.pi * x0)[:, None, None]
-        result = farray_operators.compute_varray_curl(
-            varray,
-            cell_widths_3d=(1.0 / n, 0.5, 0.5),
-        )
+        result = farray_operators.compute_varray_curl(varray, cell_widths_3d=(1.0 / n, 0.5, 0.5))
         expected_curl2 = (
             2.0 * numpy.pi * numpy.cos(2.0 * numpy.pi * x0)[:, None, None] * numpy.ones((n, 2, 2))
         )
-        self.assertTrue(
-            numpy.allclose(
-                result[0],
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                result[1],
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                result[2],
-                expected_curl2,
-                atol=_ATOL_FINITE_DIFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result[0], 0.0, atol=_ATOL_ROUNDOFF))
+        self.assertTrue(numpy.allclose(result[1], 0.0, atol=_ATOL_ROUNDOFF))
+        self.assertTrue(numpy.allclose(result[2], expected_curl2, atol=_ATOL_FINITE_DIFF))
 
     def test_curl_v2_sin_x1_gives_curl0(
         self,
@@ -449,34 +275,13 @@ class TestCurl(unittest.TestCase):
         x1 = _cell_centers(n)
         varray = numpy.zeros((3, 2, n, 2))
         varray[2] = numpy.sin(2.0 * numpy.pi * x1)[None, :, None]
-        result = farray_operators.compute_varray_curl(
-            varray,
-            cell_widths_3d=(0.5, 1.0 / n, 0.5),
-        )
+        result = farray_operators.compute_varray_curl(varray, cell_widths_3d=(0.5, 1.0 / n, 0.5))
         expected_curl0 = (
             2.0 * numpy.pi * numpy.cos(2.0 * numpy.pi * x1)[None, :, None] * numpy.ones((2, n, 2))
         )
-        self.assertTrue(
-            numpy.allclose(
-                result[0],
-                expected_curl0,
-                atol=_ATOL_FINITE_DIFF,
-            ),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                result[1],
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                result[2],
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result[0], expected_curl0, atol=_ATOL_FINITE_DIFF))
+        self.assertTrue(numpy.allclose(result[1], 0.0, atol=_ATOL_ROUNDOFF))
+        self.assertTrue(numpy.allclose(result[2], 0.0, atol=_ATOL_ROUNDOFF))
 
     def test_curl_v0_sin_x2_gives_curl1(
         self,
@@ -486,34 +291,13 @@ class TestCurl(unittest.TestCase):
         x2 = _cell_centers(n)
         varray = numpy.zeros((3, 2, 2, n))
         varray[0] = numpy.sin(2.0 * numpy.pi * x2)[None, None, :]
-        result = farray_operators.compute_varray_curl(
-            varray,
-            cell_widths_3d=(0.5, 0.5, 1.0 / n),
-        )
+        result = farray_operators.compute_varray_curl(varray, cell_widths_3d=(0.5, 0.5, 1.0 / n))
         expected_curl1 = (
             2.0 * numpy.pi * numpy.cos(2.0 * numpy.pi * x2)[None, None, :] * numpy.ones((2, 2, n))
         )
-        self.assertTrue(
-            numpy.allclose(
-                result[0],
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                result[1],
-                expected_curl1,
-                atol=_ATOL_FINITE_DIFF,
-            ),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                result[2],
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result[0], 0.0, atol=_ATOL_ROUNDOFF))
+        self.assertTrue(numpy.allclose(result[1], expected_curl1, atol=_ATOL_FINITE_DIFF))
+        self.assertTrue(numpy.allclose(result[2], 0.0, atol=_ATOL_ROUNDOFF))
 
 
 class TestCrossProduct(unittest.TestCase):
@@ -530,13 +314,7 @@ class TestCrossProduct(unittest.TestCase):
             f_varray_3d=varray,
             g_varray_3d=varray,
         )
-        self.assertTrue(
-            numpy.allclose(
-                result,
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result, 0.0, atol=_ATOL_ROUNDOFF))
 
     def test_cross_product_output_is_varray(
         self,
@@ -553,10 +331,7 @@ class TestCrossProduct(unittest.TestCase):
                 x2=0.0,
             ),
         )
-        self.assertEqual(
-            result.shape,
-            _VSHAPE,
-        )
+        self.assertEqual(result.shape, _VSHAPE)
 
     def test_x0_cross_x1_equals_x2(
         self,
@@ -573,27 +348,9 @@ class TestCrossProduct(unittest.TestCase):
                 x2=0.0,
             ),
         )
-        self.assertTrue(
-            numpy.allclose(
-                result[0],
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                result[1],
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                result[2],
-                1.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result[0], 0.0, atol=_ATOL_ROUNDOFF))
+        self.assertTrue(numpy.allclose(result[1], 0.0, atol=_ATOL_ROUNDOFF))
+        self.assertTrue(numpy.allclose(result[2], 1.0, atol=_ATOL_ROUNDOFF))
 
     def test_x1_cross_x2_equals_x0(
         self,
@@ -610,27 +367,9 @@ class TestCrossProduct(unittest.TestCase):
                 x2=1.0,
             ),
         )
-        self.assertTrue(
-            numpy.allclose(
-                result[0],
-                1.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                result[1],
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                result[2],
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result[0], 1.0, atol=_ATOL_ROUNDOFF))
+        self.assertTrue(numpy.allclose(result[1], 0.0, atol=_ATOL_ROUNDOFF))
+        self.assertTrue(numpy.allclose(result[2], 0.0, atol=_ATOL_ROUNDOFF))
 
     def test_x2_cross_x0_equals_x1(
         self,
@@ -647,27 +386,9 @@ class TestCrossProduct(unittest.TestCase):
                 x2=0.0,
             ),
         )
-        self.assertTrue(
-            numpy.allclose(
-                result[0],
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                result[1],
-                1.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                result[2],
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result[0], 0.0, atol=_ATOL_ROUNDOFF))
+        self.assertTrue(numpy.allclose(result[1], 1.0, atol=_ATOL_ROUNDOFF))
+        self.assertTrue(numpy.allclose(result[2], 0.0, atol=_ATOL_ROUNDOFF))
 
     def test_cross_product_is_anti_commutative(
         self,
@@ -690,13 +411,7 @@ class TestCrossProduct(unittest.TestCase):
             f_varray_3d=varray_b,
             g_varray_3d=varray_a,
         )
-        self.assertTrue(
-            numpy.allclose(
-                result_ab,
-                -result_ba,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result_ab, -result_ba, atol=_ATOL_ROUNDOFF))
 
 
 class TestDotProduct(unittest.TestCase):
@@ -716,13 +431,7 @@ class TestDotProduct(unittest.TestCase):
                 x2=0.0,
             ),
         )
-        self.assertTrue(
-            numpy.allclose(
-                result,
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result, 0.0, atol=_ATOL_ROUNDOFF))
 
     def test_dot_of_parallel_unit_vectors_is_one(
         self,
@@ -736,13 +445,7 @@ class TestDotProduct(unittest.TestCase):
             f_varray_3d=varray,
             g_varray_3d=varray,
         )
-        self.assertTrue(
-            numpy.allclose(
-                result,
-                1.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result, 1.0, atol=_ATOL_ROUNDOFF))
 
     def test_dot_product_of_known_vectors(
         self,
@@ -759,13 +462,7 @@ class TestDotProduct(unittest.TestCase):
                 x2=6.0,
             ),
         )
-        self.assertTrue(
-            numpy.allclose(
-                result,
-                32.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result, 32.0, atol=_ATOL_ROUNDOFF))
 
     def test_dot_product_is_commutative(
         self,
@@ -788,13 +485,7 @@ class TestDotProduct(unittest.TestCase):
             f_varray_3d=varray_b,
             g_varray_3d=varray_a,
         )
-        self.assertTrue(
-            numpy.allclose(
-                result_ab,
-                result_ba,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result_ab, result_ba, atol=_ATOL_ROUNDOFF))
 
 
 class TestSumOfVarrayCompsSquared(unittest.TestCase):
@@ -812,13 +503,7 @@ class TestSumOfVarrayCompsSquared(unittest.TestCase):
             f_varray_3d=varray,
             g_varray_3d=varray,
         )
-        self.assertTrue(
-            numpy.allclose(
-                sum_sq,
-                dot,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(sum_sq, dot, atol=_ATOL_ROUNDOFF))
 
     def test_constant_vector_sum_of_squares(
         self,
@@ -829,13 +514,7 @@ class TestSumOfVarrayCompsSquared(unittest.TestCase):
             x2=3.0,
         )
         result = farray_operators.compute_sum_of_varray_comps_squared(varray_3d=varray)
-        self.assertTrue(
-            numpy.allclose(
-                result,
-                14.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result, 14.0, atol=_ATOL_ROUNDOFF))
 
 
 class TestMagnitude(unittest.TestCase):
@@ -862,13 +541,7 @@ class TestMagnitude(unittest.TestCase):
                 x2=0.0,
             ),
         )
-        self.assertTrue(
-            numpy.allclose(
-                result,
-                5.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result, 5.0, atol=_ATOL_ROUNDOFF))
 
     def test_magnitude_of_zero_vector_is_zero(
         self,
@@ -880,13 +553,7 @@ class TestMagnitude(unittest.TestCase):
                 x2=0.0,
             ),
         )
-        self.assertTrue(
-            numpy.allclose(
-                result,
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result, 0.0, atol=_ATOL_ROUNDOFF))
 
     def test_magnitude_of_unit_vector_is_one(
         self,
@@ -898,13 +565,7 @@ class TestMagnitude(unittest.TestCase):
                 x2=0.0,
             ),
         )
-        self.assertTrue(
-            numpy.allclose(
-                result,
-                1.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result, 1.0, atol=_ATOL_ROUNDOFF))
 
 
 class TestNormalized(unittest.TestCase):
@@ -1038,13 +699,7 @@ class TestTracelessStrainRate(unittest.TestCase):
             ),
             cell_widths_3d=_CELL_WIDTHS,
         )
-        self.assertTrue(
-            numpy.allclose(
-                result,
-                0.0,
-                atol=_ATOL_ROUNDOFF,
-            ),
-        )
+        self.assertTrue(numpy.allclose(result, 0.0, atol=_ATOL_ROUNDOFF))
 
     def test_output_shape(
         self,
@@ -1053,10 +708,7 @@ class TestTracelessStrainRate(unittest.TestCase):
             _const_varray(),
             cell_widths_3d=_CELL_WIDTHS,
         )
-        self.assertEqual(
-            result.shape,
-            (3, 3, *_SSHAPE),
-        )
+        self.assertEqual(result.shape, (3, 3, *_SSHAPE))
 
     def test_symmetric_for_any_field(
         self,
@@ -1067,10 +719,7 @@ class TestTracelessStrainRate(unittest.TestCase):
         ## actually exercise the difference between the two.
         random_generator = numpy.random.default_rng(0)
         varray = random_generator.standard_normal(_VSHAPE)
-        result = farray_operators.compute_varray_traceless_strain_rate(
-            varray,
-            cell_widths_3d=_CELL_WIDTHS,
-        )
+        result = farray_operators.compute_varray_traceless_strain_rate(varray, cell_widths_3d=_CELL_WIDTHS)
         numpy.testing.assert_allclose(
             result,
             numpy.transpose(result, axes=(1, 0, 2, 3, 4)),
@@ -1082,20 +731,13 @@ class TestTracelessStrainRate(unittest.TestCase):
     ) -> None:
         random_generator = numpy.random.default_rng(1)
         varray = random_generator.standard_normal(_VSHAPE)
-        result = farray_operators.compute_varray_traceless_strain_rate(
-            varray,
-            cell_widths_3d=_CELL_WIDTHS,
-        )
+        result = farray_operators.compute_varray_traceless_strain_rate(varray, cell_widths_3d=_CELL_WIDTHS)
         trace = numpy.trace(
             result,
             axis1=0,
             axis2=1,
         )
-        numpy.testing.assert_allclose(
-            trace,
-            0.0,
-            atol=_ATOL_ROUNDOFF,
-        )
+        numpy.testing.assert_allclose(trace, 0.0, atol=_ATOL_ROUNDOFF)
 
     def test_matches_analytic_off_diagonal_strain(
         self,

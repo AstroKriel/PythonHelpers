@@ -46,11 +46,7 @@ def plot_fit(
 ) -> None:
     is_top_panel = fit_index == 0
     is_bottom_panel = fit_index == num_fits - 1
-    x_fit_values = numpy.linspace(
-        gaussian_series.x_bounds.lower,
-        gaussian_series.x_bounds.upper,
-        200,
-    )
+    x_fit_values = numpy.linspace(gaussian_series.x_bounds.lower, gaussian_series.x_bounds.upper, 200)
     if is_top_panel:
         data_label = "data"
     else:
@@ -149,10 +145,7 @@ class TestLinearFit:
         assert not failed_fits, (
             f"test failed for the following fit methods: {ww_lists.format_list_as_string(elems=failed_fits)}."
         )
-        manage_log.log_outcome(
-            "Linear fit: all checks passed.",
-            status=manage_log.OutcomeStatus.SUCCESS,
-        )
+        manage_log.log_outcome("Linear fit: all checks passed.", status=manage_log.OutcomeStatus.SUCCESS)
 
     def _generate_gaussian_series(
         self,

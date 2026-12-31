@@ -65,11 +65,7 @@ class TestTensorParts(unittest.TestCase):
         r2tarray = _random_point_cloud_r2tarray(seed=2)
         symmetric_r2tarray = tensor_operators.compute_r2tarray_symmetric_part(r2tarray)
         antisymmetric_r2tarray = tensor_operators.compute_r2tarray_antisymmetric_part(r2tarray)
-        numpy.testing.assert_allclose(
-            symmetric_r2tarray,
-            numpy.swapaxes(symmetric_r2tarray, 0, 1),
-            rtol=0,
-        )
+        numpy.testing.assert_allclose(symmetric_r2tarray, numpy.swapaxes(symmetric_r2tarray, 0, 1), rtol=0)
         numpy.testing.assert_allclose(
             antisymmetric_r2tarray,
             -numpy.swapaxes(antisymmetric_r2tarray, 0, 1),
@@ -87,11 +83,7 @@ class TestTensorParts(unittest.TestCase):
     ) -> None:
         r2tarray = _random_point_cloud_r2tarray(seed=3)
         traceless_r2tarray = tensor_operators.compute_r2tarray_traceless_symmetric_part(r2tarray)
-        numpy.testing.assert_allclose(
-            traceless_r2tarray,
-            numpy.swapaxes(traceless_r2tarray, 0, 1),
-            rtol=0,
-        )
+        numpy.testing.assert_allclose(traceless_r2tarray, numpy.swapaxes(traceless_r2tarray, 0, 1), rtol=0)
         numpy.testing.assert_allclose(
             tensor_operators.compute_r2tarray_trace(traceless_r2tarray),
             0.0,

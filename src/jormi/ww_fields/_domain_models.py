@@ -171,10 +171,8 @@ class UniformGridDomain(Domain):
         self,
     ) -> tuple[float, ...]:
         return tuple(
-            _domain_length / _num_cells for _domain_length, _num_cells in zip(
-                self.domain_lengths,
-                self.resolution,
-            )
+            _domain_length / _num_cells
+            for _domain_length, _num_cells in zip(self.domain_lengths, self.resolution)
         )
 
     @property
@@ -217,11 +215,7 @@ class UniformGridDomain(Domain):
             return axis_min + (numpy.arange(num_cells, dtype=float) + 0.5) * cell_width
 
         cell_centers_per_axis: list[NDArray[Any]] = []
-        for axis_bounds, cell_width, num_cells in zip(
-            self.domain_bounds,
-            self.cell_widths,
-            self.resolution,
-        ):
+        for axis_bounds, cell_width, num_cells in zip(self.domain_bounds, self.cell_widths, self.resolution):
             cell_centers = _compute_axis_cell_centers(
                 axis_min=axis_bounds.lower,
                 cell_width=cell_width,

@@ -118,10 +118,7 @@ def generate_powerlaw_random_3d_sarray(
     k_magnitude_grid = numpy.sqrt(numpy.square(kx_grid) + numpy.square(ky_grid) + numpy.square(kz_grid))
     k_magnitude_grid[0, 0, 0] = 1
     ## a shell of radius k holds ~k^2 modes, so each mode carries power k^{spectrum_exponent - 2}
-    amplitude_sarray_3d = numpy.power(
-        k_magnitude_grid,
-        (spectrum_exponent - 2.0) / 2.0,
-    )
+    amplitude_sarray_3d = numpy.power(k_magnitude_grid, (spectrum_exponent - 2.0) / 2.0)
     sarray_3d = _compute_random_sarray_from_amplitudes(amplitude_sarray_3d)
     return sarray_3d
 
@@ -154,13 +151,8 @@ def generate_anisotropic_powerlaw_random_3d_sarray(
     ## a perpendicular ring of radius k_perpendicular holds ~k_perpendicular modes, so each mode
     ## carries power k_perpendicular^{spectrum_exponent_perpendicular - 1}
     amplitude_sarray_3d = (
-        numpy.power(
-            k_perpendicular_magnitude_grid,
-            (spectrum_exponent_perpendicular - 1.0) / 2.0,
-        ) * numpy.power(
-            k_parallel_magnitude_grid,
-            spectrum_exponent_parallel / 2.0,
-        )
+        numpy.power(k_perpendicular_magnitude_grid, (spectrum_exponent_perpendicular - 1.0) / 2.0) *
+        numpy.power(k_parallel_magnitude_grid, spectrum_exponent_parallel / 2.0)
     )
     sarray_3d = _compute_random_sarray_from_amplitudes(amplitude_sarray_3d)
     return sarray_3d

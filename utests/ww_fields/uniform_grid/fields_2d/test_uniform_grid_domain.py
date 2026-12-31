@@ -45,22 +45,10 @@ class TestConstruction(unittest.TestCase):
             resolution=(8, 4),
             domain_bounds=(_UNIT_BOUNDS, x1_bounds),
         )
-        self.assertEqual(
-            uniform_grid_domain_2d.num_sdims,
-            2,
-        )
-        self.assertEqual(
-            uniform_grid_domain_2d.periodicity,
-            (True, False),
-        )
-        self.assertEqual(
-            uniform_grid_domain_2d.resolution,
-            (8, 4),
-        )
-        self.assertEqual(
-            uniform_grid_domain_2d.domain_bounds,
-            (_UNIT_BOUNDS, x1_bounds),
-        )
+        self.assertEqual(uniform_grid_domain_2d.num_sdims, 2)
+        self.assertEqual(uniform_grid_domain_2d.periodicity, (True, False))
+        self.assertEqual(uniform_grid_domain_2d.resolution, (8, 4))
+        self.assertEqual(uniform_grid_domain_2d.domain_bounds, (_UNIT_BOUNDS, x1_bounds))
 
     def test_rejects_num_sdims_argument(
         self,
@@ -113,22 +101,10 @@ class TestProperties(unittest.TestCase):
                 ),
             ),
         )
-        self.assertEqual(
-            uniform_grid_domain_2d.domain_lengths,
-            (2.0, 4.0),
-        )
-        self.assertEqual(
-            uniform_grid_domain_2d.cell_widths,
-            (0.2, 1.0),
-        )
-        self.assertAlmostEqual(
-            uniform_grid_domain_2d.cell_area,
-            0.2 * 1.0,
-        )
-        self.assertAlmostEqual(
-            uniform_grid_domain_2d.total_area,
-            2.0 * 4.0,
-        )
+        self.assertEqual(uniform_grid_domain_2d.domain_lengths, (2.0, 4.0))
+        self.assertEqual(uniform_grid_domain_2d.cell_widths, (0.2, 1.0))
+        self.assertAlmostEqual(uniform_grid_domain_2d.cell_area, 0.2 * 1.0)
+        self.assertAlmostEqual(uniform_grid_domain_2d.total_area, 2.0 * 4.0)
 
     def test_cell_centers_shapes_and_values(
         self,
@@ -145,28 +121,12 @@ class TestProperties(unittest.TestCase):
             ),
         )
         x0_centers, x1_centers = uniform_grid_domain_2d.cell_centers
-        self.assertEqual(
-            x0_centers.shape,
-            (4, ),
-        )
-        self.assertEqual(
-            x1_centers.shape,
-            (2, ),
-        )
+        self.assertEqual(x0_centers.shape, (4, ))
+        self.assertEqual(x1_centers.shape, (2, ))
         expected_x0 = numpy.array([0.125, 0.375, 0.625, 0.875])
         expected_x1 = numpy.array([0.5, 1.5])
-        self.assertTrue(
-            numpy.allclose(
-                x0_centers,
-                expected_x0,
-            ),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                x1_centers,
-                expected_x1,
-            ),
-        )
+        self.assertTrue(numpy.allclose(x0_centers, expected_x0))
+        self.assertTrue(numpy.allclose(x1_centers, expected_x1))
 
     def test_cached_properties_return_same_object(
         self,
@@ -176,18 +136,9 @@ class TestProperties(unittest.TestCase):
             resolution=(3, 3),
             domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
         )
-        self.assertIs(
-            uniform_grid_domain_2d.cell_widths,
-            uniform_grid_domain_2d.cell_widths,
-        )
-        self.assertIs(
-            uniform_grid_domain_2d.domain_lengths,
-            uniform_grid_domain_2d.domain_lengths,
-        )
-        self.assertIs(
-            uniform_grid_domain_2d.cell_centers,
-            uniform_grid_domain_2d.cell_centers,
-        )
+        self.assertIs(uniform_grid_domain_2d.cell_widths, uniform_grid_domain_2d.cell_widths)
+        self.assertIs(uniform_grid_domain_2d.domain_lengths, uniform_grid_domain_2d.domain_lengths)
+        self.assertIs(uniform_grid_domain_2d.cell_centers, uniform_grid_domain_2d.cell_centers)
 
 
 class TestSliced3D(unittest.TestCase):
@@ -203,14 +154,8 @@ class TestSliced3D(unittest.TestCase):
             slice_index=3,
             slice_position=0.5,
         )
-        self.assertIs(
-            uniform_grid_domain_2d.out_of_plane_axis,
-            cartesian_axes.CartesianAxis_3D.X1,
-        )
-        self.assertEqual(
-            uniform_grid_domain_2d.out_of_plane_axis_index,
-            1,
-        )
+        self.assertIs(uniform_grid_domain_2d.out_of_plane_axis, cartesian_axes.CartesianAxis_3D.X1)
+        self.assertEqual(uniform_grid_domain_2d.out_of_plane_axis_index, 1)
 
     def test_accepts_int_and_enum_axis_inputs(
         self,
@@ -223,15 +168,8 @@ class TestSliced3D(unittest.TestCase):
             slice_index=0,
             slice_position=0.0,
         )
-        self.assertIs(
-            uniform_grid_domain_from_int.out_of_plane_axis,
-            cartesian_axes.CartesianAxis_3D.X2,
-        )
-        self.assertEqual(
-            uniform_grid_domain_from_int.out_of_plane_axis_index,
-            2,
-        )
-
+        self.assertIs(uniform_grid_domain_from_int.out_of_plane_axis, cartesian_axes.CartesianAxis_3D.X2)
+        self.assertEqual(uniform_grid_domain_from_int.out_of_plane_axis_index, 2)
         uniform_grid_domain_from_enum = domain_models.UniformGridDomain_2D_Sliced3D.from_slice(
             periodicity=(True, True),
             resolution=(4, 4),
@@ -240,14 +178,8 @@ class TestSliced3D(unittest.TestCase):
             slice_index=1,
             slice_position=0.25,
         )
-        self.assertIs(
-            uniform_grid_domain_from_enum.out_of_plane_axis,
-            cartesian_axes.CartesianAxis_3D.X0,
-        )
-        self.assertEqual(
-            uniform_grid_domain_from_enum.out_of_plane_axis_index,
-            0,
-        )
+        self.assertIs(uniform_grid_domain_from_enum.out_of_plane_axis, cartesian_axes.CartesianAxis_3D.X0)
+        self.assertEqual(uniform_grid_domain_from_enum.out_of_plane_axis_index, 0)
 
     def test_rejects_invalid_axis(
         self,

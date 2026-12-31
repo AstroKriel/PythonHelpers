@@ -36,11 +36,7 @@ def _generate_positions(
     num_sdims: int,
 ) -> NDArray[numpy.float64]:
     random_generator = numpy.random.default_rng(seed=0)
-    return random_generator.uniform(
-        0.0,
-        1.0,
-        size=(num_sdims, _NUM_CELLS),
-    )
+    return random_generator.uniform(0.0, 1.0, size=(num_sdims, _NUM_CELLS))
 
 
 ##
@@ -58,14 +54,8 @@ class TestPointCloudDomain3D(unittest.TestCase):
             domain_bounds=_DOMAIN_BOUNDS,
             positions=_generate_positions(num_sdims=3),
         )
-        self.assertEqual(
-            point_cloud_domain_3d.num_sdims,
-            3,
-        )
-        self.assertEqual(
-            point_cloud_domain_3d.num_cells,
-            _NUM_CELLS,
-        )
+        self.assertEqual(point_cloud_domain_3d.num_sdims, 3)
+        self.assertEqual(point_cloud_domain_3d.num_cells, _NUM_CELLS)
 
     def test_num_sdims_cannot_be_set(
         self,

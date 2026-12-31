@@ -76,10 +76,7 @@ def load_csv_file_as_dict(
         newline="",
         encoding="utf-8",
     ) as file_pointer:
-        csv_reader = csv.DictReader(
-            file_pointer,
-            delimiter=delimiter,
-        )
+        csv_reader = csv.DictReader(file_pointer, delimiter=delimiter)
         if csv_reader.fieldnames is None:
             raise ValueError("csv file is empty or missing a header row.")
         dataset: dict[str, list[float]] = {key: [] for key in csv_reader.fieldnames}

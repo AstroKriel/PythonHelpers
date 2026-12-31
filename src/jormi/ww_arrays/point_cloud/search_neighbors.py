@@ -101,10 +101,7 @@ class NeighborSearch:
     ) -> scipy_KDTree:
         """Tree over positions measured from the lower corner, since scipy wraps a periodic axis over `[0, period)`."""
         shifted_positions = numpy.asarray(self.positions, dtype=numpy.float64).T - self._lower_corner
-        return scipy_KDTree(
-            shifted_positions,
-            boxsize=self._axis_periods,
-        )
+        return scipy_KDTree(shifted_positions, boxsize=self._axis_periods)
 
     def _ensure_num_neighbors(
         self,
@@ -143,10 +140,7 @@ class NeighborSearch:
             max_num_neighbors=self.num_points,
         )
         shifted_query_positions = numpy.asarray(query_positions, dtype=numpy.float64).T - self._lower_corner
-        query_distances, query_indices = self._kdtree.query(
-            shifted_query_positions,
-            k=num_neighbors,
-        )
+        query_distances, query_indices = self._kdtree.query(shifted_query_positions, k=num_neighbors)
         ## scipy drops the neighbour axis when `k` is 1
         results_shape = (shifted_query_positions.shape[0], num_neighbors)
         neighbor_distances = numpy.reshape(numpy.asarray(query_distances, dtype=numpy.float64), results_shape)
@@ -167,10 +161,7 @@ class NeighborSearch:
             max_num_neighbors=self.num_points - 1,
         )
         ## the nearest point to each point is itself, at distance 0
-        query_distances, query_indices = self._kdtree.query(
-            self._kdtree.data,
-            k=num_neighbors + 1,
-        )
+        query_distances, query_indices = self._kdtree.query(self._kdtree.data, k=num_neighbors + 1)
         neighbor_distances = numpy.asarray(query_distances, dtype=numpy.float64)[:, 1:]
         neighbor_indices = numpy.asarray(query_indices, dtype=numpy.intp)[:, 1:]
         return neighbor_distances, neighbor_indices

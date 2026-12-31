@@ -23,49 +23,29 @@ class TestComputeRms(unittest.TestCase):
     def test_uniform_array(
         self,
     ) -> None:
-        self.assertAlmostEqual(
-            compute_norms.compute_rms(
-                numpy.full(
-                    4,
-                    3.0,
-                ),
-            ),
-            3.0,
-        )
+        self.assertAlmostEqual(compute_norms.compute_rms(numpy.full(4, 3.0)), 3.0)
 
     def test_zero_array(
         self,
     ) -> None:
-        self.assertAlmostEqual(
-            compute_norms.compute_rms(numpy.zeros(4)),
-            0.0,
-        )
+        self.assertAlmostEqual(compute_norms.compute_rms(numpy.zeros(4)), 0.0)
 
     def test_known_case(
         self,
     ) -> None:
         ## rms([3, 4]) = sqrt((9 + 16) / 2) = sqrt(12.5)
-        self.assertAlmostEqual(
-            compute_norms.compute_rms(numpy.array([3.0, 4.0])),
-            numpy.sqrt(12.5),
-        )
+        self.assertAlmostEqual(compute_norms.compute_rms(numpy.array([3.0, 4.0])), numpy.sqrt(12.5))
 
     def test_returns_float(
         self,
     ) -> None:
-        self.assertIsInstance(
-            compute_norms.compute_rms(numpy.array([1.0, 2.0])),
-            float,
-        )
+        self.assertIsInstance(compute_norms.compute_rms(numpy.array([1.0, 2.0])), float)
 
     def test_sign_cancels_in_square(
         self,
     ) -> None:
         ## rms([-1, 1, -1, 1]) = 1.0
-        self.assertAlmostEqual(
-            compute_norms.compute_rms(numpy.array([-1.0, 1.0, -1.0, 1.0])),
-            1.0,
-        )
+        self.assertAlmostEqual(compute_norms.compute_rms(numpy.array([-1.0, 1.0, -1.0, 1.0])), 1.0)
 
     def test_empty_array_is_rejected(
         self,
@@ -86,21 +66,14 @@ class TestComputePNormOfDifference(unittest.TestCase):
             p_norm=2,
         )
         expected_output = numpy.sqrt((4 - 1)**2 + (5 - 2)**2 + (6 - 3)**2)
-        self.assertAlmostEqual(
-            array_output,
-            expected_output,
-            places=5,
-        )
+        self.assertAlmostEqual(array_output, expected_output, places=5)
         array_output = compute_norms.compute_p_norm_of_difference(
             array_a=[1, 2, 3],
             array_b=[1, 2, 3],
             p_norm=2,
         )
         expected_output = 0
-        self.assertEqual(
-            array_output,
-            expected_output,
-        )
+        self.assertEqual(array_output, expected_output)
         with self.assertRaises(ValueError):
             compute_norms.compute_p_norm_of_difference(
                 array_a=[],
@@ -118,20 +91,14 @@ class TestComputePNormOfDifference(unittest.TestCase):
             p_norm=1,
         )
         expected_output = 9.0  # sum of absolute differences
-        self.assertEqual(
-            array_output,
-            expected_output,
-        )
+        self.assertEqual(array_output, expected_output)
         array_output = compute_norms.compute_p_norm_of_difference(
             array_a=[1, 2, 3],
             array_b=[1, 2, 3],
             p_norm=1,
         )
         expected_output = 0
-        self.assertEqual(
-            array_output,
-            expected_output,
-        )
+        self.assertEqual(array_output, expected_output)
 
     def test_l0_norm(
         self,
@@ -142,20 +109,14 @@ class TestComputePNormOfDifference(unittest.TestCase):
             p_norm=0,
         )
         expected_output = 1  # only one element differs (2 vs 3)
-        self.assertEqual(
-            array_output,
-            expected_output,
-        )
+        self.assertEqual(array_output, expected_output)
         array_output = compute_norms.compute_p_norm_of_difference(
             array_a=[1, 2, 3],
             array_b=[1, 2, 3],
             p_norm=0,
         )
         expected_output = 0
-        self.assertEqual(
-            array_output,
-            expected_output,
-        )
+        self.assertEqual(array_output, expected_output)
 
     def test_infinity_norm(
         self,
@@ -166,20 +127,14 @@ class TestComputePNormOfDifference(unittest.TestCase):
             p_norm=numpy.inf,
         )
         expected_output = 3  # max(3, 3, 3)
-        self.assertEqual(
-            array_output,
-            expected_output,
-        )
+        self.assertEqual(array_output, expected_output)
         array_output = compute_norms.compute_p_norm_of_difference(
             array_a=[1, 2, 3],
             array_b=[1, 2, 3],
             p_norm=numpy.inf,
         )
         expected_output = 0
-        self.assertEqual(
-            array_output,
-            expected_output,
-        )
+        self.assertEqual(array_output, expected_output)
 
     def test_normalisation(
         self,
@@ -191,11 +146,7 @@ class TestComputePNormOfDifference(unittest.TestCase):
             normalise_by_length=True,
         )
         expected_output = ((4 - 1) + (5 - 2) + (6 - 3)) / 3
-        self.assertAlmostEqual(
-            array_output,
-            expected_output,
-            places=5,
-        )
+        self.assertAlmostEqual(array_output, expected_output, places=5)
         array_output = compute_norms.compute_p_norm_of_difference(
             array_a=[1, 2, 3],
             array_b=[4, 5, 6],
@@ -203,11 +154,7 @@ class TestComputePNormOfDifference(unittest.TestCase):
             normalise_by_length=True,
         )
         expected_output = numpy.sqrt((4 - 1)**2 + (5 - 2)**2 + (6 - 3)**2) / numpy.sqrt(3)
-        self.assertAlmostEqual(
-            array_output,
-            expected_output,
-            places=5,
-        )
+        self.assertAlmostEqual(array_output, expected_output, places=5)
 
     def test_invalid_norm_order(
         self,
@@ -235,10 +182,7 @@ class TestComputePNormOfDifference(unittest.TestCase):
                 p_norm=norm_order,
             )
             expected_output = 0
-            self.assertEqual(
-                array_output,
-                expected_output,
-            )
+            self.assertEqual(array_output, expected_output)
 
     def test_empty_arrays(
         self,

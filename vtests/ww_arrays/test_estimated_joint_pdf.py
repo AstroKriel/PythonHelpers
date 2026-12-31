@@ -133,10 +133,7 @@ class TestEstimatedJointPDF:
             figure=figure,
             figure_path=figure_path,
         )
-        manage_log.log_outcome(
-            "Estimate joint PDF: figure saved.",
-            status=manage_log.OutcomeStatus.SUCCESS,
-        )
+        manage_log.log_outcome("Estimate joint PDF: figure saved.", status=manage_log.OutcomeStatus.SUCCESS)
 
 
 ##

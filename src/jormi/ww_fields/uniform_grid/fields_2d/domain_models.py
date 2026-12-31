@@ -55,28 +55,19 @@ class UniformGridDomain_2D(_domain_models.UniformGridDomain):
     def cell_widths(
         self,
     ) -> tuple[float, float]:
-        return cast(
-            tuple[float, float],
-            super().cell_widths,
-        )
+        return cast(tuple[float, float], super().cell_widths)
 
     @cached_property
     def domain_lengths(
         self,
     ) -> tuple[float, float]:
-        return cast(
-            tuple[float, float],
-            super().domain_lengths,
-        )
+        return cast(tuple[float, float], super().domain_lengths)
 
     @cached_property
     def cell_centers(
         self,
     ) -> tuple[NDArray[Any], NDArray[Any]]:
-        return cast(
-            tuple[NDArray[Any], NDArray[Any]],
-            super().cell_centers,
-        )
+        return cast(tuple[NDArray[Any], NDArray[Any]], super().cell_centers)
 
     @cached_property
     def cell_area(

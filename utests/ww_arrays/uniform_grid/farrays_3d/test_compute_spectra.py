@@ -92,10 +92,7 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
             resolution_3d=resolution_3d,
         )
         self.assertFalse(
-            numpy.allclose(
-                vector_spectrum.power_spectrum_1d,
-                magnitude_spectrum.power_spectrum_1d,
-            ),
+            numpy.allclose(vector_spectrum.power_spectrum_1d, magnitude_spectrum.power_spectrum_1d),
             msg="Vector spectrum should differ from the spectrum of |v| for a generic field",
         )
 
@@ -167,10 +164,7 @@ class TestR2TarrayPowerSpectrum(unittest.TestCase):
             resolution_3d=resolution_3d,
             num_ranks=2,
         )
-        numpy.testing.assert_allclose(
-            via_wrapper.power_spectrum_1d,
-            via_farray.power_spectrum_1d,
-        )
+        numpy.testing.assert_allclose(via_wrapper.power_spectrum_1d, via_farray.power_spectrum_1d)
 
     def test_rejects_wrong_leading_shape(
         self,

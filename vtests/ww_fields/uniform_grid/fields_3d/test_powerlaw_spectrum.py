@@ -75,12 +75,7 @@ def compute_powerlaw_spectrum(
     """
     max_mode_number = num_cells // 2
     mode_numbers = numpy.arange(-max_mode_number, max_mode_number)
-    n0_grid, n1_grid, n2_grid = numpy.meshgrid(
-        mode_numbers,
-        mode_numbers,
-        mode_numbers,
-        indexing="ij",
-    )
+    n0_grid, n1_grid, n2_grid = numpy.meshgrid(mode_numbers, mode_numbers, mode_numbers, indexing="ij")
     k_magnitudes = numpy.sqrt(n0_grid**2 + n1_grid**2 + n2_grid**2)
     shell_powers: list[float] = []
     shell_scatters: list[float] = []

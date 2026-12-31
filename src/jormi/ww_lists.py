@@ -320,14 +320,7 @@ def flatten_list(
     flat_elems: list[Any] = []
     for elem in elems:
         if isinstance(elem, list):
-            flat_elems.extend(
-                flatten_list(
-                    cast(
-                        list[Any],
-                        elem,
-                    ),
-                ),
-            )
+            flat_elems.extend(flatten_list(cast(list[Any], elem)))
         else:
             flat_elems.append(elem)
     return flat_elems

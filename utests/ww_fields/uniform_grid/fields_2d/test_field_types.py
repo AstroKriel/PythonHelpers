@@ -110,29 +110,20 @@ class TestScalarField2D_Construction(unittest.TestCase):
         self,
     ):
         sfield = _make_sfield_2d()
-        self.assertIsInstance(
-            sfield,
-            field_models.ScalarField_2D,
-        )
+        self.assertIsInstance(sfield, field_models.ScalarField_2D)
 
     def test_label_is_stored(
         self,
     ):
         sfield = _make_sfield_2d(label="temperature")
-        self.assertEqual(
-            sfield.latex_label,
-            "temperature",
-        )
+        self.assertEqual(sfield.latex_label, "temperature")
 
     def test_sim_time_is_stored(
         self,
     ):
         sfield = _make_sfield_2d(sim_time=1.5)
         assert sfield.sim_time is not None
-        self.assertAlmostEqual(
-            sfield.sim_time,
-            1.5,
-        )
+        self.assertAlmostEqual(sfield.sim_time, 1.5)
 
     def test_sim_time_none_allowed(
         self,
@@ -150,10 +141,7 @@ class TestScalarField2D_Construction(unittest.TestCase):
             field_name="q",
             latex_label="q",
         )
-        self.assertEqual(
-            sfield.domain,
-            domain,
-        )
+        self.assertEqual(sfield.domain, domain)
 
     def test_empty_label_raises(
         self,
@@ -225,55 +213,37 @@ class TestScalarField2D_Properties(unittest.TestCase):
         self,
     ):
         sfield = _make_sfield_2d()
-        self.assertEqual(
-            sfield.fdata.num_ranks,
-            0,
-        )
+        self.assertEqual(sfield.fdata.num_ranks, 0)
 
     def test_fdata_num_comps(
         self,
     ):
         sfield = _make_sfield_2d()
-        self.assertEqual(
-            sfield.fdata.num_comps,
-            1,
-        )
+        self.assertEqual(sfield.fdata.num_comps, 1)
 
     def test_fdata_num_sdims(
         self,
     ):
         sfield = _make_sfield_2d()
-        self.assertEqual(
-            sfield.fdata.num_sdims,
-            2,
-        )
+        self.assertEqual(sfield.fdata.num_sdims, 2)
 
     def test_fdata_sdims_shape(
         self,
     ):
         sfield = _make_sfield_2d(resolution=(3, 7))
-        self.assertEqual(
-            sfield.fdata.sdims_shape,
-            (3, 7),
-        )
+        self.assertEqual(sfield.fdata.sdims_shape, (3, 7))
 
     def test_fdata_comps_shape_is_empty_for_scalar(
         self,
     ):
         sfield = _make_sfield_2d()
-        self.assertEqual(
-            sfield.fdata.comps_shape,
-            (),
-        )
+        self.assertEqual(sfield.fdata.comps_shape, ())
 
     def test_fdata_shape_equals_resolution_for_scalar(
         self,
     ):
         sfield = _make_sfield_2d(resolution=(3, 7))
-        self.assertEqual(
-            sfield.fdata.shape,
-            (3, 7),
-        )
+        self.assertEqual(sfield.fdata.shape, (3, 7))
 
     def test_fdata_array_values_preserved(
         self,
@@ -286,12 +256,7 @@ class TestScalarField2D_Properties(unittest.TestCase):
             field_name="q",
             latex_label="q",
         )
-        self.assertTrue(
-            numpy.array_equal(
-                sfield.fdata.farray,
-                sarray,
-            ),
-        )
+        self.assertTrue(numpy.array_equal(sfield.fdata.farray, sarray))
 
 
 class TestScalarField2D_IsSlicedFrom3D(unittest.TestCase):
@@ -323,27 +288,12 @@ class TestScalarField2D_IsSlicedFrom3D(unittest.TestCase):
             latex_label="q",
         )
         self.assertTrue(sfield.is_sliced_from_3d)
-        self.assertIsInstance(
-            sfield.domain,
-            domain_models.UniformGridDomain_2D_Sliced3D,
-        )
+        self.assertIsInstance(sfield.domain, domain_models.UniformGridDomain_2D_Sliced3D)
         sliced_3d_domain = sfield.domain
-        assert isinstance(
-            sliced_3d_domain,
-            domain_models.UniformGridDomain_2D_Sliced3D,
-        )
-        self.assertIs(
-            sliced_3d_domain.out_of_plane_axis,
-            cartesian_axes.CartesianAxis_3D.X1,
-        )
-        self.assertEqual(
-            sliced_3d_domain.slice_index,
-            2,
-        )
-        self.assertAlmostEqual(
-            sliced_3d_domain.slice_position,
-            0.25,
-        )
+        assert isinstance(sliced_3d_domain, domain_models.UniformGridDomain_2D_Sliced3D)
+        self.assertIs(sliced_3d_domain.out_of_plane_axis, cartesian_axes.CartesianAxis_3D.X1)
+        self.assertEqual(sliced_3d_domain.slice_index, 2)
+        self.assertAlmostEqual(sliced_3d_domain.slice_position, 0.25)
 
 
 class TestVectorField2D_Construction(unittest.TestCase):
@@ -352,29 +302,20 @@ class TestVectorField2D_Construction(unittest.TestCase):
         self,
     ):
         vfield = _make_vfield_2d()
-        self.assertIsInstance(
-            vfield,
-            field_models.VectorField_2D,
-        )
+        self.assertIsInstance(vfield, field_models.VectorField_2D)
 
     def test_label_is_stored(
         self,
     ):
         vfield = _make_vfield_2d(label="velocity_2d")
-        self.assertEqual(
-            vfield.latex_label,
-            "velocity_2d",
-        )
+        self.assertEqual(vfield.latex_label, "velocity_2d")
 
     def test_sim_time_is_stored(
         self,
     ):
         vfield = _make_vfield_2d(sim_time=0.5)
         assert vfield.sim_time is not None
-        self.assertAlmostEqual(
-            vfield.sim_time,
-            0.5,
-        )
+        self.assertAlmostEqual(vfield.sim_time, 0.5)
 
     def test_wrong_leading_dim_raises(
         self,
@@ -442,55 +383,37 @@ class TestVectorField2D_Properties(unittest.TestCase):
         self,
     ):
         vfield = _make_vfield_2d()
-        self.assertEqual(
-            vfield.fdata.num_ranks,
-            1,
-        )
+        self.assertEqual(vfield.fdata.num_ranks, 1)
 
     def test_fdata_num_comps(
         self,
     ):
         vfield = _make_vfield_2d()
-        self.assertEqual(
-            vfield.fdata.num_comps,
-            2,
-        )
+        self.assertEqual(vfield.fdata.num_comps, 2)
 
     def test_fdata_num_sdims(
         self,
     ):
         vfield = _make_vfield_2d()
-        self.assertEqual(
-            vfield.fdata.num_sdims,
-            2,
-        )
+        self.assertEqual(vfield.fdata.num_sdims, 2)
 
     def test_fdata_sdims_shape(
         self,
     ):
         vfield = _make_vfield_2d(resolution=(3, 7))
-        self.assertEqual(
-            vfield.fdata.sdims_shape,
-            (3, 7),
-        )
+        self.assertEqual(vfield.fdata.sdims_shape, (3, 7))
 
     def test_fdata_comps_shape(
         self,
     ):
         vfield = _make_vfield_2d()
-        self.assertEqual(
-            vfield.fdata.comps_shape,
-            (2, ),
-        )
+        self.assertEqual(vfield.fdata.comps_shape, (2, ))
 
     def test_fdata_shape_includes_component_axis(
         self,
     ):
         vfield = _make_vfield_2d(resolution=(3, 7))
-        self.assertEqual(
-            vfield.fdata.shape,
-            (2, 3, 7),
-        )
+        self.assertEqual(vfield.fdata.shape, (2, 3, 7))
 
     def test_fdata_array_values_preserved(
         self,
@@ -503,12 +426,7 @@ class TestVectorField2D_Properties(unittest.TestCase):
             field_name="q",
             latex_label=r"\vec{q}",
         )
-        self.assertTrue(
-            numpy.array_equal(
-                vfield.fdata.farray,
-                varray,
-            ),
-        )
+        self.assertTrue(numpy.array_equal(vfield.fdata.farray, varray))
 
 
 class TestVectorField2D_IsSlicedFrom3D(unittest.TestCase):
@@ -540,27 +458,12 @@ class TestVectorField2D_IsSlicedFrom3D(unittest.TestCase):
             latex_label=r"\vec{q}",
         )
         self.assertTrue(vfield.is_sliced_from_3d)
-        self.assertIsInstance(
-            vfield.domain,
-            domain_models.UniformGridDomain_2D_Sliced3D,
-        )
+        self.assertIsInstance(vfield.domain, domain_models.UniformGridDomain_2D_Sliced3D)
         sliced_3d_domain = vfield.domain
-        assert isinstance(
-            sliced_3d_domain,
-            domain_models.UniformGridDomain_2D_Sliced3D,
-        )
-        self.assertIs(
-            sliced_3d_domain.out_of_plane_axis,
-            cartesian_axes.CartesianAxis_3D.X0,
-        )
-        self.assertEqual(
-            sliced_3d_domain.slice_index,
-            3,
-        )
-        self.assertAlmostEqual(
-            sliced_3d_domain.slice_position,
-            0.75,
-        )
+        assert isinstance(sliced_3d_domain, domain_models.UniformGridDomain_2D_Sliced3D)
+        self.assertIs(sliced_3d_domain.out_of_plane_axis, cartesian_axes.CartesianAxis_3D.X0)
+        self.assertEqual(sliced_3d_domain.slice_index, 3)
+        self.assertAlmostEqual(sliced_3d_domain.slice_position, 0.75)
 
 
 class TestExtract2dSarray(unittest.TestCase):
@@ -570,20 +473,14 @@ class TestExtract2dSarray(unittest.TestCase):
     ):
         sfield = _make_sfield_2d()
         result = field_models.extract_2d_sarray(sfield_2d=sfield)
-        self.assertIsInstance(
-            result,
-            numpy.ndarray,
-        )
+        self.assertIsInstance(result, numpy.ndarray)
 
     def test_shape_matches_resolution(
         self,
     ):
         sfield = _make_sfield_2d(resolution=(3, 7))
         result = field_models.extract_2d_sarray(sfield_2d=sfield)
-        self.assertEqual(
-            result.shape,
-            (3, 7),
-        )
+        self.assertEqual(result.shape, (3, 7))
 
     def test_values_preserved(
         self,
@@ -596,12 +493,7 @@ class TestExtract2dSarray(unittest.TestCase):
             latex_label="q",
         )
         result = field_models.extract_2d_sarray(sfield_2d=sfield)
-        self.assertTrue(
-            numpy.array_equal(
-                result,
-                sarray,
-            ),
-        )
+        self.assertTrue(numpy.array_equal(result, sarray))
 
     def test_wrong_type_raises(
         self,
@@ -617,20 +509,14 @@ class TestExtract2dVarray(unittest.TestCase):
     ):
         vfield = _make_vfield_2d()
         result = field_models.extract_2d_varray(vfield_2d=vfield)
-        self.assertIsInstance(
-            result,
-            numpy.ndarray,
-        )
+        self.assertIsInstance(result, numpy.ndarray)
 
     def test_shape_matches_resolution(
         self,
     ):
         vfield = _make_vfield_2d(resolution=(3, 7))
         result = field_models.extract_2d_varray(vfield_2d=vfield)
-        self.assertEqual(
-            result.shape,
-            (2, 3, 7),
-        )
+        self.assertEqual(result.shape, (2, 3, 7))
 
     def test_values_preserved(
         self,
@@ -643,12 +529,7 @@ class TestExtract2dVarray(unittest.TestCase):
             latex_label=r"\vec{q}",
         )
         result = field_models.extract_2d_varray(vfield_2d=vfield)
-        self.assertTrue(
-            numpy.array_equal(
-                result,
-                varray,
-            ),
-        )
+        self.assertTrue(numpy.array_equal(result, varray))
 
     def test_wrong_type_raises(
         self,

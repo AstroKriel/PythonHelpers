@@ -75,12 +75,7 @@ def compute_p_norm_of_difference(
         if p_norm == numpy.inf:
             return float(numpy.max(array_diff))
         elif p_norm == 1:
-            value = float(
-                numpy.sum(
-                    array_diff,
-                    dtype=numpy.float64,
-                ),
-            )
+            value = float(numpy.sum(array_diff, dtype=numpy.float64))
             if normalise_by_length:
                 value /= len(array_a)
             return value
@@ -93,14 +88,7 @@ def compute_p_norm_of_difference(
             else:
                 scaled_diff = array_diff / max_diff
                 value = max_diff * numpy.power(
-                    numpy.sum(
-                        numpy.power(
-                            scaled_diff,
-                            p_norm,
-                            dtype=numpy.float64,
-                        ),
-                        dtype=numpy.float64,
-                    ),
+                    numpy.sum(numpy.power(scaled_diff, p_norm, dtype=numpy.float64), dtype=numpy.float64),
                     1.0 / p_norm,
                 )
                 if normalise_by_length:

@@ -47,11 +47,7 @@ def plot_fit(
     fit_summary: fit_series.FitSummary,
     true_params: dict[str, float],
 ) -> None:
-    x_curve_values = numpy.linspace(
-        gaussian_series.x_bounds.lower,
-        gaussian_series.x_bounds.upper,
-        500,
-    )
+    x_curve_values = numpy.linspace(gaussian_series.x_bounds.lower, gaussian_series.x_bounds.upper, 500)
     fitted_curve_values = fit_summary.evaluate_fit(x_curve_values)
     true_curve_values = compute_decaying_wave(x_curve_values, **true_params)
     panel.errorbar(
@@ -188,10 +184,7 @@ class TestModelFit:
         if abs(residual_scatter - 1.0) > self.scatter_tol:
             failed_checks.append("residual scatter")
         assert not failed_checks, f"test failed for: {ww_lists.format_list_as_string(elems=failed_checks)}."
-        manage_log.log_outcome(
-            "Model fit: all checks passed.",
-            status=manage_log.OutcomeStatus.SUCCESS,
-        )
+        manage_log.log_outcome("Model fit: all checks passed.", status=manage_log.OutcomeStatus.SUCCESS)
 
     def _generate_gaussian_series(
         self,

@@ -43,11 +43,7 @@ def _make_point_cloud_domain(
     periodicity: tuple[bool, bool, bool],
 ) -> domain_models.PointCloudDomain_3D:
     random_generator = numpy.random.default_rng(seed=0)
-    positions = random_generator.uniform(
-        0.0,
-        1.0,
-        size=(3, _NUM_CELLS),
-    )
+    positions = random_generator.uniform(0.0, 1.0, size=(3, _NUM_CELLS))
     return domain_models.PointCloudDomain_3D(
         periodicity=periodicity,
         domain_bounds=_DOMAIN_BOUNDS,
@@ -105,34 +101,16 @@ class TestScalarFieldGradient(unittest.TestCase):
             field_name="grad_q",
             latex_label=r"\nabla q",
         )
-        self.assertIsInstance(
-            wls_gradient_fields.grad_vfield,
-            field_models.VectorField_PointCloud,
-        )
-        self.assertIsInstance(
-            wls_gradient_fields.estimated_error_vfield,
-            field_models.VectorField_PointCloud,
-        )
+        self.assertIsInstance(wls_gradient_fields.grad_vfield, field_models.VectorField_PointCloud)
+        self.assertIsInstance(wls_gradient_fields.estimated_error_vfield, field_models.VectorField_PointCloud)
         self.assertIsInstance(
             wls_gradient_fields.unexplained_fraction_sfield,
             field_models.ScalarField_PointCloud,
         )
-        self.assertIs(
-            wls_gradient_fields.grad_vfield.domain,
-            point_cloud_domain,
-        )
-        self.assertEqual(
-            wls_gradient_fields.grad_vfield.fdata.farray.shape,
-            (3, _NUM_CELLS),
-        )
-        self.assertEqual(
-            wls_gradient_fields.estimated_error_vfield.fdata.farray.shape,
-            (3, _NUM_CELLS),
-        )
-        self.assertEqual(
-            wls_gradient_fields.unexplained_fraction_sfield.fdata.farray.shape,
-            (_NUM_CELLS, ),
-        )
+        self.assertIs(wls_gradient_fields.grad_vfield.domain, point_cloud_domain)
+        self.assertEqual(wls_gradient_fields.grad_vfield.fdata.farray.shape, (3, _NUM_CELLS))
+        self.assertEqual(wls_gradient_fields.estimated_error_vfield.fdata.farray.shape, (3, _NUM_CELLS))
+        self.assertEqual(wls_gradient_fields.unexplained_fraction_sfield.fdata.farray.shape, (_NUM_CELLS, ))
 
     def test_gradient_preserves_sim_time(
         self,
@@ -152,10 +130,7 @@ class TestScalarFieldGradient(unittest.TestCase):
             wls_gradient_fields.estimated_error_vfield.sim_time,
             wls_gradient_fields.unexplained_fraction_sfield.sim_time,
         ]
-        self.assertEqual(
-            sim_times,
-            [2.5, 2.5, 2.5],
-        )
+        self.assertEqual(sim_times, [2.5, 2.5, 2.5])
 
     def test_error_fields_are_named_after_the_gradient(
         self,
@@ -169,10 +144,7 @@ class TestScalarFieldGradient(unittest.TestCase):
             field_name="grad_q",
             latex_label=r"\nabla q",
         )
-        self.assertEqual(
-            wls_gradient_fields.estimated_error_vfield.field_name,
-            "estimated_error_grad_q",
-        )
+        self.assertEqual(wls_gradient_fields.estimated_error_vfield.field_name, "estimated_error_grad_q")
         self.assertEqual(
             wls_gradient_fields.estimated_error_vfield.latex_label,
             r"\mathrm{estimated\ error}\big[\nabla q\big]",
@@ -300,10 +272,7 @@ class TestVectorFieldGradient(unittest.TestCase):
             field_name="grad_v",
             latex_label=r"\nabla \vec{v}",
         )
-        self.assertIsInstance(
-            wls_gradient_fields.grad_r2tfield,
-            field_models.RankTwoTensorField_PointCloud,
-        )
+        self.assertIsInstance(wls_gradient_fields.grad_r2tfield, field_models.RankTwoTensorField_PointCloud)
         self.assertIsInstance(
             wls_gradient_fields.estimated_error_r2tfield,
             field_models.RankTwoTensorField_PointCloud,
@@ -312,31 +281,16 @@ class TestVectorFieldGradient(unittest.TestCase):
             wls_gradient_fields.unexplained_fraction_vfield,
             field_models.VectorField_PointCloud,
         )
-        self.assertIs(
-            wls_gradient_fields.grad_r2tfield.domain,
-            point_cloud_domain,
-        )
-        self.assertEqual(
-            wls_gradient_fields.grad_r2tfield.fdata.farray.shape,
-            (3, 3, _NUM_CELLS),
-        )
-        self.assertEqual(
-            wls_gradient_fields.estimated_error_r2tfield.fdata.farray.shape,
-            (3, 3, _NUM_CELLS),
-        )
-        self.assertEqual(
-            wls_gradient_fields.unexplained_fraction_vfield.fdata.farray.shape,
-            (3, _NUM_CELLS),
-        )
+        self.assertIs(wls_gradient_fields.grad_r2tfield.domain, point_cloud_domain)
+        self.assertEqual(wls_gradient_fields.grad_r2tfield.fdata.farray.shape, (3, 3, _NUM_CELLS))
+        self.assertEqual(wls_gradient_fields.estimated_error_r2tfield.fdata.farray.shape, (3, 3, _NUM_CELLS))
+        self.assertEqual(wls_gradient_fields.unexplained_fraction_vfield.fdata.farray.shape, (3, _NUM_CELLS))
         sim_times = [
             wls_gradient_fields.grad_r2tfield.sim_time,
             wls_gradient_fields.estimated_error_r2tfield.sim_time,
             wls_gradient_fields.unexplained_fraction_vfield.sim_time,
         ]
-        self.assertEqual(
-            sim_times,
-            [2.5, 2.5, 2.5],
-        )
+        self.assertEqual(sim_times, [2.5, 2.5, 2.5])
 
     def test_gradient_of_linear_field_is_indexed_component_then_direction(
         self,
@@ -359,10 +313,7 @@ class TestVectorFieldGradient(unittest.TestCase):
             field_name="grad_v",
             latex_label=r"\nabla \vec{v}",
         )
-        expected_grad_r2tarray = numpy.broadcast_to(
-            linear_map[:, :, numpy.newaxis],
-            (3, 3, _NUM_CELLS),
-        )
+        expected_grad_r2tarray = numpy.broadcast_to(linear_map[:, :, numpy.newaxis], (3, 3, _NUM_CELLS))
         numpy.testing.assert_allclose(
             wls_gradient_fields.grad_r2tfield.fdata.farray,
             expected_grad_r2tarray,
@@ -442,10 +393,7 @@ class TestRankTwoTensorField(unittest.TestCase):
             field_name="t",
             latex_label="t",
         )
-        self.assertIs(
-            field_models.extract_pointcloud_r2tarray(r2tfield),
-            r2tfield.fdata.farray,
-        )
+        self.assertIs(field_models.extract_pointcloud_r2tarray(r2tfield), r2tfield.fdata.farray)
 
 
 ##

@@ -69,12 +69,7 @@ def compute_r2tarray_traceless_symmetric_part(
     trace_sarray = compute_r2tarray_trace(r2tarray)
     symmetric_r2tarray = compute_r2tarray_symmetric_part(r2tarray)
     identity_matrix = numpy.eye(3, dtype=dtype)
-    isotropic_r2tarray = numpy.einsum(
-        "ij,...->ji...",
-        identity_matrix,
-        trace_sarray,
-        optimize=True,
-    )
+    isotropic_r2tarray = numpy.einsum("ij,...->ji...", identity_matrix, trace_sarray, optimize=True)
     del trace_sarray
     traceless_symmetric_r2tarray = symmetric_r2tarray - (1.0 / 3.0) * isotropic_r2tarray
     del symmetric_r2tarray, isotropic_r2tarray
@@ -95,13 +90,7 @@ def compute_varray_r2tarray_double_dot(
         varray=varray,
         r2tarray=r2tarray,
     )
-    return numpy.einsum(
-        "i...,j...,ij...->...",
-        varray,
-        varray,
-        r2tarray,
-        optimize=True,
-    )
+    return numpy.einsum("i...,j...,ij...->...", varray, varray, r2tarray, optimize=True)
 
 
 def compute_r2tarray_varray_contraction(
@@ -114,12 +103,7 @@ def compute_r2tarray_varray_contraction(
         varray=varray,
         r2tarray=r2tarray,
     )
-    return numpy.einsum(
-        "i...,ji...->j...",
-        varray,
-        r2tarray,
-        optimize=True,
-    )
+    return numpy.einsum("i...,ji...->j...", varray, r2tarray, optimize=True)
 
 
 def compute_r2tarray_magnitude(
@@ -130,12 +114,7 @@ def compute_r2tarray_magnitude(
         r2tarray=r2tarray,
         param_name="<r2tarray>",
     )
-    magnitude_sarray = numpy.einsum(
-        "ij...,ij...->...",
-        r2tarray,
-        r2tarray,
-        optimize=True,
-    )
+    magnitude_sarray = numpy.einsum("ij...,ij...->...", r2tarray, r2tarray, optimize=True)
     numpy.sqrt(magnitude_sarray, out=magnitude_sarray)
     return magnitude_sarray
 

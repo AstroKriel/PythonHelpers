@@ -86,12 +86,7 @@ class TestResampleSarray_NearestCell(unittest.TestCase):
                     neighbor_search=neighbor_search,
                     cell_centers_3d=_CELL_CENTERS_3D,
                 )
-                grid_positions = numpy.stack(
-                    numpy.meshgrid(
-                        *_CELL_CENTERS_3D,
-                        indexing="ij",
-                    ),
-                )
+                grid_positions = numpy.stack(numpy.meshgrid(*_CELL_CENTERS_3D, indexing="ij"))
                 displacements = grid_positions[..., numpy.newaxis] - neighbor_search.positions[
                     :,
                     None,

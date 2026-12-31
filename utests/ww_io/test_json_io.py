@@ -69,10 +69,7 @@ class Tests(unittest.TestCase):
         )
         self.assertTrue(self.test_file_path.exists())
         result = load_json_file_as_dict(file_path=self.test_file_path)
-        self.assertEqual(
-            result,
-            data,
-        )
+        self.assertEqual(result, data)
 
     def test_add_dict_to_existing_json_file(
         self,
@@ -92,10 +89,7 @@ class Tests(unittest.TestCase):
             input_dict=data2,
         )
         result = load_json_file_as_dict(file_path=self.test_file_path)
-        self.assertEqual(
-            result,
-            expected,
-        )
+        self.assertEqual(result, expected)
 
     def test_overwrite_json_file(
         self,
@@ -113,10 +107,7 @@ class Tests(unittest.TestCase):
             verbose=False,
         )
         result = load_json_file_as_dict(file_path=self.test_file_path)
-        self.assertEqual(
-            result,
-            data2,
-        )
+        self.assertEqual(result, data2)
 
     def test_load_nonexistent_json_file_raises(
         self,
@@ -155,10 +146,7 @@ class Tests(unittest.TestCase):
         )
         result = load_json_file_as_dict(file_path=self.test_file_path)
         expected = {"int": 42, "float": 3.14, "bool": True, "array": [1, 2, 3]}
-        self.assertEqual(
-            result,
-            expected,
-        )
+        self.assertEqual(result, expected)
 
     def test_merge_with_nested_dicts(
         self,
@@ -178,10 +166,7 @@ class Tests(unittest.TestCase):
             dict_b=d2,
         )
         result = load_json_file_as_dict(file_path=self.test_file_path)
-        self.assertEqual(
-            result,
-            expected,
-        )
+        self.assertEqual(result, expected)
 
     def test_scalar_overwritten_by_list(
         self,
@@ -197,10 +182,7 @@ class Tests(unittest.TestCase):
             input_dict=data2,
         )
         result = load_json_file_as_dict(file_path=self.test_file_path)
-        self.assertEqual(
-            result,
-            {"a": [2, 3]},
-        )
+        self.assertEqual(result, {"a": [2, 3]})
 
     def test_list_overwritten_by_scalar(
         self,
@@ -216,10 +198,7 @@ class Tests(unittest.TestCase):
             input_dict=data2,
         )
         result = load_json_file_as_dict(file_path=self.test_file_path)
-        self.assertEqual(
-            result,
-            {"a": 42},
-        )
+        self.assertEqual(result, {"a": 42})
 
     def test_nested_dict_overwritten_by_scalar(
         self,
@@ -235,10 +214,7 @@ class Tests(unittest.TestCase):
             input_dict=data2,
         )
         result = load_json_file_as_dict(file_path=self.test_file_path)
-        self.assertEqual(
-            result,
-            {"a": 100},
-        )
+        self.assertEqual(result, {"a": 100})
 
     def test_overwrite_with_none(
         self,
@@ -254,10 +230,7 @@ class Tests(unittest.TestCase):
             input_dict=data2,
         )
         result = load_json_file_as_dict(file_path=self.test_file_path)
-        self.assertEqual(
-            result,
-            {"key": None},
-        )
+        self.assertEqual(result, {"key": None})
 
 
 ##

@@ -109,29 +109,20 @@ class TestScalarField3D_Construction(unittest.TestCase):
         self,
     ):
         sfield = _make_sfield_3d()
-        self.assertIsInstance(
-            sfield,
-            field_models.ScalarField_3D,
-        )
+        self.assertIsInstance(sfield, field_models.ScalarField_3D)
 
     def test_label_is_stored(
         self,
     ):
         sfield = _make_sfield_3d(label="pressure")
-        self.assertEqual(
-            sfield.latex_label,
-            "pressure",
-        )
+        self.assertEqual(sfield.latex_label, "pressure")
 
     def test_sim_time_is_stored(
         self,
     ):
         sfield = _make_sfield_3d(sim_time=1.5)
         assert sfield.sim_time is not None
-        self.assertAlmostEqual(
-            sfield.sim_time,
-            1.5,
-        )
+        self.assertAlmostEqual(sfield.sim_time, 1.5)
 
     def test_sim_time_none_allowed(
         self,
@@ -149,10 +140,7 @@ class TestScalarField3D_Construction(unittest.TestCase):
             field_name="q",
             latex_label="q",
         )
-        self.assertEqual(
-            sfield.domain,
-            domain,
-        )
+        self.assertEqual(sfield.domain, domain)
 
     def test_empty_label_raises(
         self,
@@ -222,55 +210,37 @@ class TestScalarField3D_Properties(unittest.TestCase):
         self,
     ):
         sfield = _make_sfield_3d()
-        self.assertEqual(
-            sfield.fdata.num_ranks,
-            0,
-        )
+        self.assertEqual(sfield.fdata.num_ranks, 0)
 
     def test_fdata_num_comps(
         self,
     ):
         sfield = _make_sfield_3d()
-        self.assertEqual(
-            sfield.fdata.num_comps,
-            1,
-        )
+        self.assertEqual(sfield.fdata.num_comps, 1)
 
     def test_fdata_num_sdims(
         self,
     ):
         sfield = _make_sfield_3d()
-        self.assertEqual(
-            sfield.fdata.num_sdims,
-            3,
-        )
+        self.assertEqual(sfield.fdata.num_sdims, 3)
 
     def test_fdata_sdims_shape(
         self,
     ):
         sfield = _make_sfield_3d(resolution=(3, 5, 7))
-        self.assertEqual(
-            sfield.fdata.sdims_shape,
-            (3, 5, 7),
-        )
+        self.assertEqual(sfield.fdata.sdims_shape, (3, 5, 7))
 
     def test_fdata_comps_shape_is_empty_for_scalar(
         self,
     ):
         sfield = _make_sfield_3d()
-        self.assertEqual(
-            sfield.fdata.comps_shape,
-            (),
-        )
+        self.assertEqual(sfield.fdata.comps_shape, ())
 
     def test_fdata_shape_equals_resolution_for_scalar(
         self,
     ):
         sfield = _make_sfield_3d(resolution=(3, 5, 7))
-        self.assertEqual(
-            sfield.fdata.shape,
-            (3, 5, 7),
-        )
+        self.assertEqual(sfield.fdata.shape, (3, 5, 7))
 
     def test_fdata_array_values_preserved(
         self,
@@ -283,12 +253,7 @@ class TestScalarField3D_Properties(unittest.TestCase):
             field_name="q",
             latex_label="q",
         )
-        self.assertTrue(
-            numpy.array_equal(
-                sfield.fdata.farray,
-                sarray,
-            ),
-        )
+        self.assertTrue(numpy.array_equal(sfield.fdata.farray, sarray))
 
 
 class TestVectorField3D_Construction(unittest.TestCase):
@@ -297,29 +262,20 @@ class TestVectorField3D_Construction(unittest.TestCase):
         self,
     ):
         vfield = _make_vfield_3d()
-        self.assertIsInstance(
-            vfield,
-            field_models.VectorField_3D,
-        )
+        self.assertIsInstance(vfield, field_models.VectorField_3D)
 
     def test_label_is_stored(
         self,
     ):
         vfield = _make_vfield_3d(label="velocity")
-        self.assertEqual(
-            vfield.latex_label,
-            "velocity",
-        )
+        self.assertEqual(vfield.latex_label, "velocity")
 
     def test_sim_time_is_stored(
         self,
     ):
         vfield = _make_vfield_3d(sim_time=3.0)
         assert vfield.sim_time is not None
-        self.assertAlmostEqual(
-            vfield.sim_time,
-            3.0,
-        )
+        self.assertAlmostEqual(vfield.sim_time, 3.0)
 
     def test_wrong_leading_dim_raises(
         self,
@@ -387,64 +343,43 @@ class TestVectorField3D_Properties(unittest.TestCase):
         self,
     ):
         vfield = _make_vfield_3d()
-        self.assertEqual(
-            vfield.fdata.num_ranks,
-            1,
-        )
+        self.assertEqual(vfield.fdata.num_ranks, 1)
 
     def test_fdata_num_comps(
         self,
     ):
         vfield = _make_vfield_3d()
-        self.assertEqual(
-            vfield.fdata.num_comps,
-            3,
-        )
+        self.assertEqual(vfield.fdata.num_comps, 3)
 
     def test_fdata_num_sdims(
         self,
     ):
         vfield = _make_vfield_3d()
-        self.assertEqual(
-            vfield.fdata.num_sdims,
-            3,
-        )
+        self.assertEqual(vfield.fdata.num_sdims, 3)
 
     def test_fdata_sdims_shape(
         self,
     ):
         vfield = _make_vfield_3d(resolution=(3, 5, 7))
-        self.assertEqual(
-            vfield.fdata.sdims_shape,
-            (3, 5, 7),
-        )
+        self.assertEqual(vfield.fdata.sdims_shape, (3, 5, 7))
 
     def test_fdata_comps_shape(
         self,
     ):
         vfield = _make_vfield_3d()
-        self.assertEqual(
-            vfield.fdata.comps_shape,
-            (3, ),
-        )
+        self.assertEqual(vfield.fdata.comps_shape, (3, ))
 
     def test_fdata_shape_includes_component_axis(
         self,
     ):
         vfield = _make_vfield_3d(resolution=(3, 5, 7))
-        self.assertEqual(
-            vfield.fdata.shape,
-            (3, 3, 5, 7),
-        )
+        self.assertEqual(vfield.fdata.shape, (3, 3, 5, 7))
 
     def test_default_comp_axes(
         self,
     ):
         vfield = _make_vfield_3d()
-        self.assertEqual(
-            vfield.comp_axes,
-            cartesian_axes.DEFAULT_3D_AXES_ORDER,
-        )
+        self.assertEqual(vfield.comp_axes, cartesian_axes.DEFAULT_3D_AXES_ORDER)
 
 
 class TestRankTwoTensorField3D_Construction(unittest.TestCase):
@@ -453,29 +388,20 @@ class TestRankTwoTensorField3D_Construction(unittest.TestCase):
         self,
     ):
         r2tfield = _make_r2tfield_3d()
-        self.assertIsInstance(
-            r2tfield,
-            field_models.RankTwoTensorField_3D,
-        )
+        self.assertIsInstance(r2tfield, field_models.RankTwoTensorField_3D)
 
     def test_label_is_stored(
         self,
     ):
         r2tfield = _make_r2tfield_3d(label="velocity_gradient")
-        self.assertEqual(
-            r2tfield.latex_label,
-            "velocity_gradient",
-        )
+        self.assertEqual(r2tfield.latex_label, "velocity_gradient")
 
     def test_sim_time_is_stored(
         self,
     ):
         r2tfield = _make_r2tfield_3d(sim_time=2.5)
         assert r2tfield.sim_time is not None
-        self.assertAlmostEqual(
-            r2tfield.sim_time,
-            2.5,
-        )
+        self.assertAlmostEqual(r2tfield.sim_time, 2.5)
 
     def test_wrong_leading_dims_raises(
         self,
@@ -525,28 +451,19 @@ class TestRankTwoTensorField3D_Properties(unittest.TestCase):
         self,
     ):
         r2tfield = _make_r2tfield_3d()
-        self.assertEqual(
-            r2tfield.fdata.num_ranks,
-            2,
-        )
+        self.assertEqual(r2tfield.fdata.num_ranks, 2)
 
     def test_fdata_num_comps(
         self,
     ):
         r2tfield = _make_r2tfield_3d()
-        self.assertEqual(
-            r2tfield.fdata.num_comps,
-            9,
-        )
+        self.assertEqual(r2tfield.fdata.num_comps, 9)
 
     def test_fdata_shape_includes_both_component_axes(
         self,
     ):
         r2tfield = _make_r2tfield_3d(resolution=(3, 5, 7))
-        self.assertEqual(
-            r2tfield.fdata.shape,
-            (3, 3, 3, 5, 7),
-        )
+        self.assertEqual(r2tfield.fdata.shape, (3, 3, 3, 5, 7))
 
 
 class TestVectorField3D_ExtractVcomp(unittest.TestCase):
@@ -568,83 +485,49 @@ class TestVectorField3D_ExtractVcomp(unittest.TestCase):
         self,
     ):
         sarray = self._vfield.extract_vcomp_3d_sarray(comp_axis=cartesian_axes.CartesianAxis_3D.X0)
-        self.assertEqual(
-            sarray.shape,
-            self._resolution,
-        )
+        self.assertEqual(sarray.shape, self._resolution)
 
     def test_extract_vcomp_x1_shape(
         self,
     ):
         sarray = self._vfield.extract_vcomp_3d_sarray(comp_axis=cartesian_axes.CartesianAxis_3D.X1)
-        self.assertEqual(
-            sarray.shape,
-            self._resolution,
-        )
+        self.assertEqual(sarray.shape, self._resolution)
 
     def test_extract_vcomp_x2_shape(
         self,
     ):
         sarray = self._vfield.extract_vcomp_3d_sarray(comp_axis=cartesian_axes.CartesianAxis_3D.X2)
-        self.assertEqual(
-            sarray.shape,
-            self._resolution,
-        )
+        self.assertEqual(sarray.shape, self._resolution)
 
     def test_extract_vcomp_x0_values(
         self,
     ):
         sarray = self._vfield.extract_vcomp_3d_sarray(comp_axis=cartesian_axes.CartesianAxis_3D.X0)
-        self.assertTrue(
-            numpy.array_equal(
-                sarray,
-                self._varray[0],
-            ),
-        )
+        self.assertTrue(numpy.array_equal(sarray, self._varray[0]))
 
     def test_extract_vcomp_x1_values(
         self,
     ):
         sarray = self._vfield.extract_vcomp_3d_sarray(comp_axis=cartesian_axes.CartesianAxis_3D.X1)
-        self.assertTrue(
-            numpy.array_equal(
-                sarray,
-                self._varray[1],
-            ),
-        )
+        self.assertTrue(numpy.array_equal(sarray, self._varray[1]))
 
     def test_extract_vcomp_x2_values(
         self,
     ):
         sarray = self._vfield.extract_vcomp_3d_sarray(comp_axis=cartesian_axes.CartesianAxis_3D.X2)
-        self.assertTrue(
-            numpy.array_equal(
-                sarray,
-                self._varray[2],
-            ),
-        )
+        self.assertTrue(numpy.array_equal(sarray, self._varray[2]))
 
     def test_extract_vcomp_by_integer_axis(
         self,
     ):
         sarray = self._vfield.extract_vcomp_3d_sarray(comp_axis=0)
-        self.assertTrue(
-            numpy.array_equal(
-                sarray,
-                self._varray[0],
-            ),
-        )
+        self.assertTrue(numpy.array_equal(sarray, self._varray[0]))
 
     def test_extract_vcomp_by_string_axis(
         self,
     ):
         sarray = self._vfield.extract_vcomp_3d_sarray(comp_axis="x1")
-        self.assertTrue(
-            numpy.array_equal(
-                sarray,
-                self._varray[1],
-            ),
-        )
+        self.assertTrue(numpy.array_equal(sarray, self._varray[1]))
 
 
 class TestUnitVectorField3D(unittest.TestCase):
@@ -666,10 +549,7 @@ class TestUnitVectorField3D(unittest.TestCase):
     ):
         vfield = self._make_unit_vfield()
         uvfield = field_models.UnitVectorField_3D.from_3d_vfield(vfield)
-        self.assertIsInstance(
-            uvfield,
-            field_models.UnitVectorField_3D,
-        )
+        self.assertIsInstance(uvfield, field_models.UnitVectorField_3D)
 
     def test_non_unit_vectors_raise(
         self,
@@ -683,20 +563,14 @@ class TestUnitVectorField3D(unittest.TestCase):
     ):
         vfield = self._make_unit_vfield()
         uvfield = field_models.as_3d_uvfield(vfield_3d=vfield)
-        self.assertIsInstance(
-            uvfield,
-            field_models.UnitVectorField_3D,
-        )
+        self.assertIsInstance(uvfield, field_models.UnitVectorField_3D)
 
     def test_uvfield_is_subtype_of_vfield(
         self,
     ):
         vfield = self._make_unit_vfield()
         uvfield = field_models.UnitVectorField_3D.from_3d_vfield(vfield)
-        self.assertIsInstance(
-            uvfield,
-            field_models.VectorField_3D,
-        )
+        self.assertIsInstance(uvfield, field_models.VectorField_3D)
 
     def test_from_3d_vfield_preserves_label_and_sim_time(
         self,
@@ -709,19 +583,10 @@ class TestUnitVectorField3D(unittest.TestCase):
             sim_time=2.5,
         )
         uvfield = field_models.UnitVectorField_3D.from_3d_vfield(vfield)
-        self.assertEqual(
-            uvfield.latex_label,
-            "my_label",
-        )
+        self.assertEqual(uvfield.latex_label, "my_label")
         assert uvfield.sim_time is not None
-        self.assertAlmostEqual(
-            uvfield.sim_time,
-            2.5,
-        )
-        self.assertEqual(
-            uvfield.domain,
-            vfield.domain,
-        )
+        self.assertAlmostEqual(uvfield.sim_time, 2.5)
+        self.assertEqual(uvfield.domain, vfield.domain)
 
     def test_custom_tolerance_accepts_slightly_off_unit(
         self,
@@ -738,10 +603,7 @@ class TestUnitVectorField3D(unittest.TestCase):
             vfield,
             tolerance=tolerance_types.Tolerance(absolute=1e-2),
         )
-        self.assertIsInstance(
-            uvfield,
-            field_models.UnitVectorField_3D,
-        )
+        self.assertIsInstance(uvfield, field_models.UnitVectorField_3D)
 
     def test_tight_tolerance_rejects_slightly_off_unit(
         self,

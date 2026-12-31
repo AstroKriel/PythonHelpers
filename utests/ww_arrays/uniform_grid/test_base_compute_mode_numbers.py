@@ -28,15 +28,9 @@ class TestComputeModeNumberGrids(unittest.TestCase):
         self,
     ) -> None:
         mode_number_grids = _compute_mode_numbers.compute_mode_number_grids(_RESOLUTION)
-        self.assertEqual(
-            len(mode_number_grids),
-            len(_RESOLUTION),
-        )
+        self.assertEqual(len(mode_number_grids), len(_RESOLUTION))
         for mode_number_grid in mode_number_grids:
-            self.assertEqual(
-                mode_number_grid.shape,
-                _RESOLUTION,
-            )
+            self.assertEqual(mode_number_grid.shape, _RESOLUTION)
 
     def test_plane_wave_peaks_where_grids_hold_its_mode_numbers(
         self,
@@ -55,10 +49,7 @@ class TestComputeModeNumberGrids(unittest.TestCase):
         peak_mode_numbers = tuple(
             int(_mode_number_grid[peak_index]) for _mode_number_grid in mode_number_grids
         )
-        self.assertEqual(
-            peak_mode_numbers,
-            _PLANE_WAVE_MODE_NUMBERS,
-        )
+        self.assertEqual(peak_mode_numbers, _PLANE_WAVE_MODE_NUMBERS)
 
     def test_non_tuple_resolution_is_rejected(
         self,
@@ -75,10 +66,7 @@ class TestComputeCenteredModeNumberGrids(unittest.TestCase):
         centered_mode_number_grids = _compute_mode_numbers.compute_centered_mode_number_grids(_RESOLUTION)
         center_index = tuple(_num_cells // 2 for _num_cells in _RESOLUTION)
         for centered_mode_number_grid in centered_mode_number_grids:
-            self.assertEqual(
-                centered_mode_number_grid[center_index],
-                0.0,
-            )
+            self.assertEqual(centered_mode_number_grid[center_index], 0.0)
 
     def test_matches_cell_index_minus_half_resolution(
         self,

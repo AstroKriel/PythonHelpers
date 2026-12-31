@@ -166,10 +166,7 @@ def main() -> None:
                 palette_bounds=PALETTE_CONFIG.palette_bounds,
                 value_bounds=COLORBAR_BOUNDS,
             )
-            scene = render_fields.create_3d_sfield_scene(
-                sfield_3d,
-                palette=palette,
-            )
+            scene = render_fields.create_3d_sfield_scene(sfield_3d, palette=palette)
             orbital_camera = render_fields.create_domain_camera(
                 sfield_3d.domain,
                 num_pixels_x=NUM_PIXELS,

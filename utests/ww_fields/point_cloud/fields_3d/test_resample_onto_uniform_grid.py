@@ -59,10 +59,7 @@ def _make_sfield_at_grid_centers(
         x0_bounds=_UNIT_BOUNDS,
         x0_is_periodic=x0_is_periodic,
     )
-    grid_positions = numpy.meshgrid(
-        *uniform_grid_domain_3d.cell_centers,
-        indexing="ij",
-    )
+    grid_positions = numpy.meshgrid(*uniform_grid_domain_3d.cell_centers, indexing="ij")
     point_cloud_domain = point_cloud_domain_models.PointCloudDomain_3D(
         periodicity=uniform_grid_domain_3d.periodicity,
         domain_bounds=uniform_grid_domain_3d.domain_bounds,

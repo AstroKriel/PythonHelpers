@@ -63,34 +63,13 @@ class TestUniformGridDomain(unittest.TestCase):
             slice_index=1,
             param_name="<uniform_grid_domain_3d>",
         )
-        self.assertEqual(
-            uniform_grid_domain_2d.num_sdims,
-            2,
-        )
-        self.assertIs(
-            uniform_grid_domain_2d.out_of_plane_axis,
-            cartesian_axes.CartesianAxis_3D.X0,
-        )
-        self.assertEqual(
-            uniform_grid_domain_2d.periodicity,
-            (False, True),
-        )
-        self.assertEqual(
-            uniform_grid_domain_2d.resolution,
-            (4, 5),
-        )
-        self.assertEqual(
-            uniform_grid_domain_2d.domain_bounds,
-            (_X1_BOUNDS, _X2_BOUNDS),
-        )
-        self.assertEqual(
-            uniform_grid_domain_2d.slice_index,
-            1,
-        )
-        self.assertAlmostEqual(
-            uniform_grid_domain_2d.slice_position,
-            1.5,
-        )
+        self.assertEqual(uniform_grid_domain_2d.num_sdims, 2)
+        self.assertIs(uniform_grid_domain_2d.out_of_plane_axis, cartesian_axes.CartesianAxis_3D.X0)
+        self.assertEqual(uniform_grid_domain_2d.periodicity, (False, True))
+        self.assertEqual(uniform_grid_domain_2d.resolution, (4, 5))
+        self.assertEqual(uniform_grid_domain_2d.domain_bounds, (_X1_BOUNDS, _X2_BOUNDS))
+        self.assertEqual(uniform_grid_domain_2d.slice_index, 1)
+        self.assertAlmostEqual(uniform_grid_domain_2d.slice_position, 1.5)
 
     def test_constructs_sliced_domain_axis_x1(
         self,
@@ -102,30 +81,12 @@ class TestUniformGridDomain(unittest.TestCase):
             slice_index=2,
             param_name="<uniform_grid_domain_3d>",
         )
-        self.assertIs(
-            uniform_grid_domain_2d.out_of_plane_axis,
-            cartesian_axes.CartesianAxis_3D.X1,
-        )
-        self.assertEqual(
-            uniform_grid_domain_2d.periodicity,
-            (True, True),
-        )
-        self.assertEqual(
-            uniform_grid_domain_2d.resolution,
-            (3, 5),
-        )
-        self.assertEqual(
-            uniform_grid_domain_2d.domain_bounds,
-            (_X0_BOUNDS, _X2_BOUNDS),
-        )
-        self.assertEqual(
-            uniform_grid_domain_2d.slice_index,
-            2,
-        )
-        self.assertAlmostEqual(
-            uniform_grid_domain_2d.slice_position,
-            2.5,
-        )
+        self.assertIs(uniform_grid_domain_2d.out_of_plane_axis, cartesian_axes.CartesianAxis_3D.X1)
+        self.assertEqual(uniform_grid_domain_2d.periodicity, (True, True))
+        self.assertEqual(uniform_grid_domain_2d.resolution, (3, 5))
+        self.assertEqual(uniform_grid_domain_2d.domain_bounds, (_X0_BOUNDS, _X2_BOUNDS))
+        self.assertEqual(uniform_grid_domain_2d.slice_index, 2)
+        self.assertAlmostEqual(uniform_grid_domain_2d.slice_position, 2.5)
 
     def test_constructs_sliced_domain_axis_x2(
         self,
@@ -137,30 +98,12 @@ class TestUniformGridDomain(unittest.TestCase):
             slice_index=4,
             param_name="<uniform_grid_domain_3d>",
         )
-        self.assertIs(
-            uniform_grid_domain_2d.out_of_plane_axis,
-            cartesian_axes.CartesianAxis_3D.X2,
-        )
-        self.assertEqual(
-            uniform_grid_domain_2d.periodicity,
-            (True, False),
-        )
-        self.assertEqual(
-            uniform_grid_domain_2d.resolution,
-            (3, 4),
-        )
-        self.assertEqual(
-            uniform_grid_domain_2d.domain_bounds,
-            (_X0_BOUNDS, _X1_BOUNDS),
-        )
-        self.assertEqual(
-            uniform_grid_domain_2d.slice_index,
-            4,
-        )
-        self.assertAlmostEqual(
-            uniform_grid_domain_2d.slice_position,
-            4.5,
-        )
+        self.assertIs(uniform_grid_domain_2d.out_of_plane_axis, cartesian_axes.CartesianAxis_3D.X2)
+        self.assertEqual(uniform_grid_domain_2d.periodicity, (True, False))
+        self.assertEqual(uniform_grid_domain_2d.resolution, (3, 4))
+        self.assertEqual(uniform_grid_domain_2d.domain_bounds, (_X0_BOUNDS, _X1_BOUNDS))
+        self.assertEqual(uniform_grid_domain_2d.slice_index, 4)
+        self.assertAlmostEqual(uniform_grid_domain_2d.slice_position, 4.5)
 
     def test_rejects_negative_slice_index(
         self,
@@ -234,24 +177,10 @@ class TestScalarField(unittest.TestCase):
         )
         sarray_3d = field_models_3d.extract_3d_sarray(sfield_3d=sfield_3d)
         sarray_2d = field_models_2d.extract_2d_sarray(sfield_2d)
-        self.assertEqual(
-            sarray_2d.shape,
-            (4, 5),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                sarray_2d,
-                sarray_3d[1, :, :],
-            ),
-        )
-        self.assertEqual(
-            sfield_2d.sim_time,
-            sfield_3d.sim_time,
-        )
-        self.assertEqual(
-            sfield_2d.latex_label,
-            sfield_3d.latex_label,
-        )
+        self.assertEqual(sarray_2d.shape, (4, 5))
+        self.assertTrue(numpy.allclose(sarray_2d, sarray_3d[1, :, :]))
+        self.assertEqual(sfield_2d.sim_time, sfield_3d.sim_time)
+        self.assertEqual(sfield_2d.latex_label, sfield_3d.latex_label)
 
     def test_slices_axis_x1(
         self,
@@ -264,16 +193,8 @@ class TestScalarField(unittest.TestCase):
         )
         sarray_3d = field_models_3d.extract_3d_sarray(sfield_3d=sfield_3d)
         sarray_2d = field_models_2d.extract_2d_sarray(sfield_2d)
-        self.assertEqual(
-            sarray_2d.shape,
-            (3, 5),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                sarray_2d,
-                sarray_3d[:, 2, :],
-            ),
-        )
+        self.assertEqual(sarray_2d.shape, (3, 5))
+        self.assertTrue(numpy.allclose(sarray_2d, sarray_3d[:, 2, :]))
 
     def test_slices_axis_x2(
         self,
@@ -286,16 +207,8 @@ class TestScalarField(unittest.TestCase):
         )
         sarray_3d = field_models_3d.extract_3d_sarray(sfield_3d=sfield_3d)
         sarray_2d = field_models_2d.extract_2d_sarray(sfield_2d)
-        self.assertEqual(
-            sarray_2d.shape,
-            (3, 4),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                sarray_2d,
-                sarray_3d[:, :, 4],
-            ),
-        )
+        self.assertEqual(sarray_2d.shape, (3, 4))
+        self.assertTrue(numpy.allclose(sarray_2d, sarray_3d[:, :, 4]))
 
     def test_rejects_negative_slice_index(
         self,
@@ -344,17 +257,9 @@ class TestVectorField(unittest.TestCase):
         )
         varray_3d = field_models_3d.extract_3d_varray(vfield_3d=vfield_3d)
         varray_2d = field_models_2d.extract_2d_varray(vfield_2d)
-        self.assertEqual(
-            varray_2d.shape,
-            (2, 4, 5),
-        )
+        self.assertEqual(varray_2d.shape, (2, 4, 5))
         expected = varray_3d[[1, 2], 1, :, :]
-        self.assertTrue(
-            numpy.allclose(
-                varray_2d,
-                expected,
-            ),
-        )
+        self.assertTrue(numpy.allclose(varray_2d, expected))
 
     def test_slices_inplane_axis_x1(
         self,
@@ -367,17 +272,9 @@ class TestVectorField(unittest.TestCase):
         )
         varray_3d = field_models_3d.extract_3d_varray(vfield_3d=vfield_3d)
         varray_2d = field_models_2d.extract_2d_varray(vfield_2d)
-        self.assertEqual(
-            varray_2d.shape,
-            (2, 3, 5),
-        )
+        self.assertEqual(varray_2d.shape, (2, 3, 5))
         expected = varray_3d[[0, 2], :, 2, :]
-        self.assertTrue(
-            numpy.allclose(
-                varray_2d,
-                expected,
-            ),
-        )
+        self.assertTrue(numpy.allclose(varray_2d, expected))
 
     def test_slices_inplane_axis_x2(
         self,
@@ -390,17 +287,9 @@ class TestVectorField(unittest.TestCase):
         )
         varray_3d = field_models_3d.extract_3d_varray(vfield_3d=vfield_3d)
         varray_2d = field_models_2d.extract_2d_varray(vfield_2d)
-        self.assertEqual(
-            varray_2d.shape,
-            (2, 3, 4),
-        )
+        self.assertEqual(varray_2d.shape, (2, 3, 4))
         expected = varray_3d[[0, 1], :, :, 4]
-        self.assertTrue(
-            numpy.allclose(
-                varray_2d,
-                expected,
-            ),
-        )
+        self.assertTrue(numpy.allclose(varray_2d, expected))
 
     def test_slices_outofplane_axis_x0(
         self,
@@ -413,16 +302,8 @@ class TestVectorField(unittest.TestCase):
         )
         varray_3d = field_models_3d.extract_3d_varray(vfield_3d=vfield_3d)
         sarray_2d = field_models_2d.extract_2d_sarray(sfield_2d)
-        self.assertEqual(
-            sarray_2d.shape,
-            (4, 5),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                sarray_2d,
-                varray_3d[0, 1, :, :],
-            ),
-        )
+        self.assertEqual(sarray_2d.shape, (4, 5))
+        self.assertTrue(numpy.allclose(sarray_2d, varray_3d[0, 1, :, :]))
 
     def test_slices_outofplane_axis_x1(
         self,
@@ -435,16 +316,8 @@ class TestVectorField(unittest.TestCase):
         )
         varray_3d = field_models_3d.extract_3d_varray(vfield_3d=vfield_3d)
         sarray_2d = field_models_2d.extract_2d_sarray(sfield_2d)
-        self.assertEqual(
-            sarray_2d.shape,
-            (3, 5),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                sarray_2d,
-                varray_3d[1, :, 2, :],
-            ),
-        )
+        self.assertEqual(sarray_2d.shape, (3, 5))
+        self.assertTrue(numpy.allclose(sarray_2d, varray_3d[1, :, 2, :]))
 
     def test_slices_outofplane_axis_x2(
         self,
@@ -457,16 +330,8 @@ class TestVectorField(unittest.TestCase):
         )
         varray_3d = field_models_3d.extract_3d_varray(vfield_3d=vfield_3d)
         sarray_2d = field_models_2d.extract_2d_sarray(sfield_2d)
-        self.assertEqual(
-            sarray_2d.shape,
-            (3, 4),
-        )
-        self.assertTrue(
-            numpy.allclose(
-                sarray_2d,
-                varray_3d[2, :, :, 4],
-            ),
-        )
+        self.assertEqual(sarray_2d.shape, (3, 4))
+        self.assertTrue(numpy.allclose(sarray_2d, varray_3d[2, :, :, 4]))
 
 
 ##

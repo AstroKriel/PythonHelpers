@@ -28,10 +28,7 @@ class Tests(unittest.TestCase):
             dict_b=dict2,
         )
         dict_expected = {"a": 1, "b": {"c": 2, "d": 3}, "e": 4, "d": {"f": 10}}
-        self.assertEqual(
-            dict_merged,
-            dict_expected,
-        )
+        self.assertEqual(dict_merged, dict_expected)
         self.assertEqual(
             dict1,
             {
@@ -61,10 +58,7 @@ class Tests(unittest.TestCase):
             dict_b=dict_to_merge,
         )
         expected_lists = {"a": [1, 2, 3, 4], "b": 3, "c": 5}
-        self.assertEqual(
-            merged_lists,
-            expected_lists,
-        )
+        self.assertEqual(merged_lists, expected_lists)
         ## edge case 1: merging two empty dictionaries
         dict1_empty = {}
         dict2_empty = {}
@@ -72,10 +66,7 @@ class Tests(unittest.TestCase):
             dict_a=dict1_empty,
             dict_b=dict2_empty,
         )
-        self.assertEqual(
-            dict_merged,
-            {},
-        )
+        self.assertEqual(dict_merged, {})
         ## edge case 2: merging a dictionary with values and an empty dictionary
         dict1_empty_value = {"a": 1}
         dict2_empty_value = {}
@@ -83,10 +74,7 @@ class Tests(unittest.TestCase):
             dict_a=dict1_empty_value,
             dict_b=dict2_empty_value,
         )
-        self.assertEqual(
-            dict_merged,
-            {"a": 1},
-        )
+        self.assertEqual(dict_merged, {"a": 1})
         ## edge case 3: merging an empty dictionary with a non-empty one
         dict_1 = {}
         dict_2 = {"a": 1, "b": 2}
@@ -95,10 +83,7 @@ class Tests(unittest.TestCase):
             dict_b=dict_2,
         )
         dict_expected = {"a": 1, "b": 2}
-        self.assertEqual(
-            dict_merged,
-            dict_expected,
-        )
+        self.assertEqual(dict_merged, dict_expected)
 
     def test_merge_dicts_with_overwrite(
         self,
@@ -111,10 +96,7 @@ class Tests(unittest.TestCase):
             dict_b=dict_2,
         )
         dict_expected = {"a": {"c": 2}, "b": "world", "c": 3}
-        self.assertEqual(
-            dict_merged,
-            dict_expected,
-        )
+        self.assertEqual(dict_merged, dict_expected)
         ## typical case: merging two dictionaries with simple values types (integer and string)
         dict_1 = {"a": 1, "b": "hello"}
         dict_2 = {"a": {"c": 2}, "b": "world", "c": 3}
@@ -123,10 +105,7 @@ class Tests(unittest.TestCase):
             dict_b=dict_1,
         )
         dict_expected = {"a": 1, "b": "hello", "c": 3}
-        self.assertEqual(
-            dict_merged,
-            dict_expected,
-        )
+        self.assertEqual(dict_merged, dict_expected)
 
     def test_merge_dicts_no_side_effects(
         self,
@@ -140,10 +119,7 @@ class Tests(unittest.TestCase):
         )
         ## modify dict_merged dict and check originals are unchanged
         dict_merged["a"].append(10)
-        self.assertEqual(
-            dict_1,
-            {"a": [1, 2]},
-        )
+        self.assertEqual(dict_1, {"a": [1, 2]})
         self.assertEqual(
             dict_2,
             {
@@ -163,10 +139,7 @@ class Tests(unittest.TestCase):
             dict_b=dict_2,
         )
         dict_expected = {"a": [1, 2, 3, 4], "b": {"x": 1, "y": 2}, "c": {1, 2, 3, 4}, "d": "new"}
-        self.assertEqual(
-            dict_merged,
-            dict_expected,
-        )
+        self.assertEqual(dict_merged, dict_expected)
 
     def test_merge_dicts_key_conflict(
         self,
@@ -179,10 +152,7 @@ class Tests(unittest.TestCase):
             dict_b=dict_2,
         )
         dict_expected = {"a": 3}
-        self.assertEqual(
-            dict_merged,
-            dict_expected,
-        )
+        self.assertEqual(dict_merged, dict_expected)
 
     def test_merge_dicts_with_none_values(
         self,
@@ -195,10 +165,7 @@ class Tests(unittest.TestCase):
             dict_b=dict_2,
         )
         dict_expected = {"a": 1, "b": 2, "c": 3}
-        self.assertEqual(
-            dict_merged,
-            dict_expected,
-        )
+        self.assertEqual(dict_merged, dict_expected)
 
     def test_check_dicts_differ(
         self,

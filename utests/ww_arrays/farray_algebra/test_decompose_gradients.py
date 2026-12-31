@@ -208,18 +208,12 @@ class TestMatchesUniformGrid(unittest.TestCase):
             grad_v_r2tarray=grad_v_r2tarray,
         )
         grid_normal_uvarray = _flatten_grid_varray(varray_3d=grid_tnb_farrays.normal_uvarray)
-        numpy.testing.assert_array_equal(
-            cloud_tnb_farrays.normal_uvarray,
-            grid_normal_uvarray,
-        )
+        numpy.testing.assert_array_equal(cloud_tnb_farrays.normal_uvarray, grid_normal_uvarray)
         numpy.testing.assert_array_equal(
             cloud_tnb_farrays.curvature_sarray,
             grid_tnb_farrays.curvature_sarray.reshape(-1),
         )
-        numpy.testing.assert_array_equal(
-            cloud_stretching_sarray,
-            grid_stretching_sarray_3d.reshape(-1),
-        )
+        numpy.testing.assert_array_equal(cloud_stretching_sarray, grid_stretching_sarray_3d.reshape(-1))
 
 
 ##

@@ -52,35 +52,15 @@ def compute_sum_of_varray_comps_squared(
         dtype=dtype,
     )
     ## out = v_x^2
-    numpy.multiply(
-        varray[0],
-        varray[0],
-        out=out_sarray,
-    )
+    numpy.multiply(varray[0], varray[0], out=out_sarray)
     ## tmp = v_y^2
-    numpy.multiply(
-        varray[1],
-        varray[1],
-        out=tmp_sarray,
-    )
+    numpy.multiply(varray[1], varray[1], out=tmp_sarray)
     ## out = v_x^2 + v_y^2
-    numpy.add(
-        out_sarray,
-        tmp_sarray,
-        out=out_sarray,
-    )
+    numpy.add(out_sarray, tmp_sarray, out=out_sarray)
     ## tmp = v_z^2
-    numpy.multiply(
-        varray[2],
-        varray[2],
-        out=tmp_sarray,
-    )
+    numpy.multiply(varray[2], varray[2], out=tmp_sarray)
     ## out = v_x^2 + v_y^2 + v_z^2
-    numpy.add(
-        out_sarray,
-        tmp_sarray,
-        out=out_sarray,
-    )
+    numpy.add(out_sarray, tmp_sarray, out=out_sarray)
     return out_sarray
 
 
@@ -123,35 +103,15 @@ def compute_varray_dot_product(
         dtype=dtype,
     )
     ## out = f_x g_x
-    numpy.multiply(
-        f_varray[0],
-        g_varray[0],
-        out=out_sarray,
-    )
+    numpy.multiply(f_varray[0], g_varray[0], out=out_sarray)
     ## tmp = f_y g_y
-    numpy.multiply(
-        f_varray[1],
-        g_varray[1],
-        out=tmp_sarray,
-    )
+    numpy.multiply(f_varray[1], g_varray[1], out=tmp_sarray)
     ## out += f_y g_y
-    numpy.add(
-        out_sarray,
-        tmp_sarray,
-        out=out_sarray,
-    )
+    numpy.add(out_sarray, tmp_sarray, out=out_sarray)
     ## tmp = f_z g_z
-    numpy.multiply(
-        f_varray[2],
-        g_varray[2],
-        out=tmp_sarray,
-    )
+    numpy.multiply(f_varray[2], g_varray[2], out=tmp_sarray)
     ## out += f_z g_z
-    numpy.add(
-        out_sarray,
-        tmp_sarray,
-        out=out_sarray,
-    )
+    numpy.add(out_sarray, tmp_sarray, out=out_sarray)
     return out_sarray
 
 
@@ -190,53 +150,17 @@ def compute_varray_cross_product(
         farray=tmp_sarray,
     )
     ## cross_x = f_y g_z - f_z g_y
-    numpy.multiply(
-        f_varray[1],
-        g_varray[2],
-        out=cross_varray[0],
-    )
-    numpy.multiply(
-        f_varray[2],
-        g_varray[1],
-        out=tmp_sarray,
-    )
-    numpy.subtract(
-        cross_varray[0],
-        tmp_sarray,
-        out=cross_varray[0],
-    )
+    numpy.multiply(f_varray[1], g_varray[2], out=cross_varray[0])
+    numpy.multiply(f_varray[2], g_varray[1], out=tmp_sarray)
+    numpy.subtract(cross_varray[0], tmp_sarray, out=cross_varray[0])
     ## cross_y = f_z g_x - f_x g_z
-    numpy.multiply(
-        f_varray[2],
-        g_varray[0],
-        out=cross_varray[1],
-    )
-    numpy.multiply(
-        f_varray[0],
-        g_varray[2],
-        out=tmp_sarray,
-    )
-    numpy.subtract(
-        cross_varray[1],
-        tmp_sarray,
-        out=cross_varray[1],
-    )
+    numpy.multiply(f_varray[2], g_varray[0], out=cross_varray[1])
+    numpy.multiply(f_varray[0], g_varray[2], out=tmp_sarray)
+    numpy.subtract(cross_varray[1], tmp_sarray, out=cross_varray[1])
     ## cross_z = f_x g_y - f_y g_x
-    numpy.multiply(
-        f_varray[0],
-        g_varray[1],
-        out=cross_varray[2],
-    )
-    numpy.multiply(
-        f_varray[1],
-        g_varray[0],
-        out=tmp_sarray,
-    )
-    numpy.subtract(
-        cross_varray[2],
-        tmp_sarray,
-        out=cross_varray[2],
-    )
+    numpy.multiply(f_varray[0], g_varray[1], out=cross_varray[2])
+    numpy.multiply(f_varray[1], g_varray[0], out=tmp_sarray)
+    numpy.subtract(cross_varray[2], tmp_sarray, out=cross_varray[2])
     return cross_varray
 
 
@@ -282,11 +206,7 @@ def compute_varray_normalized(
         dtype=dtype,
     )
     with guard_nonfinite_values.suppress_divide_and_invalid_warnings():
-        numpy.divide(
-            varray,
-            v_magn_sarray[numpy.newaxis, ...],
-            out=out_varray,
-        )
+        numpy.divide(varray, v_magn_sarray[numpy.newaxis, ...], out=out_varray)
     guard_nonfinite_values.zero_nonfinite_values_inplace(out_varray)
     return out_varray
 

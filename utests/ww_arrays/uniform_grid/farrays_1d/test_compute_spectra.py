@@ -70,10 +70,7 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
             sarray_1d=sarray_1d,
             resolution_1d=resolution_1d,
         )
-        numpy.testing.assert_allclose(
-            vector_spectrum.power_spectrum_1d,
-            scalar_spectrum.power_spectrum_1d,
-        )
+        numpy.testing.assert_allclose(vector_spectrum.power_spectrum_1d, scalar_spectrum.power_spectrum_1d)
 
     def test_rejects_wrong_leading_axis_length(
         self,

@@ -100,10 +100,7 @@ class FlaggedFractions:
 def compute_rms_magnitude(
     varray: NDArray[Any],
 ) -> float:
-    squared_magnitudes = numpy.sum(
-        varray**2,
-        axis=0,
-    )
+    squared_magnitudes = numpy.sum(varray**2, axis=0)
     return float(numpy.sqrt(numpy.mean(squared_magnitudes)))
 
 
@@ -174,10 +171,7 @@ def sample_uneven_positions(
         fp=radius_grid,
     )
     directions = random_generator.normal(size=(3, num_points))
-    direction_lengths = numpy.linalg.norm(
-        directions,
-        axis=0,
-    )
+    direction_lengths = numpy.linalg.norm(directions, axis=0)
     positions = radii * directions / direction_lengths
     return positions
 
@@ -205,10 +199,7 @@ def compute_log10_fractions(
     log10_fraction_floor: float,
 ) -> NDArray[numpy.float64]:
     """Compute `log10` of the unexplained fractions, with a fraction of 0 drawn at `log10_fraction_floor`."""
-    floored_fractions = numpy.maximum(
-        unexplained_fractions,
-        10.0**log10_fraction_floor,
-    )
+    floored_fractions = numpy.maximum(unexplained_fractions, 10.0**log10_fraction_floor)
     return numpy.log10(floored_fractions)
 
 
@@ -329,10 +320,7 @@ class TestGradientWLSErrorEstimate:
             periodicity=(False, False, False),
             domain_bounds=(outer_bounds, outer_bounds, outer_bounds),
         )
-        is_inner = numpy.all(
-            numpy.abs(uneven_positions) < self.inner_half_width,
-            axis=0,
-        )
+        is_inner = numpy.all(numpy.abs(uneven_positions) < self.inner_half_width, axis=0)
         uneven_errors = self._measure_errors(
             neighbor_search=uneven_neighbor_search,
             is_checked=is_inner,
@@ -479,10 +467,7 @@ class TestGradientWLSErrorEstimate:
         )
         _, neighbor_indices = neighbor_search.query_own_neighbors(num_neighbors=self.k_neighbors)
         neighbor_is_across = (jump_sides[neighbor_indices] != jump_sides[:, numpy.newaxis])
-        stencil_crosses_jump = numpy.any(
-            neighbor_is_across,
-            axis=1,
-        )
+        stencil_crosses_jump = numpy.any(neighbor_is_across, axis=1)
         jump_cloud = JumpCloud(
             num_points=neighbor_search.num_points,
             positions=numpy.asarray(neighbor_search.positions, dtype=numpy.float64),
@@ -540,17 +525,9 @@ class TestGradientWLSErrorEstimate:
     ) -> None:
         """Plot the estimated against the true error size at each point; on the dashed line the estimate is exact."""
         num_shown_points = min(self.max_shown_points, point_errors.true_errors.shape[1])
-        log10_true = numpy.log10(
-            numpy.linalg.norm(
-                point_errors.true_errors[:, :num_shown_points],
-                axis=0,
-            ),
-        )
+        log10_true = numpy.log10(numpy.linalg.norm(point_errors.true_errors[:, :num_shown_points], axis=0))
         log10_estimated = numpy.log10(
-            numpy.linalg.norm(
-                point_errors.estimated_errors[:, :num_shown_points],
-                axis=0,
-            ),
+            numpy.linalg.norm(point_errors.estimated_errors[:, :num_shown_points], axis=0),
         )
         panel.scatter(
             x=log10_true,

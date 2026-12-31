@@ -79,11 +79,7 @@ def compute_length_on_grid(
     x0_cell_width, x1_cell_width = domain.cell_widths
     k0_values = numpy.fft.fftfreq(num_x0_cells, d=x0_cell_width)
     k1_values = numpy.fft.fftfreq(num_x1_cells, d=x1_cell_width)
-    k0_grid, k1_grid = numpy.meshgrid(
-        k0_values,
-        k1_values,
-        indexing="ij",
-    )
+    k0_grid, k1_grid = numpy.meshgrid(k0_values, k1_values, indexing="ij")
     k_magnitudes = numpy.hypot(k0_grid, k1_grid)
     k_magnitudes = k_magnitudes[k_magnitudes > 0.0]
     mode_powers = numpy.exp(-(k_magnitudes * filter_length)**2)
