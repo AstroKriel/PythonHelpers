@@ -19,7 +19,6 @@ from numpy.typing import NDArray
 from heimdall import validate_arrays, validate_types
 from saga import box_positions
 
-
 ##
 ## === DATA TYPES
 ##

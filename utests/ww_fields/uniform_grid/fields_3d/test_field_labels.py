@@ -85,7 +85,9 @@ class TestGetSfieldLatexLabel(unittest.TestCase):
         self,
     ):
         with self.assertRaises(TypeError):
-            field_models.get_sfield_latex_label(sfield_3d=_make_vfield_3d())  # pyright: ignore[reportArgumentType]
+            field_models.get_sfield_latex_label(
+                sfield_3d=_make_vfield_3d(),  # pyright: ignore[reportArgumentType]
+            )
 
 
 class TestGetVcompLatexLabel(unittest.TestCase):

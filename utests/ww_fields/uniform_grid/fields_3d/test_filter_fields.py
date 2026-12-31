@@ -94,7 +94,7 @@ class TestFieldMatchesArrayLevelKernel(unittest.TestCase):
     ) -> None:
         num_cells = 8
         resolution_3d = (num_cells, num_cells, num_cells)
-        random_generator =numpy.random.default_rng(0)
+        random_generator = numpy.random.default_rng(0)
         sarray_3d = random_generator.standard_normal(resolution_3d)
         sfield = _make_sfield(sarray_3d)
         filtered_field = filter_fields.compute_bandpass_filtered_field(
@@ -118,7 +118,7 @@ class TestFieldMatchesArrayLevelKernel(unittest.TestCase):
     ) -> None:
         num_cells = 8
         resolution_3d = (num_cells, num_cells, num_cells)
-        random_generator =numpy.random.default_rng(1)
+        random_generator = numpy.random.default_rng(1)
         varray_3d = random_generator.standard_normal((3, *resolution_3d))
         vfield = _make_vfield(varray_3d)
         filtered_field = filter_fields.compute_bandpass_filtered_field(
@@ -142,7 +142,7 @@ class TestFieldMatchesArrayLevelKernel(unittest.TestCase):
     ) -> None:
         num_cells = 8
         resolution_3d = (num_cells, num_cells, num_cells)
-        random_generator =numpy.random.default_rng(2)
+        random_generator = numpy.random.default_rng(2)
         r2tarray_3d = random_generator.standard_normal((3, 3, *resolution_3d))
         r2tfield = _make_r2tfield(r2tarray_3d)
         filtered_field = filter_fields.compute_bandpass_filtered_field(
@@ -223,19 +223,31 @@ class TestFieldTypeValidation(unittest.TestCase):
         self,
     ) -> None:
         sfield = _make_sfield(numpy.ones((8, 8, 8)))
-        filter_fields.compute_bandpass_filtered_field(sfield, k_min=1.0, k_max=2.0)
+        filter_fields.compute_bandpass_filtered_field(
+            sfield,
+            k_min=1.0,
+            k_max=2.0,
+        )
 
     def test_accepts_vfield(
         self,
     ) -> None:
         vfield = _make_vfield(numpy.ones((3, 8, 8, 8)))
-        filter_fields.compute_bandpass_filtered_field(vfield, k_min=1.0, k_max=2.0)
+        filter_fields.compute_bandpass_filtered_field(
+            vfield,
+            k_min=1.0,
+            k_max=2.0,
+        )
 
     def test_accepts_r2tfield(
         self,
     ) -> None:
         r2tfield = _make_r2tfield(numpy.ones((3, 3, 8, 8, 8)))
-        filter_fields.compute_bandpass_filtered_field(r2tfield, k_min=1.0, k_max=2.0)
+        filter_fields.compute_bandpass_filtered_field(
+            r2tfield,
+            k_min=1.0,
+            k_max=2.0,
+        )
 
     def test_rejects_bare_array(
         self,

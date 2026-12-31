@@ -232,7 +232,9 @@ class TestEnsureHelpers(unittest.TestCase):
         self,
     ):
         with self.assertRaises(TypeError):
-            domain_models.ensure_3d_uniform_grid_domain(uniform_grid_domain_3d=None)  # pyright: ignore[reportArgumentType]
+            domain_models.ensure_3d_uniform_grid_domain(
+                uniform_grid_domain_3d=None,  # pyright: ignore[reportArgumentType]
+            )
 
     def test_ensure_3d_periodic_uniform_grid_domain_accepts_fully_periodic(
         self,
@@ -253,7 +255,9 @@ class TestEnsureHelpers(unittest.TestCase):
             domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS, _UNIT_BOUNDS),
         )
         with self.assertRaises(ValueError):
-            domain_models.ensure_3d_periodic_uniform_grid_domain(uniform_grid_domain_3d=uniform_grid_domain_3d)
+            domain_models.ensure_3d_periodic_uniform_grid_domain(
+                uniform_grid_domain_3d=uniform_grid_domain_3d,
+            )
 
 
 ##

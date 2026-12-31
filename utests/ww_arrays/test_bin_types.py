@@ -93,7 +93,10 @@ class TestBins_FromUniformCenters(unittest.TestCase):
         self,
     ) -> None:
         for offset, width in [(0.0, 1.0), (10.0, 1e-9), (-3e5, 0.1), (1e-24, 1e-26)]:
-            with self.subTest(offset=offset, width=width):
+            with self.subTest(
+                    offset=offset,
+                    width=width,
+            ):
                 original_edges = offset + width * numpy.arange(101)
                 original_bins = bin_types.Bins(bin_edges=original_edges)
                 bins = bin_types.Bins.from_uniform_centers(original_bins.bin_centers)

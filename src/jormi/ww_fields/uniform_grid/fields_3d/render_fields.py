@@ -207,7 +207,9 @@ def _draw_picture(
     num_pixels_z, num_pixels_x, _ = picture.shape
     ## the first row of a picture is its top, and the first row of an array is drawn at the bottom
     flipped_picture = numpy.clip(picture[::-1], 0.0, 1.0)
-    red, green, blue = [cast(plot_data.Array2D, flipped_picture[:, :, _channel_index]) for _channel_index in range(3)]
+    red, green, blue = [
+        cast(plot_data.Array2D, flipped_picture[:, :, _channel_index]) for _channel_index in range(3)
+    ]
     plot_data.plot_2d_rgb_image(
         panel=panel,
         rgb_image=plot_data.RGBImage(

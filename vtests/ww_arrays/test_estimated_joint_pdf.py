@@ -99,7 +99,7 @@ class TestEstimatedJointPDF:
     def run(
         self,
     ) -> None:
-        random_generator =numpy.random.default_rng(seed=self.seed)
+        random_generator = numpy.random.default_rng(seed=self.seed)
         x_samples, y_samples = sample_from_ellipse(
             num_samples=self.num_points,
             random_generator=random_generator,

@@ -17,7 +17,7 @@ from jormi.ww_arrays.farray_algebra import decompose_gradients
 from jormi.ww_arrays.uniform_grid.farrays_3d import decompose_farrays, farray_operators
 
 _NUM_POINTS = 40
-_SSHAPE = (_NUM_POINTS,)
+_SSHAPE = (_NUM_POINTS, )
 _VSHAPE = (3, _NUM_POINTS)
 _CELL_WIDTHS = (0.1, 0.2, 0.3)
 
@@ -85,7 +85,7 @@ class TestDecompositionDataclasses(unittest.TestCase):
                 tangent_uvarray=numpy.zeros(_VSHAPE),
                 normal_uvarray=numpy.zeros(_VSHAPE),
                 binormal_uvarray=numpy.zeros(_VSHAPE),
-                curvature_sarray=numpy.zeros((_NUM_POINTS + 1,)),
+                curvature_sarray=numpy.zeros((_NUM_POINTS + 1, )),
             )
 
     def test_magnetic_curvature_rejects_mismatched_shapes(
@@ -94,7 +94,7 @@ class TestDecompositionDataclasses(unittest.TestCase):
         with self.assertRaises(ValueError):
             decompose_gradients.MagneticCurvatureFArrays(
                 curvature_sarray=numpy.zeros(_SSHAPE),
-                stretching_sarray=numpy.zeros((_NUM_POINTS + 1,)),
+                stretching_sarray=numpy.zeros((_NUM_POINTS + 1, )),
                 compression_sarray=numpy.zeros(_SSHAPE),
             )
 
@@ -129,11 +129,13 @@ class TestCircularFieldOnPointCloud(unittest.TestCase):
             varray=b_varray,
             grad_r2tarray=grad_b_r2tarray,
         )
-        inward_uvarray = numpy.stack([
-            -b_varray[1] / radius_sarray,
-            b_varray[0] / radius_sarray,
-            numpy.zeros(_NUM_POINTS),
-        ])
+        inward_uvarray = numpy.stack(
+            [
+                -b_varray[1] / radius_sarray,
+                b_varray[0] / radius_sarray,
+                numpy.zeros(_NUM_POINTS),
+            ],
+        )
         expected_curvature_sarray = 1.0 / radius_sarray
         numpy.testing.assert_allclose(tnb_farrays.curvature_sarray, expected_curvature_sarray, rtol=1e-12)
         numpy.testing.assert_allclose(tnb_farrays.normal_uvarray, inward_uvarray, atol=1e-12)

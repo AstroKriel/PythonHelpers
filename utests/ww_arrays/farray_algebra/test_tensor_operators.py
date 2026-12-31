@@ -102,7 +102,12 @@ class TestTensorParts(unittest.TestCase):
         r2tarray = _random_point_cloud_r2tarray(seed=4)
         numpy.testing.assert_allclose(
             tensor_operators.compute_r2tarray_magnitude(r2tarray),
-            numpy.sqrt(numpy.sum(r2tarray**2, axis=(0, 1))),
+            numpy.sqrt(
+                numpy.sum(
+                    r2tarray**2,
+                    axis=(0, 1),
+                ),
+            ),
             rtol=1e-14,
         )
 
@@ -114,9 +119,7 @@ class TestTensorContractions(unittest.TestCase):
     ) -> None:
         r2tarray = _random_point_cloud_r2tarray(seed=5)
         varray = _random_point_cloud_varray(seed=6)
-        expected_varray = numpy.stack([
-            numpy.sum(r2tarray[_comp_j] * varray, axis=0) for _comp_j in range(3)
-        ])
+        expected_varray = numpy.stack([numpy.sum(r2tarray[_comp_j] * varray, axis=0) for _comp_j in range(3)])
         numpy.testing.assert_allclose(
             tensor_operators.compute_r2tarray_varray_contraction(
                 r2tarray=r2tarray,
@@ -131,10 +134,12 @@ class TestTensorContractions(unittest.TestCase):
     ) -> None:
         r2tarray = _random_point_cloud_r2tarray(seed=7)
         varray = _random_point_cloud_varray(seed=8)
-        expected_sarray = numpy.array([
-            varray[:, _point_index] @ r2tarray[:, :, _point_index] @ varray[:, _point_index]
-            for _point_index in range(_NUM_POINTS)
-        ])
+        expected_sarray = numpy.array(
+            [
+                varray[:, _point_index] @ r2tarray[:, :, _point_index] @ varray[:, _point_index]
+                for _point_index in range(_NUM_POINTS)
+            ],
+        )
         numpy.testing.assert_allclose(
             tensor_operators.compute_varray_r2tarray_double_dot(
                 varray=varray,

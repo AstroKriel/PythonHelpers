@@ -133,7 +133,7 @@ class TestComputeSarrayGrad_LinearField(unittest.TestCase):
     def test_recovers_constant_gradient_on_scattered_points(
         self,
     ):
-        random_generator =numpy.random.default_rng(seed=0)
+        random_generator = numpy.random.default_rng(seed=0)
         positions = _generate_scattered_positions(
             num_points=200,
             random_generator=random_generator,
@@ -172,7 +172,7 @@ class TestComputeSarrayGrad_LinearField(unittest.TestCase):
         self,
     ):
         """Point spacing spans orders of magnitude; WLS must stay exact regardless."""
-        random_generator =numpy.random.default_rng(seed=1)
+        random_generator = numpy.random.default_rng(seed=1)
         positions = _generate_clustered_positions(
             num_points_dense=100,
             num_points_sparse=100,
@@ -192,7 +192,7 @@ class TestComputeSarrayGrad_LinearField(unittest.TestCase):
                 domain_bounds=_make_cube_bounds(
                     lower=-5.0,
                     upper=5.0,
-            ),
+                ),
             ),
             k_neighbors=20,
         )
@@ -213,7 +213,7 @@ class TestComputeVarrayGrad_LinearField(unittest.TestCase):
     def test_recovers_constant_jacobian_on_scattered_points(
         self,
     ):
-        random_generator =numpy.random.default_rng(seed=2)
+        random_generator = numpy.random.default_rng(seed=2)
         positions = _generate_scattered_positions(
             num_points=200,
             random_generator=random_generator,
@@ -270,7 +270,7 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
     def _generate_field_with_coincident_pair(
         self,
     ) -> tuple[NDArray[numpy.float64], NDArray[numpy.float64], NDArray[numpy.float64]]:
-        random_generator =numpy.random.default_rng(seed=42)
+        random_generator = numpy.random.default_rng(seed=42)
         positions = _generate_scattered_positions(
             num_points=200,
             random_generator=random_generator,
@@ -289,9 +289,7 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
             [positions, duplicate_position[:, numpy.newaxis]],
             axis=1,
         )
-        values_with_duplicate = numpy.concatenate(
-            [values, [duplicate_value]],
-        )
+        values_with_duplicate = numpy.concatenate([values, [duplicate_value]])
         return positions_with_duplicate, values_with_duplicate, coeffs
 
     def test_coincident_pair_explodes_without_floor(
@@ -357,7 +355,7 @@ class TestGradientWLS_DistanceFloor(unittest.TestCase):
         )
         self.assertEqual(
             floor_mask.shape,
-            (positions.shape[1],),
+            (positions.shape[1], ),
         )
         numpy.testing.assert_array_equal(
             numpy.where(floor_mask)[0],
@@ -401,7 +399,7 @@ class TestGradientWLS_Parameters(unittest.TestCase):
     def test_default_k_neighbors_and_weight_power(
         self,
     ):
-        random_generator =numpy.random.default_rng(seed=3)
+        random_generator = numpy.random.default_rng(seed=3)
         positions = _generate_scattered_positions(
             num_points=50,
             random_generator=random_generator,
@@ -428,7 +426,7 @@ class TestGradientWLS_Parameters(unittest.TestCase):
     def test_smaller_k_neighbors_still_exact_for_linear_field(
         self,
     ):
-        random_generator =numpy.random.default_rng(seed=4)
+        random_generator = numpy.random.default_rng(seed=4)
         positions = _generate_scattered_positions(
             num_points=50,
             random_generator=random_generator,
@@ -463,7 +461,7 @@ class TestGradientWLS_Parameters(unittest.TestCase):
         self,
     ):
         """Positions must be components first; a (num_cells, 3) array is the old layout."""
-        random_generator =numpy.random.default_rng(seed=5)
+        random_generator = numpy.random.default_rng(seed=5)
         positions = _generate_scattered_positions(
             num_points=50,
             random_generator=random_generator,
@@ -496,7 +494,7 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         periodicity: tuple[bool, ...],
     ) -> tuple[float, float]:
         """RMS error of `d_x sin(2 pi x)` next to the x faces and in the middle of the domain."""
-        random_generator =numpy.random.default_rng(seed=7)
+        random_generator = numpy.random.default_rng(seed=7)
         positions = _generate_scattered_positions(
             num_points=4000,
             random_generator=random_generator,
@@ -565,13 +563,11 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         self,
     ):
         positions = self._make_pair_with_background(
-            pair_positions=numpy.array(
-                [
-                    [0.001, 0.999],
-                    [0.5, 0.5],
-                    [0.5, 0.5],
-                ],
-            ),
+            pair_positions=numpy.array([
+                [0.001, 0.999],
+                [0.5, 0.5],
+                [0.5, 0.5],
+            ]),
         )
         floor_mask = farray_operators.find_floored_cells(
             neighbor_search=search_neighbors.NeighborSearch(
@@ -591,13 +587,11 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
     ):
         """Only the x axis is periodic, so a pair straddling the y faces stays a full domain length apart."""
         positions = self._make_pair_with_background(
-            pair_positions=numpy.array(
-                [
-                    [0.5, 0.5],
-                    [0.001, 0.999],
-                    [0.5, 0.5],
-                ],
-            ),
+            pair_positions=numpy.array([
+                [0.5, 0.5],
+                [0.001, 0.999],
+                [0.5, 0.5],
+            ]),
         )
         floor_mask = farray_operators.find_floored_cells(
             neighbor_search=search_neighbors.NeighborSearch(
@@ -613,7 +607,7 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         self,
     ):
         """Each periodic axis repeats at its own length; z is the shortest, at 0.5."""
-        random_generator =numpy.random.default_rng(seed=7)
+        random_generator = numpy.random.default_rng(seed=7)
         unit_positions = random_generator.uniform(
             0.0,
             1.0,
@@ -679,13 +673,11 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
     ):
         """A periodic axis covers [lower, upper); `upper` is the same place as `lower`."""
         positions = self._make_pair_with_background(
-            pair_positions=numpy.array(
-                [
-                    [0.2, 1.0],
-                    [0.5, 0.5],
-                    [0.5, 0.5],
-                ],
-            ),
+            pair_positions=numpy.array([
+                [0.2, 1.0],
+                [0.5, 0.5],
+                [0.5, 0.5],
+            ]),
         )
         with self.assertRaises(ValueError):
             farray_operators.find_floored_cells(
@@ -701,13 +693,11 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         self,
     ):
         positions = self._make_pair_with_background(
-            pair_positions=numpy.array(
-                [
-                    [0.2, 1.0],
-                    [0.5, 0.5],
-                    [0.5, 0.5],
-                ],
-            ),
+            pair_positions=numpy.array([
+                [0.2, 1.0],
+                [0.5, 0.5],
+                [0.5, 0.5],
+            ]),
         )
         floor_mask = farray_operators.find_floored_cells(
             neighbor_search=search_neighbors.NeighborSearch(
@@ -723,13 +713,11 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         self,
     ):
         positions = self._make_pair_with_background(
-            pair_positions=numpy.array(
-                [
-                    [0.2, 1.5],
-                    [0.5, 0.5],
-                    [0.5, 0.5],
-                ],
-            ),
+            pair_positions=numpy.array([
+                [0.2, 1.5],
+                [0.5, 0.5],
+                [0.5, 0.5],
+            ]),
         )
         with self.assertRaises(ValueError):
             farray_operators.find_floored_cells(
@@ -745,13 +733,11 @@ class TestGradientWLS_PeriodicDomain(unittest.TestCase):
         self,
     ):
         positions = self._make_pair_with_background(
-            pair_positions=numpy.array(
-                [
-                    [0.2, 0.8],
-                    [0.5, 0.5],
-                    [0.5, 0.5],
-                ],
-            ),
+            pair_positions=numpy.array([
+                [0.2, 0.8],
+                [0.5, 0.5],
+                [0.5, 0.5],
+            ]),
         )
         with self.assertRaises(ValueError):
             farray_operators.find_floored_cells(
@@ -769,7 +755,7 @@ class TestGradientWLS_InputChecks(unittest.TestCase):
     def setUp(
         self,
     ) -> None:
-        random_generator =numpy.random.default_rng(seed=6)
+        random_generator = numpy.random.default_rng(seed=6)
         self.positions = _generate_scattered_positions(
             num_points=30,
             random_generator=random_generator,

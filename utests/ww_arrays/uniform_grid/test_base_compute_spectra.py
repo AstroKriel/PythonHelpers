@@ -17,7 +17,7 @@ from jormi.ww_arrays.uniform_grid._compute_spectra import IsotropicPowerSpectrum
 _N = 8
 
 ## resolutions covering every supported spatial dimensionality
-_RESOLUTIONS = ((8, 8, 8), (8, 8), (8,))
+_RESOLUTIONS = ((8, 8, 8), (8, 8), (8, ))
 
 ##
 ## === TEST SUITES
@@ -84,11 +84,11 @@ class TestGenericPowerSpectrumKernel(unittest.TestCase):
     def test_scalar_vector_tensor_share_one_kernel(
         self,
     ) -> None:
-        random_generator =numpy.random.default_rng(3)
+        random_generator = numpy.random.default_rng(3)
         for resolution in _RESOLUTIONS:
             num_cells = resolution[0]
             num_spatial_dims = len(resolution)
-            for leading_shape in [(), (3,), (3, 3), (2, 4)]:
+            for leading_shape in [(), (3, ), (3, 3), (2, 4)]:
                 farray = random_generator.standard_normal((*leading_shape, *resolution))
                 power_spectrum = _compute_spectra.compute_power_spectrum_farray(
                     farray=farray,
@@ -116,7 +116,7 @@ class TestGenericPowerSpectrumKernel(unittest.TestCase):
     def test_leading_rank_reduces_to_scalar_for_single_nonzero_component(
         self,
     ) -> None:
-        random_generator =numpy.random.default_rng(4)
+        random_generator = numpy.random.default_rng(4)
         for resolution in _RESOLUTIONS:
             comp_sarray = random_generator.standard_normal(resolution)
             farray = numpy.zeros((3, 3, *resolution))
@@ -157,7 +157,7 @@ class TestGenericPowerSpectrumKernel(unittest.TestCase):
     def test_rejects_non_isotropic_resolution(
         self,
     ) -> None:
-        random_generator =numpy.random.default_rng(5)
+        random_generator = numpy.random.default_rng(5)
         with self.assertRaises(ValueError):
             _compute_spectra.compute_power_spectrum_farray(
                 farray=random_generator.standard_normal((8, 16)),
@@ -170,7 +170,7 @@ class TestGenericPowerSpectrumKernel(unittest.TestCase):
     ) -> None:
         ## an array with the wrong number of leading axes must raise, not be silently
         ## reinterpreted as a different, valid rank
-        random_generator =numpy.random.default_rng(6)
+        random_generator = numpy.random.default_rng(6)
         for resolution in _RESOLUTIONS:
             farray = random_generator.standard_normal((3, 4, *resolution))
             with self.assertRaises(ValueError):

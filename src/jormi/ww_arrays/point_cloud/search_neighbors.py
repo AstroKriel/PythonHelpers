@@ -221,7 +221,11 @@ class NeighborSearch:
             param_name="point_indices",
         )
         positions_by_point = numpy.asarray(self.positions, dtype=numpy.float64).T
-        displacements = positions_by_point[neighbor_indices] - positions_by_point[point_indices, numpy.newaxis, :]
+        displacements = positions_by_point[neighbor_indices] - positions_by_point[
+            point_indices,
+            numpy.newaxis,
+            :,
+        ]
         for axis_index in range(self.num_sdims):
             if self.periodicity[axis_index]:
                 axis_period = self._axis_periods[axis_index]

@@ -17,7 +17,6 @@ from typing import (
 from heimdall import validate_enums, validate_types
 from saga import latex_labels
 
-
 ##
 ## === DATA TYPES
 ##

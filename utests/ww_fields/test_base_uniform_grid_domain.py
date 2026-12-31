@@ -135,7 +135,7 @@ class TestValidation(unittest.TestCase):
                 num_sdims=1.0, # pyright: ignore[reportArgumentType]
                 periodicity=(True,),
                 resolution=(4,),
-                domain_bounds=(_UNIT_BOUNDS, ),
+                domain_bounds=(_UNIT_BOUNDS,),
             )
 
     def test_rejects_wrong_periodicity_length(

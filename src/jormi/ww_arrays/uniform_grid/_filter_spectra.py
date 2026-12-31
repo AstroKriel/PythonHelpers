@@ -73,7 +73,12 @@ def compute_bandpass_filtered_farray(
     if k_min < 0.0:
         raise ValueError(f"`k_min` must be non-negative, got {k_min}.")
     num_spatial_dims = len(resolution)
-    spatial_axes = tuple(range(-num_spatial_dims, 0))
+    spatial_axes = tuple(
+        range(
+            -num_spatial_dims,
+            0,
+        ),
+    )
     shifted_fft_farray = numpy.fft.fftshift(
         numpy.fft.fftn(
             farray,

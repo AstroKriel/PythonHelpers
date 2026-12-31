@@ -299,7 +299,9 @@ class TestEstimated1DPDFs:
                 failure_messages.append(f"{pdf_scenario.label} ({num_bins} bins): {error}")
                 continue
             if pdf.bins.num_bins != num_bins:
-                failure_messages.append(f"{pdf_scenario.label}: expected {num_bins} bins; got {pdf.bins.num_bins}.")
+                failure_messages.append(
+                    f"{pdf_scenario.label}: expected {num_bins} bins; got {pdf.bins.num_bins}.",
+                )
             failure_message = self._check_densities(
                 pdf_scenario=pdf_scenario,
                 pdf=pdf,

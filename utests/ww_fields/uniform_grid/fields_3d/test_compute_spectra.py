@@ -319,7 +319,7 @@ class TestRankTwoTensorFieldSpectrum(unittest.TestCase):
     ) -> None:
         num_cells = 8
         resolution_3d = (num_cells, num_cells, num_cells)
-        random_generator =numpy.random.default_rng(5)
+        random_generator = numpy.random.default_rng(5)
         vfield = field_models.VectorField_3D.from_3d_varray(
             varray_3d=random_generator.standard_normal((3, *resolution_3d)),
             uniform_grid_domain_3d=_make_3d_uniform_grid_domain(resolution_3d),
@@ -369,13 +369,17 @@ class TestFieldTypeValidation(unittest.TestCase):
         self,
     ) -> None:
         with self.assertRaises(TypeError):
-            compute_field_spectra.compute_isotropic_power_spectrum_field(numpy.ones((8, 8, 8)))  # pyright: ignore[reportArgumentType]
+            compute_field_spectra.compute_isotropic_power_spectrum_field(
+                numpy.ones((8, 8, 8)),  # pyright: ignore[reportArgumentType]
+            )
 
     def test_rejects_none(
         self,
     ) -> None:
         with self.assertRaises(TypeError):
-            compute_field_spectra.compute_isotropic_power_spectrum_field(None)  # pyright: ignore[reportArgumentType]
+            compute_field_spectra.compute_isotropic_power_spectrum_field(
+                None,  # pyright: ignore[reportArgumentType]
+            )
 
 
 ##

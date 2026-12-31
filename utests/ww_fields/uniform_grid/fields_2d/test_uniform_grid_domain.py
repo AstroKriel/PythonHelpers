@@ -326,7 +326,9 @@ class TestEnsureHelpers(unittest.TestCase):
             domain_bounds=(_UNIT_BOUNDS, _UNIT_BOUNDS),
         )
         with self.assertRaises(TypeError):
-            domain_models.ensure_2d_uniform_grid_domain_sliced_from_3d(uniform_grid_domain_2d=uniform_grid_domain_2d)
+            domain_models.ensure_2d_uniform_grid_domain_sliced_from_3d(
+                uniform_grid_domain_2d=uniform_grid_domain_2d,
+            )
 
 
 ##

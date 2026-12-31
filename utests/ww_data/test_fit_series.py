@@ -79,6 +79,7 @@ def create_noisy_line_series(
         y_sigmas=y_sigmas,
     )
 
+
 ##
 ## === TEST SUITES
 ##
@@ -251,7 +252,10 @@ class TestFitModel(unittest.TestCase):
     def test_rejects_guesses_where_the_model_is_undefined(
         self,
     ) -> None:
-        with numpy.errstate(divide="ignore", invalid="ignore"):
+        with numpy.errstate(
+                divide="ignore",
+                invalid="ignore",
+        ):
             with self.assertRaisesRegex(ValueError, "param_guesses"):
                 fit_series.fit_model(
                     gaussian_series=create_gaussian_shaped_series(),

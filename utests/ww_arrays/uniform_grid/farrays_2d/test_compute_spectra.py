@@ -51,7 +51,7 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
     ) -> None:
         for num_cells in (8, 16):
             resolution_2d = (num_cells, num_cells)
-            random_generator =numpy.random.default_rng(0)
+            random_generator = numpy.random.default_rng(0)
             comp_x = random_generator.standard_normal(resolution_2d)
             varray_2d = numpy.zeros((2, *resolution_2d))
             varray_2d[0] = comp_x
@@ -66,7 +66,8 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
             numpy.testing.assert_allclose(
                 vector_spectrum.power_spectrum_1d,
                 scalar_spectrum.power_spectrum_1d,
-                err_msg=f"Vector spectrum with one nonzero component should match the scalar spectrum for N={num_cells}",
+                err_msg=
+                f"Vector spectrum with one nonzero component should match the scalar spectrum for N={num_cells}",
             )
 
     def test_parseval_total_power_matches_real_space_energy(
@@ -74,7 +75,7 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
     ) -> None:
         for num_cells in (8, 16):
             resolution_2d = (num_cells, num_cells)
-            random_generator =numpy.random.default_rng(1)
+            random_generator = numpy.random.default_rng(1)
             varray_2d = random_generator.standard_normal((2, *resolution_2d))
             power_spectrum_2d = compute_spectra.compute_power_spectrum_farray(
                 farray_2d=varray_2d,
@@ -95,7 +96,7 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
     ) -> None:
         num_cells = 8
         resolution_2d = (num_cells, num_cells)
-        random_generator =numpy.random.default_rng(2)
+        random_generator = numpy.random.default_rng(2)
         with self.assertRaises(ValueError):
             compute_spectra.compute_isotropic_power_spectrum_varray(
                 varray_2d=random_generator.standard_normal((3, *resolution_2d)),

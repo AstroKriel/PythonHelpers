@@ -309,7 +309,10 @@ class TestEstimatePDF_Delta(unittest.TestCase):
         ]
         for values, value_tolerance in values_and_tolerances:
             for num_bins in (2, 3, 4, 5):
-                with self.subTest(values=values, num_bins=num_bins):
+                with self.subTest(
+                        values=values,
+                        num_bins=num_bins,
+                ):
                     pdf = estimate_distributions.estimate_pdf(
                         values=values,
                         num_bins=num_bins,
@@ -748,7 +751,9 @@ class TestEstimateJointPDF_OutsideBounds(unittest.TestCase):
     ) -> None:
         joint_pdf = self._make_joint_pdf()
         with self.assertRaises(TypeError):
-            joint_pdf.get_probability_outside_bounds(row_region="below")  # pyright: ignore[reportArgumentType]
+            joint_pdf.get_probability_outside_bounds(
+                row_region="below",  # pyright: ignore[reportArgumentType]
+            )
 
     def test_construction_without_probabilities_has_nothing_outside(
         self,
@@ -767,7 +772,8 @@ class TestEstimateJointPDF_OutsideBounds(unittest.TestCase):
     ) -> estimate_distributions.ProbabilitiesOutsideJointBounds:
         probabilities = {
             _joint_region: 0.0
-            for _joint_region in estimate_distributions.RegionRelativeToJointBounds.get_regions_outside_bounds()
+            for _joint_region in
+            estimate_distributions.RegionRelativeToJointBounds.get_regions_outside_bounds()
         }
         region_below_row_bounds_only = estimate_distributions.RegionRelativeToJointBounds(
             row_region=_REGIONS.BELOW,
@@ -824,8 +830,9 @@ class TestEstimateJointPDF_OutsideBounds(unittest.TestCase):
             row_region=_REGIONS.BELOW,
             col_region=_REGIONS.BELOW,
         )
+        probabilities = probabilities_outside_joint_bounds.probabilities
         with self.assertRaises(TypeError):
-            probabilities_outside_joint_bounds.probabilities[region_below_both_bounds] = 5.0  # pyright: ignore[reportIndexIssue]
+            probabilities[region_below_both_bounds] = 5.0  # pyright: ignore[reportIndexIssue]
 
 
 ##

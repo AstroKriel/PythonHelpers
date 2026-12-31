@@ -294,7 +294,10 @@ class ProbabilitiesOutsideJointBounds:
 
 
 def _create_zero_probabilities_outside_joint_bounds() -> ProbabilitiesOutsideJointBounds:
-    probabilities = {_joint_region: 0.0 for _joint_region in RegionRelativeToJointBounds.get_regions_outside_bounds()}
+    probabilities = {
+        _joint_region: 0.0
+        for _joint_region in RegionRelativeToJointBounds.get_regions_outside_bounds()
+    }
     return ProbabilitiesOutsideJointBounds(probabilities=probabilities)
 
 
@@ -399,7 +402,7 @@ class EstimatedPDF:
         validate_arrays.ensure_shape(
             array=self.densities,
             param_name="densities",
-            expected_shape=(self.bins.num_bins,),
+            expected_shape=(self.bins.num_bins, ),
         )
         _ensure_normalised_pdf(
             bins=self.bins,

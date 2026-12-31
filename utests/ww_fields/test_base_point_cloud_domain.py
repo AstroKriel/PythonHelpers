@@ -35,7 +35,7 @@ def _make_point_cloud_domain(
     num_cells: int,
     with_volumes: bool,
 ) -> _domain_models.PointCloudDomain:
-    random_generator =numpy.random.default_rng(seed=0)
+    random_generator = numpy.random.default_rng(seed=0)
     positions = random_generator.uniform(
         0.0,
         1.0,
@@ -110,7 +110,7 @@ class TestValidation(unittest.TestCase):
     def test_rejects_positions_with_cells_first(
         self,
     ):
-        random_generator =numpy.random.default_rng(seed=1)
+        random_generator = numpy.random.default_rng(seed=1)
         with self.assertRaises(ValueError):
             _domain_models.PointCloudDomain(
                 num_sdims=3,
@@ -122,7 +122,7 @@ class TestValidation(unittest.TestCase):
     def test_rejects_volumes_of_wrong_length(
         self,
     ):
-        random_generator =numpy.random.default_rng(seed=2)
+        random_generator = numpy.random.default_rng(seed=2)
         with self.assertRaises(ValueError):
             _domain_models.PointCloudDomain(
                 num_sdims=3,

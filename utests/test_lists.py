@@ -464,7 +464,10 @@ class Tests(unittest.TestCase):
         for num_elems in range(2, 60):
             elems = list(range(num_elems))
             for max_elems in range(2, num_elems + 1):
-                with self.subTest(num_elems=num_elems, max_elems=max_elems):
+                with self.subTest(
+                        num_elems=num_elems,
+                        max_elems=max_elems,
+                ):
                     out = ww_lists.sample_list(
                         elems=elems,
                         max_elems=max_elems,

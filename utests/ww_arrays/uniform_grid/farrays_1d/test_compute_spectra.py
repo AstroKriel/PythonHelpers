@@ -24,7 +24,7 @@ class TestSarrayPowerSpectrum(unittest.TestCase):
         self,
     ) -> None:
         num_cells = 16
-        resolution_1d = (num_cells,)
+        resolution_1d = (num_cells, )
         cell_indices = numpy.arange(num_cells)
         sarray_1d = numpy.cos(2.0 * numpy.pi * 2 * cell_indices / num_cells)
         spectrum = compute_spectra.compute_isotropic_power_spectrum_sarray(
@@ -41,7 +41,7 @@ class TestSarrayPowerSpectrum(unittest.TestCase):
         ## |k| is exactly that pair, so a single pure mode must land in exactly one bin, not
         ## be split or double-counted across two
         num_cells = 16
-        resolution_1d = (num_cells,)
+        resolution_1d = (num_cells, )
         cell_indices = numpy.arange(num_cells)
         sarray_1d = numpy.cos(2.0 * numpy.pi * 3 * cell_indices / num_cells)
         spectrum = compute_spectra.compute_isotropic_power_spectrum_sarray(
@@ -58,8 +58,8 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
         self,
     ) -> None:
         num_cells = 16
-        resolution_1d = (num_cells,)
-        random_generator =numpy.random.default_rng(0)
+        resolution_1d = (num_cells, )
+        random_generator = numpy.random.default_rng(0)
         sarray_1d = random_generator.standard_normal(resolution_1d)
         varray_1d = sarray_1d[numpy.newaxis, :]
         vector_spectrum = compute_spectra.compute_isotropic_power_spectrum_varray(
@@ -79,8 +79,8 @@ class TestVarrayPowerSpectrum(unittest.TestCase):
         self,
     ) -> None:
         num_cells = 8
-        resolution_1d = (num_cells,)
-        random_generator =numpy.random.default_rng(1)
+        resolution_1d = (num_cells, )
+        random_generator = numpy.random.default_rng(1)
         with self.assertRaises(ValueError):
             compute_spectra.compute_isotropic_power_spectrum_varray(
                 varray_1d=random_generator.standard_normal((2, num_cells)),

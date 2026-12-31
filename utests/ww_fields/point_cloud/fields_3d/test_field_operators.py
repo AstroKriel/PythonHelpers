@@ -40,7 +40,7 @@ def _make_point_cloud_domain(
     *,
     periodicity: tuple[bool, bool, bool],
 ) -> domain_models.PointCloudDomain_3D:
-    random_generator =numpy.random.default_rng(seed=0)
+    random_generator = numpy.random.default_rng(seed=0)
     positions = random_generator.uniform(
         0.0,
         1.0,
@@ -89,7 +89,6 @@ def _make_vfield(
 
 
 class TestScalarFieldGradient(unittest.TestCase):
-
 
     def test_gradient_returns_fields_on_the_same_domain(
         self,
@@ -343,13 +342,11 @@ class TestVectorFieldGradient(unittest.TestCase):
         point_cloud_domain = _make_point_cloud_domain(periodicity=(False, False, False))
         positions = point_cloud_domain.positions
         ## an asymmetric matrix, so a transposed result would not match
-        linear_map = numpy.array(
-            [
-                [1.0, 2.0, 3.0],
-                [-4.0, 5.0, -6.0],
-                [7.0, -8.0, 9.0],
-            ],
-        )
+        linear_map = numpy.array([
+            [1.0, 2.0, 3.0],
+            [-4.0, 5.0, -6.0],
+            [7.0, -8.0, 9.0],
+        ])
         varray_pointcloud = linear_map @ positions
         vfield = _make_vfield(
             point_cloud_domain=point_cloud_domain,
@@ -418,7 +415,6 @@ class TestVectorFieldGradient(unittest.TestCase):
                 field_name="grad_v",
                 latex_label=r"\nabla \vec{v}",
             )
-
 
 
 class TestRankTwoTensorField(unittest.TestCase):

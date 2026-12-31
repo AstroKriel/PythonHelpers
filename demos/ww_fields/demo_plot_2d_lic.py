@@ -46,7 +46,7 @@ SEED = 3
 NUM_CELLS = 256
 ## the largest structures fit into the domain this many times
 MIN_MODE_NUMBER = 2.0
-STROKE_MULTIPLES = (1.0,) if SAVE_TO_GALLERY else (0.1, 0.5, 1.0)
+STROKE_MULTIPLES = (1.0, ) if SAVE_TO_GALLERY else (0.1, 0.5, 1.0)
 PALETTE_CONFIG = add_color.SequentialPaletteConfig(
     palette_name="cmr.arctic",
     palette_bounds=bounds_types.IncreasingBounds(

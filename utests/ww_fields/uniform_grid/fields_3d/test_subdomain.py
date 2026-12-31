@@ -79,7 +79,12 @@ class TestSubdomain_3D_Geometry(unittest.TestCase):
                 full_domain.cell_centers,
                 strict=True,
         ):
-            numpy.testing.assert_allclose(cell_centers, full_cell_centers[axis_range], rtol=1e-14, atol=1e-15)
+            numpy.testing.assert_allclose(
+                cell_centers,
+                full_cell_centers[axis_range],
+                rtol=1e-14,
+                atol=1e-15,
+            )
 
     def test_whole_range_has_the_bounds_of_the_full_domain(
         self,
@@ -117,7 +122,12 @@ class TestSubdomain_3D_Fields(unittest.TestCase):
             latex_label=r"\rho",
         )
         subdomain_sarray_3d = field_models.extract_3d_sarray(sfield_3d)
-        self.assertTrue(numpy.shares_memory(subdomain_sarray_3d, sarray_3d))
+        self.assertTrue(
+            numpy.shares_memory(
+                subdomain_sarray_3d,
+                sarray_3d,
+            ),
+        )
         self.assertEqual(subdomain_sarray_3d.dtype, numpy.float32)
 
     def test_rejects_an_array_of_the_full_domain(
