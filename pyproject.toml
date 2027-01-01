@@ -33,7 +33,7 @@ interactive = ["hlidskjalf[interactive]"]
 
 [tool.uv.sources]
 heimdall = { git = "https://github.com/AstroKriel/TypeValidator.git", rev = "0529890c8a3e9e11bc2d26561adabb5c88d61e9d" }
-hlidskjalf = { git = "https://github.com/AstroKriel/SceneRenderer.git", rev = "84de69e679bd643384e79396a7bd6ba4bd5f2c98" }
+hlidskjalf = { git = "https://github.com/AstroKriel/SceneRenderer.git", rev = "bc3bf80eb612b2cb8479fe6f6546671a0e59521a" }
 huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "4e86a4d7f95cfe19f1f9a22f551d37b4a241d7f2" }
 line-integral-convolutions = { git = "https://github.com/AstroKriel/LineIntegralConvolutions.git", rev = "05175bf5bcccfbfc2ad8b87b9fb9debba8f58212" }
 saga = { git = "https://github.com/AstroKriel/FigureManager.git", rev = "7df55f3f90ce62130ac1bce296d79ccf14789ddd" }
