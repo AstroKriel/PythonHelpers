@@ -1,4 +1,4 @@
-# PythonHelpers (`jormi`; the World Serpent)
+# PythonToolkit (`jormi`; the World Serpent)
 
 `jormi` is my core science toolkit. I mostly use it for analysing my MHD turbulence simulations, but nothing in it is specific to that. This toolkit also wires up my other libraries, each of which is also useful by itself:
 
@@ -29,15 +29,15 @@ A volume render of a random scalar field (left), and the lines of a random vecto
 Clone the repository and install it with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-git clone https://github.com/AstroKriel/PythonHelpers.git
-cd PythonHelpers
+git clone https://github.com/AstroKriel/PythonToolkit.git
+cd PythonToolkit
 uv sync
 ```
 
 To use that clone from another project, run this from the other project:
 
 ```bash
-uv add --editable <path/to/PythonHelpers>
+uv add --editable <path/to/PythonToolkit>
 ```
 
 ---
